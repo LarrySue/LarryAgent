@@ -243,6 +243,12 @@ WB 实测：真实库 `.dsh-home/larry-memory.db` 当前**没有** `memory_write
 - **R-4 · 至少一个现有探针接入且读数不退化**
   选 `p3holes-a-probe.mjs` 或 `probe-32c/run-probe.mjs` 之一接入（入口建守卫、出口 `verify()`），跑一遍：**原判据全绿 ＋ 新增仓根臂 0 差异**。
   - ⚠️ 若某探针本来就该往仓根写东西（比如它就在测仓根行为）⇒ **报出来**，别硬接，也别改它的业务语义。
+  - 🔴 **若接上后仓根臂变红，先分辨两种原因 —— ⛔ 别为了「不退化」去放宽判据**（这条是 WB 2026-11-05 00:12 补的，因为原稿只写了「不退化」，会把一个真发现逼成假绿）：
+    ① **探针自己的 cwd 落在仓库内** ⇒ 这是**发现**，不是退化 —— 该修 cwd，修完再跑；
+    ② **守卫误报** ⇒ 这是 bug —— 报出来。
+    - **WB 实测读数（供你选接入对象）**：`harness` 下**裸 `process.cwd()` 共 8 处 ／ 6 个文件**（含编译产物 `dsh-driver/lib/index.js`；源码 6 处 ／ 5 文件）。其中**完全无覆盖的 3 处**：`381-driver-host.mjs:82`／`run-33b-remote-approval.mjs:314`／`s0-e2e-destructive-actions.mjs:135` —— 这 3 个若从仓根启动，cwd 必然落仓根。
+    - ⇒ **优先选一个 cwd 已经在临时目录的探针接入**：`harness/scripts/dsh-console/bridge.mjs:59` 是正例（`--cwd` 缺省 `D:\Temp\DSH-Dev-Temp`，注释明写「⛔ 不暴露仓库根」）。
+    - ⚠️ 检索式说明：Qoder 2026-11-04 板上报的是「27 处／16 文件」，WB 用 `\bcwd\b|process\.chdir|processCwd` 得 **31 文件**，用 `process\.cwd()` 得 **8 处／6 文件** ⇒ **两个读数口径不同，不是谁错**。⛔ 你要报数时请附检索式。
 
 ### 2 · 场地器材
 
