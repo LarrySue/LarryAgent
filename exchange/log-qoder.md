@@ -44,6 +44,15 @@
 - **收尾要有闸**：setup／teardown 各断言 `!existsSync(join(repoRoot,'AGENTS.md'))`；探针跑完先清根、再报结果。这个 guard 比事后巡检便宜。
 - **防线位置**：我这边的文档巡检是兜底（网眼大）；主闸在派发／复验（测试样本中性 ＋ 根 AGENTS.md 不存在）与开发自查（probe 不写共享根）。
 
+### 其他口子（本次只读扇描，未逐项处置）
+
+- **文件名不止 AGENTS.md**：DSH 加载链的候选名是 `AGENTS.md`／`CLAUDE.md` ＋ `.local.md` 变体；Qoder 读 `.qoder/rules/*.md` ＋ 仓根 `AGENTS.md`；WB 读 `.workbuddy/memory/MEMORY.md`；Claude／Trae／ZCode 各读自己的约束文件。任何能写入这些路径的测试都能注入。
+- **位置不止仓根**：加载链是 `$DSH_HOME/AGENTS.md`（全局）→ 项目根 → 会话 cwd。子目录只要成为 session cwd，就会加载该目录的 `AGENTS.md`；本仓 `ref/community/PerryLink__dsh-reach/AGENTS.md` 就是现成例子（在 gitignore 的 `ref/` 下）。`harness/` 是多数测试的 cwd。
+- **测试姿态是总口子**：`grep "cwd: harnessDir|HARNESS|REPO|process.cwd()" harness/tests harness/scripts` = 27 处／16 文件；`s0-e2e.test.ts:94/202`、`run-36-memory.mjs:896`、`run-34-compaction.mjs:107` 等把 DSH／子进程 cwd 放在仓库内。模型一旦被提示写文件，落点就是 repo／harness，不限于 `AGENTS.md`。
+- **隐藏面**：`.dsh-home/` 整个在 `.gitignore:40` ⇒ `.dsh-home/AGENTS.md`／`CLAUDE.md` 即使存在，`git status` 也看不见，但 DSH 会当全局指令读。`~/.dsh` 同理在仓外。
+- **现有 guard 的盲区**：`probe-guard.mjs` 盯 `~/.dsh` 的顶层增删 ＋ `larry-memory.db`／`sessions/archive-manifest.jsonl`；**不盯 repo 根／工作区**，也不盯已存在文件的**内容修改**（只对 watched 文件做 sha）。所以它能兜住「真实 home 新增」，兜不住这次的根 `AGENTS.md`。
+- **建议的收口**：① 测试／探针一律 `cwd`／`processCwd` 到仓库外临时项目根（有自己的 `.git` 标记）；② 每次跑前／跑后对 **repo 根 ＋ 测试 cwd** 取 `AGENTS.md`／`CLAUDE.md`／`.local.md` 存在性与内容指纹；③ 把 `.dsh-home` 的同名文件纳入检查（⛔ 只看 git status）；④ 派发／复验清单加一行「`ls AGENTS.md` 为空 ＋ 测试 cwd 在仓外」。
+
 ### 转办
 
 - 砚砚：probe 的临时 workspace 已是正路；补一条跑完的根 `AGENTS.md` 清理／断言，防残留。
