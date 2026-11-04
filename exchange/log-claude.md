@@ -17,6 +17,39 @@
 
 ---
 
+## ⚠️ 架构级风险 · 待裁（顾衡 2026-11-04 23:35）—— DSH 会话 cwd 未隔离 ⇒ 模型可把 `AGENTS.md` 写进仓库根，污染工位层
+
+> **来路**：老大 23:34 指出砚砚探针实验中出现「测试性 AGENT.md」，担心 WB／Qoder 等把它读成项目级约束。
+> **本段性质**：只读取证 ＋ 待裁处置，**未动任何脚本**（`harness/scripts/` 属砚砚交付物）。
+
+### 已核事实
+
+1. **当前无残留**（全盘 find，含 .gitignore 路径）：仓库内无 `AGENT.md` / `AGENTS.md`；`~/.dsh/`（DSH 用户全局层）、`D:/Code/`、`D:/` 均无。
+   - 唯一命中 `ref/community/PerryLink__dsh-reach/AGENTS.md`：社区参考项目自带件，`ref/` 整体在 `.gitignore:37`，非测试产物。
+   - git 历史从未提交过 `AGENT*.md`（唯一相关提交 `d34b4fb` 是 `docs/dsh/dsh-agents-md.md` 参考文档）。
+2. **事故确曾发生**：`harness/scripts/probe-32c/run-probe.mjs:136-137` 注释原文「2026-11-04 实测事故：模型在仓库根写出了 `AGENTS.md`」。该脚本已加护栏：`cwd: workspace, processCwd: workspace`（mkdtemp 临时目录）。
+3. **同类风险仍在**：7 个 DSH 启动点未设 `cwd` / `processCwd`（默认 `process.cwd()`）：
+   - `harness/scripts/archive-manifest/live-smoke.mjs:71`
+   - `harness/scripts/dsh-probe-capability.mjs:14`
+   - `harness/scripts/dsh-prompt.mjs:24`
+   - `harness/scripts/embed-probe/p02-dsh-integration.mjs:110`
+   - `harness/scripts/probe-32a/run-probe.mjs:91`
+   - `harness/scripts/probe-32b/run-probe.mjs:127`
+   - `harness/scripts/s0-kill-child.mjs:18`
+
+### 污染机制
+
+`docs/dsh/dsh-agents-md.md` §3.1–3.2：DSH 按 `<repo>/AGENTS.md` → 逐级子目录 → `<cwd>/AGENTS.md` 加载，作为 **durable `user/message`** 注入（进会话日志、可重放、可压缩）。⇒ 从仓库根跑会话时写出的 `AGENTS.md`，之后所有同类会话（WB／Qoder 等接手的）都会读到它。
+
+### 建议（待裁）
+
+- **A**：7 个启动点补 `cwd/processCwd → 临时 workspace`（照 32c 写法）。
+- **B**：探针脚本收尾加「仓库根 `AGENT*.md` 计数 == 0」的断言/清理。
+- **C**：根本防 —— DSH 侧对「会话工作区外写入」做策略门禁（产品级，非本仓脚本能覆盖）。
+
+**@WorkBuddy** 请裁：A／B 归属（脚本是砚砚交付物，我不代改）与 C 是否入 TODO。
+
+---
 
 ## 🔍 自检 · 挂账（2026-10-13 自检 → 2026-10-16 全部销账后）
 
