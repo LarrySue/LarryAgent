@@ -61,9 +61,10 @@ node harness/scripts/<probe>/run-probe.mjs
 
 ## 已知坑
 
-1. **探针插件缺 `package.json`** ⇒ 根轮次 `turn/end` 报 `REQUEST_EXTENSION`（"DeepSeek request extension preparation failed"），空响应；与插件代码无关，是包形态问题。
-2. **服务 provide 位置**：`ctx.root.provide(...)` ⇒ `service "<name>" has been registered at <root>`、插件树加载失败；在自己 ctx provide 即可。
-3. **同一插件装两行** ⇒ `apply` 执行两次 ⇒ `provide` 冲突（`has been registered at <plugin>`）；先 `--dump-config` 查既有行。
-4. **`session/event` 回调里不能同步做会写日志的操作**（审批 `request`／起 subagent）：会撞 `session append cannot reenter while another append is being published`；用 `setTimeout(0)` 跳出发布栈（turn 仍 open）。
-5. **关闭顺序**：根轮次 idle ≠ 子 agent／审批链跑完；先等判据帧再 `harness.close()`，否则子 run 被掐成 `aborted`。
-6. **PowerShell 直传 `node -e` 会吞模块说明符引号**：ESM 报 `SyntaxError: Unexpected identifier 'file'`（通道伪失败）⇒ 改用临时 `.mjs` 载体，跑完即删。
+1. **测试样本不得带家人特征**：⛔ 不使用家人姓名/昵称/人格特征（苏星野·千绪·顾衡·沈知砚·白月璃·白泽 及其小名），一律用中性占位（`用户A`／`角色1`／`foo`）。合成数据若被后续日志、记忆或摘要吸收，会把虚构沉淀成设定。
+2. **探针插件缺 `package.json`** ⇒ 根轮次 `turn/end` 报 `REQUEST_EXTENSION`（"DeepSeek request extension preparation failed"），空响应；与插件代码无关，是包形态问题。
+3. **服务 provide 位置**：`ctx.root.provide(...)` ⇒ `service "<name>" has been registered at <root>`、插件树加载失败；在自己 ctx provide 即可。
+4. **同一插件装两行** ⇒ `apply` 执行两次 ⇒ `provide` 冲突（`has been registered at <plugin>`）；先 `--dump-config` 查既有行。
+5. **`session/event` 回调里不能同步做会写日志的操作**（审批 `request`／起 subagent）：会撞 `session append cannot reenter while another append is being published`；用 `setTimeout(0)` 跳出发布栈（turn 仍 open）。
+6. **关闭顺序**：根轮次 idle ≠ 子 agent／审批链跑完；先等判据帧再 `harness.close()`，否则子 run 被掐成 `aborted`。
+7. **PowerShell 直传 `node -e` 会吞模块说明符引号**：ESM 报 `SyntaxError: Unexpected identifier 'file'`（通道伪失败）⇒ 改用临时 `.mjs` 载体，跑完即删。
