@@ -28,7 +28,9 @@
    - 唯一命中 `ref/community/PerryLink__dsh-reach/AGENTS.md`：社区参考项目自带件，`ref/` 整体在 `.gitignore:37`，非测试产物。
    - git 历史从未提交过 `AGENT*.md`（唯一相关提交 `d34b4fb` 是 `docs/dsh/dsh-agents-md.md` 参考文档）。
 2. **事故确曾发生**：`harness/scripts/probe-32c/run-probe.mjs:136-137` 注释原文「2026-11-04 实测事故：模型在仓库根写出了 `AGENTS.md`」。该脚本已加护栏：`cwd: workspace, processCwd: workspace`（mkdtemp 临时目录）。
-3. **同类风险仍在**：7 个 DSH 启动点未设 `cwd` / `processCwd`（默认 `process.cwd()`）：
+3. **未沉淀进会话日志**（2026-11-04 23:40 补核，千绪删除后）：解压 `~/.dsh/sessions/` 下全部 **10 个** DSH 会话日志（`session.jsonl.zstd`，cwd 为仓库根／`harness/`），`AGENTS.md` / `AGENT.md` **零命中** ⇒ 该测试文件从未被 DSH 会话读到，未进 durable 消息／记忆。
+   - 边界：只覆盖默认 home（`~/.dsh`）的工位会话；探针用的隔离 mkdtemp home 不在内（临时目录、多半已清，且不构成工位层）。
+4. **同类风险仍在**：7 个 DSH 启动点未设 `cwd` / `processCwd`（默认 `process.cwd()`）：
    - `harness/scripts/archive-manifest/live-smoke.mjs:71`
    - `harness/scripts/dsh-probe-capability.mjs:14`
    - `harness/scripts/dsh-prompt.mjs:24`
