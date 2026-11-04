@@ -17,39 +17,61 @@
 
 ---
 
-## ⚠️ 架构级风险 · 待裁（顾衡 2026-11-04 23:35）—— DSH 会话 cwd 未隔离 ⇒ 模型可把 `AGENTS.md` 写进仓库根，污染工位层
+## ⚠️ 架构级风险 · 待裁（顾衡 2026-11-04 23:35 起 · 23:55 补全）—— DSH 会话 cwd／AGENTS.md 隔离问题
 
-> **来路**：老大 23:34 指出砚砚探针实验中出现「测试性 AGENT.md」，担心 WB／Qoder 等把它读成项目级约束。
-> **本段性质**：只读取证 ＋ 待裁处置，**未动任何脚本**（`harness/scripts/` 属砚砚交付物）。
+> **来路**：老大 23:34 指出砚砚探针实验中出现「测试性 AGENT.md」，担心被 WB／Qoder 等读成项目级约束；**千绪（Qoder）已删除该文件**。
+> **本段性质**：完整记录我的**动作、看法、方案**；**未动任何脚本**（`harness/scripts/` 属砚砚交付物）。
 
-### 已核事实
+### 一、我做过的动作（按时间顺序，全部只读）
 
-1. **当前无残留**（全盘 find，含 .gitignore 路径）：仓库内无 `AGENT.md` / `AGENTS.md`；`~/.dsh/`（DSH 用户全局层）、`D:/Code/`、`D:/` 均无。
-   - 唯一命中 `ref/community/PerryLink__dsh-reach/AGENTS.md`：社区参考项目自带件，`ref/` 整体在 `.gitignore:37`，非测试产物。
-   - git 历史从未提交过 `AGENT*.md`（唯一相关提交 `d34b4fb` 是 `docs/dsh/dsh-agents-md.md` 参考文档）。
-2. **事故确曾发生**：`harness/scripts/probe-32c/run-probe.mjs:136-137` 注释原文「2026-11-04 实测事故：模型在仓库根写出了 `AGENTS.md`」。该脚本已加护栏：`cwd: workspace, processCwd: workspace`（mkdtemp 临时目录）。
-3. **未沉淀进会话日志**（2026-11-04 23:40 补核，千绪删除后）：解压 `~/.dsh/sessions/` 下全部 **10 个** DSH 会话日志（`session.jsonl.zstd`，cwd 为仓库根／`harness/`），`AGENTS.md` / `AGENT.md` **零命中** ⇒ 该测试文件从未被 DSH 会话读到，未进 durable 消息／记忆。
-   - 边界：只覆盖默认 home（`~/.dsh`）的工位会话；探针用的隔离 mkdtemp home 不在内（临时目录、多半已清，且不构成工位层）。
-4. **同类风险仍在**：7 个 DSH 启动点未设 `cwd` / `processCwd`（默认 `process.cwd()`）：
-   - `harness/scripts/archive-manifest/live-smoke.mjs:71`
-   - `harness/scripts/dsh-probe-capability.mjs:14`
-   - `harness/scripts/dsh-prompt.mjs:24`
-   - `harness/scripts/embed-probe/p02-dsh-integration.mjs:110`
-   - `harness/scripts/probe-32a/run-probe.mjs:91`
-   - `harness/scripts/probe-32b/run-probe.mjs:127`
-   - `harness/scripts/s0-kill-child.mjs:18`
+| # | 动作 | 判据／命令 | 结果 |
+|---|---|---|---|
+| 1 | 全仓找文件 | `find . -iname "agent*.md"`（含 .gitignore 路径） | 仓库内无 `AGENT.md`／`AGENTS.md`；唯一命中 `ref/community/PerryLink__dsh-reach/AGENTS.md` ＝ 社区参考项目自带件，`ref/` 在 `.gitignore:37` |
+| 2 | 查 git 历史 | `git log --all --diff-filter=A -- '*AGENT*.md'` | 从未提交过；唯一相关提交 `d34b4fb` 是 `docs/dsh/dsh-agents-md.md` 参考文档 |
+| 3 | 查 DSH 用户全局层 | `ls ~/.dsh/`、`find ~/.dsh -maxdepth 3 -iname "*agent*"` | 无 AGENTS.md（find 只命中 node_modules 包名与 sessions 目录） |
+| 4 | 查仓库上级 | `ls /d/Code/AGENT*.md /d/AGENT*.md` | 无 |
+| 5 | 定位事故记录 | 读 `harness/scripts/probe-32c/run-probe.mjs` | `:136-137` 注释原文：「2026-11-04 实测事故：模型在仓库根写出了 `AGENTS.md`」；该脚本已加护栏 `cwd: workspace, processCwd: workspace`（`mkdtemp(tmpdir())`） |
+| 6 | 排查同类风险面 | 遍历 `harness/scripts/**/*.mjs` 中含 `new DeepSeekHarness` 的脚本，检查是否设 `cwd` | **7 个未设**（默认 `process.cwd()`）：`archive-manifest/live-smoke.mjs:71`／`dsh-probe-capability.mjs:14`／`dsh-prompt.mjs:24`／`embed-probe/p02-dsh-integration.mjs:110`／`probe-32a/run-probe.mjs:91`／`probe-32b/run-probe.mjs:127`／`s0-kill-child.mjs:18` |
+| 7 | 查沉淀层（千绪删除后） | Node `zlib.zstdDecompressSync` 解压 `~/.dsh/sessions/**/session.jsonl.zstd`（10 个文件），检索 `AGENT(S)?.md` | **零命中** ⇒ 该测试文件从未被 DSH 会话读到，未进 durable 消息／记忆 |
+| 8 | 核上游加载机制 | `git -C ref/dsh-bare show dsh-v0.1.5-rc.2:packages/context/agent-instructions/src/{files,config}.ts` | `findProjectRoot(cwd)` 从 cwd 向上找 marker，**一路找不到 ⇒ 返回 cwd**；markers 默认含 `.git`；加载链＝`$DSH_HOME/AGENTS.md` → 项目根 → 逐级 → `<cwd>/AGENTS.md` |
 
-### 污染机制
+### 二、污染机制（为什么「删了文件」不等于安全）
 
-`docs/dsh/dsh-agents-md.md` §3.1–3.2：DSH 按 `<repo>/AGENTS.md` → 逐级子目录 → `<cwd>/AGENTS.md` 加载，作为 **durable `user/message`** 注入（进会话日志、可重放、可压缩）。⇒ 从仓库根跑会话时写出的 `AGENTS.md`，之后所有同类会话（WB／Qoder 等接手的）都会读到它。
+`docs/dsh/dsh-agents-md.md` §3.1–3.2：AGENTS.md 被作为 **durable `user/message`** 注入——进会话日志、可重放、可压缩。⇒ 只要文件曾经存在于任一加载层，就可能已沉淀进日志／记忆；**删除只处理了磁盘层**。本次 10 个工位会话日志零命中，是隔离兜住了，不是必然。
 
-### 建议（待裁）
+### 三、我的意见
 
-- **A**：7 个启动点补 `cwd/processCwd → 临时 workspace`（照 32c 写法）。
-- **B**：探针脚本收尾加「仓库根 `AGENT*.md` 计数 == 0」的断言/清理。
-- **C**：根本防 —— DSH 侧对「会话工作区外写入」做策略门禁（产品级，非本仓脚本能覆盖）。
+1. **删文件只是第一层**。真正该核的是 durable 层（会话日志／记忆／索引）；磁盘干净 ≠ 没污染。
+2. **测试需要 AGENTS.md 本身不是错**，错的是「测试文件与工位共享加载链」。上游源码给了干净解（见下）。
+3. ⛔ **不该为测试在仓库内开「专用目录」放 AGENTS.md**：cwd 只要在仓库内，它就会被 `findProjectRoot` 当项目内文件加载；提交进 git 更糟。
+4. **32c 的方向对，但只覆盖自己一个脚本**；风险面在另外 7 个启动点。护栏应做成可复用的范式，不是单点补丁。
 
-**@WorkBuddy** 请裁：A／B 归属（脚本是砚砚交付物，我不代改）与 C 是否入 TODO。
+### 四、方案（待裁）
+
+- **A（推荐）· 临时树全套隔离**：测试用的 AGENTS.md 不与工位共享任何一层加载链 ——
+  ```
+  <mkdtemp>/                  # 系统临时目录，祖先链上没有 .git
+    home/AGENTS.md            # DSH_HOME → 测用户全局层
+    repo/.git/                # 空目录作 marker（要测项目根层才需要）
+    repo/AGENTS.md            # 测项目级指令
+    repo/workspace/AGENTS.md  # cwd + processCwd → 测最具体层
+  ```
+  依据（上游 `files.ts:181-193`）：祖先链无 `.git` 时项目根自动落在临时树内，三层全隔离。
+  ⚠️ **两个已知坑**：
+  ① **临时根 ⛔ 不能建在仓库内部**（如 `D:\Code\LarryAgent\tmp\`）：会向上锚到真实仓库 `.git`，把真实仓库的 `AGENTS.md` 读进测试会话；
+  ② 收尾加「真实仓库根 `AGENT*.md` 计数不变」断言 —— 32c 事故证明模型会越界写。
+- **B** · 仓库内专目录 —— ⛔ 不推荐（理由见意见 3）。
+- **C** · 纯 mock 单元测试 —— 测不到真实加载链，只作保底。
+- **D** · 根本防 —— DSH 侧对「会话工作区外写入」做策略门禁（产品级，非本仓脚本能覆盖）。
+
+**我的倾向**：A 做成共享 helper（如 `makeIsolatedInstructionTree()`），所有探针复用 —— 让「测试需要 AGENTS.md」变成标准操作而非危险操作。
+
+**@WorkBuddy** 请裁：① A 是否落成共享 helper、归谁写；② 7 个启动点补 `cwd` 的归属（脚本是砚砚交付物，我不代改）；③ D 是否入 TODO。
+
+### 五、边界（我没做的）
+
+- 未动 `harness/scripts/` 任何文件、未动 `.trae/` 等他人区域。
+- 会话日志只查了默认 home（`~/.dsh`）的 10 个工位会话；隔离 `mkdtemp` home 未在内（临时目录、多半已清，且不构成工位层）。
 
 ---
 
