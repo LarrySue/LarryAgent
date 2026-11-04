@@ -166,10 +166,19 @@ export interface Config {
   injectSection?: boolean
   /** context 面（user-role snapshot）注册开关 */
   injectContext?: boolean
+  /**
+   * ③.2c 起草触发阈值：**会话消息数**（user/message ＋ assistant/message）达到该值触发一次起草。
+   * 默认 20；<= 0 关闭起草。⚠️ 每个会话只触发一次。
+   */
+  draftThreshold?: number
+  /** ③.2c 起草者标识（记"谁起的草"，⛔ 不是归属者） */
+  draftAuthor?: string
+  /** ③.2c 起草 prompt 携带的历史消息条数（默认 20） */
+  draftHistoryLimit?: number
 }
 
 const DEFAULTS: Required<Pick<Config,
-  'embedModel' | 'modelCacheDir' | 'recallLimit' | 'recallDelta' | 'recallDedupThreshold' | 'collectionName' | 'injectSection' | 'injectContext' | 'manifestPath'
+  'embedModel' | 'modelCacheDir' | 'recallLimit' | 'recallDelta' | 'recallDedupThreshold' | 'collectionName' | 'injectSection' | 'injectContext' | 'manifestPath' | 'draftThreshold' | 'draftAuthor' | 'draftHistoryLimit'
 >> = {
   embedModel: 'Xenova/bge-small-zh-v1.5',
   modelCacheDir: 'D:/Code/_models',
@@ -180,6 +189,25 @@ const DEFAULTS: Required<Pick<Config,
   injectSection: false,
   injectContext: true,
   manifestPath: 'sessions/archive-manifest.jsonl',
+  draftThreshold: 20,
+  draftAuthor: 'larry-s4-memory',
+  draftHistoryLimit: 20,
+}
+
+// 起草规则（Y-4 · 可挑错）：每条两句「记什么 ＋ 为什么值得记」；⛔ 不照抄 Python 三段式成品格式
+export const DRAFT_RULES = [
+  '你是记忆起草者。请从会话记录里挑出值得长期记住的信息，起草一份**可挑错**的候选摘要：',
+  '1) 每条写成两句话：第一句「记什么」，第二句「为什么值得记」；',
+  '2) 只写有依据的；拿不准的在该条末尾标（存疑），⛔ 不要编造；',
+  '3) 输出 3–6 条；⛔ 不要套三段式模板、⛔ 不要写成圆滑成品；',
+  '4) 中文输出，不要复述寒暄；',
+  '5) 不要使用任何人名或人格设定（只描述可复用的偏好与事实）。',
+].join('\n')
+
+/** 起草 prompt（纯函数，便于探针用同一路径复算；⛔ 不含任何测试开关） */
+export function buildDraftPrompt(entries: Array<{ role: string; text: string }>, historyLimit = 20): string {
+  const lines = entries.slice(-historyLimit).map((e) => `${e.role}：${e.text}`)
+  return `${DRAFT_RULES}\n\n会话记录：\n${lines.join('\n')}`
 }
 
 /**
@@ -408,6 +436,170 @@ export function apply(ctx: Context, userConfig: Partial<Config> = {}): void {
   //    （实测报错 `service "memoryWriteGate" has been registered at <root>` ⇒ 插件树加载失败）。
   //    兄弟插件用 `ctx.inject(['memoryWriteGate'], cb)` 等它就绪（本 fiber ACTIVE 后即可见）。
   ctx.provide('memoryWriteGate', writeGateService)
+
+  // ── ③.2c 起草端：阈值触发 → subagent 起草 → staging → 人审闸 ─────────────
+  //   ⚠️ 归属口径：staging 阶段**没有归属**；author 只记"谁起的草"，入库时归属＝确认者（P1）。
+  const draftCounts = new Map<string, number>()
+  const draftedSessions = new Set<string>()
+  const draftTranscripts = new Map<string, Array<{ role: string; text: string }>>()
+
+  function blockTextOf(event: unknown): string {
+    const data = (event as { data?: { content?: Array<{ type?: string; text?: string }> } }).data
+    const blocks = data?.content
+    if (!Array.isArray(blocks)) return ''
+    return blocks.filter((b) => b?.type === 'text' && typeof b.text === 'string').map((b) => b.text).join('')
+  }
+
+  function draftPromptText(entries: Array<{ role: string; text: string }>): string {
+    return buildDraftPrompt(entries, cfg.draftHistoryLimit)
+  }
+
+  async function draftAndStage(sessionId: string, parent: unknown, seq: number): Promise<void> {
+    const subagents = ctx.get('subagents') as unknown as {
+      list?: () => string[]
+      start?: (name: string, request: Record<string, unknown>) => Promise<{
+        result: Promise<{ output?: Array<{ type?: string; text?: string }>; stopReason?: string }>
+        dispose?: () => Promise<void>
+      }>
+    } | undefined
+    if (subagents === undefined || typeof subagents.start !== 'function') {
+      writeDegraded('[S36-MEMORY] draft degraded: subagents service unavailable')
+      return
+    }
+    if (parent === null || parent === undefined) {
+      writeDegraded('[S36-MEMORY] draft degraded: no initiator agent (open turn required)')
+      return
+    }
+    const providers = (() => { try { return subagents.list?.() ?? [] } catch { return [] } })()
+    const provider = providers.includes('spawn') ? 'spawn' : providers[0]
+    if (provider === undefined) {
+      writeDegraded('[S36-MEMORY] draft degraded: no subagent provider')
+      return
+    }
+    const entries = draftTranscripts.get(sessionId) ?? []
+    const prompt = draftPromptText(entries)
+    const controller = new AbortController()
+    let run: Awaited<ReturnType<NonNullable<typeof subagents.start>>> | null = null
+    try {
+      run = await subagents.start(provider, {
+        prompt: [{ type: 'text', text: prompt }],
+        parent,
+        signal: controller.signal,
+        label: 'memory-draft',
+      })
+    } catch (error) {
+      writeDegraded(`[S36-MEMORY] draft degraded: start failed: ${(error as Error)?.message ?? error}`)
+      return
+    }
+    try {
+      const result = await run.result
+      const text = (result.output ?? []).filter((b) => b?.type === 'text' && typeof b.text === 'string').map((b) => b.text).join('')
+      if (text.trim().length === 0) {
+        writeDegraded(`[S36-MEMORY] draft degraded: empty output (stopReason=${result.stopReason ?? 'n/a'})`)
+        return
+      }
+      const stageId = stageMemorySummary(db, {
+        sessionId,
+        sourceEventSeq: seq,
+        content: text,
+        originalContent: text,
+        author: cfg.draftAuthor,
+        mode: 'draft',
+      })
+      process.stderr.write(`[S36-MEMORY] draft staged: staging=${stageId}\n`)
+    } catch (error) {
+      writeDegraded(`[S36-MEMORY] draft degraded: result failed: ${(error as Error)?.message ?? error}`)
+    } finally {
+      try { await run.dispose?.() } catch { /* 子 agent 拆除失败不判红 */ }
+    }
+  }
+
+  // 审批在**下一个 turn 内**发起（P2：turn 外 ask 直接 unavailable）：
+  //   staging 里 pending 的草稿，遇到下一条真用户消息（open turn）才表决。
+  const approvalRequested = new Set<string>()
+  function maybeRequestPendingApproval(sessionId: string, parent: unknown): void {
+    if (parent === null || parent === undefined) return
+    let rows: Array<{ id?: number | bigint }> = []
+    try {
+      rows = db.prepare("SELECT id FROM memory_write_staging WHERE session_id = ? AND status = 'pending' AND mode = 'draft' ORDER BY id").all(sessionId) as unknown as Array<{ id?: number | bigint }>
+    } catch { return }
+    for (const row of rows) {
+      const stageId = Number(row.id ?? 0)
+      if (stageId <= 0) continue
+      const key = String(stageId)
+      if (approvalRequested.has(key)) continue
+      approvalRequested.add(key)
+      setTimeout(() => {
+        void memoryWriteGate.approveAndWrite(stageId, {
+          agent: parent,
+          callId: `memory-draft-${stageId}`,
+          signal: new AbortController().signal,
+        }).then((decision) => {
+          if (decision.outcome === 'allowed-once') {
+            process.stderr.write(`[S36-MEMORY] draft wrote: staging=${stageId} row=${decision.writtenId ?? 'n/a'}\n`)
+          } else {
+            writeDegraded(`[S36-MEMORY] draft not approved: ${decision.outcome} error=${decision.error ?? ''}`)
+          }
+        }).catch((error: unknown) => {
+          writeDegraded(`[S36-MEMORY] draft approval failed: ${(error as Error)?.message ?? error}`)
+        })
+      }, 0)
+    }
+  }
+
+  function maybeDraft(session: unknown, event: unknown, sid: string, count: number): void {
+    if (cfg.draftThreshold <= 0 || count < cfg.draftThreshold || draftedSessions.has(sid)) return
+    draftedSessions.add(sid)
+    const agents = ctx.get('agents') as unknown as { currentInitiator?: () => unknown } | undefined
+    let parent: unknown = null
+    try { parent = agents?.currentInitiator?.() ?? null } catch { parent = null }
+    const seq = Number((event as { seq?: number }).seq ?? 0)
+    // ⚠️ 不能在 session/event 同步栈里起 subagent／调审批（日志 append 重入被拒）⇒ setTimeout(0)
+    setTimeout(() => { void draftAndStage(sid, parent, seq) }, 0)
+  }
+
+  ctx.on('session/event', (session, event) => {
+    const sid = String((session as { id?: string })?.id ?? (session as { header?: { id?: string } })?.header?.id ?? '')
+    if (sid === '') return
+    const type = (event as { type?: string })?.type
+    let entry: { role: string; text: string } | null = null
+    if (type === 'user/message') {
+      const e = event as unknown as UserMessageLike
+      // J0 实证：synthetic runtime snapshot 带 source.kind='plugin'，真用户消息无 source
+      if (e.data?.source?.kind !== 'plugin') {
+        const text = (e.data?.content ?? [])
+          .filter((b) => b.type === 'text' && typeof b.text === 'string')
+          .map((b) => b.text as string)
+          .join('\n')
+          .trim()
+        if (text.length > 0) entry = { role: '用户', text }
+      }
+    } else if (type === 'assistant/message') {
+      const text = blockTextOf(event)
+      if (text.length > 0) entry = { role: '助手', text }
+    }
+    if (entry !== null) {
+      const list = draftTranscripts.get(sid) ?? []
+      list.push(entry)
+      draftTranscripts.set(sid, list)
+    }
+    // 阈值口径（确定性）：**真实用户消息 +1**；**turn/end（一次助手回复）+1**。
+    //   ⚠️ 不数 assistant/message 事件：同类事件在一个 turn 内可能多次（attempt 等），会抖动。
+    let counted = false
+    if (type === 'user/message' && (event as unknown as UserMessageLike).data?.source?.kind !== 'plugin') counted = true
+    else if (type === 'turn/end') counted = true
+    if (counted) {
+      const count = (draftCounts.get(sid) ?? 0) + 1
+      draftCounts.set(sid, count)
+      maybeDraft(session, event, sid, count)
+    }
+    if (type === 'user/message') maybeRequestPendingApproval(sid, parentOfCurrentTurn())
+  })
+
+  function parentOfCurrentTurn(): unknown {
+    const agents = ctx.get('agents') as unknown as { currentInitiator?: () => unknown } | undefined
+    try { return agents?.currentInitiator?.() ?? null } catch { return null }
+  }
 
   // ── 本地 embedding（P0②：semantic recall ＋ Chroma 双写共用同一 CLS 编码器）──
   const modelCacheDir = resolveModelCacheDir(cfg.modelCacheDir, home)

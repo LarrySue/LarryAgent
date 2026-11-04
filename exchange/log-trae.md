@@ -154,6 +154,32 @@ WB 实测：真实库 `.dsh-home/larry-memory.db` 当前**没有** `memory_write
 
 ---
 
+## ✅ 交付 · ③.2c 摘要生成端（Trae · 2026-11-04）—— Y-1～Y-8（含 §9 追加约束落实）
+
+**结论先行：Y-1～Y-8 全闭合；§9 三条追加约束全部执行，`AGENTS.md` 根因已修。**
+
+- **Y-1 成立（迁移真生效）**：手工造**旧表**（③.2b 的 7 列）→ `ensureStagingTable` ⇒ `PRAGMA table_info` 出现 `original_content／author／mode`（7→10 列）；已含三列的表再跑一次 ⇒ 无报错、列数不变（幂等）。
+- **Y-2 成立（★原样不被改）**：`stage(A)` ⇒ `content="A句" original="A句"`；`updateStagedContent(B)` ⇒ **`content="B句"`、`original_content="A句"`**。
+- **Y-3 成立**：staging 行 `author="probe-author"`、`mode="draft"`；列允许 NULL（老数据不丢），新写入必带值。
+- **Y-4 成立（可挑错）**：prompt 全文（249 字符，含「每条两句：记什么＋为什么值得记」「拿不准标（存疑）」「⛔ 不套三段式」「⛔ 不用人名/人格设定」）；真实生成原文落 `reading.json` 的 `staging.original_content`（中性、无姓名）。
+- **Y-5 成立（真链路）**：真 dsh＋真 turn → 阈值触发 → subagent 起草 → staging → 审批（编辑答者改成 `B句`）→ **入库 `content="B句"`**；`staging.original_content`＝**草稿原文**，两者**不相等**。审查在**下一条用户消息（turn 内）**发起（P2：turn 外 ask 直接 unavailable）。
+- **Y-6 成立（确定性口径＋正负证）**：阈值＝**3**（可配，默认 20），计数口径＝**真实用户消息 +1／`turn/end` +1**（⛔ 不数 `assistant/message`，同 turn 内可能多次会抖）。正证：三轮共 6 条 ⇒ staging **1 行**；负证：阈值 6、两轮 4 条 ⇒ staging **0**、memories **0**。
+- **Y-7 成立（Y-2 能红）**：只短路**部署件**的 `updateStagedContent` ⇒ `original="B句"` ⇒ **Y-2 FAIL**；恢复后 ⇒ `original="A句"` PASS；双哈希一致（`DFD9C1214D8E…`），备份已删。
+- **Y-8 成立**：backend **179 passed / 3 skipped**（未改 `test_windows_dir`）；③.2b 四臂 —— approve（W-1/W-2 PASS）、reject（W-4 rejected PASS）、edit（W-3 PASS）、bypass 臂短路后 rows=1（W-7 **红**）、恢复后照旧 PASS。
+
+**§9 追加约束落实（同日深夜）**：
+1. **样本中性化**：探针输入改「用户A／请记住／补充」，草稿输出无人名与人格设定。
+2. **生成端 prompt 第 5 条**：`⛔ 不要使用任何人名或人格设定（只描述可复用的偏好与事实）`。
+3. **`AGENTS.md` 根因＋处置**：它是**模型在仓库 cwd 用文件工具写的**（探针此前默认 process cwd 起运行时，会话 `cwd`/`processCwd` 均仓库根）。已改为显式 `cwd`／`processCwd` = **临时 workspace**；修复后多轮实跑未再生成；仓库根文件现已不在树中（`Test-Path AGENTS.md`=False）。
+4. **阈值计数改确定性**：见 Y-6；原因＝`assistant/message` 在一个 turn 内可能多次，实测会让负证翻绿/翻红抖动。
+
+**改动**：`write.ts`（三字段＋列级迁移＋编辑只改 content）／`index.ts`（阈值触发、`buildDraftPrompt` 纯函数、subagent 起草、staging 后下一 turn 内审批、中性 prompt）／新探针 `harness/scripts/probe-32c/`（`migration-check.mjs`＋`run-probe.mjs`）。证据：`_trae-evidence/probe-32c/2026-11-04T15-35-44-639Z/`（两臂最终读数）、`_trae-evidence/probe-32c/migration/migration-findings.json`、`_trae-evidence/probe-32b/…15-39-00-945Z`（bypass 红）与 `…15-39-47-367Z`（三臂绿）。
+
+**未闭合**：无。
+**自曝/边界**：① Y-4 的 prompt 全文是调用产品同一导出函数 `buildDraftPrompt` 用真实用户消息复算的（助手轮文本在会话日志里、且日志未落盘，复算版未含助手行）——规则文本同源；② 起草/审批跨两个 turn 是我按 P2 约束定的产品时序；③ 不证摘要质量与真人可审；④ `AGENTS.md` 是模型侧写文件事故，非探针代码直接写入，已按"先改根因再删文件"处置。
+
+---
+
 ## 📥 过程观察 · DS 通道复测 ＋ `reasoning_content` 回传缺口
 
 （Trae · 2026-10-28）

@@ -29,6 +29,12 @@ export interface MemoryWriteInput {
   sourceEventSeq: number
   /** 经人审确认／编辑后的摘要正文 */
   content: string
+  /** 起草时的原文（③.2c）：编辑只改 content，本列保留草稿原样 */
+  originalContent?: string
+  /** 起草者标识（③.2c）：记"谁起的草"，不是归属者 */
+  author?: string
+  /** 写入模式（③.2c）：draft＝全文起草（index-only 未实现） */
+  mode?: string
 }
 
 /** 插入一条 kind='memory' 摘要行，返回行 id。⛔ 仅供闸内调用。 */
@@ -72,11 +78,25 @@ export const STAGING_TABLE_SQL = `
     content TEXT NOT NULL,
     status TEXT NOT NULL DEFAULT 'pending',
     created_at TEXT NOT NULL DEFAULT (datetime('now','localtime')),
-    decided_at TEXT
+    decided_at TEXT,
+    original_content TEXT,
+    author TEXT,
+    mode TEXT
   );`
 
+/**
+ * 建表 ＋ **列级迁移**（⚠️ `CREATE TABLE IF NOT EXISTS` 对已存在的表不改列、也不报错）。
+ * 逐列 `PRAGMA table_info` 检测，缺则 `ALTER TABLE ADD COLUMN`（幂等）。
+ */
 export function ensureStagingTable(db: DatabaseSync): void {
   db.exec(STAGING_TABLE_SQL)
+  const columns = db.prepare('PRAGMA table_info(memory_write_staging)').all() as unknown as Array<{ name?: string }>
+  const existing = new Set(columns.map((column) => String(column.name ?? '')))
+  for (const column of ['original_content', 'author', 'mode']) {
+    if (!existing.has(column)) {
+      db.exec(`ALTER TABLE memory_write_staging ADD COLUMN ${column} TEXT`)
+    }
+  }
 }
 
 export interface StagedWrite {
@@ -84,6 +104,9 @@ export interface StagedWrite {
   session_id: string
   source_event_seq: number
   content: string
+  original_content: string | null
+  author: string | null
+  mode: string | null
   status: string
 }
 
@@ -91,18 +114,28 @@ export interface StagedWrite {
 export function stageMemorySummary(db: DatabaseSync, input: MemoryWriteInput): number {
   const info = db
     .prepare(
-      "INSERT INTO memory_write_staging(session_id, source_event_seq, content, status) VALUES(?,?,?,'pending')",
+      "INSERT INTO memory_write_staging(session_id, source_event_seq, content, original_content, author, mode, status) VALUES(?,?,?,?,?,?,'pending')",
     )
-    .run(input.sessionId, input.sourceEventSeq, input.content) as { lastInsertRowid: number | bigint }
+    .run(
+      input.sessionId,
+      input.sourceEventSeq,
+      input.content,
+      input.originalContent ?? input.content,
+      input.author ?? null,
+      input.mode ?? 'draft',
+    ) as { lastInsertRowid: number | bigint }
   return Number(info.lastInsertRowid)
 }
 
 export function readStaged(db: DatabaseSync, stageId: number): StagedWrite | undefined {
-  return db.prepare('SELECT id, session_id, source_event_seq, content, status FROM memory_write_staging WHERE id = ?')
+  return db.prepare('SELECT id, session_id, source_event_seq, content, original_content, author, mode, status FROM memory_write_staging WHERE id = ?')
     .get(stageId) as StagedWrite | undefined
 }
 
-/** 编辑通道（产品侧编辑器／测试装置调用）：只改 staging，⛔ 不碰 memories */
+/**
+ * 编辑通道（产品侧编辑器／测试装置调用）：**只改 content**，⛔ 不动 `original_content`。
+ * 草稿原文是"审改了多少"的唯一基线，改掉它等于抹掉审计依据（Y-2）。
+ */
 export function updateStagedContent(db: DatabaseSync, stageId: number, content: string): boolean {
   const info = db.prepare("UPDATE memory_write_staging SET content = ? WHERE id = ? AND status = 'pending'")
     .run(content, stageId) as { changes: number | bigint }
