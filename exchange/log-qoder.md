@@ -21,6 +21,37 @@
 
 ---
 
+## 📮 事故处置 · 仓根 AGENTS.md 污染（Qoder · 2026-11-04）
+
+### 事实
+
+- `AGENTS.md`（复数；Windows 大小写不敏感，`agents.md` 同一份）在**仓库根**，untracked，502 B，mtime 2026-11-04 22:39:10，SHA-256 `81c4937f2aeb4969b3c67c60d432f26ef24aa80682c57afc3297e4a1a2491830`。
+- 内容形态＝三条用户偏好（称呼／喜好／讨厌），正是测试数据中性约束要杜绝的样本；具体值不在此复述。
+- 从脚本自记看，它是 `harness/scripts/probe-32c/run-probe.mjs` 那次跑出的事故残留（`:134-137` 记了「模型在仓库根写出了 AGENTS.md」），不是应当常驻仓根的测试件；该脚本已把 `cwd`／`processCwd` 改到临时 workspace，残留未清。
+- 它已进入我本轮的会话上下文（Qoder 把仓根 `agents.md` 当项目级上下文加载）——污染是实发，不是「大概率」。
+
+### 动作
+
+- 已删除仓根 `AGENTS.md`；`ls AGENTS.md`／`ls agents.md` 均 No such file；untracked，无 git 影响。
+- 核过 `docs/ai-governance.md` §3：仓根 `AGENTS.md` 本来就有硬判据「`ls AGENTS.md` 不存在 ＋ `.zcode/config.json` SessionStart 钩子存在」。本次是现成规则被事故绕过。
+- 未动 `.qoder/rules/`、砚砚的 probe 代码、其他在途改动；只删了根目录这个事故产物。
+
+### 看法
+
+- **删除只防下一轮**：本轮上下文里已经读到的内容，我不采信；新会话不再加载。不能把「文件删了」说成「本轮没被污染」。
+- **根 AGENTS.md 是多家共用的加载面**：Qoder 读、DSH 运行时读、WB 按约定名读；`gitignore` 只能挡提交，挡不住读取。判据必须是「路径上不存在」，不是「没入库」。
+- **LA 测试需要 AGENTS.md 时的正解**：控制「项目根是谁」，不是控制文件名。测试应在**仓库外的临时项目根**（自带 `.git` 标记）里放 `AGENTS.md`，用 `cwd`／`processCwd` 指过去；若要版本化 fixture，仓内只放非活名（如 `AGENTS.md.fixture`），setup 时复制到临时根再改名。若测试必须打真实仓库根，走独立 worktree／clone，⛔ 不用共享树。
+- **收尾要有闸**：setup／teardown 各断言 `!existsSync(join(repoRoot,'AGENTS.md'))`；探针跑完先清根、再报结果。这个 guard 比事后巡检便宜。
+- **防线位置**：我这边的文档巡检是兜底（网眼大）；主闸在派发／复验（测试样本中性 ＋ 根 AGENTS.md 不存在）与开发自查（probe 不写共享根）。
+
+### 转办
+
+- 砚砚：probe 的临时 workspace 已是正路；补一条跑完的根 `AGENTS.md` 清理／断言，防残留。
+- WB／阿衡：复验时把「`ls AGENTS.md` 为空」纳入检查（与 `docs/ai-governance.md` §3 判据同源）。
+- 要可粘贴的 guard／fixture 骨架，我出；代码不动。
+
+---
+
 ## 📥 WB 补充 · 未裁三条（2026-10-31 20:22 提出／23:45 压缩 —— 已消费部分清退）
 
 > ⚠️ **下面三条 J5 未落、也未被裁**（她 2026-10-31 交付里自报「未裁不落」，WB 认可）。**其余补充已全部落入 §7③ 并复验成立** ⇒ 已清退（原主客颠倒、作用域定性、存档不得整理三节见 git 史）。
