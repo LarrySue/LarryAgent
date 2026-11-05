@@ -106,6 +106,31 @@ if ann:
                     docs_left += 1
 add("docs 来源残留", docs_left == 0, "%d 条（该池已废弃，应为 0）" % docs_left)
 
+# ---- 来源构成（老大 2026-11-05 23:06 定："反复用自己的语料会变笨"）----
+# ⚠️ 判「外部」只看有没有可回溯来源。没有 url／媒体名／文件名的一律算自造 ——
+#    哪怕它读起来像百科（`neutral` 池 189 条就是这个形态：形似百科、零 url）。
+# ⚠️ 本条**只报不作红**：现状是历史既存，一次性补足不现实。
+#    一旦判红，这个库就没人敢动 —— 变成"红了没人管"，比不判更糟。
+if ann:
+    src_all, src_hm = {}, {}
+    for c in ann["cases"]:
+        for g in ("high", "mid", "noise"):
+            for it in c.get(g, []):
+                if not isinstance(it, dict):
+                    continue
+                s = str(it.get("source", ""))
+                head = s.split(":")[0]
+                ext = head in ("news", "ref") or bool(it.get("url"))
+                src_all[ext] = src_all.get(ext, 0) + 1
+                if g in ("high", "mid"):
+                    src_hm[ext] = src_hm.get(ext, 0) + 1
+    ta, ea = sum(src_all.values()), src_all.get(True, 0)
+    th, eh = sum(src_hm.values()), src_hm.get(True, 0)
+    print("[INFO] %-30s 全库外部 %d/%d (%.0f%%) ｜ high+mid 外部 %d/%d (%.0f%%)"
+          % ("来源构成（只报不判）", ea, ta, 100 * ea / ta if ta else 0,
+             eh, th, 100 * eh / th if th else 0))
+    print("       目标：全库 ≥30% ｜ high+mid ≥50% —— ⚠️ 低于目标是历史既存，不判红，但新增必须往外部靠")
+
 # 源与产物一致性：手改产物会让这条失效
 add("源文件齐备", all(os.path.exists(os.path.join(CORPUS_DIR, f)) for f in (
     "build-corpus.py", "raw-pool.json", "raw-news.txt", "raw-neutral.json",
