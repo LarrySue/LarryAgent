@@ -55,7 +55,7 @@
 | EX-07 | `D:/Code/_cvm-inv/` | 待核 | 2026-10-18 | CVM 清单／产物 | `cvm-produce/`、`cvm-produce-20261018.tgz`、`produce-manifest-20261018.txt`，41 文件 | 待核 | 🔒 独占 | **待核** |
 | EX-08 | `D:/Code/_backups/` | 待核 | 待核 | 备份 | `alt-dest/`、`larryagent/` 两路，36 文件 / 6 MB | 待核 | 🟡 可开放（建议共用为统一备份落点） | **待核** |
 | EX-09 | `D:/Code/_bak-local015/` | 待核 | 待核 | 015 配置快照 | 015 相关 `package.json`／`cordis.patch.yml`，9 文件 | 待核 | 🔒 独占 | ⚠️ **疑似可清**（需确认无关） |
-| EX-10 | `D:/AI Work/larryagent-probe-p02c/` | 白月璃 | 2026-11-01 | 480 条测试语料 | `corpus.json`、`corpus-annotations.json`、`build-corpus.py`、`raw-news.txt`，20 文件 | 🟢 在用 | 🔗 **共用**（K 单的 fixtures 数据层候选） | 保留。正按老大新口径改（见 `log-zcode.md`） |
+| ~~EX-10~~ | ~~`D:/AI Work/larryagent-probe-p02c/`~~ → **已进仓：`harness/fixtures/corpus/`** | 白月璃 | 2026-11-01 | **480 条测试语料（正本）** | 12 文件已入 git（产物 ＋ 重建/修复脚本 ＋ 手写层 ＋ 原料池 ＋ README）；仓外旧版本/跑批记录由**属主自行删除** | 🟢 在用 | 🔗 共用（K 单 fixtures 数据层） | **仓内保留**；⚠️ **维护与增补权归 ZCode**（老大 2026-11-05 23:10 定），WB 只维护自检脚本 |
 | EX-11 | `D:/AI Work/knowledge engine/` | 待核 | 待核 | 知识引擎／KB 工具 | `kb.py`、`README.md`、`LarryAgent/`、`larryagent-ref/`，8 文件 / 15 MB | 待核 | 🟡 可开放（见 `.zcode/ZCODE.md`「KB 工具维护」归属） | **待核** |
 | EX-12 | `D:/.pnpm-store/` | pnpm（工具自建） | 待核 | **pnpm 全局包存储**，所有 node 项目共用 | `v11/files`、`v11/projects`，**2.8 GB** | 🟢 在用 | 🔗 **共用**（全机 node 项目都靠它） | **保留**。⛔ 不可整删（删了所有项目重下）；要减体积只能 `pnpm store prune` |
 | ~~EX-13~~ | ~~`D:/Temp/Sys/`~~ | — | — | 测试临时目录堆积区 | **已清（2026-11-05 22:3x 复核）**：`probe-*`／`larry-*` 目录 **58 → 0**；`larry-memory.db` **74 → 0**。分工：WB 脚本删 29 个，老大手动删 29 个（两个 60 万条目级的大目录） | 已清 | — | 已清。⚠️ **TEMP 类此后不登记**，见 §5 规则 |

@@ -1,5 +1,7 @@
 # 测试语料库（corpus）
 
+> **属主 ＝ 白月璃（ZCode）**（老大 2026-11-05 23:10 定：「新的语料库让月月来维护和增补，那份她自己的成果」）。
+> 本目录的**维护与增补权归她**；WB 只做了「搬进仓库 ＋ 配自检 ＋ 出分布指纹」，⛔ 不代她决定内容。
 > **正本（唯一来源）**：本目录。⛔ 仓外任何副本都不再是正本。
 > **用途**：相关性门 ／ 近似去重 ／ 召回排序等测试的**批量语料**（16 query × 30 条 = 480 条）。
 > **与 `../memory-samples.mjs` 的分工**：那个是**探针的零碎锚点**（几条一句话）；本目录是**批量数据**。两者不冲突，都在 `harness/fixtures/`。
@@ -9,12 +11,14 @@
 | 文件 | 角色 | 谁能改 |
 |---|---|---|
 | `corpus.json` | **产物**（探针实际读它） | ⛔ **不手改**，只由脚本生成 |
-| `build-corpus.py` | 重建脚本（**全量重生成**） | 可改（改规则改这里） |
+| `build-corpus.py` | 重建脚本（**全量重生成**） | 属主（ZCode） |
 | `fix-corpus-v2.py`／`fix-corpus-v3.py` | **定点修复脚本**（把产物从上一版修到当前版） | 只在重放来历 / 复现某版时用 |
-| `corpus-hand-w01-w05.json`／`w06-w10.json`／`fei.json` | **手写层**（high/mid 的人工创作素材） | ✅ 增补主要改这里 |
-| `raw-pool.json` | 原料池（db/ref 来源条目） | ✅ 可增补 |
-| `raw-news.txt` | 新闻原料（含 `#[meta] source=… capturedAt=…` 头） | ✅ 可增补 |
-| `raw-neutral.json`／`raw-neutral-part2.json` | 通用公开文本池（与项目无关，替代原 `docs:` 池） | ✅ 可增补 |
+| `corpus-hand-w01-w05.json`／`w06-w10.json`／`fei.json` | **手写层**（high/mid 的人工创作素材） | ✅ 增补主要改这里 —— **属主（ZCode）** |
+| `raw-pool.json` | 原料池（db/ref 来源条目） | ✅ 可增补 —— 属主 |
+| `raw-news.txt` | 新闻原料（含 `#[meta] source=… capturedAt=…` 头） | ✅ 可增补 —— 属主 |
+| `raw-neutral.json`／`raw-neutral-part2.json` | 通用公开文本池（与项目无关，替代原 `docs:` 池） | ✅ 可增补 —— 属主 |
+| `../../scripts/verify-corpus.py` | 自检（7 项） | WB 维护；⚠️ 改判据要同步属主 |
+| `../../scripts/corpus-fingerprint.py` | 分布指纹生成 | WB 维护；⚠️ 同上 |
 
 ### ⚠️ 一个必须知道的事实：**当前 `corpus.json` 不是 `build-corpus.py` 跑出来的**
 
