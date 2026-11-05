@@ -107,14 +107,17 @@ grep -rnE "窗台|晒太阳|橘猫|团子|猫娘|毛茸|打盹|尾巴" harness/ 
 - 新证据统一落 `_trae-evidence/k-corpus/`（**仓库外**，与既有探针的 `D:/Code/_trae-evidence/` 同族；⛔ 不落仓内）
 - **证据**：`git status` 前后对照 ＋ 目录清单
 
-### 3 · 判据前置（不满足 ⇒ 走括号里的路，⛔ 别自己造等价方案）
+### 3 · 判据前置（🟢 **WB 2026-11-05 16:5x 已逐项实测**；⚠️ 但前提会失效，你开跑时仍须复跑一遍）
 
-| 前置 | 怎么核 | 不满足怎么办 |
+| 前置 | 实测读数（WB） | 不满足怎么办 |
 |---|---|---|
-| pnpm 可用 | `pnpm.cmd -v`（⚠️ 本机裸 `pnpm` 会崩，见 `docs/local-env.md`） | 报出实际版本再动手 |
-| 模型缓存 | `D:/Code/_models` 存在（`Xenova/bge-small-zh-v1.5`） | **停手报阻塞** —— 缺它 B 类探针跑不了，K-4 无法验 |
-| 部署件同步 | `harness/.../node_modules/@larryagent/plugin-s4-memory` 存在 | 停手报出缺件名 |
-| 真库（仅 `p08`） | 该探针自带前置检查，缺失它会 `exit 2` | 照它的提示走，⛔ 别用空库顶替（会得假绿） |
+| pnpm | `pnpm.cmd -v` ⇒ **11.7.0** ✓ | ⚠️ 本机裸 `pnpm` 会崩，必须 `pnpm.cmd` |
+| 模型缓存 | `D:/Code/_models/Xenova/bge-small-zh-v1.5` 存在 ✓ | **停手报阻塞** —— 缺它 B 类探针跑不了，K-4 无法验 |
+| 部署件同步 | ⚠️ **不在 `harness/node_modules/`**（WB 首核时按目录名猜，猜错了）。**真实路径按源码定义式** `SRC_SDK = join(REPO,'.dsh-home','profiles','sdk')` ⇒ `.dsh-home/profiles/sdk/node_modules/@larryagent/plugin-s4-memory` **存在** ✓，`lib/write.js` 含 `original_content` × **5** ✓ | 停手报出缺件名 |
+| 真库（仅 `p08`） | `.dsh-home/larry-memory.db` 存在（24 KB／`memories` **54 行**）✓ | 照它自带前置检查的提示走，⛔ 别用空库顶替（会得假绿） |
+
+> ⚠️ **上表第 3 行的教训，你自己别重犯**：WB 第一次核的时候写的是 `harness/node_modules/@larryagent/plugin-s4-memory`，`ls` 直接 **MISS**。差一点就把"前提缺失"写进稿子 —— 而 **MISS 这个读数看不出错**，它和真缺项长得一模一样。
+> ⇒ **核路径前先读源码里的定义式，别凭目录名猜层级。**
 
 ### 4 · 素材设计原则（⚠️ 2026-11-05 16:33 老大裁定后**已改写** —— 旧口径「事务性中性」已被推翻）
 
