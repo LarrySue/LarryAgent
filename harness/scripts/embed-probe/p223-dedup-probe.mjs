@@ -24,6 +24,7 @@ import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
 import { pathToFileURL } from 'node:url'
+import { GATE_QUERY } from '../../fixtures/memory-samples.mjs'
 
 const HERE = import.meta.dirname
 const HARNESS = resolve(HERE, '..', '..')
@@ -68,10 +69,13 @@ function makeFakeCtx() {
   const contexts = []
   const sections = []
   const disposers = []
+  const services = new Map()
   return {
     listeners,
     contexts,
     sections,
+    get(name) { return services.get(name) },
+    provide(name, value) { services.set(name, value); return () => {} },
     on(name, fn) {
       if (!listeners.has(name)) listeners.set(name, [])
       listeners.get(name).push(fn)
@@ -365,7 +369,7 @@ async function vectorArm() {
     recallLimit: 2,
     recallDelta: 0.20,
   })
-  const vectorQuery = 'P223 查询：猫喜欢在有阳光的窗台边睡觉，怎么叫都不理人。'
+  const vectorQuery = `P223 查询：${GATE_QUERY}`
   try {
     const qv = await embedder.encode(vectorQuery)
     const a1 = vectorWithCosine(qv, 0.95, 1)

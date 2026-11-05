@@ -17,6 +17,7 @@ import { dirname, join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { DatabaseSync } from 'node:sqlite'
 import { DeepSeekHarness } from '@deepseek-ai/dsh-sdk-client'
+import { TARGET, QUERY, UNRELATED } from '../../fixtures/memory-samples.mjs'
 
 const HERE = import.meta.dirname
 const HARNESS = resolve(HERE, '..', '..')
@@ -28,33 +29,10 @@ const MODEL_DIR = 'D:/Code/_models'
 const EVIDENCE = process.env.P02_EVIDENCE_DIR ?? 'D:/Code/_trae-evidence/p02-vector-recall'
 const KEEP_HOME = (process.env.P02_KEEP_HOME ?? '0') === '1'
 
-const target = '我家的橘猫团子最爱趴在朝南的窗台上晒太阳，一晒就是一下午，叫都叫不动。'
-const query = '家里的猫总挑有日光的窗边打盹，赖着不肯走，怎么喊都没反应。'
-const unrelated = [
-  '数据库索引优化的第一原则是让查询走对索引，而不是盲目增加索引数量。',
-  '今晚的会议纪要在共享文档里更新了三页，重点是把交付时间往后挪了一周。',
-  '咖啡豆的烘焙曲线决定风味，浅烘偏酸，深烘偏苦，中烘比较均衡。',
-  '周末整理了书柜，把历史类书籍按年代重新排了一遍。',
-  '新买的键盘手感偏软，打字速度快了，但误触也跟着变多。',
-  '车载导航这次绕开了高速，走乡道反而快了二十分钟。',
-  '冰箱里的牛奶过期了两天，倒掉之前先闻了一下，还是扔了。',
-  '楼下的桂花开了，晚上回家一路都是甜的。',
-  '给阳台的绿萝换了个大盆，根系比想象中长得密。',
-  '今天的快递到了三个，其中一个是我等了两周的耳机。',
-  '手机相册提醒我去年今天拍过一张山里的云海。',
-  '物业通知下周三上午停水检修，记得提前储水。',
-  '洗衣机脱水时声音变大，查了说明书才知道是衣物放偏了。',
-  '超市的鸡蛋涨价了，促销员说下个月可能还会再涨。',
-  '电脑风扇积灰太多，清完之后温度降了七八度。',
-  '跑步鞋的鞋底磨平了，教练建议换一双缓震更好的。',
-  '公司楼下的便利店换了招牌，关东煮的汤底也换了口味。',
-  '雨伞落在出租车后排，打电话过去司机说已经交到公司了。',
-  '信用卡账单提醒本月有一笔年费，需要打电话申请减免。',
-  '邻居家的狗半夜叫了两次，第二天在电梯里碰到没好意思提。',
-  '把旧手机里的照片导进移动硬盘，花了整整一个晚上。',
-  '今天的日落比预报的早，站在桥上看完最后一抹橙色。',
-  '早餐店新出了豆浆油条套餐，排队的人比平时多了一倍。',
-]
+// 素材一律取自唯一来源 harness/fixtures/memory-samples.mjs（K 单）
+const target = TARGET
+const query = QUERY
+const unrelated = UNRELATED
 const contents = [target, ...unrelated]
 
 const findings = []

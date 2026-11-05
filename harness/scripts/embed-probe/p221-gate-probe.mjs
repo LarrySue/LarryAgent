@@ -25,6 +25,7 @@ import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
 import { pathToFileURL } from 'node:url'
+import { GATE_QUERY } from '../../fixtures/memory-samples.mjs'
 
 const HERE = import.meta.dirname
 const HARNESS = resolve(HERE, '..', '..')
@@ -69,10 +70,13 @@ function makeFakeCtx() {
   const contexts = []
   const sections = []
   const disposers = []
+  const services = new Map()
   return {
     listeners,
     contexts,
     sections,
+    get(name) { return services.get(name) },
+    provide(name, value) { services.set(name, value); return () => {} },
     on(name, fn) {
       if (!listeners.has(name)) listeners.set(name, [])
       listeners.get(name).push(fn)
@@ -223,7 +227,7 @@ if (sentinelHits < 1) {
 }
 
 const embedder = createEmbedder({ modelId: MODEL_ID, cacheDir: MODEL_DIR })
-const QUERY = 'P221 查询：猫喜欢在有阳光的窗台边睡觉，晒太阳时怎么叫都不理人。'
+const QUERY = `P221 查询：${GATE_QUERY}`
 const queryVector = await embedder.encode(QUERY)
 
 // ══════════════════════════════════════════════════════════════════════════

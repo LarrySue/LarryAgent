@@ -21,6 +21,7 @@ import { join, resolve, sep } from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
 import { pathToFileURL } from 'node:url'
 import { createHomeGuard } from './probe-guard.mjs'
+import { TARGET, FAR_B2, GATE_QUERY } from '../../fixtures/memory-samples.mjs'
 
 const HERE = import.meta.dirname
 const HARNESS = resolve(HERE, '..', '..')
@@ -41,10 +42,10 @@ const homeGuard = createHomeGuard({ root: USER_HOME_ROOT })
 
 const SESSION_ROWS = 'session-391-0a898fc33f8e'
 const SESSION_QUERY = 'session-p3holes-a'
-const QUERY = 'P3H 查询：猫喜欢在有阳光的窗台边睡觉，怎么叫都不理人。'
+const QUERY = `P3H 查询：${GATE_QUERY}`
 const SEED = [
-  { text: 'P3H-A1：猫在窗台上晒太阳', cos: 0.95 },
-  { text: 'P3H-A2：狗在门口打盹', cos: 0.80 },
+  { text: `P3H-A1：${TARGET}`, cos: 0.95 },
+  { text: `P3H-A2：${FAR_B2}`, cos: 0.80 },
 ]
 
 mkdirSync(EVIDENCE, { recursive: true })
@@ -74,10 +75,13 @@ function makeFakeCtx() {
   const contexts = []
   const sections = []
   const disposers = []
+  const services = new Map()
   return {
     listeners,
     contexts,
     sections,
+    get(name) { return services.get(name) },
+    provide(name, value) { services.set(name, value); return () => {} },
     on(name, fn) {
       if (!listeners.has(name)) listeners.set(name, [])
       listeners.get(name).push(fn)

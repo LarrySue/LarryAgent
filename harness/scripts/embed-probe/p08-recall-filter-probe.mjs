@@ -19,6 +19,7 @@ import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { DatabaseSync } from 'node:sqlite'
+import { NEAR_A1, NEAR_A2, NEAR_B1, FAR_B2, FAR_C1 } from '../../fixtures/memory-samples.mjs'
 
 const HERE = import.meta.dirname
 const HARNESS = resolve(HERE, '..', '..')
@@ -84,10 +85,13 @@ function makeFakeCtx() {
   const contexts = []
   const sections = []
   const disposers = []
+  const services = new Map()
   return {
     listeners,
     contexts,
     sections,
+    get(name) { return services.get(name) },
+    provide(name, value) { services.set(name, value); return () => {} },
     on(name, fn) {
       if (!listeners.has(name)) listeners.set(name, [])
       listeners.get(name).push(fn)
@@ -215,11 +219,12 @@ if (!existsSync(REAL_DB)) {
 // ══════════════════════════════════════════════════════════════════════════
 // P8-a/b/c · 两条召回路径
 // ══════════════════════════════════════════════════════════════════════════
-const A1 = 'A-同会话旧条：我家的橘猫团子最爱趴在朝南的窗台上晒太阳，一晒就是一下午。'
-const A2 = 'A-同会话新条：家里的猫总挑有日光的窗边打盹，赖着不肯走，怎么喊都没反应。'
-const B1 = 'B-跨会话近似条：猫喜欢在有阳光的窗台边睡觉，晒太阳时怎么叫都不理人。'
-const B2 = 'B-跨会话无关条：今晚的会议纪要在共享文档里更新了三页。'
-const C1 = 'C-跨会话无关条：咖啡豆的烘焙曲线决定风味，浅烘偏酸。'
+// 素材取自唯一来源 harness/fixtures/memory-samples.mjs（K 单）；前缀是探针自己的标签，不是素材。
+const A1 = `A-同会话旧条：${NEAR_A1}`
+const A2 = `A-同会话新条：${NEAR_A2}`
+const B1 = `B-跨会话近似条：${NEAR_B1}`
+const B2 = `B-跨会话无关条：${FAR_B2}`
+const C1 = `C-跨会话无关条：${FAR_C1}`
 
 async function phaseP8AB(tag, ready) {
   const home = makeArmHome(tag)

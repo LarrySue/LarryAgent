@@ -21,6 +21,7 @@ import { tmpdir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
 import { pathToFileURL } from 'node:url'
+import { GATE_QUERY } from '../../fixtures/memory-samples.mjs'
 
 const HERE = import.meta.dirname
 const HARNESS = resolve(HERE, '..', '..')
@@ -53,7 +54,7 @@ function cleanupOldHome() {
 const SESSION_QUERY = 'session-p222-current'
 const SESSION_B = 'session-391-0a898fc33f8e'
 const SESSION_C = 'session-0b48c8ccea4f4f378689b2704e6ee5cb'
-const QUERY = 'P222 查询：家里的猫喜欢挑有日光的窗边打盹，怎么喊都不理人。'
+const QUERY = `P222 查询：${GATE_QUERY}`
 const INJECTION_RE = /^- \[(\d{4}-\d\d-\d\d \d\d:\d\d:\d\d)\] \((0\.\d{3}), ([0-9a-f]{8})\) (.+)$/
 
 mkdirSync(EVIDENCE, { recursive: true })
@@ -86,10 +87,13 @@ function makeFakeCtx() {
   const contexts = []
   const sections = []
   const disposers = []
+  const services = new Map()
   return {
     listeners,
     contexts,
     sections,
+    get(name) { return services.get(name) },
+    provide(name, value) { services.set(name, value); return () => {} },
     on(name, fn) {
       if (!listeners.has(name)) listeners.set(name, [])
       listeners.get(name).push(fn)
