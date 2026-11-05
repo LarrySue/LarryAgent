@@ -26,11 +26,10 @@
 |---|---|---|
 | `corpus.json` | **产物**（探针实际读它） | ⛔ **不手改**，只由脚本生成 |
 | `build-corpus.py` | 重建脚本（**全量重生成**） | 属主（ZCode） |
-| `fix-corpus-v2.py`／`fix-corpus-v3.py` | **定点修复脚本**（把产物从上一版修到当前版） | 只在重放来历 / 复现某版时用 |
 | `corpus-hand-w01-w05.json`／`w06-w10.json`／`fei.json` | **手写层**（high/mid 的人工创作素材） | ✅ 增补主要改这里 —— **属主（ZCode）** |
 | `raw-pool.json` | 原料池（db/ref 来源条目） | ✅ 可增补 —— 属主 |
 | `raw-news.txt` | 新闻原料（含 `#[meta] source=… capturedAt=…` 头） | ✅ 可增补 —— 属主 |
-| `raw-neutral.json`／`raw-neutral-part2.json` | 通用公开文本池（与项目无关，替代原 `docs:` 池） | ✅ 可增补 —— 属主 |
+| `raw-neutral.json` | 通用公开文本池（与项目无关，替代原 `docs:` 池；189 条，含已合并的 part2） | ✅ 可增补 —— 属主 |
 | `scripts/verify-corpus.py`（仓库根） | 自检（7 项） | WB 维护；⚠️ 改判据要同步属主 |
 | `scripts/corpus-fingerprint.py`（仓库根） | 分布指纹生成 | WB 维护；⚠️ 同上 |
 
@@ -43,12 +42,12 @@
 | 版本 | 谁生成的 | 可否复现 |
 |---|---|---|
 | v1（2026-11-01） | 原始 | 仓外已删，不可复现 |
-| v2 | `fix-corpus-v2.py` 定点修复（老大 16:33 新口径） | 用 fix 脚本可重放 |
-| **v3（当前）** | **`build-corpus.py` 全量重生成**（v3 配额，seed 42） | ✅ **字节级可复现**（md5 已验证） |
+| v2 | 定点修复（老大 16:33 新口径）；脚本已删，靠 git 追溯 | 不可重放，靠 git |
+| **v3–v5（当前）** | **`build-corpus.py` 全量重生成**（v3 配额；v5 另有 apply-external.py 填外部语料） | ✅ **字节级可复现**（md5 已验证） |
 
 ⇒ 两个 `fix-*.py` 的角色：**v1→v2→v3 的改动留痕**，不是"当前产物的唯一来源"。
 - ✅ 要复现当前版 ⇒ 直接跑 `build-corpus.py`（确定性，已实测）
-- ✅ 要看中间怎么变的 ⇒ 读 `fix-corpus-*.py`（过程记录）
+- ✅ 要看中间怎么变的 ⇒ 读 git 历史（fix 脚本已于 2026-11-05 深夜按「目录瘦身」删除）
 
 **下一轮增补的正确姿势**：改「源」→ 跑 `build-corpus.py`（全量重生成）→ 自检 → commit。
 ✅ `build` 是确定性的（同池同 seed 同产物，已用 md5 实测）；改源才会改变结果。

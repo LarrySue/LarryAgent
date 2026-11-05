@@ -5,9 +5,9 @@
 - ⛔ 不动 source 以 news: 开头的条目（军事/国际 15 条按老大口径保留）
 - 被替换的条目 source 变为 raw-external 里给的 `ext:<媒体名>`，带 capturedAt
 """
-import json, glob
+import json, glob, os
 
-BASE = r'D:/Code/LarryAgent/harness/fixtures/corpus'
+BASE = os.path.dirname(os.path.abspath(__file__))   # 按脚本位置定位，换机器/换路径可用
 ext = json.load(open(f'{BASE}/raw-external.json', encoding='utf-8'))
 
 files = ['corpus-hand-w01-w05.json', 'corpus-hand-w06-w10.json', 'corpus-hand-fei.json']
