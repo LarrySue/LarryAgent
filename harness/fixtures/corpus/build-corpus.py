@@ -67,6 +67,10 @@ ref   = [p for p in pool if p['source'].startswith('ref:')]
 # v2：docs 池废弃（本项目文档碎片会被当现行文档误读）→ 换通用公开文本
 _neutral = json.load(open(f'{BASE}/raw-neutral.json', encoding='utf-8'))
 docs  = [{'text': t, 'source': 'neutral:百科选段'} for t in _neutral]
+# v7（2026-11-06 凌晨，属主 ZCode）：noise 层混入外部真实文本（noise-ext 池，带 url+capturedAt）
+#   目的：全库真实人类文本 20% -> 30%（README §二 配额）
+#   每.case 的 noise 配额改为 db 4 + ref 5 + noise-ext 5 + neutral 6（F11 除外）
+_npool = json.load(open(f'{BASE}/raw-noise-ext.json', encoding='utf-8'))
 
 # ── noise 分层抽样(每 case 独立种子 —— v4 修抽样不幂等) ──
 # v4（2026-11-05 深夜，README §五①）：原用全局 random.seed(42)，加一个新 case 会让
@@ -93,14 +97,20 @@ for c in hand:
     # v3：noise 层不再从 news 池取（WB 复验 §4 —— 党政判不干净，按来源整批换）
     #     news 只留在手写层的 high/mid（军事/国际 15 条，老大要留）
     if qid == 'F11':
-        n_db, n_ref, n_news, n_docs = 0, 7, 0, 13
+        n_db, n_ref, n_next, n_docs = 0, 7, 4, 9
     else:
-        n_db, n_ref, n_news, n_docs = 4, 6, 0, 10
-    ns = pick(rng, db, n_db) + pick(rng, ref, n_ref) + pick(rng, docs, n_docs)
-    # 层间 fallback:不足 20 时从 neutral 池补（noise 不再用 news）
+        n_db, n_ref, n_next, n_docs = 4, 5, 5, 6
+    ns = (pick(rng, db, n_db) + pick(rng, ref, n_ref)
+          + pick(rng, _npool, n_next) + pick(rng, docs, n_docs))
+    # 层间 fallback:不足 20 时先 noise-ext 再 neutral 补（noise 不再用 news）
     short = 20 - len(ns)
     if short > 0:
-        ns += pick(rng, docs, short)
+        ns += pick(rng, _npool, short)
+    if short > len([x for x in ns if str(x.get('source','')).startswith('noise-ext')]) - 4 - (0 if qid=='F11' else 0):
+        pass
+    short2 = 20 - len(ns)
+    if short2 > 0:
+        ns += pick(rng, docs, short2)
     rng.shuffle(ns)
     noise_texts = [p['text'] if isinstance(p, dict) else p for p in ns]
     noise_src   = [p['source'] if isinstance(p, dict) else 'news:截句' for p in ns]
@@ -117,12 +127,22 @@ for c in hand:
                   'mid':  [m['text'] for m in c['mid']],
                   'noise': fixed_noise})
     # v2：news 条带 capturedAt；I14（时政军事）整组锚时点——query 含「最近」，素材必须能定时
+    # v7：noise-ext 条目带 url ＋ capturedAt（「可回溯来源」判据，README §二）
     noise_items = []
     for t, s in zip(fixed_noise, fixed_src):
         item = {'text': t, 'source': s, 'form': '噪声'}
         if s.startswith('news:'):
             item['capturedAt'] = CAPTURED
         noise_items.append(item)
+    pool_by_text = {p['text']: p for p in _npool}   # 按文本找回 url 等完整字段
+    for item in noise_items:
+        if item['source'].startswith('noise-ext'):
+            full = pool_by_text.get(item['text'])
+            if full:
+                if full.get('url'):
+                    item['url'] = full['url']
+                if full.get('capturedAt'):
+                    item['capturedAt'] = full['capturedAt']
     hi = [dict(x) for x in c['high']]
     mi = [dict(x) for x in c['mid']]
     if qid == 'I14':
