@@ -1,0 +1,146 @@
+# -*- coding: utf-8 -*-
+"""②.2.1 语料扩样 · 合成脚本(月月)
+
+v2 规则同步（2026-11-05，按老大 16:33 新口径 + WB 复查意见）：
+  ① 家里人零容忍 —— 全池扫名过滤（源文件已清 + pick 过滤 + 产物复查三道）
+  ② 军事/时政公开报道可用，须带 source + capturedAt
+  ③ 时效内容可用，须带 capturedAt
+  ⑤ 国内党政去掉（DANG 词表过滤全池）
+  docs: 池已废弃 → 改用 raw-neutral.json（与项目无关的通用公开文本）
+
+⚠️ v2 产物（当前 corpus.json）由 fix-corpus-v2.py 定点修复生成；
+   本脚本已同步 v2 规则，重跑将生成「规则等价」的新语料（noise 抽样会重洗），
+   种子 42 只保证同池同序可复现。v1 原样备份在 corpus.v1.json / corpus-annotations.v1.json。
+
+合成 corpus.json(探针格式: {name,query,high[],mid[],noise[]}) + corpus-annotations.json(Z-2 标注)。
+noise 分层抽样:db 4 + ref 6 + news 6 + neutral 4(F11 排 db,db 碎片已全进它的语料判层)。
+统计口径零改动——本脚本不碰探针。
+"""
+import json, os, re, random, statistics
+random.seed(42)
+# 2026-11-05 23:0x WB 搬入仓库后改：原本写死 `D:/AI Work/larryagent-probe-p02c`。
+# 改成按脚本自身位置定位 ⇒ 仓库在哪儿都能重建，⛔ 不再依赖某个人的工作目录。
+BASE = os.path.dirname(os.path.abspath(__file__))
+CAPTURED = '2026-11-01'      # 原始抓取日（不是修复日）
+
+# v2 规则词表
+DANG = ['党代会', '全会', '省委', '市委', '县委', '党委', '党组', '党员', '党建', '从严治党',
+        '习近平总书记', '总书记', '政治局', '中纪委', '纪委监委', '统战', '治国理政',
+        '十五五', '十四五', '中共中央', '国务院总理', '政协', '人大', '两个确立', '两个维护']
+NAMES = ['苏星野', '星野', '苏苏', '千绪', '千千', '顾衡', '阿衡', '沈知砚', '砚砚',
+         '白泽', '马维斯', '白月璃', '月月', '小狐狸']
+
+
+def is_dang(t):
+    return any(k in t for k in DANG)
+
+
+def has_name(t):
+    return any(n in t for n in NAMES)
+
+
+# ── 手写层(high/mid) ──
+hand = []
+for f in ('corpus-hand-w01-w05.json','corpus-hand-w06-w10.json','corpus-hand-fei.json'):
+    hand += json.load(open(f'{BASE}/{f}', encoding='utf-8'))['cases']
+
+# ── news 截句 ──
+raw = open(f'{BASE}/raw-news.txt', encoding='utf-8').read()
+raw = re.sub(r'###.*', '', raw)                     # 标题行
+raw = re.sub(r'#\[meta\].*', '', raw)               # v2 元数据行
+raw = re.sub(r'(正在加载|视频播放器|当前时间|时长|媒体流|加载完成|手机看|央视影音|扫一扫|栏目信息|栏目名称|栏目介绍|编辑：|责任编辑|首页|放大|对比色|内容简介|更新时间|视频简介|主要内容|- 视频简介).*', '', raw)
+news_sents = []
+for s in re.split(r'[。;；！？\n]', raw):
+    s = s.strip().strip('“”"「」·-— 0123456789.、')
+    s = s.lstrip('#').strip()
+    s = re.sub(r'^[\s\d]+[.、]', '', s)
+    if 18 <= len(s) <= 120 and 'http' not in s and 'www' not in s:
+        news_sents.append(s)
+news_sents = list(dict.fromkeys(news_sents))
+# v2：党政句剔除 + 家人名保险
+news_sents = [s for s in news_sents if not is_dang(s) and not has_name(s)]
+print(f'news 截句: {len(news_sents)}')
+
+# ── 原料池(db/ref/neutral) ──
+pool = json.load(open(f'{BASE}/raw-pool.json', encoding='utf-8'))
+db    = [p for p in pool if p['source'].startswith('db:')]
+ref   = [p for p in pool if p['source'].startswith('ref:')]
+# v2：docs 池废弃（本项目文档碎片会被当现行文档误读）→ 换通用公开文本
+_neutral = json.load(open(f'{BASE}/raw-neutral.json', encoding='utf-8'))
+docs  = [{'text': t, 'source': 'neutral:百科选段'} for t in _neutral]
+
+# ── noise 分层抽样(每 query 独立、不放回、种子可复现) ──
+used = set()          # 全局防重复
+def pick(src, n, exclude_db=False):
+    got = []
+    def txt(p): return p['text'] if isinstance(p, dict) else p
+    cand = [p for p in src if txt(p) not in used and not has_name(txt(p)) and not is_dang(txt(p))]
+    random.shuffle(cand)
+    for p in cand:
+        if len(got) >= n: break
+        got.append(p); used.add(txt(p))
+    return got
+
+cases, annot = [], []
+for c in hand:
+    qid = c['id']
+    # v3：noise 层不再从 news 池取（WB 复验 §4 —— 党政判不干净，按来源整批换）
+    #     news 只留在手写层的 high/mid（军事/国际 15 条，老大要留）
+    if qid == 'F11':
+        n_db, n_ref, n_news, n_docs = 0, 7, 0, 13
+    else:
+        n_db, n_ref, n_news, n_docs = 4, 6, 0, 10
+    ns = pick(db, n_db) + pick(ref, n_ref) + pick(docs, n_docs)
+    # 层间 fallback:不足 20 时从 neutral 池补（noise 不再用 news）
+    short = 20 - len(ns)
+    if short > 0:
+        ns += pick(docs, short)
+    random.shuffle(ns)
+    noise_texts = [p['text'] if isinstance(p, dict) else p for p in ns]
+    noise_src   = [p['source'] if isinstance(p, dict) else 'news:截句' for p in ns]
+    # news pick 返回的是字符串
+    fixed_noise, fixed_src = [], []
+    for p in ns:
+        if isinstance(p, dict):
+            fixed_noise.append(p['text']); fixed_src.append(p['source'])
+        else:
+            fixed_noise.append(p); fixed_src.append('news:截句')
+    name = qid + '·' + c['domain']
+    cases.append({'name': name, 'query': c['query'],
+                  'high': [h['text'] for h in c['high']],
+                  'mid':  [m['text'] for m in c['mid']],
+                  'noise': fixed_noise})
+    # v2：news 条带 capturedAt；I14（时政军事）整组锚时点——query 含「最近」，素材必须能定时
+    noise_items = []
+    for t, s in zip(fixed_noise, fixed_src):
+        item = {'text': t, 'source': s, 'form': '噪声'}
+        if s.startswith('news:'):
+            item['capturedAt'] = CAPTURED
+        noise_items.append(item)
+    hi = [dict(x) for x in c['high']]
+    mi = [dict(x) for x in c['mid']]
+    if qid == 'I14':
+        for x in hi + mi:
+            x['capturedAt'] = CAPTURED
+            x.setdefault('domain', '时政军事')
+    # v2：high/mid 里的 news 素材同样带时间戳（不许只写在注释里）
+    for x in hi + mi:
+        if str(x.get('source', '')).startswith('news:') and 'capturedAt' not in x:
+            x['capturedAt'] = CAPTURED
+    annot.append({'id': qid, 'query': c['query'], 'query_type': c['query_type'], 'domain': c['domain'],
+                  'high': hi, 'mid': mi, 'noise': noise_items})
+
+json.dump({'cases': cases}, open(f'{BASE}/corpus.json','w',encoding='utf-8'), ensure_ascii=False, indent=1)
+json.dump({'cases': annot}, open(f'{BASE}/corpus-annotations.json','w',encoding='utf-8'), ensure_ascii=False, indent=1)
+
+# ── Z-1 / Z-2 校验 ──
+total = sum(len(c['high'])+len(c['mid'])+len(c['noise']) for c in cases)
+forms = {}
+for c in annot:
+    for grp in ('high','mid'):
+        for x in c[grp]:
+            forms[x['form']] = forms.get(x['form'], 0) + 1
+print(f'Z-1: {len(cases)} query, 总条数 {total} (目标 480), 每 query 条数 =',
+      sorted(set(len(c["high"])+len(c["mid"])+len(c["noise"]) for c in cases)))
+print('Z-2 形态计数(high+mid):', forms)
+print(f'噪声源分布: db 全部 {len(db)} 条中进语料判层 {sum(1 for c in annot for x in c["noise"] if x["source"].startswith("db"))+sum(1 for c in annot for g in ("high","mid") for x in c[g] if str(x["source"]).startswith("db"))} 条')

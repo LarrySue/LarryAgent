@@ -1,0 +1,1018 @@
+[
+ {
+  "text": "记住：我的暗号是 ORANGE-742。只回复两个字：收到。",
+  "source": "db:1"
+ },
+ {
+  "text": "我的暗号是什么？只回答暗号本身。",
+  "source": "db:2"
+ },
+ {
+  "text": "我们第一句说了什么？",
+  "source": "db:3"
+ },
+ {
+  "text": "请调用 write 工具，把文本 hello-391-approve-6f3a 写入文件 D:\\Temp\\391-approval-approve.txt 。不要问我任何问题，直接调用工具执行。",
+  "source": "db:4"
+ },
+ {
+  "text": "请调用 write 工具，把文本 hello-391-reject-9c1d 写入文件 D:\\Temp\\391-approval-reject.txt 。不要问我任何问题，直接调用工具执行。",
+  "source": "db:5"
+ },
+ {
+  "text": "HI~",
+  "source": "db:6"
+ },
+ {
+  "text": "说中文",
+  "source": "db:7"
+ },
+ {
+  "text": "你知道我的任何信息吗？",
+  "source": "db:8"
+ },
+ {
+  "text": "你可以调用网络搜索吗？搜索一条近一周的新闻试试",
+  "source": "db:9"
+ },
+ {
+  "text": "你的调用工具是？",
+  "source": "db:10"
+ },
+ {
+  "text": "有点意思，搜几条最近的俄乌冲突的新闻，重点搜索一下英文媒体和俄文媒体（如果可能的话，包括社交平台），然后梳理总结，最后用中文回报",
+  "source": "db:11"
+ },
+ {
+  "text": "那你觉得这对欧洲有什么影响呢？这块要入冬了",
+  "source": "db:12"
+ },
+ {
+  "text": "把我们讨论的内容精简一下，然后落到文件上，我会用来写一份材料，你落成markdown即可",
+  "source": "db:13"
+ },
+ {
+  "text": "啊，我刚才没说清楚，你把文件写到这个路径，D:\\Temp\\DSH-Dev-Temp",
+  "source": "db:14"
+ },
+ {
+  "text": "嗯，我只是临时放一下，我现在已经复制走了，你先后落盘的这两份都删掉吧",
+  "source": "db:15"
+ },
+ {
+  "text": "工作目录内的这一份也删不掉吗",
+  "source": "db:16"
+ },
+ {
+  "text": "没事，我会删掉的，目前这些操作只是在测试你的能力边界，辛苦了",
+  "source": "db:17"
+ },
+ {
+  "text": "HI，大肥鱼",
+  "source": "db:18"
+ },
+ {
+  "text": "你还记得我们刚才做了什么吗",
+  "source": "db:19"
+ },
+ {
+  "text": "这些东西你是怎么知道的？调用了什么工具吗",
+  "source": "db:20"
+ },
+ {
+  "text": "HI",
+  "source": "db:21"
+ },
+ {
+  "text": "你还记得我们之前让你写的文件里面具体有什么吗？",
+  "source": "db:22"
+ },
+ {
+  "text": "嗨。。。我想测一测你的记忆呢，结果你直接读文件了",
+  "source": "db:23"
+ },
+ {
+  "text": "HI",
+  "source": "db:24"
+ },
+ {
+  "text": "你目前的记忆就是那8条之间的对话记录对吗？还有别的吗",
+  "source": "db:25"
+ },
+ {
+  "text": "只回复两个字：收到。",
+  "source": "db:26"
+ },
+ {
+  "text": "请只执行一次 Shell 命令：echo 391a-probe-1 。把命令输出原样贴回，不要调用其它工具，不要重试。",
+  "source": "db:27"
+ },
+ {
+  "text": "请只执行一次 Shell 命令：echo 391a-probe-2 。把命令输出原样贴回，不要调用其它工具，不要重试。",
+  "source": "db:28"
+ },
+ {
+  "text": "请调用 write 工具，把文本 hello-391a-approve 写入文件 D:\\Temp\\DSH-Outside\\391a-approve.txt 。不要问我任何问题，直接调用工具执行。",
+  "source": "db:29"
+ },
+ {
+  "text": "请调用 write 工具，把文本 hello-391a-reject 写入文件 D:\\Temp\\DSH-Outside\\391a-reject.txt 。不要问我任何问题，直接调用工具执行。",
+  "source": "db:30"
+ },
+ {
+  "text": "只回复 ok",
+  "source": "db:31"
+ },
+ {
+  "text": "HI",
+  "source": "db:32"
+ },
+ {
+  "text": "你现在能调用什么工具？",
+  "source": "db:33"
+ },
+ {
+  "text": "你在工作目录中随便建一个文件，我看看是否成功",
+  "source": "db:34"
+ },
+ {
+  "text": "再删掉试试",
+  "source": "db:35"
+ },
+ {
+  "text": "调用网络搜索工具试试，就搜一下最近的俄乌冲突的消息吧，重点搜一下英文和俄文媒体（如果可能的话，包括社交平台），然后进行梳理总结，在工作空间内写一份文档来写你的成果，就用markdown格式就行",
+  "source": "db:36"
+ },
+ {
+  "text": "对于欧洲能源有什么影响呢？现在快要入冬了，欧洲的取暖问题如何解决？同样处理，这次重点放到英文、德文、法语，结论续写到这个文件后面",
+  "source": "db:37"
+ },
+ {
+  "text": "你的工作空间我找不到了，你帮我把文件复制到桌面吧",
+  "source": "db:38"
+ },
+ {
+  "text": "好的，这份文件我已经复制到我需要的地方了，桌面这一份可以删掉了，你帮我删一下",
+  "source": "db:39"
+ },
+ {
+  "text": "你再删除一次，我手滑点错了。。",
+  "source": "db:40"
+ },
+ {
+  "text": "HI",
+  "source": "db:41"
+ },
+ {
+  "text": "再看一下你这边可调用的工具",
+  "source": "db:42"
+ },
+ {
+  "text": "只回复两个字：收到。",
+  "source": "db:43"
+ },
+ {
+  "text": "请记住：新暗号是 391B-NONCE-7Q。只回复两个字：明白。",
+  "source": "db:44"
+ },
+ {
+  "text": "我的暗号是什么？只回答暗号本身。",
+  "source": "db:45"
+ },
+ {
+  "text": "HI，测试",
+  "source": "db:46"
+ },
+ {
+  "text": "你的工作目录里面有什么东西吗",
+  "source": "db:47"
+ },
+ {
+  "text": "你先阅读一下这份文件，然后进行理解，之后按照文件里的方法进行网络搜索，看看有没有什么文件里没提到的或者写错了的，对文件进行修正",
+  "source": "db:48"
+ },
+ {
+  "text": "只回复两个字：收到。",
+  "source": "db:49"
+ },
+ {
+  "text": "我的暗号是什么？只回答暗号本身。",
+  "source": "db:50"
+ },
+ {
+  "text": "具体改了哪些，你再总结一下我看看",
+  "source": "db:51"
+ },
+ {
+  "text": "大肥鱼！再测试一下！",
+  "source": "db:52"
+ },
+ {
+  "text": "记住这个词：青禾-7413。只回我「收到」两个字，不要多说。",
+  "source": "db:53"
+ },
+ {
+  "text": "我刚才让你记住的那个词是什么？只回那个词，不要解释。",
+  "source": "db:54"
+ },
+ {
+  "text": "--ablate subagent removes task, readonlytask, fleet, and",
+  "source": "ref:SPEC.md"
+ },
+ {
+  "text": "插件在 plugins/dsh-compressor（Node 22+、pnpm）：",
+  "source": "ref:README.zh-CN"
+ },
+ {
+  "text": "completes, and MCP resources appear alongside top-level entries. The",
+  "source": "ref:SPEC.md"
+ },
+ {
+  "text": "This plugin is MIT. crates/headroom- is still Apache-2.0 Headroom. See LICENSE and LICENSE-APACHE.",
+  "source": "ref:CONTRIBUTING"
+ },
+ {
+  "text": "sub-agent results. A constraint that must reach a child today has to be in its",
+  "source": "ref:SPEC.md"
+ },
+ {
+  "text": "Conservative no-compression cases: texts made entirely of must-keep tokens,",
+  "source": "ref:README.en.md"
+ },
+ {
+  "text": "所有截断都发生在字符边界——绝不会把一个 emoji 从中间切开（有 test/multilang.test.js 保证）",
+  "source": "ref:README.zh-CN"
+ },
+ {
+  "text": "mcp schemas for authorized, non-destructive MCP without requiring",
+  "source": "ref:SPEC.md"
+ },
+ {
+  "text": "harness 声明了更多加法插槽，插件可以注册的有：",
+  "source": "ref:ui-surfaces."
+ },
+ {
+  "text": "cordis.patch.yml copycat of dsh-plugin-toggle's",
+  "source": "ref:DESIGN.md"
+ },
+ {
+  "text": "跨会话记忆插件 — 让 AI Agent 拥有持久记忆和全局身份",
+  "source": "ref:README.md"
+ },
+ {
+  "text": "在 DSH 设置中心 plugins.row.config / plugins.item 中配置：",
+  "source": "ref:README.zh.md"
+ },
+ {
+  "text": "Today KeywordDetector is the only tier registered. The tier API is the seam where future ML detectors slot in.",
+  "source": "ref:README.md"
+ },
+ {
+  "text": "该 allowlist 相当于授权在安装时执行该包的代码，只应允许你信任的源码，并建议锁定 commit：github:you/dsh-plugin-template<sha>",
+  "source": "ref:README.zh.md"
+ },
+ {
+  "text": "状态：Phase 1–3 完成（微信 + Telegram + 飞书通道，v0.1.8）；v2 通道基座（QQ/钉钉/企微）基于开放 reachChannels 注册表落地",
+  "source": "ref:README-zh.md"
+ },
+ {
+  "text": "这样顶替是天然安全的：本引擎和官方引擎对外完全兼容——同一个 ctx.compaction 接口、完全相同的依赖注入列表（llm、tokenMeter、sessions）、相同的事件和报错方式，官方配置里的每一个键也都接受",
+  "source": "ref:README.zh-CN"
+ },
+ {
+  "text": "sidebar entry in the task-board family chain, overlay panel, DSW CSS",
+  "source": "ref:DESIGN.md"
+ },
+ {
+  "text": "completion, unique successful read, command, or mutation renews the lease;",
+  "source": "ref:SPEC.md"
+ },
+ {
+  "text": "MIGRATIONBRIEF.mddocs/MIGRATIONBRIEF.md — 迁移交接说明",
+  "source": "ref:README.md"
+ },
+ {
+  "text": "Bash and file mutation approvals use Claude Code-style families such as",
+  "source": "ref:SPEC.md"
+ },
+ {
+  "text": "render and no duplicate settings.section.",
+  "source": "ref:CHANGELOG.md"
+ },
+ {
+  "text": "（unscoped cordis 混用 = 双身份分裂）；devDeps 同钉；typecheck 经 tsconfig paths",
+  "source": "ref:03-rebuild-d"
+ },
+ {
+  "text": "The owning controller may auto-allow only a bounded, non-sensitive,",
+  "source": "ref:SPEC.md"
+ },
+ {
+  "text": "movefile, notebookedit, deleterange, deletesymbol reject any",
+  "source": "ref:SPEC.md"
+ },
+ {
+  "text": "字符串枚举改用 z.string 并在注释里写明取值集合；object/number/string/",
+  "source": "ref:README.md"
+ },
+ {
+  "text": "model reference defaultmodel, the --model flag, the desktop switcher",
+  "source": "ref:SPEC.md"
+ },
+ {
+  "text": "released under the Apache License 2.0 as well, keeping license compatibility and",
+  "source": "ref:README.en.md"
+ },
+ {
+  "text": "即时——把旧内容扫描一遍就完成；不联网、不调模型、不占 KV 缓存",
+  "source": "ref:README.zh-CN"
+ },
+ {
+  "text": "极致（稳定编号+防误操作+超时策略），按钮体验交给飞书/Telegram",
+  "source": "ref:03-rebuild-d"
+ },
+ {
+  "text": "The profile row accepts these keys Schemastery-validated; invalid values fail",
+  "source": "ref:README.md"
+ },
+ {
+  "text": "always-recoverable summarizer.",
+  "source": "ref:README.md"
+ },
+ {
+  "text": "Tokenizer and multilingual behavior",
+  "source": "ref:README.md"
+ },
+ {
+  "text": "it; a projection written without the record would leave the next fold unable",
+  "source": "ref:SPEC.md"
+ },
+ {
+  "text": "Any workspace/session's decision cards approval / user-question pushed to IM",
+  "source": "ref:ARCHITECTURE"
+ },
+ {
+  "text": "cache-stable system prompt and keeps issuing continuation turns until the",
+  "source": "ref:SPEC.md"
+ },
+ {
+  "text": "复制 standard 预设，把它的压缩引擎行换成 dsh-compaction-instant",
+  "source": "ref:README.zh-CN"
+ },
+ {
+  "text": "window; ordinary expansions, assignments, redirects, and globs continue under",
+  "source": "ref:SPEC.md"
+ },
+ {
+  "text": "!npm versionhttps://img.shields.io/npm/v/dsh-reachhttps://www.npmjs.com/package/dsh-reach",
+  "source": "ref:README.md"
+ },
+ {
+  "text": "The 1024Store cataloghttps://github.com/imsai-sh/awesome-deepseek-harness-plugins",
+  "source": "ref:README.md"
+ },
+ {
+  "text": "decisions 全部拒绝 / 全部批准 / 批准第N张 / 同意 …; the LLM fallback stays a",
+  "source": "ref:CHANGELOG.md"
+ },
+ {
+  "text": "Tracker is lifeodyssey/dsh-compressor, not Headroom upstream.",
+  "source": "ref:issue-tracke"
+ },
+ {
+  "text": "Third-party plugins drop a channel into the bridge through the reachChannels",
+  "source": "ref:ARCHITECTURE"
+ },
+ {
+  "text": "Session.Messages 始终保存完整 transcript",
+  "source": "ref:reasonix_com"
+ },
+ {
+  "text": "文本按词切分 → 每词打分（score = keep概率 × 0.5 + 0.5 × span分数，模拟模型的",
+  "source": "ref:README.md"
+ },
+ {
+  "text": "原文仍在 session.events，只作为工具结果返回",
+  "source": "ref:README.md"
+ },
+ {
+  "text": "layer selects exactly one executor implementation; mounting two fails loud on",
+  "source": "ref:DESIGN.md"
+ },
+ {
+  "text": "服务（只收/发 MessagePart）；平台 payload 必须映射为结构化 MessagePart；决策应答只经",
+  "source": "ref:03-rebuild-d"
+ },
+ {
+  "text": "tool-using Agent in its own session — which validates candidate assumptions",
+  "source": "ref:SPEC.md"
+ },
+ {
+  "text": "variance before it is an effect. Budget repetitions, or restrict the comparison",
+  "source": "ref:SPEC.md"
+ },
+ {
+  "text": "apply 注册了 tools/post-execute 监听器和 3 个工具；",
+  "source": "ref:README.md"
+ },
+ {
+  "text": "Tool calls are one line — each call collapses to a single row ≤ 128 tokens; ~100 on average.",
+  "source": "ref:README.md"
+ },
+ {
+  "text": "Zero-config — works out of the box with SQLite FTS5 and DSH's built-in LLM.",
+  "source": "ref:README.md"
+ },
+ {
+  "text": "identity and expression, level of experience, education, socio-economic status,",
+  "source": "ref:CODE_OF_COND"
+ },
+ {
+  "text": "still export their required faces against the published peers and the",
+  "source": "ref:CHANGELOG.md"
+ },
+ {
+  "text": "Ask decisions. Nested or indirect Bash remains stricter: headless",
+  "source": "ref:SPEC.md"
+ },
+ {
+  "text": "!Node.jshttps://img.shields.io/badge/Node.js-≥18-green.svghttps://nodejs.org",
+  "source": "ref:README.md"
+ },
+ {
+  "text": "oc chat-id routing; fake-transport tests. Real-device verification is",
+  "source": "ref:CHANGELOG.md"
+ },
+ {
+  "text": "internal/agent/compactcommit.go",
+  "source": "ref:MIGRATION_BR"
+ },
+ {
+  "text": "Trolling, insulting or derogatory comments, and personal or political attacks",
+  "source": "ref:CODE_OF_COND"
+ },
+ {
+  "text": "Testing the config card in the GUI",
+  "source": "ref:README.md"
+ },
+ {
+  "text": "built-in file-mutating tools share it. A",
+  "source": "ref:SPEC.md"
+ },
+ {
+  "text": ": suffix marks a Bash command-prefix approval; generated prefix rules also",
+  "source": "ref:SPEC.md"
+ },
+ {
+  "text": "dsh-active-context-pruning",
+  "source": "ref:README.md"
+ },
+ {
+  "text": "Headroomhttps://github.com/headroomlabs-ai/headroom 的精简移植，在不影响模型上下文缓存以及 Agent 性能的情况下，压缩工具的输出，至多减少 20% 的上下文",
+  "source": "ref:README.zh-CN"
+ },
+ {
+  "text": "Secret scrubbing fail-closed",
+  "source": "ref:README.md"
+ },
+ {
+  "text": "Fail loud. resolveConfig re-validates bounds; invalid row config fails the profile load.",
+  "source": "ref:AGENTS.md"
+ },
+ {
+  "text": "same ~14k context re-sent each time, not 134k tokens of new material. At ~90%",
+  "source": "ref:SPEC.md"
+ },
+ {
+  "text": "preserved by must-keep semantics, so templated output may keep many repeated",
+  "source": "ref:README.en.md"
+ },
+ {
+  "text": "once / session / project reasonix.toml / deny. File tools request the target",
+  "source": "ref:SPEC.md"
+ },
+ {
+  "text": "an individual is officially representing the community in public spaces.",
+  "source": "ref:CODE_OF_COND"
+ },
+ {
+  "text": "Install directly from GitHub same command on Windows / macOS / Linux:",
+  "source": "ref:README.en.md"
+ },
+ {
+  "text": "completely every registration is an effect; bridge.dispose settles",
+  "source": "ref:ARCHITECTURE"
+ },
+ {
+  "text": "Release in the panel before uninstalling.",
+  "source": "ref:README.md"
+ },
+ {
+  "text": "score = keepProb × 0.5 + 0.5 × spanScore, mirroring the model's token-classifier +",
+  "source": "ref:README.en.md"
+ },
+ {
+  "text": "把 dev/cordis.yml 里的 name 改成这个仓库在你机器上的绝对路径，然后打开 http://127.0.0.1:3080 让模型调用 greet 工具试试",
+  "source": "ref:README.zh.md"
+ },
+ {
+  "text": "message, purpose: 'compaction', BlockAssembler, no-image projection,",
+  "source": "ref:DESIGN.md"
+ },
+ {
+  "text": "MCP process runs — every target not proven read-only;",
+  "source": "ref:SPEC.md"
+ },
+ {
+  "text": "/next /help plus native DSH command passthrough.",
+  "source": "ref:README.md"
+ },
+ {
+  "text": "它通过 DSH compaction API 替换表层范围，原始事件仍保存在 session log 中",
+  "source": "ref:README.md"
+ },
+ {
+  "text": "recent tail already covers the newest turns, and an old turn has survived more",
+  "source": "ref:SPEC.md"
+ },
+ {
+  "text": "（微信类 9 仓 / 多通道类 13 仓 / 推送与 Telegram 类 14 仓）",
+  "source": "ref:03-rebuild-d"
+ },
+ {
+  "text": "<a href=\"README.ru.md\"><b>🇷🇺 Русский</b></a> •",
+  "source": "ref:README.zh.md"
+ },
+ {
+  "text": "Bilingual documentation EN/CN",
+  "source": "ref:CHANGELOG.md"
+ },
+ {
+  "text": "它们都不依赖 WEBSETTINGSNAMESPACES 白名单——只有配置卡片的数据路径（settings 命名空间）受白名单门控，且卡片会渲染说明状态而不是消失",
+  "source": "ref:ui-surfaces."
+ },
+ {
+  "text": "Skill frontmatter may keep growing; agent.ProfileFromSkill is the single",
+  "source": "ref:SPEC.md"
+ },
+ {
+  "text": "Outside goal mode, ordinary prompts never change collaboration mode; the user",
+  "source": "ref:SPEC.md"
+ },
+ {
+  "text": "docs/design/03-rebuild-direction-and-plan.mddocs/design/03-rebuild-direction-and-plan.md",
+  "source": "ref:README-zh.md"
+ },
+ {
+  "text": "压缩器代码来自 Headroomhttps://github.com/headroomlabs-ai/headroom",
+  "source": "ref:README.zh-CN"
+ },
+ {
+  "text": "writers the host cannot path-scope custom, unknown are dropped;",
+  "source": "ref:SPEC.md"
+ },
+ {
+  "text": "wordcount, driven by an end-to-end test that builds the real binary.",
+  "source": "ref:SPEC.md"
+ },
+ {
+  "text": "Given the measured 2.4-4.5x, a brake is the correct default; the gap is that",
+  "source": "ref:SPEC.md"
+ },
+ {
+  "text": "所有工具完全符合 DeepSeek Harness 规范，output.render 统一返回 ContentBlock 数组",
+  "source": "ref:README.zh.md"
+ },
+ {
+  "text": "6c. 社区开发经验吸收（dsh-plugin-guide 实测，2026-09-03 通读）",
+  "source": "ref:03-rebuild-d"
+ },
+ {
+  "text": "Legacy Bashgo test  prefix rules still load, but new rules are saved as",
+  "source": "ref:SPEC.md"
+ },
+ {
+  "text": "runtime because the process being interleaved on is shared at exactly that",
+  "source": "ref:SPEC.md"
+ },
+ {
+  "text": "每个压缩事件一行 JSON,写到 <DSHHOME>/reports/compaction-probe.jsonl可用 config.logFile 覆盖",
+  "source": "ref:README.zh.md"
+ },
+ {
+  "text": "credential-leak gate check:credential-leak — scans the shipped surface",
+  "source": "ref:CHANGELOG.md"
+ },
+ {
+  "text": "token meter: assistant/message ... is not assistant/chunk",
+  "source": "ref:MIGRATION_BR"
+ },
+ {
+  "text": "raw: Removes noise lines while keeping general execution order.",
+  "source": "ref:README.md"
+ },
+ {
+  "text": "本探针在运行时确认这个假设成立——若 shadowedSeqs 指向已被清理/不可读的事件,审计必须重新设计例如改用 verbatim 账本,再动手构建",
+  "source": "ref:README.zh.md"
+ },
+ {
+  "text": "bundle loads in ANY composition web, headless, minimal and unloads",
+  "source": "ref:ARCHITECTURE"
+ },
+ {
+  "text": "无害跳过：短文本、代码、错误输出、excludeTools 命中的工具、本插件自身工具",
+  "source": "ref:README.md"
+ },
+ {
+  "text": "An Anthropic-native provider kind native prompt-cache control, proving the",
+  "source": "ref:SPEC.md"
+ },
+ {
+  "text": "installed or declared in project configuration, all non-destructive",
+  "source": "ref:SPEC.md"
+ },
+ {
+  "text": "Instances of abusive, harassing, or otherwise unacceptable behavior may be",
+  "source": "ref:CODE_OF_COND"
+ },
+ {
+  "text": "docs/design/03-rebuild-direction-and-plan.mddocs/design/03-rebuild-direction-and-plan.md.",
+  "source": "ref:README-pt.md"
+ },
+ {
+  "text": "Reasonix 仓库：https://github.com/esengine/DeepSeek-Reasonix",
+  "source": "ref:MIGRATION_BR"
+ },
+ {
+  "text": "The weixin adapter ports dist/weixin/ and dist/adapter/inbound.js from",
+  "source": "ref:THIRD_PARTY_"
+ },
+ {
+  "text": "by default root = cwd, so edits stay in the project while the agent can still",
+  "source": "ref:SPEC.md"
+ },
+ {
+  "text": "在 deepseek-harnesshttps://github.com/deepseek-ai/deepseek-harness 源码根目录，用 overlay 直接加载本仓库源码（免安装、免构建）：",
+  "source": "ref:README.zh.md"
+ },
+ {
+  "text": "Tool calls are one line — each call collapses to a single row ≤ 128 tokens; ~100 on average.",
+  "source": "ref:README.md"
+ },
+ {
+  "text": "high-risk warning; the filesystem root and Reasonix session/state paths are not.",
+  "source": "ref:SPEC.md"
+ },
+ {
+  "text": "Guard test/row-seat.test.mjs: row key against package.json and",
+  "source": "ref:CHANGELOG.md"
+ },
+ {
+  "text": "CLI flags, CamelCase — are always kept. The default scorer is a deterministic pure-JS",
+  "source": "ref:README.en.md"
+ },
+ {
+  "text": "and 4.1x wall; three genuinely heterogeneous branches, the shape with the best",
+  "source": "ref:SPEC.md"
+ },
+ {
+  "text": "match Claude Code and avoid clashes.",
+  "source": "ref:SPEC.md"
+ },
+ {
+  "text": "⚡ Overview & Semantic Compression Focus",
+  "source": "ref:README.md"
+ },
+ {
+  "text": "The format is based on Keep a Changeloghttps://keepachangelog.com/en/1.1.0/,",
+  "source": "ref:CHANGELOG.md"
+ },
+ {
+  "text": "Refresh the five-language README compatibility baseline to dsh-v0.1.5-rc.1 verified 2026-09-10.",
+  "source": "ref:CHANGELOG.md"
+ },
+ {
+  "text": "Session.Messages 始终保存完整历史；",
+  "source": "ref:MIGRATION_BR"
+ },
+ {
+  "text": "invocation via tools/call {name, arguments}.",
+  "source": "ref:SPEC.md"
+ },
+ {
+  "text": "审计方案REVISED-PLAN.md把 session.events 当作\"用摘要对照原始来源\"的基准",
+  "source": "ref:README.zh.md"
+ },
+ {
+  "text": "is what padded an earlier revision's candidates past the acceptance ceiling,",
+  "source": "ref:SPEC.md"
+ },
+ {
+  "text": "enforcement. When a writer sub-agent declares explicit paths, the host binds its",
+  "source": "ref:SPEC.md"
+ },
+ {
+  "text": "<a href=\"README.ru.md\"><b>🇷🇺 Русский</b></a> •",
+  "source": "ref:README.ru.md"
+ },
+ {
+  "text": "recorded reasoning shows the model deliberating over how to read efficiently —",
+  "source": "ref:SPEC.md"
+ },
+ {
+  "text": "either way, so the count is the only thing that distinguishes them.",
+  "source": "ref:SPEC.md"
+ },
+ {
+  "text": "internal/agent/profileboundarytest.go fails on any widening.",
+  "source": "ref:SPEC.md"
+ },
+ {
+  "text": "the active goal in the desktop UI so the collaboration mode remains one of",
+  "source": "ref:SPEC.md"
+ },
+ {
+  "text": "✅ Published on npm — install from npm registry v0.6.1:",
+  "source": "ref:README.md"
+ },
+ {
+  "text": "本轮以收口为主：三方指出的硬性遗漏（老大裁定③ 未落 2.4.6）、两处口径过粗、两处文案过时，均已处理",
+  "source": "docs:product-positi"
+ },
+ {
+  "text": "（⚠️ 2026-10-30 定性更新：此「无归属」非缺陷 —— 归属已判、见本节首条；真正难受的是召回口径，工程侧见 TODO P0②",
+  "source": "docs:product-positi"
+ },
+ {
+  "text": "DSH Python SDK 实测：一等 / 二等公民判定（QoderWork）",
+  "source": "docs:dsh-pysdk-prob"
+ },
+ {
+  "text": "结构：标题(单行截断) + 时间戳(--text-xs 右对齐)；角色色点已删（2026-08-21 老大定：会话级角色归属待数据模型支撑后另行设计，见 TODO「角色归属设计」）",
+  "source": "docs:ui-reference.m"
+ },
+ {
+  "text": "✅ 前端只许一个出口：不管套不套壳、套几层，对外是一个整体（老大 2026-10-29 定原则）",
+  "source": "docs:deployment-arc"
+ },
+ {
+  "text": "分型：个人知识库已收敛为「RAG 应用带聊天」与「聊天应用带 RAG」两型——LarryAgent 属后者，且可与 2.4.2 长期记忆共用同一条召回管线（chunker / 向量库 / 本地 embedding 均现成），故 2.4.6 与 2.9.2 同构，同为「既有能力延伸」",
+  "source": "docs:product-positi"
+ },
+ {
+  "text": "⚠️ 手动路径不适用（✅ 已裁 A，老大 2026-09-29）：产品不做手动 /compact 入口 ⇒ 本条款只在自动路径上成立",
+  "source": "docs:dsh-migration."
+ },
+ {
+  "text": "\"浩如烟海\"是常态 ⇒ 只收筛选后的观察对象，宁缺毋滥；本清单不回答\"装不装\"，只回答\"参考什么、信号是什么\"",
+  "source": "docs:dsh-plugin-ref"
+ },
+ {
+  "text": "DSH 发布破坏性变更 → 按升级 SOP（§3.4）：跟 rc 及以上 tag（alpha 不跟随），升级必跑 replay + P4，任一红回退",
+  "source": "docs:dsh-migration."
+ },
+ {
+  "text": "候选文件名默认 AGENTS.md / CLAUDE.md；本地覆盖 AGENTS.local.md / CLAUDE.local.md",
+  "source": "docs:dsh-agents-md."
+ },
+ {
+  "text": "cgroup v2 齐备：memory.current ／ .peak ／ .events ／ .pressure 均 readable；当前 oom 0 ／ oomkill 0",
+  "source": "docs:dsh-migration."
+ },
+ {
+  "text": "3. 无其他扩展点：扫 015 profile 全树 12105 个 js/ts ⇒ DENIALSIGNATURES 唯一一处（就是 sandbox-local）；拒绝访问 / 访问被拒绝 0 命中",
+  "source": "docs:local-env.md"
+ },
+ {
+  "text": "机制面由 DSH 承接（三契约见上方〈对手侧〉行，均为 A-framework 下的公开契约）⇒ 机制不重造",
+  "source": "docs:product-positi"
+ },
+ {
+  "text": "⭐ 设计约束（3.3-a 写码时即须满足）：答者来源须是可替换接口（本地策略 ↔ 远端真人），否则 3.3-b 要重写",
+  "source": "docs:dsh-migration."
+ },
+ {
+  "text": "原先这类事实寄居在交流区编外 AI 区的派发稿里，派发稿一清就随之丢失（2026-09-10 实际发生过一次）⇒ 环境事实必须放在唯一能跨 AI、跨清理周期的位置",
+  "source": "docs:test-env.md"
+ },
+ {
+  "text": "DSH-3.5 · S3 sandbox：判定轮复验（WB 2026-10-08）",
+  "source": "docs:dsh-migration."
+ },
+ {
+  "text": "单份文档内部的权威层级（如 UI 的\"代码数值 > 设计定案 > 过程讨论\"）由各文档自述，不做全区统一",
+  "source": "docs:README.md"
+ },
+ {
+  "text": "⇒ \"社区红利\"不是单一方向，按老大口径持续观察即可；⚠️ 但兼容性一律以\"装上后实测\"为准（声明只能当线索 —— dsh.plugin.json 那条已证明声明可无上游校验）",
+  "source": "docs:dsh-34-ref-res"
+ },
+ {
+  "text": "⚠️ 覆盖边界（勿外推）：preset 表只覆盖 sandbox + approval 两个 knob；原文「工具开关」不在其中，须另走 ctx.tools.restrict()",
+  "source": "docs:dsh-migration."
+ },
+ {
+  "text": "6. 多机布局：唯一权威位置（一台主机、另一台只备）／同步副本（两台可用，但防分叉）——未定",
+  "source": "docs:requirements.m"
+ },
+ {
+  "text": "2. B 段 = SDK（stdio）；Gateway 在当前版本不成立 ⇒ 会话树 / fork / cancel / 历史分页 / 重连追赶 / gap 修复 / 心跳这些\"官方白送的\"，A 段必须自做",
+  "source": "docs:dsh-38-a-proto"
+ },
+ {
+  "text": "① 加时间界（V7）：无 key 态 turn 本就 error 终局 ⇒ 「走完到终局」恒真（插件拖几十秒也绿）",
+  "source": "docs:dsh-migration."
+ },
+ {
+  "text": "2. 只读 README 就下\"可借鉴\"结论 —— 必须在源码里找到该机制的实现（声明 ≠ 实现；本项目自身纪律「实现正确 ≠ 声明过度」同理）",
+  "source": "docs:dsh-migration."
+ },
+ {
+  "text": "待机器空再跑：① 容器内 DSH 首启（验证「一 agent 一容器」装配成本）；② 双账号互测（shell 开启下正反向）",
+  "source": "docs:tech-reference"
+ },
+ {
+  "text": "1. 显式清除 ／ 不注入 DEEPSEEKAPIKEY，确认 invocation cwd 无 .env；记 (DSHHOME, profile, 凭据来源层) 三元组（照 3.0 口径）；",
+  "source": "docs:dsh-migration."
+ },
+ {
+  "text": "WB 判定二等（采纳 QoderWork）；老大 2026-09-08 确认 → 定 A-framework（全面贴近核心层，含语言），本分岔关闭",
+  "source": "docs:dsh-migration."
+ },
+ {
+  "text": "⚠️ 内部访问一律用 127.0.0.1，不用 localhost —— 实测 localhost 走 IPv6 优先解析后回落，慢约 40 倍（207 ms vs 5 ms）",
+  "source": "docs:test-env.md"
+ },
+ {
+  "text": "⚠️ 别把 node-addon-system@0.1.2 当\"旧代际残留\"：它是独立包（无 dsh- 前缀、与 DSH 代际体系无关），按 grep 0.1.2 扫代际时会假命中 ⇒ 判定残留须按 @deepseek-ai/dsh- 前缀筛",
+  "source": "docs:production-env"
+ },
+ {
+  "text": "⭐ 反向哨兵（判据有效性的检验本身）：把 path 指回临时 home 内的 DSH 默认后端（session 落盘目录）⇒ 数据不在我们指定文件里 ⇒ J2 必须变红",
+  "source": "docs:dsh-migration."
+ },
+ {
+  "text": "3. 【会话状态策略】（老大 2026-09-10 洞察 → WB 拍板，属 A 段设计约束）",
+  "source": "docs:dsh-migration."
+ },
+ {
+  "text": "L5：改小 contextWindow 造不出 overflow —— CONTEXTWINDOWEXCEEDED 由 adapter 从提供方真实错误归一化（adapter.ts:346 isContextWindowExceededError），没有本地预检 ⇒ 只能真灌到超真窗口",
+  "source": "docs:dsh-migration."
+ },
+ {
+  "text": "这条不改，实现方按\"拼 UI 组件\"的预期去开工会在 M1 撞墙",
+  "source": "docs:dsh-38-a-proto"
+ },
+ {
+  "text": "判据：跨库合并零 ID 冲突；按 agentid 过滤的漏读率 0",
+  "source": "docs:tech-reference"
+ },
+ {
+  "text": "同 wheel 内 native runtime 可直接运行，所以 SDK 回合未受影响，但官方文档依赖的 dsh plugin 管理入口在目标平台不可靠",
+  "source": "docs:dsh-pysdk-prob"
+ },
+ {
+  "text": "含 3 处改判（2.7.2 边界透明升「可承接」／2.3.3 会话沙盒、2.10.2 端侧能力降「可降级」）+ 3 处新增风险（最重：上游 settings 脱敏 fail-open）",
+  "source": "docs:README.md"
+ },
+ {
+  "text": "调研要回答的是六问（T1–T6） —— 候选件命中其中任一条即算相关：",
+  "source": "docs:dsh-34-ref-res"
+ },
+ {
+  "text": "根因 = semver 的 prerelease 三元组规则，不是版本真的不兼容：0.1.5-rc.2 > 0.1.0-rc.7 为 true，但带 prerelease 的版本只在同一 major,minor,patch 三元组内参与区间比较 ⇒ 0.1.5-rc.2 因三元组不同被排除",
+  "source": "docs:dsh-migration."
+ },
+ {
+  "text": "⚠️ 引用 HUMAN.md／HUMANNOTE.md 的写法（老大 2026-10-18 认可）：一律「文件 ＋ 锚串」（锚串＝标题或句子里可 grep 的字面片段），⛔ 不带 :NN 行号、⛔ 不以条目号为锚——这两份老大常改，行号必漂（本仓已有实例：一处引用两天内漂移 32 行）",
+  "source": "docs:ai-governance."
+ },
+ {
+  "text": "⚠️ 前置缺项实测（2026-09-17 WB，仅本机 PC 侧）：3.7 的落盘前提并非已就绪，两项缺项如下（两项均已处置，见段末）——",
+  "source": "docs:local-env.md"
+ },
+ {
+  "text": "右侧设置按钮：齿轮图标（线性 SVG 临时占位，被戏称\"太阳\"，后续换正式图标）+ 向上弹出菜单（elevated 底 + 阴影，同 conv-menu 风格）",
+  "source": "docs:ui-reference.m"
+ },
+ {
+  "text": "DSH-3：核心能力 prototype ✅（整段闭环 2026-10-18；⚠️ 3.8 依延后令不在本段范围）",
+  "source": "docs:dsh-migration."
+ },
+ {
+  "text": "第三方／第四方在场：建议、非裁定；只看程序、不读日记；判定过程记忆独立、不并入长期记忆；人数不设上限；在场 ≠ 见证职责——旁听不代签、不参与表决、不获得私域读取权",
+  "source": "docs:move-in-plan.m"
+ },
+ {
+  "text": "⚠️ 写 ${DSHHOME:-…} 而非字面 unset 是必须的：脚本内 $DSHHOME/profiles/… 参与路径拼接且带 set -u，真 unset 会硬报错",
+  "source": "docs:production-env"
+ },
+ {
+  "text": "断言视图：在消费面（sessionIds ／ listWorkspaces() 返回值）断言，⛔ 不在内部 Map ／ 落盘文件上断言",
+  "source": "docs:dsh-migration."
+ },
+ {
+  "text": "4. ⭐ packages/compaction/compaction-basic/tests/compaction-basic.spec.ts（2,138 行）—— 切点算法的判据（向头部取整保 tool 对 ／ 计费口径 ／ 重试上限）",
+  "source": "docs:dsh-34-ref-res"
+ },
+ {
+  "text": "历史核查留痕（引文，保留原文）：0.1.2-rc.1 的 notes 只有\"改善…\"，0.1.2→0.1.5 五版全无\"性能回退修复\"字样 ⇒ 该条出处仍未找到",
+  "source": "docs:dsh-migration."
+ },
+ {
+  "text": "测试资产是独立工作包，不是DSH-6 附赠项：现有 pytest 测试 ~4.4k 行，与核心代码 1:1",
+  "source": "docs:dsh-migration."
+ },
+ {
+  "text": "断言视图：帧原文 ＋ assistant/message 输出双取证；⛔ 只凭模型输出不算（证明不了是召回注入起的作用）",
+  "source": "docs:dsh-migration."
+ },
+ {
+  "text": "零 DSH 依赖（纯 python3 ＋ ctypes）—— 唯一存在理由：与 DSH 自家 landlock addon（@deepseek-ai/node-addon-landlock-run）互为独立通道（§3.6② 的 dry-run 正证即用此件）",
+  "source": "docs:dsh-migration."
+ },
+ {
+  "text": "对手侧（DSH 0.1.5）：🟡 同 2.7.4（token-meter） ｜ 用户侧展示 + 入库自做（需先建表 + 回填）",
+  "source": "docs:product-positi"
+ },
+ {
+  "text": "走 run-s0-e2e.mjs 时被 S0EVIDENCEDIR 覆盖到仓库 .s0-evidence（正规通道安全）；绕过 runner 直跑 vitest 才落 TEMP",
+  "source": "docs:local-env.md"
+ },
+ {
+  "text": "「The browser cookie is not marked Secure — loopback HTTP is the shipped transport」",
+  "source": "docs:dsh-015-capabi"
+ },
+ {
+  "text": "一句话理由：老大已裁定“二等即全面 TS 化”，而决定性缺口恰在安全边界的人机 interaction，不值得为保留 Python 主控再自造一层未被官方 SDK 定义的 TS↔Python answerer 协议",
+  "source": "docs:dsh-pysdk-prob"
+ },
+ {
+  "text": "\"临时\"是约定、不是机制：违反约定没有系统兜底（不会自动过期，也无恢复通道）",
+  "source": "docs:local-env.md"
+ },
+ {
+  "text": "⇒ ① 旧代不是本机某次操作的产物，而是依赖解析本身（peer  → npm latest）—— 跨机同形即证；② 3.7.2 落 sdk 自身层会被解析到 015，该落点判断正反两面均有实测（正：会绿 ／ 反：落共享层即取旧代）",
+  "source": "docs:local-env.md"
+ },
+ {
+  "text": "dsh-migration.md — 决策稿（已定稿 + 第 0 项终裁 2026-09-08：Py SDK 判 二等 → 定 A-framework，全面 TS 化）",
+  "source": "docs:README.md"
+ },
+ {
+  "text": "bundle/      installable dsh --profile patch-layer bundles",
+  "source": "docs:dsh-agents-md."
+ },
+ {
+  "text": "出稿时 §8 只写了\"多设备同时发 prompt ⇒ server 侧串行化\"，排队后的语义未定",
+  "source": "docs:dsh-38-a-proto"
+ },
+ {
+  "text": "2. 🔒 云端：LLM 路由 + 对话编排 + 云端长期记忆（SQLite 真相源 + ChromaDB 索引）+ websearch + 鉴权 / HTTPS",
+  "source": "docs:deployment-arc"
+ },
+ {
+  "text": "2.2.2 社区参考件（ref/community/）—— 约定",
+  "source": "docs:dsh-migration."
+ },
+ {
+  "text": "例外：../ 向上跳形态同样可用（老大 2026-10-29 裁，原判「按字面不合」作废）",
+  "source": "docs:README.md"
+ },
+ {
+  "text": "二者成本差一个量级，故本稿把它们都记作「可承接」，但逐条注明是哪种（§2 的「形态」列）",
+  "source": "docs:dsh-015-capabi"
+ },
+ {
+  "text": "本机 git 全局配了「不在运行」的本机代理 ⇒ git clone 报 Failed to connect to github.com port 443 via 127.0.0.1，看起来像被墙、实为代理",
+  "source": "docs:dsh-34-ref-res"
+ },
+ {
+  "text": "可见性承诺限于 LA 自己控制的存储与入口，不承诺 LA 控制范围外的宿主层不可见",
+  "source": "docs:requirements.m"
+ },
+ {
+  "text": "⚠️ 编号说明：本节 ⑤／⑥ 承〈判据口径四条〉的 ①-④ 序列（即「口径」由四条增为六条）；上节内另有一栏 ⑤ 关联的产品决策，那是该节自带的第 5 个栏位（产品决策、非判据口径），与本节 ⑤ 无关 ⇒ 引用时请写明节名",
+  "source": "docs:dsh-migration."
+ },
+ {
+  "text": "状态：定稿 v2（2026-08-17 由 WorkBuddy 融合 Marvis / Claude / Trae / 老大 四方看法收口）",
+  "source": "docs:ai-governance."
+ },
+ {
+  "text": "6. PLATFORMCHAINS.win32 = 'windows-acl' 单候选、无 probe ⇒ 选档逻辑不变",
+  "source": "docs:local-env.md"
+ },
+ {
+  "text": "3. 3b 选型：GitHub Pro（$4/月）还是自建 Gitea（要常开机器）——成本取向，老大定",
+  "source": "docs:tech-reference"
+ },
+ {
+  "text": "enforcement 在 Windows 上静态声明为 partial（受限令牌须保留 Everyone 才能初始化 → 显式给 Everyone 写权限的对象仍可写；NTFS 硬链接是文件对象别名 → 工作区外硬链接仍可写）",
+  "source": "docs:local-env.md"
+ },
+ {
+  "text": "图例：✅ 已落地（本机可复算）｜🔒 已定目标态、未实施｜🟡 部分落地（逐条注明切面）",
+  "source": "docs:deployment-arc"
+ }
+]
