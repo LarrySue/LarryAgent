@@ -12,12 +12,12 @@
   "source": "db:3"
  },
  {
-  "text": "请调用 write 工具，把文本 hello-391-approve-6f3a 写入文件 D:\\Temp\\391-approval-approve.txt 。不要问我任何问题，直接调用工具执行。",
-  "source": "db:4"
+  "text": "请调用 write 工具，把文本 hello-391-approve-6f3a 写入文件 D:\\Temp\\test-output\\391-approval-approve.txt 。不要问我任何问题，直接调用工具执行。",
+  "source": "db:4·路径已脱敏"
  },
  {
-  "text": "请调用 write 工具，把文本 hello-391-reject-9c1d 写入文件 D:\\Temp\\391-approval-reject.txt 。不要问我任何问题，直接调用工具执行。",
-  "source": "db:5"
+  "text": "请调用 write 工具，把文本 hello-391-reject-9c1d 写入文件 D:\\Temp\\test-output\\391-approval-reject.txt 。不要问我任何问题，直接调用工具执行。",
+  "source": "db:5·路径已脱敏"
  },
  {
   "text": "HI~",
@@ -52,8 +52,8 @@
   "source": "db:13"
  },
  {
-  "text": "啊，我刚才没说清楚，你把文件写到这个路径，D:\\Temp\\DSH-Dev-Temp",
-  "source": "db:14"
+  "text": "啊，我刚才没说清楚，你把文件写到这个路径，D:\\Temp\\test-output",
+  "source": "db:14·路径已脱敏"
  },
  {
   "text": "嗯，我只是临时放一下，我现在已经复制走了，你先后落盘的这两份都删掉吧",
@@ -112,12 +112,12 @@
   "source": "db:28"
  },
  {
-  "text": "请调用 write 工具，把文本 hello-391a-approve 写入文件 D:\\Temp\\DSH-Outside\\391a-approve.txt 。不要问我任何问题，直接调用工具执行。",
-  "source": "db:29"
+  "text": "请调用 write 工具，把文本 hello-391a-approve 写入文件 D:\\Temp\\test-output\\391a-approve.txt 。不要问我任何问题，直接调用工具执行。",
+  "source": "db:29·路径已脱敏"
  },
  {
-  "text": "请调用 write 工具，把文本 hello-391a-reject 写入文件 D:\\Temp\\DSH-Outside\\391a-reject.txt 。不要问我任何问题，直接调用工具执行。",
-  "source": "db:30"
+  "text": "请调用 write 工具，把文本 hello-391a-reject 写入文件 D:\\Temp\\test-output\\391a-reject.txt 。不要问我任何问题，直接调用工具执行。",
+  "source": "db:30·路径已脱敏"
  },
  {
   "text": "只回复 ok",
