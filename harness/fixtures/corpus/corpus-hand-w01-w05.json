@@ -60,14 +60,18 @@
      "url": "https://github.com/heaven999b/hello-agent-system/blob/a84b5669258cc84623ef534bb67c9755920f7064/lessons/04_context_memory/README.md#3"
     },
     {
-     "text": "注入上下文的面有两个，同一段文本注两次的问题和排序无关，可以单独先裁。",
-     "source": "自造·弱相关",
-     "form": "常规"
+     "text": "它能够跨越多个隔离的 MemCube 进行语义匹配，自动召回相关的事实、用户偏好及工具调用记录",
+     "source": "ext:GitHub",
+     "form": "常规",
+     "capturedAt": "2026-10-28",
+     "url": "https://github.com/betterstacks/unrag/blob/6e69c5d18d633cc9727ae926eadf4bf2cb2f61eb/apps/web/content/docs/rag/01-foundations/05-score-calibration-and-thresholds.mdx"
     },
     {
-     "text": "session 这层概念在 DSH 里既管审批也管记忆，作用域比表面看上去要宽。",
-     "source": "自造·背景相关",
-     "form": "常规"
+     "text": "实验 4：长期记忆——会话 1 记住偏好，会话 2 用全新的历史想起来",
+     "source": "ext:GitHub",
+     "form": "常规",
+     "capturedAt": "2026-09-26",
+     "url": "https://github.com/betterstacks/unrag/blob/6e69c5d18d633cc9727ae926eadf4bf2cb2f61eb/apps/web/content/docs/rag/01-foundations/05-score-calibration-and-thresholds.mdx"
     }
    ]
   },
@@ -118,24 +122,32 @@
      "url": "https://pypi.org/project/ponens/1.20.0/#1"
     },
     {
-     "text": "B 回传侧从同源未证升为可排期，但顺序要等 A 侧落地之后再判。",
-     "source": "自造·半相关",
-     "form": "常规"
+     "text": "推理不等于解释：模型怎样思考和怎样向用户讲清楚，是两件不同的事",
+     "source": "ext:walkinglabs",
+     "form": "常规",
+     "capturedAt": "2026-08-18",
+     "url": "https://walkinglabs.github.io/hands-on-modern-rl/chapter19_reasoning/cot-visibility-alignment"
     },
     {
-     "text": "暴露作用域的边界要写清楚，默认隐藏和存档不整理是两条独立的要求。",
-     "source": "自造·弱相关",
-     "form": "常规"
+     "text": "这里的推理摘要需要特别注意：它是经过整理的关键依据，不是原始推理文本",
+     "source": "ext:walkinglabs",
+     "form": "常规",
+     "capturedAt": "2026-08-18",
+     "url": "https://walkinglabs.github.io/hands-on-modern-rl/chapter19_reasoning/cot-visibility-alignment"
     },
     {
-     "text": "三次真实调用一共花了 229 个 token，取证的场地只有 deepseek 配了钥匙。",
-     "source": "自造·背景弱相关",
-     "form": "常规"
+     "text": "内容暴露问题：可见的推理文本本身也要接受安全过滤，不能因为是思考过程就把敏感内容直接放出来",
+     "source": "ext:walkinglabs",
+     "form": "常规",
+     "capturedAt": "2026-08-18",
+     "url": "https://walkinglabs.github.io/hands-on-modern-rl/chapter19_reasoning/cot-visibility-alignment"
     },
     {
-     "text": "存档的完整性判据要回需求文档第七节取，不要在别处复述，复述必漂移。",
-     "source": "自造·纪律相关",
-     "form": "常规"
+     "text": "考虑过危险方案：用户问危险物品的制造方法，模型在推理中判断这不能做，但思考过程里出现了相关信息",
+     "source": "ext:walkinglabs",
+     "form": "常规",
+     "capturedAt": "2026-08-18",
+     "url": "https://walkinglabs.github.io/hands-on-modern-rl/chapter19_reasoning/cot-visibility-alignment"
     }
    ]
   },
@@ -205,9 +217,11 @@
      "url": "https://cloud.tencent.com.cn/developer/article/2509935?from=15425&frompage=seopage#1"
     },
     {
-     "text": "SDK 通道会把子进程失败的原因吞掉，判失败原因要裸起 driver 直接拿标准错误。",
-     "source": "自造·工具边界弱相关",
-     "form": "常规"
+     "text": "在生产环境中并行处理测试请求，但结果不写入生产库，通过旁路存储或直接丢弃",
+     "source": "ext:Tencent",
+     "form": "常规",
+     "capturedAt": "2025-04-01",
+     "url": "https://cloud.tencent.com.cn/developer/article/2509935?from=15425&frompage=seopage#1"
     }
    ]
   },
@@ -336,19 +350,25 @@
      "url": "https://developer.aliyun.com/article/1755790#1"
     },
     {
-     "text": "判据只能从真正见过的样本里取，不能从它该有的样子里取，这条是今晚全家的共识。",
-     "source": "自造·方法论弱相关",
-     "form": "常规"
+     "text": "相似度阈值截断是 RAG 系统从玩具级 Demo 迈向企业级高可用的关键门槛",
+     "source": "ext:阿里云开发者社区",
+     "form": "常规",
+     "capturedAt": "2026-08-13",
+     "url": "https://developer.aliyun.com/article/1755790#1"
     },
     {
-     "text": "rerank 分数和 embedding 相似度是两个东西，混在一起比会出错。",
-     "source": "自造·概念区分弱相关",
-     "form": "常规"
+     "text": "优势：避免当整体命中度极高时因硬阈值误杀次要切块，或当整体偏低时因为微弱差距拉入无关切块",
+     "source": "ext:阿里云开发者社区",
+     "form": "常规",
+     "capturedAt": "2026-08-13",
+     "url": "https://developer.aliyun.com/article/1755790#1"
     },
     {
-     "text": "知识库引擎那边的检索面做过一轮，坍缩缺陷和碎块率都是那轮修的。",
-     "source": "自造·经验背景相关",
-     "form": "常规"
+     "text": "建议配合父子块架构，用 100 到 200 token 的小切块做高分阈值匹配，命中后回溯父块输出",
+     "source": "ext:阿里云开发者社区",
+     "form": "常规",
+     "capturedAt": "2026-08-13",
+     "url": "https://developer.aliyun.com/article/1755790#1"
     }
    ]
   }

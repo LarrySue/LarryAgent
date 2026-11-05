@@ -13,14 +13,18 @@
      "form": "超短句"
     },
     {
-     "text": "啊,我刚才没说清楚,你把文件写到这个路径",
-     "source": "db:14",
-     "form": "常规"
+     "text": "影子数据库虽然隔离性好，但维护成本较高",
+     "source": "ext:Tencent",
+     "form": "常规",
+     "capturedAt": "2025-04-01",
+     "url": "https://cloud.tencent.com.cn/developer/article/2509935?from=15425&frompage=seopage#1"
     },
     {
-     "text": "请只执行一次 Shell 命令:echo 391a-probe-2。把命令输出",
-     "source": "db:28",
-     "form": "常规"
+     "text": "云服务：通过 VPC、子网和安全组隔离测试环境",
+     "source": "ext:Tencent",
+     "form": "常规",
+     "capturedAt": "2025-04-01",
+     "url": "https://cloud.tencent.com.cn/developer/article/2509935?from=15425&frompage=seopage#1"
     },
     {
      "text": "把这个文件先删了,然后再跑一遍生成新的",
@@ -98,24 +102,32 @@
    ],
    "mid": [
     {
-     "text": "双向链已经成了:产品侧的讨论块和待办的跟踪点互相回指。",
-     "source": "自造·半相关",
-     "form": "常规"
+     "text": "排查顺序可以按症状调整：出现 401 或 403 直接从第二段开始",
+     "source": "ext:ONES",
+     "form": "常规",
+     "capturedAt": "2026-10-31",
+     "url": "https://ones.cn/blog/knowledge/api-call-failure-causes-diagnosis-14bd874785becce1"
     },
     {
-     "text": "讨论题关闭的是归属这个提法,不是否定实测记录本身。",
-     "source": "自造·半相关",
-     "form": "常规"
+     "text": "新接口上线前按清单核对认证方式、请求构造、参数类型和调用约束",
+     "source": "ext:ONES",
+     "form": "常规",
+     "capturedAt": "2026-10-31",
+     "url": "https://ones.cn/blog/knowledge/api-call-failure-causes-diagnosis-14bd874785becce1"
     },
     {
-     "text": "排序变更之后双面注入的问题可以独立先裁,不用等排序定案。",
-     "source": "自造·弱相关",
-     "form": "常规"
+     "text": "应用运营数据看板会持续汇聚各环境差异分布、高频漂移项与整改时效等指标",
+     "source": "ext:WPS官方",
+     "form": "常规",
+     "capturedAt": "2026-09-28",
+     "url": "http://365.wps.cn/content/36190382d9154489b76bcac5bf6d212e.html?utm_source=WPS365-seo&utm_medium=cjt&utm_content=top1&utm_campaign=cjt-seo"
     },
     {
-     "text": "历史档案里早有同向记录,但转述不能当老大原话用。",
-     "source": "自造·弱相关",
-     "form": "常规"
+     "text": "再做一次负控，删掉检查分支，看测试会不会失败",
+     "source": "ext:掘金",
+     "form": "常规",
+     "capturedAt": "2026-10-26",
+     "url": "https://juejin.cn/post/7701258021997133833#1"
     },
     {
      "text": "参考件的跨会话形状是取别的会话但排除本会话,方向和讨论结论一致。",
@@ -150,9 +162,11 @@
      "form": "中英混杂"
     },
     {
-     "text": "Pick the threshold from the empirical distribution of the corpus, not from what the score should look like.",
-     "source": "自造·英文方法句",
-     "form": "常规"
+     "text": "A similarity score measures how close two vectors are in the embedding space",
+     "source": "ext:DigitalOcean",
+     "form": "常规",
+     "capturedAt": "2026",
+     "url": "https://www.digitalocean.com/community/conceptual-articles/similarity-threshold-data-quality-control#1"
     },
     {
      "text": "Per-query score distribution matters more than a global constant, because easy queries separate cleanly and hard ones overlap.",
@@ -167,24 +181,32 @@
      "form": "中英混杂"
     },
     {
-     "text": "The probe reuses the production plugin's embedding module to keep scores comparable.",
-     "source": "自造·英文半相关",
-     "form": "常规"
+     "text": "The score tells you about geometric proximity, not semantic relevance",
+     "source": "ext:DigitalOcean",
+     "form": "常规",
+     "capturedAt": "2026",
+     "url": "https://www.digitalocean.com/community/conceptual-articles/similarity-threshold-data-quality-control#1"
     },
     {
-     "text": "跨语言检索的时候英文术语堆里偶尔会冒出中文相关条,这是中文模型的常见行为。",
-     "source": "自造·半相关",
-     "form": "常规"
+     "text": "Scores are not calibrated across different models or even different queries",
+     "source": "ext:DigitalOcean",
+     "form": "常规",
+     "capturedAt": "2026",
+     "url": "https://www.digitalocean.com/community/conceptual-articles/similarity-threshold-data-quality-control#1"
     },
     {
-     "text": "The noise pool should contain real-world text, not placeholder strings, or embeddings distort.",
-     "source": "自造·英文弱相关",
-     "form": "常规"
+     "text": "The absolute number tells you almost nothing without context",
+     "source": "ext:DigitalOcean",
+     "form": "常规",
+     "capturedAt": "2026",
+     "url": "https://www.digitalocean.com/community/conceptual-articles/similarity-threshold-data-quality-control#1"
     },
     {
-     "text": "实验不改检索实现,只改语料,实现侧的活是二期另一单。",
-     "source": "自造·边界弱相关",
-     "form": "常规"
+     "text": "The simplest retrieval strategy ignores scores entirely: just return the top K most similar chunks",
+     "source": "ext:GitHub",
+     "form": "常规",
+     "capturedAt": "2026-01-25",
+     "url": "https://github.com/betterstacks/unrag/blob/6e69c5d18d633cc9727ae926eadf4bf2cb2f61eb/apps/web/content/docs/rag/01-foundations/05-score-calibration-and-thresholds.mdx"
     }
    ]
   },
@@ -302,19 +324,25 @@
      "form": "常规"
     },
     {
-     "text": "拓扑性质是拉伸不变的那些,切割和粘合会破坏的性质不算在内。",
-     "source": "自造·相关学科",
-     "form": "常规"
+     "text": "如果图册的变换映射对一个拓扑流形保持欧氏空间的自然微分结构，该微分结构就传到了流形上并把它变成微分流形",
+     "source": "ext:维基百科",
+     "form": "常规",
+     "capturedAt": "",
+     "url": "https://zh.m.wikipedia.org/zh/%E6%B5%81%E5%BD%A2#1"
     },
     {
-     "text": " Loss 值这个概念从悬空设定里来,和真实损失的语义隔着一层翻译。",
-     "source": "自造·弱相关",
-     "form": "常规"
+     "text": "流形的英语 manifold 以及德语 Mannigfaltigkeit 原字义解作很多、不同的意思",
+     "source": "ext:维基百科",
+     "form": "常规",
+     "capturedAt": "",
+     "url": "https://zh.m.wikipedia.org/zh/%E6%B5%81%E5%BD%A2#1"
     },
     {
-     "text": "曲率和联络是刻画流形几何的第二层工具,只看局部坐标是不够的。",
-     "source": "自造·相关学科",
-     "form": "常规"
+     "text": "Manifold 在数学中就是指很多、不同点的集合",
+     "source": "ext:Wikipedia",
+     "form": "常规",
+     "capturedAt": "",
+     "url": "https://zh.wikipedia.org/zh-tw/%E6%B5%81%E5%BD%A2?oldformat=true#1"
     }
    ]
   },

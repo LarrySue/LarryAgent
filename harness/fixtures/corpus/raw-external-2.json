@@ -1,0 +1,244 @@
+{
+ "W01": [
+  {
+   "text": "它能够跨越多个隔离的 MemCube 进行语义匹配，自动召回相关的事实、用户偏好及工具调用记录",
+   "source": "ext:GitHub",
+   "capturedAt": "2026-10-28",
+   "url": "https://github.com/betterstacks/unrag/blob/6e69c5d18d633cc9727ae926eadf4bf2cb2f61eb/apps/web/content/docs/rag/01-foundations/05-score-calibration-and-thresholds.mdx"
+  },
+  {
+   "text": "实验 4：长期记忆——会话 1 记住偏好，会话 2 用全新的历史想起来",
+   "source": "ext:GitHub",
+   "capturedAt": "2026-09-26",
+   "url": "https://github.com/betterstacks/unrag/blob/6e69c5d18d633cc9727ae926eadf4bf2cb2f61eb/apps/web/content/docs/rag/01-foundations/05-score-calibration-and-thresholds.mdx"
+  }
+ ],
+ "W02": [
+  {
+   "text": "推理不等于解释：模型怎样思考和怎样向用户讲清楚，是两件不同的事",
+   "source": "ext:walkinglabs",
+   "capturedAt": "2026-08-18",
+   "url": "https://walkinglabs.github.io/hands-on-modern-rl/chapter19_reasoning/cot-visibility-alignment"
+  },
+  {
+   "text": "这里的推理摘要需要特别注意：它是经过整理的关键依据，不是原始推理文本",
+   "source": "ext:walkinglabs",
+   "capturedAt": "2026-08-18",
+   "url": "https://walkinglabs.github.io/hands-on-modern-rl/chapter19_reasoning/cot-visibility-alignment"
+  },
+  {
+   "text": "内容暴露问题：可见的推理文本本身也要接受安全过滤，不能因为是思考过程就把敏感内容直接放出来",
+   "source": "ext:walkinglabs",
+   "capturedAt": "2026-08-18",
+   "url": "https://walkinglabs.github.io/hands-on-modern-rl/chapter19_reasoning/cot-visibility-alignment"
+  },
+  {
+   "text": "考虑过危险方案：用户问危险物品的制造方法，模型在推理中判断这不能做，但思考过程里出现了相关信息",
+   "source": "ext:walkinglabs",
+   "capturedAt": "2026-08-18",
+   "url": "https://walkinglabs.github.io/hands-on-modern-rl/chapter19_reasoning/cot-visibility-alignment"
+  }
+ ],
+ "W03": [
+  {
+   "text": "在生产环境中并行处理测试请求，但结果不写入生产库，通过旁路存储或直接丢弃",
+   "source": "ext:Tencent",
+   "capturedAt": "2025-04-01",
+   "url": "https://cloud.tencent.com.cn/developer/article/2509935?from=15425&frompage=seopage#1"
+  }
+ ],
+ "W05": [
+  {
+   "text": "相似度阈值截断是 RAG 系统从玩具级 Demo 迈向企业级高可用的关键门槛",
+   "source": "ext:阿里云开发者社区",
+   "capturedAt": "2026-08-13",
+   "url": "https://developer.aliyun.com/article/1755790#1"
+  },
+  {
+   "text": "优势：避免当整体命中度极高时因硬阈值误杀次要切块，或当整体偏低时因为微弱差距拉入无关切块",
+   "source": "ext:阿里云开发者社区",
+   "capturedAt": "2026-08-13",
+   "url": "https://developer.aliyun.com/article/1755790#1"
+  },
+  {
+   "text": "建议配合父子块架构，用 100 到 200 token 的小切块做高分阈值匹配，命中后回溯父块输出",
+   "source": "ext:阿里云开发者社区",
+   "capturedAt": "2026-08-13",
+   "url": "https://developer.aliyun.com/article/1755790#1"
+  }
+ ],
+ "W06": [
+  {
+   "text": "排查的关键是先固定失败症状和最小复现请求，再按认证、请求构造、参数、调用约束、服务端因素逐项验证",
+   "source": "ext:ONES",
+   "capturedAt": "2026-10-31",
+   "url": "https://ones.cn/blog/knowledge/api-call-failure-causes-diagnosis-14bd874785becce1"
+  },
+  {
+   "text": "原因假设围绕五类接口约定展开：认证与授权、请求构造、参数与请求体、调用约束、服务端因素",
+   "source": "ext:ONES",
+   "capturedAt": "2026-10-31",
+   "url": "https://ones.cn/blog/knowledge/api-call-failure-causes-diagnosis-14bd874785becce1"
+  },
+  {
+   "text": "若最小请求也失败，则优先排查认证、网关与服务端状态",
+   "source": "ext:ONES",
+   "capturedAt": "2026-10-31",
+   "url": "https://ones.cn/blog/knowledge/api-call-failure-causes-diagnosis-14bd874785becce1"
+  }
+ ],
+ "W07": [
+  {
+   "text": "自动抽取多源异构配置数据，结构化解析字段差异，为环境比对提供精准数据源",
+   "source": "ext:WPS官方",
+   "capturedAt": "2026-09-28",
+   "url": "http://365.wps.cn/content/36190382d9154489b76bcac5bf6d212e.html?utm_source=WPS365-seo&utm_medium=cjt&utm_content=top1&utm_campaign=cjt-seo"
+  }
+ ],
+ "W08": [
+  {
+   "text": "上面这次真实运行就出现了：模型把一句话拆成两条记忆存，召回用的 query 写的是素食，匹配不上记忆里的吃素",
+   "source": "ext:GitHub",
+   "capturedAt": "2026-09-26",
+   "url": "https://github.com/betterstacks/unrag/blob/6e69c5d18d633cc9727ae926eadf4bf2cb2f61eb/apps/web/content/docs/rag/01-foundations/05-score-calibration-and-thresholds.mdx"
+  },
+  {
+   "text": "include_preference：是否召回相关的用户偏好记忆，包括显式和隐式偏好",
+   "source": "ext:GitHub",
+   "capturedAt": "2026-10-28",
+   "url": "https://github.com/betterstacks/unrag/blob/6e69c5d18d633cc9727ae926eadf4bf2cb2f61eb/apps/web/content/docs/rag/01-foundations/05-score-calibration-and-thresholds.mdx"
+  }
+ ],
+ "W09": [
+  {
+   "text": "界面上日志列表被清空了，但审计痕迹完整保留",
+   "source": "ext:GitHub",
+   "capturedAt": "2025-07-14",
+   "url": "https://github.com/betterstacks/unrag/blob/6e69c5d18d633cc9727ae926eadf4bf2cb2f61eb/apps/web/content/docs/rag/01-foundations/05-score-calibration-and-thresholds.mdx"
+  },
+  {
+   "text": "保留天数默认 180 天，等保要求审计记录留存不少于 6 个月，180 天是贴着要求给的下限",
+   "source": "ext:GitHub",
+   "capturedAt": "2025-07-14",
+   "url": "https://github.com/betterstacks/unrag/blob/6e69c5d18d633cc9727ae926eadf4bf2cb2f61eb/apps/web/content/docs/rag/01-foundations/05-score-calibration-and-thresholds.mdx"
+  },
+  {
+   "text": "操作日志归档表的字段镜像主表，并增加 archive_time 字段",
+   "source": "ext:GitHub",
+   "capturedAt": "2025-07-14",
+   "url": "https://github.com/betterstacks/unrag/blob/6e69c5d18d633cc9727ae926eadf4bf2cb2f61eb/apps/web/content/docs/rag/01-foundations/05-score-calibration-and-thresholds.mdx"
+  }
+ ],
+ "W10": [
+  {
+   "text": "成本较低的检查是负控：故意制造一个小缺陷，看测试会不会失败",
+   "source": "ext:掘金",
+   "capturedAt": "2026-10-26",
+   "url": "https://juejin.cn/post/7701258021997133833#1"
+  },
+  {
+   "text": "检查时从入口开始：加一条从生产入口到产出的测试，查生产入口的可达性，核对开关的默认值和打开条件",
+   "source": "ext:掘金",
+   "capturedAt": "2026-10-26",
+   "url": "https://juejin.cn/post/7701258021997133833#1"
+  }
+ ],
+ "F11": [
+  {
+   "text": "测试后的数据清理也很重要，需要确保测试产生的临时数据不会混入生产数据中",
+   "source": "ext:Tencent",
+   "capturedAt": "2025-04-01",
+   "url": "https://cloud.tencent.com.cn/developer/article/2509935?from=15425&frompage=seopage#1"
+  },
+  {
+   "text": "影子数据库虽然隔离性好，但维护成本较高",
+   "source": "ext:Tencent",
+   "capturedAt": "2025-04-01",
+   "url": "https://cloud.tencent.com.cn/developer/article/2509935?from=15425&frompage=seopage#1"
+  },
+  {
+   "text": "云服务：通过 VPC、子网和安全组隔离测试环境",
+   "source": "ext:Tencent",
+   "capturedAt": "2025-04-01",
+   "url": "https://cloud.tencent.com.cn/developer/article/2509935?from=15425&frompage=seopage#1"
+  }
+ ],
+ "F12": [
+  {
+   "text": "排查顺序可以按症状调整：出现 401 或 403 直接从第二段开始",
+   "source": "ext:ONES",
+   "capturedAt": "2026-10-31",
+   "url": "https://ones.cn/blog/knowledge/api-call-failure-causes-diagnosis-14bd874785becce1"
+  },
+  {
+   "text": "新接口上线前按清单核对认证方式、请求构造、参数类型和调用约束",
+   "source": "ext:ONES",
+   "capturedAt": "2026-10-31",
+   "url": "https://ones.cn/blog/knowledge/api-call-failure-causes-diagnosis-14bd874785becce1"
+  },
+  {
+   "text": "应用运营数据看板会持续汇聚各环境差异分布、高频漂移项与整改时效等指标",
+   "source": "ext:WPS官方",
+   "capturedAt": "2026-09-28",
+   "url": "http://365.wps.cn/content/36190382d9154489b76bcac5bf6d212e.html?utm_source=WPS365-seo&utm_medium=cjt&utm_content=top1&utm_campaign=cjt-seo"
+  },
+  {
+   "text": "再做一次负控，删掉检查分支，看测试会不会失败",
+   "source": "ext:掘金",
+   "capturedAt": "2026-10-26",
+   "url": "https://juejin.cn/post/7701258021997133833#1"
+  }
+ ],
+ "E13": [
+  {
+   "text": "A similarity score measures how close two vectors are in the embedding space",
+   "source": "ext:DigitalOcean",
+   "capturedAt": "2026",
+   "url": "https://www.digitalocean.com/community/conceptual-articles/similarity-threshold-data-quality-control#1"
+  },
+  {
+   "text": "The score tells you about geometric proximity, not semantic relevance",
+   "source": "ext:DigitalOcean",
+   "capturedAt": "2026",
+   "url": "https://www.digitalocean.com/community/conceptual-articles/similarity-threshold-data-quality-control#1"
+  },
+  {
+   "text": "Scores are not calibrated across different models or even different queries",
+   "source": "ext:DigitalOcean",
+   "capturedAt": "2026",
+   "url": "https://www.digitalocean.com/community/conceptual-articles/similarity-threshold-data-quality-control#1"
+  },
+  {
+   "text": "The absolute number tells you almost nothing without context",
+   "source": "ext:DigitalOcean",
+   "capturedAt": "2026",
+   "url": "https://www.digitalocean.com/community/conceptual-articles/similarity-threshold-data-quality-control#1"
+  },
+  {
+   "text": "The simplest retrieval strategy ignores scores entirely: just return the top K most similar chunks",
+   "source": "ext:GitHub",
+   "capturedAt": "2026-01-25",
+   "url": "https://github.com/betterstacks/unrag/blob/6e69c5d18d633cc9727ae926eadf4bf2cb2f61eb/apps/web/content/docs/rag/01-foundations/05-score-calibration-and-thresholds.mdx"
+  }
+ ],
+ "I15": [
+  {
+   "text": "如果图册的变换映射对一个拓扑流形保持欧氏空间的自然微分结构，该微分结构就传到了流形上并把它变成微分流形",
+   "source": "ext:维基百科",
+   "capturedAt": "",
+   "url": "https://zh.m.wikipedia.org/zh/%E6%B5%81%E5%BD%A2#1"
+  },
+  {
+   "text": "流形的英语 manifold 以及德语 Mannigfaltigkeit 原字义解作很多、不同的意思",
+   "source": "ext:维基百科",
+   "capturedAt": "",
+   "url": "https://zh.m.wikipedia.org/zh/%E6%B5%81%E5%BD%A2#1"
+  },
+  {
+   "text": "Manifold 在数学中就是指很多、不同点的集合",
+   "source": "ext:Wikipedia",
+   "capturedAt": "",
+   "url": "https://zh.wikipedia.org/zh-tw/%E6%B5%81%E5%BD%A2?oldformat=true#1"
+  }
+ ]
+}

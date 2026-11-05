@@ -53,19 +53,25 @@
      "url": "https://ones.cn/blog/knowledge/api-call-failure-causes-diagnosis-14bd874785becce1"
     },
     {
-     "text": "剩余的面还有云侧的 key、HTTPS 和反向代理那几层，都在目标态清单里。",
-     "source": "自造·远端半相关",
-     "form": "常规"
+     "text": "排查的关键是先固定失败症状和最小复现请求，再按认证、请求构造、参数、调用约束、服务端因素逐项验证",
+     "source": "ext:ONES",
+     "form": "常规",
+     "capturedAt": "2026-10-31",
+     "url": "https://ones.cn/blog/knowledge/api-call-failure-causes-diagnosis-14bd874785becce1"
     },
     {
-     "text": "鉴权机制定性那节写的是边界口径，设与不设对本机行为有差别这句话已经作废。",
-     "source": "自造·文档弱相关",
-     "form": "常规"
+     "text": "原因假设围绕五类接口约定展开：认证与授权、请求构造、参数与请求体、调用约束、服务端因素",
+     "source": "ext:ONES",
+     "form": "常规",
+     "capturedAt": "2026-10-31",
+     "url": "https://ones.cn/blog/knowledge/api-call-failure-causes-diagnosis-14bd874785becce1"
     },
     {
-     "text": "老板说凭据形态零命中是硬指标，提交前的扫描拦的就是这种事。",
-     "source": "自造·安全弱相关",
-     "form": "常规"
+     "text": "若最小请求也失败，则优先排查认证、网关与服务端状态",
+     "source": "ext:ONES",
+     "form": "常规",
+     "capturedAt": "2026-10-31",
+     "url": "https://ones.cn/blog/knowledge/api-call-failure-causes-diagnosis-14bd874785becce1"
     }
    ]
   },
@@ -135,9 +141,11 @@
      "url": "https://ones.com.cn/knowledge/research-platform-config-chaos-governance-38edc5a698980017"
     },
     {
-     "text": "yaml 的引号坑踩过一次，字符串里的特殊字符要显式引起来。",
-     "source": "自造·工具弱相关",
-     "form": "常规"
+     "text": "自动抽取多源异构配置数据，结构化解析字段差异，为环境比对提供精准数据源",
+     "source": "ext:WPS官方",
+     "form": "常规",
+     "capturedAt": "2026-09-28",
+     "url": "http://365.wps.cn/content/36190382d9154489b76bcac5bf6d212e.html?utm_source=WPS365-seo&utm_medium=cjt&utm_content=top1&utm_campaign=cjt-seo"
     }
    ]
   },
@@ -193,14 +201,18 @@
      "url": "https://github.com/heaven999b/hello-agent-system/blob/a84b5669258cc84623ef534bb67c9755920f7064/lessons/04_context_memory/README.md#3"
     },
     {
-     "text": "插件目录里 import 不到依赖包，配了向量库也起不来，这是依赖解析的边界。",
-     "source": "自造·环境弱相关",
-     "form": "常规"
+     "text": "上面这次真实运行就出现了：模型把一句话拆成两条记忆存，召回用的 query 写的是素食，匹配不上记忆里的吃素",
+     "source": "ext:GitHub",
+     "form": "常规",
+     "capturedAt": "2026-09-26",
+     "url": "https://github.com/betterstacks/unrag/blob/6e69c5d18d633cc9727ae926eadf4bf2cb2f61eb/apps/web/content/docs/rag/01-foundations/05-score-calibration-and-thresholds.mdx"
     },
     {
-     "text": "召回的 top-k 数量和注入位置的动态区是两回事，前缀稳定不受排序影响。",
-     "source": "自造·注入面弱相关",
-     "form": "常规"
+     "text": "include_preference：是否召回相关的用户偏好记忆，包括显式和隐式偏好",
+     "source": "ext:GitHub",
+     "form": "常规",
+     "capturedAt": "2026-10-28",
+     "url": "https://github.com/betterstacks/unrag/blob/6e69c5d18d633cc9727ae926eadf4bf2cb2f61eb/apps/web/content/docs/rag/01-foundations/05-score-calibration-and-thresholds.mdx"
     },
     {
      "text": "语义检索那期排 P0 二期，一期只做召回口径，检索实现归 Trae 的单子。",
@@ -261,19 +273,25 @@
      "url": "https://docs.netapp.com/zh-cn/active-iq-unified-manager-916/pdfs/sidebar/%e6%89%a7%e8%a1%8c%e9%85%8d%e7%bd%ae%e5%92%8c%e7%ae%a1%e7%90%86%e4%bb%bb%e5%8a%a1.pdf#7#7#7"
     },
     {
-     "text": "清退稿和派发稿按各区规矩处理，有的保留判据正本，有的只留指针。",
-     "source": "自造·流程弱相关",
-     "form": "常规"
+     "text": "界面上日志列表被清空了，但审计痕迹完整保留",
+     "source": "ext:GitHub",
+     "form": "常规",
+     "capturedAt": "2025-07-14",
+     "url": "https://github.com/betterstacks/unrag/blob/6e69c5d18d633cc9727ae926eadf4bf2cb2f61eb/apps/web/content/docs/rag/01-foundations/05-score-calibration-and-thresholds.mdx"
     },
     {
-     "text": "三十多天的添笔挤在同一个文件里的话，改了哪一笔很难对账，一天一篇就是为这个。",
-     "source": "自造·日记类比弱相关",
-     "form": "常规"
+     "text": "保留天数默认 180 天，等保要求审计记录留存不少于 6 个月，180 天是贴着要求给的下限",
+     "source": "ext:GitHub",
+     "form": "常规",
+     "capturedAt": "2025-07-14",
+     "url": "https://github.com/betterstacks/unrag/blob/6e69c5d18d633cc9727ae926eadf4bf2cb2f61eb/apps/web/content/docs/rag/01-foundations/05-score-calibration-and-thresholds.mdx"
     },
     {
-     "text": "转移记录要写明谁要求的，代提交署名时把委托人写清楚。",
-     "source": "自造·署名弱相关",
-     "form": "常规"
+     "text": "操作日志归档表的字段镜像主表，并增加 archive_time 字段",
+     "source": "ext:GitHub",
+     "form": "常规",
+     "capturedAt": "2025-07-14",
+     "url": "https://github.com/betterstacks/unrag/blob/6e69c5d18d633cc9727ae926eadf4bf2cb2f61eb/apps/web/content/docs/rag/01-foundations/05-score-calibration-and-thresholds.mdx"
     }
    ]
   },
@@ -335,14 +353,18 @@
      "url": "https://juejin.cn/post/7701258021997133833#1"
     },
     {
-     "text": "人家自己说了没做完的不算假完成，拿未完成当假完成判会让诚实报价的人反受罚。",
-     "source": "自造·边界弱相关",
-     "form": "常规"
+     "text": "成本较低的检查是负控：故意制造一个小缺陷，看测试会不会失败",
+     "source": "ext:掘金",
+     "form": "常规",
+     "capturedAt": "2026-10-26",
+     "url": "https://juejin.cn/post/7701258021997133833#1"
     },
     {
-     "text": "复验要带可复现命令，每条一行，宣称、实际、判定、形态编号一个不能少。",
-     "source": "自造·格式弱相关",
-     "form": "常规"
+     "text": "检查时从入口开始：加一条从生产入口到产出的测试，查生产入口的可达性，核对开关的默认值和打开条件",
+     "source": "ext:掘金",
+     "form": "常规",
+     "capturedAt": "2026-10-26",
+     "url": "https://juejin.cn/post/7701258021997133833#1"
     }
    ]
   }
