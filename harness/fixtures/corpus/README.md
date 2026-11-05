@@ -8,12 +8,30 @@
 
 | 文件 | 角色 | 谁能改 |
 |---|---|---|
-| `corpus.json` | **产物**（探针实际读它） | ⛔ **不手改**，只由 `build-corpus.py` 生成 |
-| `build-corpus.py` | 重建脚本 | 可改（改规则改这里） |
+| `corpus.json` | **产物**（探针实际读它） | ⛔ **不手改**，只由脚本生成 |
+| `build-corpus.py` | 重建脚本（**全量重生成**） | 可改（改规则改这里） |
+| `fix-corpus-v2.py`／`fix-corpus-v3.py` | **定点修复脚本**（把产物从上一版修到当前版） | 只在重放来历 / 复现某版时用 |
 | `corpus-hand-w01-w05.json`／`w06-w10.json`／`fei.json` | **手写层**（high/mid 的人工创作素材） | ✅ 增补主要改这里 |
 | `raw-pool.json` | 原料池（db/ref 来源条目） | ✅ 可增补 |
 | `raw-news.txt` | 新闻原料（含 `#[meta] source=… capturedAt=…` 头） | ✅ 可增补 |
 | `raw-neutral.json`／`raw-neutral-part2.json` | 通用公开文本池（与项目无关，替代原 `docs:` 池） | ✅ 可增补 |
+
+### ⚠️ 一个必须知道的事实：**当前 `corpus.json` 不是 `build-corpus.py` 跑出来的**
+
+| 版本 | 谁生成的 |
+|---|---|
+| v1（2026-11-01） | 原始 |
+| v2 | **`fix-corpus-v2.py` 定点修复**（按老大 16:33 新口径） |
+| **v3（当前）** | **`fix-corpus-v3.py` 定点修复**（noise 层 news → neutral，按 WB 复验 §4） |
+
+⇒ 所以两个 `fix-*.py` **不是过程垃圾，是「当前产物怎么来的」唯一记录**。
+- ⛔ 删了它们 ⇒ 以后只能"重跑 build 得到规则等价的新版"，**永远回不到当前这一版**
+- ✅ 要保当前版 ⇒ 靠 git（`corpus.json` 已入库）
+- ✅ 要复现"怎么从 v2 变成 v3" ⇒ 靠 `fix-corpus-v3.py`
+
+**下一轮增补的正确姿势**：改「源」→ 跑 `build-corpus.py`（全量重生成）→ 自检 → commit。
+⚠️ 但要注意：`build` 出来的结果**不等于当前 corpus.json**（noise 抽样会重洗，见 §五①）。
+
 
 ## 二 · 增补流程（★这是本目录存在的意义，不是一次性的）
 
