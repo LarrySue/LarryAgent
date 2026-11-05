@@ -443,7 +443,17 @@ SKIP_DIR_NAMES = frozenset({
 # 🔴 诚实边界：这是**唯一的扫描盲区** —— 本文件自身被注入污染时判据看不到。
 #   接受它的理由：本文件是人可读、每次改动都会进 git diff 的 400 行小文件，
 #   而素材量在 8 个探针里。盲区大小与风险面差着两个数量级。
-SCAN_EXCLUDE_RELPATHS = frozenset({"backend/tests/test_repo_hygiene.py"})
+SCAN_EXCLUDE_RELPATHS = frozenset({
+    "backend/tests/test_repo_hygiene.py",   # 本位：判据本体
+    "scripts/verify-k-corpus.py",           # 2026-11-05 23:0x 补：K 单复验器，TOKENS 定义在其中
+})
+# ⚠️ 为什么这条豁免必须显式列出、且每次新增"带词表判据"都要回来加：
+#    2026-11-05 23:0x 实测 —— 新建 scripts/verify-k-corpus.py（K 单复验器）后，
+#    本条判据从「该绿」变回「红」，而 `xfail(strict=True)` **看不出来**：
+#    它只知道"现在红着"，分不清「存量未清」与「新增了第 N 个污染源」。
+#    ⇒ 这是 xfail 兜底的**固有盲区**：它兜住红，也兜住了"红的原因变了"。
+#    ⇒ 所以另一半 `not_increasing` 的基线必须**随实际归零而降到 0**，
+#      否则 15 这个宽松上限会把这期间的所有新增都放过去。
 
 # 🔴 强特征词：几乎只在这种「拟人化素材」语境里出现，命中即真阳性
 PERSONA_TOKENS_STRONG = (
@@ -455,8 +465,10 @@ PERSONA_TOKENS_WEAK = (
 )
 
 # 2026-11-05 15:5x WB 实测基线（`grep -rnE ... harness/` ⇒ 15 处／8 文件）。
-# K 单交付后本值改为 0。
-BASELINE_STRONG_HITS = 15
+# ✅ 2026-11-05 23:0x **K 单交付后改为 0** —— 存量已清干净，基线随之下调。
+# ⚠️ 这个数字**必须跟着实际走**：留在 15 就等于留了 15 处的宽容额度，
+#    期间新增的污染全被放过（本日 23:0x 就吃过一次：新脚本 +1 处，本条仍绿）。
+BASELINE_STRONG_HITS = 0
 
 
 def iter_active_code_files(root: Path):
@@ -515,17 +527,13 @@ def test_persona_tokens_not_increasing():
     )
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason=(
-        "K 单（2026-11-05 派发 Trae）交付前，harness 下仍有 15 处素材带家人特征词。"
-        "交付后本条会变绿 ⇒ strict 触发 XPASS 报错 ⇒ 请回来摘掉本标记并把 BASELINE_STRONG_HITS 改为 0。"
-    ),
-)
 def test_persona_tokens_fully_cleared():
     """完工锁：存量必须归零（K-2 的机器化）。
 
-    ⚠️ 这条才是我方对「测试污染认知」这件事的最终承诺面。
+    ✅ 2026-11-05 23:0x **K 单已交付，本条转正为普通硬判据** ——
+    `xfail(strict=True)` 标记已按设计摘除（那条标记的作用就是"逼人回来收口"）。
+    ⚠️ 摘标记时顺手把 `BASELINE_STRONG_HITS` 一起改成 0 —— 两件事必须同时做，
+    否则 `not_increasing` 那条会继续用旧的宽松上限放行新增污染。
     """
     hits = scan_persona_tokens(REPO_ROOT, PERSONA_TOKENS_STRONG)
     detail = "\n".join(f"  {r}:{n}  [{t}]  {s}" for r, n, t, s in hits[:20])
@@ -534,7 +542,9 @@ def test_persona_tokens_fully_cleared():
         f"🔴 活代码里仍有 {len(hits)} 处家人特征词（K 单未闭合）：\n{detail}{more}\n"
         f"\n"
         f"处置：全部改走唯一来源 `harness/fixtures/memory-samples.mjs`，"
-        f"并换成事务性偏好素材。判据见 `exchange/log-trae.md`〈K 单〉§2。"
+        f"并换成事务性偏好素材。判据见 `exchange/log-trae.md`〈K 单〉§2。\n"
+        f"⚠️ 若新增的是**判据／工具脚本自己**（词表定义在里面）⇒ 加进上一行的 EXCLUDE，"
+        f"⛔ 不要为了让本绿而改素材。"
     )
 
 
