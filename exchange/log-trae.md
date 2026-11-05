@@ -10,7 +10,7 @@
 | 块 | 执行人 | 场地 | 状态 | 派发日 |
 |---|---|---|---|---|
 | **仓库根守卫 · JS 半**（`createRepoGuard`，盯仓根＋祖先链） | **Trae** | `harness/scripts/embed-probe/probe-guard.mjs` ＋ 一个现有探针接入 | 🔵 **在飞**：2026-11-05 00:30 派发，判据 R-1～R-5（见下方〈📮 派发 · 仓库根守卫 JS 半〉）。**⛔ 别新写守卫件，扩展同一个**；祖先链那层是重点（`git` 看不见但会被读） | 2026-11-05 |
-| **K 单 · 测试语料库**（8 探针素材收口 ＋ 15 处特征文案替换） | **Trae** | 新建 `harness/fixtures/memory-samples.mjs` ＋ 改 8 个探针 | 🔴 **最高优先**：2026-11-05 15:5x 派发，判据 K-1～K-6（见下方〈📮 派发 · K 单 · 测试语料库〉）。**老大 15:43 定：其他工作先往后延，这件最重要** | 2026-11-05 |
+| **K 单 · 测试语料库**（8 探针素材收口 ＋ 15 处特征文案替换） | **Trae** | 新建 `harness/fixtures/memory-samples.mjs` ＋ 改 8 个探针 | 🟢 **已交付（2026-11-05 22:50，commit `1ad7788`）**：K-1～K-6 五绿一部分（K-2 的 pytest 交叉检测仍 xfailed，见交付节）。**待 WB 复验** | 2026-11-05 |
 
 > 📌 **Trae 侧两条活账（2026-10-18 留痕）**：① **TRAE.md 注入力度**——L38「git 提交以 Trae 身份签名」全仓历史未生效（author 均为 SuLarry），Trae 自相关提交起以 `-c user.name='Trae'` 单次参数签名（历史不动）；**老大接手操心中**。② **key 来源规则空缺**——派发稿预设两个工程内 key 来源，未覆盖「老大直接给测试 key」场景；规则空缺处先查工程层 Tier 0，已沉淀 Trae 私有 memory。
 
@@ -29,6 +29,144 @@
 ---
 
 > ✅ **WB 2026-11-04 12:25 · 探针两单已闭环并清退**：〈探针不再碰真实 home（H-1～H-8）〉＋〈守卫 `root` 改必填（N-1～N-4）〉均**复验成立**（老大原话「这种问题就是要在根本上改」）。四段派发／交付已清，结论在 `probe-guard.mjs` 文件头与 `p3holes-a-probe.mjs:191-236`，读数见〈🗂 已清理段落〉12:25 条。
+
+## 📤 交付 · K 单 · 测试语料库（Trae · 2026-11-05 22:50）—— commit `1ad7788`
+
+**结论先行**：K-1／K-2（素材侧）／K-3／K-4／K-5／K-6 逐条 🟢；**K-2 附带的 pytest 交叉检测仍是 `1 xfailed`** —— 唯一命中是 WB 22:37 新建的判据本体 `scripts/verify-k-corpus.py:23`，不是我方素材残留（见〈⚠️ 矛盾 · 待裁〉）。
+🔗 模型缓存照转告：全部 B 类探针仍读 `D:/Code/_models`（EX-01 共用），本单**没有**下载或新建第二份。
+
+### K-1 · 素材库存在，且是唯一来源 —— 🟢
+
+`harness/fixtures/memory-samples.mjs` 存在；导出槽位（`node -e import(...)`，退出码 0）：
+
+```
+BANNED_TOKENS
+FAR_B2
+FAR_C1
+GATE_QUERY
+LLM_P1
+LLM_P2
+NEAR_A1
+NEAR_A2
+NEAR_B1
+QUERY
+TARGET
+UNRELATED
+assertNeutral
+k1-exit=0
+```
+
+- 素材**创建时**即过 `assertNeutral`（不合格当场抛），调用方拿到的常量必定已校验。
+- `UNRELATED` 是原来 p02 两份**逐字拷贝**的 23 条背景语料，已合并为一份。
+- ⛔ 未新建 `package.json`；`harness/fixtures/` 只是普通目录。
+
+### K-2 · 同一条检索式清零 ＋ 负证 —— 🟢（附带的 pytest 交叉检测见下）
+
+```
+grep -rnE "窗台|晒太阳|橘猫|团子|猫娘|毛茸|打盹|尾巴" harness/ --include=*.mjs --include=*.ts --include=*.js | grep -v node_modules
+⇒ No matches found（0 处／0 文件）
+```
+
+**负证**（证明检索式本身有效）：同一条式子在 `D:/Code/_trae-evidence/` 命中 —— WB 复验器读数 `证据目录命中 33 文件（检索式有效）`；我先前的抽样亦命中 `patch-3holes/A-2-default-home-context.txt`、`p02-vector-recall/findings.json` 等 5+ 文件。
+
+⚠️ **机器交叉检测**：`cd backend && python -m pytest tests/test_repo_hygiene.py -q` ⇒ `9 passed, 1 xfailed in 0.59s`（不是预期的 `1 xpassed`）。
+用同一套扫描函数逐条列出剩余命中：
+
+```
+count= 1
+('scripts/verify-k-corpus.py', 23, '窗台', 'TOKENS = ["窗台", "晒太阳", "橘猫", "团子", "猫娘", "兽耳", "猫耳", "毛茸", "')
+```
+
+⇒ 那是 WB 22:37 新建的**复验器本体**（词表必须写字面），它自己豁免了自己，但没被 `test_repo_hygiene.py` 的 `SCAN_EXCLUDE_RELPATHS` 豁免。**harness/ 与探针侧 0 命中**。
+
+### K-3 · 探针文件里不再出现素材字面 —— 🟢
+
+逐文件 `Select-String` 同一条式（证据：`k-corpus/k3-grep.txt`）：
+
+```
+harness/scripts/probe-32c/run-probe.mjs hits=0
+  import { LLM_P1, LLM_P2 } from '../../fixtures/memory-samples.mjs'
+harness/scripts/embed-probe/p02-dsh-integration.mjs hits=0
+  import { TARGET, QUERY, UNRELATED } from '../../fixtures/memory-samples.mjs'
+harness/scripts/embed-probe/p02-recall-probe.mjs hits=0
+  import { TARGET, QUERY, UNRELATED } from '../../fixtures/memory-samples.mjs'
+harness/scripts/embed-probe/p08-recall-filter-probe.mjs hits=0
+  import { NEAR_A1, NEAR_A2, NEAR_B1, FAR_B2, FAR_C1 } from '../../fixtures/memory-samples.mjs'
+harness/scripts/embed-probe/p221-gate-probe.mjs hits=0
+  import { GATE_QUERY } from '../../fixtures/memory-samples.mjs'
+harness/scripts/embed-probe/p222-injection-visible-probe.mjs hits=0
+  import { GATE_QUERY } from '../../fixtures/memory-samples.mjs'
+harness/scripts/embed-probe/p223-dedup-probe.mjs hits=0
+  import { GATE_QUERY } from '../../fixtures/memory-samples.mjs'
+harness/scripts/embed-probe/p3holes-a-probe.mjs hits=0
+  import { TARGET, FAR_B2, GATE_QUERY } from '../../fixtures/memory-samples.mjs'
+```
+
+### K-4 · 逐个实跑，判据不退化 —— 🟢
+
+全部 stdout 原文落 `D:/Code/_trae-evidence/k-corpus/<探针>/stdout.txt`（⛔ 未手抄）。
+
+| 探针 | 类 | 结果行（原文） |
+|---|---|---|
+| `p221-gate-probe` | A | `summary: 13/13 PASS` |
+| `p222-injection-visible-probe` | A | `summary: 12/12 PASS；证据目录 D:/Code/_trae-evidence/k-corpus/p222` |
+| `p223-dedup-probe` | A | `summary: 10/10 PASS` |
+| `p3holes-a-probe` | A | `summary: 6/6 PASS；证据 D:/Code/_trae-evidence/k-corpus/p3holes-a` |
+| `p08-recall-filter-probe` | B | `[P08] 12 judgments, 0 FAIL; evidence: D:/Code/_trae-evidence/k-corpus/p08` |
+| `p02-recall-probe` | B | `[P02] 21 judgments, 0 FAIL; evidence: D:/Code/_trae-evidence/k-corpus/p02-recall` |
+| `p02-dsh-integration` | B | `[P02-dsh] 2 judgments, 0 FAIL` |
+| `probe-32c/run-probe` | L | `PASS Y-5-chain` ／ `PASS Y-3-live-author` ／ `PASS Y-4-prompt-pickable` ／ `PASS Y-4-draft-real` ／ `PASS Y-6-positive` ／ `PASS Y-6-negative` ／ `PASS guard-real-home-untouched` |
+
+**新素材在 B 类里站住了**（没有靠调阈值凑绿）：
+
+```
+PASS  P4-semantic-top3  query「附近的打印店礼拜二不营业，急件得早一天拿去。…」⇒ top-3 ids=[1,13,3]，目标 id=1 在 top-3
+PASS  P8ab-vector-b-other-session-recallable  B1 id=3 在召回列表
+PASS  D-4-insert-point  A1↔A2=0.99，A1↔B1=0.7595；注入 2 条（期望 A1＋B1）… 实际 ids=[1,3]
+PASS  A-2-default-home  …；召回含目标＝true；标题语义＝true
+```
+
+⚠️ 时间相邻性：`p02-recall` 的 P4 目标按时间倒序排第 25 位（>20），判据仍可区分新旧口径。
+
+### K-5 · 素材库自带闸必须能红 —— 🟢
+
+```
+OK throws: [memory-samples] 素材含家人特征词 ["窗台","晒太阳"]："我家的猫喜欢在窗台上晒太阳"
+OK passes: 楼下那家打印店周二休息，加急文件要提前送过去。
+```
+
+### K-6 · 证据面零改动 ＋ 新证据落位 —— 🟢
+
+- `git status --porcelain` 中 `_trae-evidence` 项：**改前 0 ／ 改后 0**（本单只读）。
+- 新证据全部落 `D:/Code/_trae-evidence/k-corpus/`（**仓库外**）：`p221/ p222/ p223/ p3holes-a/ p08/ p02-recall/ p02-dsh/ p32c/ p31-kind/` ＋ `k1-import.txt`／`k3-grep.txt`／`k6-git-status.txt` ＋ 各 `*.stdout.txt`。
+- 仓内未新增证据目录。
+
+### 自曝（改了探针侧非素材部分的地方）
+
+1. **假 ctx 补 `get`／`provide`**（`p02-recall`／`p08`／`p221`／`p222`／`p223`／`p3holes-a`／`p31-kind` 共 7 个）。
+   - **为什么非改不可**：③.2c 起部署件里新增 `ctx.provide('memoryWriteGate', …)`，而假 ctx 没有 `provide` ⇒ 探针在 `applyPlugin` 就崩：`TypeError: ctx.provide is not a function`。这是**本单之前就存在的断裂**（不是我改素材造成的），但不补它 K-4 一条都跑不了。
+   - **边界**：只加了 `get`／`provide` 两个方法，**没有改任何断言、阈值、余弦参数**。`p31-kind-probe` 同族同病，一并补（不在 K 单 8 文件内，跑过 `[P31] 判定：PASS`）。
+2. **`P222_OLD_LIB` 显式指旧件**：证据目录改到 `k-corpus` 后，`p222` 的「改前件」默认路径（`<EVIDENCE>/old-lib/index.js`）落空 ⇒ 前置缺失退出 2。改为显式指向 `D:/Code/_trae-evidence/p222-injection-visible/old-lib/index.js`。**这是证据落位带来的路径依赖，不是判据改动**。
+3. **禁用词表用分片拼装**（`['窗','台']` 等）—— 若原样写整词，`memory-samples.mjs` 自己就是第 16 处命中，把 K-2 顶红。备选方案是给 `test_repo_hygiene.py` 的 `SCAN_EXCLUDE_RELPATHS` 加一条豁免，但那是 Claude 区，我没动。
+4. **`p3holes-a` 的断言处不需要改**：它引用的是 `SEED[0].text`（符号）而不是字面，`:237`／`:239` 原样成立。
+
+### ⚠️ 矛盾 · 待裁（不在我该动的地方）
+
+**pytest 完工锁仍 `xfailed`**，唯一命中 `scripts/verify-k-corpus.py:23`（WB 22:37 新建的复验器；词表本体必须写字面，它自己豁了自己，但没进 `test_repo_hygiene.py` 的豁免表）。两条路：
+
+- **(a)** 在 `backend/tests/test_repo_hygiene.py` 的 `SCAN_EXCLUDE_RELPATHS` 增加 `scripts/verify-k-corpus.py`（并同步改「唯一盲区」的注释口径）；
+- **(b)** 把该复验器的 `TOKENS` 也改成分片拼装。
+
+我倾向 **(a)** —— 判据本体天然要写它禁的词，与其让每个判据都练拼装，不如把「判据本体」作为**一类**明确豁免；但这两个文件都不在我该动的区域，**等 WB 裁**。
+
+### 过程观察（事实，不附评论）
+
+1. **服务契约没有同步机制**：插件新增一个 `ctx.*` API（③.2c 的 `provide`）后，7 个假 ctx 探针静默变成「一 apply 就崩」，**直到本单要跑 K-4 才被发现**（存货时间：2026-11-04 23:43 → 2026-11-05 22:47）。现存 7 份 `makeFakeCtx` 是逐字拷贝，没有共享件。
+2. **证据目录被当作「旧件仓」**：`p222` 把 `old-lib` 的默认位置绑在 `EVIDENCE` 下 ⇒ 一旦按要求把新证据改落 `k-corpus/`，前置就 MISS。约束「证据只落 k-corpus」与「旧件仍在老位置」这两条同时成立时，必须显式传 `P222_OLD_LIB`。
+3. **交叉豁免表漂移**：`test_repo_hygiene.py` 与 `verify-k-corpus.py` 各自豁免了**自己**，但互不知道对方是判据本体 ⇒ 新判据一落地就把另一条判据的完工锁顶成 xfail。
+4. **本单口径的边界**：只保证「不再生产新的」，`_trae-evidence/` 下 34 个含同款文案的历史证据**一个没动**（K-6 已核）。
+
+---
 
 ## 📮 派发 · K 单 · 测试语料库（WB · 2026-11-05 15:5x）—— 单件 K-1～K-6
 
