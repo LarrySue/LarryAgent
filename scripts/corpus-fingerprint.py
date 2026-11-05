@@ -68,9 +68,17 @@ print("| 来源分布 | %s |" % " ／ ".join("%s %d(%.0f%%)" % (k, v, 100 * v / 
                                      for k, v in sorted(src.items(), key=lambda x: -x[1])))
 
 ext = sum(v for k, v in src.items() if k in ("news", "ref"))
-print("| 外部占比（news+ref） | %d/%d = %.0f%% |" % (ext, tot_src, 100 * ext / tot_src))
+# v5（2026-11-05 属主 ZCode 修）：原判据只认 news/ref，与 verify-corpus.py 的
+# 「news/ref 或带 url」不一致 ⇒ 增补进来的 ext: 条目在两处读数里对不上。统一加 url 判断。
+all_items = [it for c in cases for g, it in items(c, ("high", "mid", "noise"))]
+ext_with_url = sum(1 for it in all_items
+                   if (head(it) in ("news", "ref")
+                       or (isinstance(it, dict) and it.get("url"))))
+print("| 外部占比（news/ref/带url） | %d/%d = %.0f%% |" % (ext_with_url, tot_src, 100 * ext_with_url / tot_src))
 hm = [it for c in cases for g, it in items(c, ("high", "mid"))]
-hm_ext = sum(1 for it in hm if head(it) in ("news", "ref"))
+hm_ext = sum(1 for it in hm
+             if (head(it) in ("news", "ref")
+                 or (isinstance(it, dict) and it.get("url"))))
 print("| high+mid 外部占比 | %d/%d = %.0f%% |" % (hm_ext, len(hm), 100 * hm_ext / len(hm)))
 
 # 形态

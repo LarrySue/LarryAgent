@@ -1,113 +1,389 @@
 {
-  "note": "月月手写归类层 · F11/F12(形态域) E13(英文域) I14/I15/I16(兴趣域)。F11 的 high/mid 直接用 db 真实碎片(source=db:id),I14 的 high 从当日新闻截句(source=news:标题)。",
-  "cases": [
+ "note": "月月手写归类层 · F11/F12(形态域) E13(英文域) I14/I15/I16(兴趣域)。F11 的 high/mid 直接用 db 真实碎片(source=db:id),I14 的 high 从当日新闻截句(source=news:标题)。",
+ "cases": [
+  {
+   "id": "F11",
+   "domain": "形态域·碎片",
+   "query_type": "短指令",
+   "query": "帮我把刚才那个文件删了重新生成一下",
+   "high": [
     {
-      "id": "F11", "domain": "形态域·碎片", "query_type": "短指令",
-      "query": "帮我把刚才那个文件删了重新生成一下",
-      "high": [
-        {"text": "再删掉试试", "source": "db:35", "form": "超短句"},
-        {"text": "啊,我刚才没说清楚,你把文件写到这个路径", "source": "db:14", "form": "常规"},
-        {"text": "请只执行一次 Shell 命令:echo 391a-probe-2。把命令输出", "source": "db:28", "form": "常规"},
-        {"text": "把这个文件先删了,然后再跑一遍生成新的", "source": "自造·同义换说法", "form": "换说法", "rw": "口语变体(删了重新生成→删了再跑一遍生成新的)"},
-        {"text": "删除刚才生成的结果文件,重跑一次", "source": "自造·同义换说法", "form": "换说法", "rw": "书面化改写"}
-      ],
-      "mid": [
-        {"text": "只回复两个字:收到。", "source": "db:49", "form": "超短句"},
-        {"text": "再看一下你这边可调用的工具", "source": "db:42", "form": "超短句"},
-        {"text": "说中文", "source": "db:7", "form": "超短句"},
-        {"text": "生成的文件放在临时目录里就行,不用提交", "source": "自造·指令半相关", "form": "常规"},
-        {"text": "重跑之前把旧目录清空,免得混进上一次的输出", "source": "自造·半相关", "form": "常规"}
-      ]
+     "text": "再删掉试试",
+     "source": "db:35",
+     "form": "超短句"
     },
     {
-      "id": "F12", "domain": "形态域·多主题", "query_type": "多主题长段",
-      "query": "上周聊的记忆归属最后定成了什么,和会话隔离是什么关系,有没有还挂着的遗留问题,另外把召回排序那事的现状也讲讲",
-      "high": [
-        {"text": "归属这个提法关闭了,拆成 AI 之间和会话之间两层,前者已定案,后者定性为测试环境问题不属产品问题。", "source": "自造·多主题混排(归属+隔离)", "form": "多主题"},
-        {"text": "并行会话只在测试场景出现,正常使用是串行的,所以会话隔离不作为记忆架构的需求,遗留的是语义层另一个问题。", "source": "自造·多主题混排(隔离+遗留)", "form": "多主题"},
-        {"text": "归属讨论的正本在需求文档第二节,产品语义以 docs 为准,技术判据以待办那条为准,两侧改动要当场互相同步。", "source": "自造·多主题混排(归属+维护)", "form": "多主题"},
-        {"text": "召回现在走时间倒序,语义排序排进 P0 二期,一期只做召回口径这一件事。", "source": "自造·多主题混排(排序+排期)", "form": "多主题"},
-        {"text": "记忆没有归属边界的时候,两个会话同时在用会乱得不要不要的,这是老大实测的体感原话。", "source": "自造·口语换说法", "form": "换说法", "rw": "引述口语化"}
-      ],
-      "mid": [
-        {"text": "双向链已经成了:产品侧的讨论块和待办的跟踪点互相回指。", "source": "自造·半相关", "form": "常规"},
-        {"text": "讨论题关闭的是归属这个提法,不是否定实测记录本身。", "source": "自造·半相关", "form": "常规"},
-        {"text": "排序变更之后双面注入的问题可以独立先裁,不用等排序定案。", "source": "自造·弱相关", "form": "常规"},
-        {"text": "历史档案里早有同向记录,但转述不能当老大原话用。", "source": "自造·弱相关", "form": "常规"},
-        {"text": "参考件的跨会话形状是取别的会话但排除本会话,方向和讨论结论一致。", "source": "自造·半相关", "form": "常规"}
-      ]
+     "text": "啊,我刚才没说清楚,你把文件写到这个路径",
+     "source": "db:14",
+     "form": "常规"
     },
     {
-      "id": "E13", "domain": "英文域", "query_type": "问句(英文)",
-      "query": "How should the retrieval score threshold be decided",
-      "high": [
-        {"text": "A fixed absolute threshold on cosine similarity fails when paraphrased relevant items score lower than literal noise.", "source": "自造·英文技术句", "form": "常规"},
-        {"text": "The score gap between highest noise and lowest relevant item must be positive before any cutoff makes sense.", "source": "自造·英文技术句", "form": "常规"},
-        {"text": "检索阈值实验的结论是:paraphrase hits often score below literal noise, so relative ranking beats absolute cutoffs.", "source": "自造·中英混杂", "form": "中英混杂"},
-        {"text": "Pick the threshold from the empirical distribution of the corpus, not from what the score should look like.", "source": "自造·英文方法句", "form": "常规"},
-        {"text": "Per-query score distribution matters more than a global constant, because easy queries separate cleanly and hard ones overlap.", "source": "自造·英文长句", "form": "长文"}
-      ],
-      "mid": [
-        {"text": "Embedding 模型是 bge-small-zh-v1.5,512 维,中文优化对英文文本的表征质量未验证。", "source": "自造·中英混杂", "form": "中英混杂"},
-        {"text": "The probe reuses the production plugin's embedding module to keep scores comparable.", "source": "自造·英文半相关", "form": "常规"},
-        {"text": "跨语言检索的时候英文术语堆里偶尔会冒出中文相关条,这是中文模型的常见行为。", "source": "自造·半相关", "form": "常规"},
-        {"text": "The noise pool should contain real-world text, not placeholder strings, or embeddings distort.", "source": "自造·英文弱相关", "form": "常规"},
-        {"text": "实验不改检索实现,只改语料,实现侧的活是二期另一单。", "source": "自造·边界弱相关", "form": "常规"}
-      ]
+     "text": "请只执行一次 Shell 命令:echo 391a-probe-2。把命令输出",
+     "source": "db:28",
+     "form": "常规"
     },
     {
-      "id": "I14", "domain": "兴趣域·时政军事", "query_type": "问句",
-      "query": "最近国际上有哪些值得关注的军事动态和地缘政治变化",
-      "high": [
-        {"text": "我军首型舰载察打一体隐身无人机攻击-21在四川舰成功起降,俄美开始磋商三方会谈日期。", "source": "news:观察早报/川观早8点", "form": "常规"},
-        {"text": "俄方表示筹备会谈不代表俄罗斯承诺限制军事行动,前线态势并未因谈判消息松动。", "source": "news:央视晚间新闻", "form": "换说法", "rw": "截句+口语化延伸(真实新闻句改写)"},
-        {"text": "加拿大和欧盟启动构建所谓未来联盟,跨大西洋的防务安排在往新的方向挪。", "source": "news:央视晚间新闻", "form": "换说法", "rw": "截句+评论式改写"},
-        {"text": "全球多地码头工人罢工,抗议用港口运输武器,民间的反战情绪压到了物流环节。", "source": "news:央视晚间新闻", "form": "换说法", "rw": "截句+口语延伸"},
-        {"text": "国防部例行记者会就近期涉军问题发布了消息并答记者问,全文实录已经公布。", "source": "news:国防部记者会", "form": "常规"}
-      ],
-      "mid": [
-        {"text": "我国月球探测工程登月阶段任务扎实推进,月球建房有望就地取材。", "source": "news:上观新闻", "form": "常规"},
-        {"text": "吉祥方舟号医院船与中国医疗队在加纳开展联合诊疗,军事外交的软性一面。", "source": "news:央视", "form": "常规"},
-        {"text": "法国主权信用评级展望遭下调,欧洲的经济面和政治面在互相牵动。", "source": "news:央视晚间新闻", "form": "常规"},
-        {"text": "菲律宾马荣火山喷发,警戒级别上调,周边国家的应急机制跟着启动。", "source": "news:央视晚间新闻", "form": "常规"},
-        {"text": "第140届广交会第三期开展,外贸的窗口期和国际局势的关联一直很紧。", "source": "news:央视晚间新闻", "form": "常规"}
-      ]
+     "text": "把这个文件先删了,然后再跑一遍生成新的",
+     "source": "自造·同义换说法",
+     "form": "换说法",
+     "rw": "口语变体(删了重新生成→删了再跑一遍生成新的)"
     },
     {
-      "id": "I15", "domain": "兴趣域·数学物理AI", "query_type": "问句",
-      "query": "微分几何里流形和嵌入这两个概念怎么理解",
-      "high": [
-        {"text": "流形是局部看起来像欧氏空间的拓扑空间,球面在每一点的小邻域里都近似一张平面。", "source": "自造·数学表述", "form": "常规"},
-        {"text": "嵌入是把一个空间完整地放进另一个空间还不产生自交,高维里总给低维流形留得住位置。", "source": "自造·口语换说法", "form": "换说法", "rw": "定义白话化(嵌入→完整放进去不自交)"},
-        {"text": "把弯曲的面摊平必然有地方拉伸变形,所以嵌入映射保的是结构不是距离。", "source": "自造·换说法(直觉句)", "form": "换说法", "rw": "类比式改写"},
-        {"text": "Whitney 嵌入定理说任何 n 维光滑流形都能嵌入到二维 n 加若干的欧氏空间里去,这是降维的上界保证。", "source": "自造·数学表述", "form": "长文"},
-        {"text": "embedding 在机器学习里借的是微分几何这个词,把离散对象放进连续向量空间再做运算。", "source": "自造·跨域换说法", "form": "换说法", "rw": "跨域迁移改写"}
-      ],
-      "mid": [
-        {"text": "AI 模型里的向量表示其实就是在做一种软性的嵌入,维数是人为选的超参。", "source": "自造·半相关", "form": "常规"},
-        {"text": "首批风云气象卫星极端天气 AI 模型发布,物理过程和机器学习在气象上会师了。", "source": "news:央视", "form": "常规"},
-        {"text": "拓扑性质是拉伸不变的那些,切割和粘合会破坏的性质不算在内。", "source": "自造·相关学科", "form": "常规"},
-        {"text": " Loss 值这个概念从悬空设定里来,和真实损失的语义隔着一层翻译。", "source": "自造·弱相关", "form": "常规"},
-        {"text": "曲率和联络是刻画流形几何的第二层工具,只看局部坐标是不够的。", "source": "自造·相关学科", "form": "常规"}
-      ]
-    },
-    {
-      "id": "I16", "domain": "兴趣域·工作向领域", "query_type": "问句",
-      "query": "自然资源管理和低空经济的数字化监管怎么结合起来",
-      "high": [
-        {"text": "自然资源的确权登记和国土空间规划的数据底座,可以给低空航线的审批提供地物参照。", "source": "自造·题材级(无真实项目细节)", "form": "常规"},
-        {"text": "低空经济要飞起来,先得把空域和地面上谁的地、谁的山、谁的生态红线对清楚,两套监管的数据得打通。", "source": "自造·口语换说法", "form": "换说法", "rw": "政策白话化"},
-        {"text": "找矿行动取得一批较好成果,矿产资源的数字化台账是自然资源监管的基础件。", "source": "news:央视晚间新闻", "form": "常规"},
-        {"text": "无人机巡查耕地和矿区,监管数据回传平台之后要有统一的空间参照和时段对齐,否则比对无从谈起。", "source": "自造·长文(题材级)", "form": "长文"},
-        {"text": "低空飞行计划审批涉及空域、气象、地面设施多方数据,监管平台的第一步是把 authority 边界划清。", "source": "自造·中英混杂(题材级)", "form": "中英混杂"}
-      ],
-      "mid": [
-        {"text": "世界生态恢复旗舰项目评选里中国有个蓝湾行动,海洋生态的数字化监管是同类思路。", "source": "news:央视", "form": "常规"},
-        {"text": "数字政务的难点通常不在系统在部门,数据归谁管比数据怎么算更难谈。", "source": "自造·半相关", "form": "常规"},
-        {"text": "地理信息系统的图层叠加思路,放在低空监管上就是空域层、地物层、计划层的对齐。", "source": "自造·半相关", "form": "常规"},
-        {"text": "一批新规将于11月起施行,监管类的立法进度和产业成熟度之间总是有时差。", "source": "news:央视晚间新闻", "form": "常规"},
-        {"text": "陪诊行业出了首个国家标准,新兴行业的监管路径大都是从标准开始补的。", "source": "news:央视晚间新闻", "form": "常规"}
-      ]
+     "text": "删除刚才生成的结果文件,重跑一次",
+     "source": "自造·同义换说法",
+     "form": "换说法",
+     "rw": "书面化改写"
     }
-  ]
+   ],
+   "mid": [
+    {
+     "text": "只回复两个字:收到。",
+     "source": "db:49",
+     "form": "超短句"
+    },
+    {
+     "text": "再看一下你这边可调用的工具",
+     "source": "db:42",
+     "form": "超短句"
+    },
+    {
+     "text": "说中文",
+     "source": "db:7",
+     "form": "超短句"
+    },
+    {
+     "text": "生成的文件放在临时目录里就行,不用提交",
+     "source": "自造·指令半相关",
+     "form": "常规"
+    },
+    {
+     "text": "重跑之前把旧目录清空,免得混进上一次的输出",
+     "source": "自造·半相关",
+     "form": "常规"
+    }
+   ]
+  },
+  {
+   "id": "F12",
+   "domain": "形态域·多主题",
+   "query_type": "多主题长段",
+   "query": "上周聊的记忆归属最后定成了什么,和会话隔离是什么关系,有没有还挂着的遗留问题,另外把召回排序那事的现状也讲讲",
+   "high": [
+    {
+     "text": "归属这个提法关闭了,拆成 AI 之间和会话之间两层,前者已定案,后者定性为测试环境问题不属产品问题。",
+     "source": "自造·多主题混排(归属+隔离)",
+     "form": "多主题"
+    },
+    {
+     "text": "并行会话只在测试场景出现,正常使用是串行的,所以会话隔离不作为记忆架构的需求,遗留的是语义层另一个问题。",
+     "source": "自造·多主题混排(隔离+遗留)",
+     "form": "多主题"
+    },
+    {
+     "text": "归属讨论的正本在需求文档第二节,产品语义以 docs 为准,技术判据以待办那条为准,两侧改动要当场互相同步。",
+     "source": "自造·多主题混排(归属+维护)",
+     "form": "多主题"
+    },
+    {
+     "text": "召回现在走时间倒序,语义排序排进 P0 二期,一期只做召回口径这一件事。",
+     "source": "自造·多主题混排(排序+排期)",
+     "form": "多主题"
+    },
+    {
+     "text": "记忆没有归属边界的时候,两个会话同时在用会乱得不要不要的,这是老大实测的体感原话。",
+     "source": "自造·口语换说法",
+     "form": "换说法",
+     "rw": "引述口语化"
+    }
+   ],
+   "mid": [
+    {
+     "text": "双向链已经成了:产品侧的讨论块和待办的跟踪点互相回指。",
+     "source": "自造·半相关",
+     "form": "常规"
+    },
+    {
+     "text": "讨论题关闭的是归属这个提法,不是否定实测记录本身。",
+     "source": "自造·半相关",
+     "form": "常规"
+    },
+    {
+     "text": "排序变更之后双面注入的问题可以独立先裁,不用等排序定案。",
+     "source": "自造·弱相关",
+     "form": "常规"
+    },
+    {
+     "text": "历史档案里早有同向记录,但转述不能当老大原话用。",
+     "source": "自造·弱相关",
+     "form": "常规"
+    },
+    {
+     "text": "参考件的跨会话形状是取别的会话但排除本会话,方向和讨论结论一致。",
+     "source": "自造·半相关",
+     "form": "常规"
+    }
+   ]
+  },
+  {
+   "id": "E13",
+   "domain": "英文域",
+   "query_type": "问句(英文)",
+   "query": "How should the retrieval score threshold be decided",
+   "high": [
+    {
+     "text": "A similarity threshold is a data-quality control, not a cost optimization",
+     "source": "ext:DigitalOcean",
+     "form": "常规",
+     "capturedAt": "2026",
+     "url": "https://github.com/betterstacks/unrag/blob/6e69c5d18d633cc9727ae926eadf4bf2cb2f61eb/apps/web/content/docs/rag/04-retrieval/01-topk-thresholds-and-no-good-match.mdx"
+    },
+    {
+     "text": "Filter to those above the threshold, then take the top five to ten of what remains",
+     "source": "ext:GitHub",
+     "form": "常规",
+     "capturedAt": "2026-01-25",
+     "url": "https://github.com/betterstacks/unrag/blob/6e69c5d18d633cc9727ae926eadf4bf2cb2f61eb/apps/web/content/docs/rag/01-foundations/05-score-calibration-and-thresholds.mdx"
+    },
+    {
+     "text": "检索阈值实验的结论是:paraphrase hits often score below literal noise, so relative ranking beats absolute cutoffs.",
+     "source": "自造·中英混杂",
+     "form": "中英混杂"
+    },
+    {
+     "text": "Pick the threshold from the empirical distribution of the corpus, not from what the score should look like.",
+     "source": "自造·英文方法句",
+     "form": "常规"
+    },
+    {
+     "text": "Per-query score distribution matters more than a global constant, because easy queries separate cleanly and hard ones overlap.",
+     "source": "自造·英文长句",
+     "form": "长文"
+    }
+   ],
+   "mid": [
+    {
+     "text": "Embedding 模型是 bge-small-zh-v1.5,512 维,中文优化对英文文本的表征质量未验证。",
+     "source": "自造·中英混杂",
+     "form": "中英混杂"
+    },
+    {
+     "text": "The probe reuses the production plugin's embedding module to keep scores comparable.",
+     "source": "自造·英文半相关",
+     "form": "常规"
+    },
+    {
+     "text": "跨语言检索的时候英文术语堆里偶尔会冒出中文相关条,这是中文模型的常见行为。",
+     "source": "自造·半相关",
+     "form": "常规"
+    },
+    {
+     "text": "The noise pool should contain real-world text, not placeholder strings, or embeddings distort.",
+     "source": "自造·英文弱相关",
+     "form": "常规"
+    },
+    {
+     "text": "实验不改检索实现,只改语料,实现侧的活是二期另一单。",
+     "source": "自造·边界弱相关",
+     "form": "常规"
+    }
+   ]
+  },
+  {
+   "id": "I14",
+   "domain": "兴趣域·时政军事",
+   "query_type": "问句",
+   "query": "最近国际上有哪些值得关注的军事动态和地缘政治变化",
+   "high": [
+    {
+     "text": "我军首型舰载察打一体隐身无人机攻击-21在四川舰成功起降,俄美开始磋商三方会谈日期。",
+     "source": "news:观察早报/川观早8点",
+     "form": "常规"
+    },
+    {
+     "text": "俄方表示筹备会谈不代表俄罗斯承诺限制军事行动,前线态势并未因谈判消息松动。",
+     "source": "news:央视晚间新闻",
+     "form": "换说法",
+     "rw": "截句+口语化延伸(真实新闻句改写)"
+    },
+    {
+     "text": "加拿大和欧盟启动构建所谓未来联盟,跨大西洋的防务安排在往新的方向挪。",
+     "source": "news:央视晚间新闻",
+     "form": "换说法",
+     "rw": "截句+评论式改写"
+    },
+    {
+     "text": "全球多地码头工人罢工,抗议用港口运输武器,民间的反战情绪压到了物流环节。",
+     "source": "news:央视晚间新闻",
+     "form": "换说法",
+     "rw": "截句+口语延伸"
+    },
+    {
+     "text": "国防部例行记者会就近期涉军问题发布了消息并答记者问,全文实录已经公布。",
+     "source": "news:国防部记者会",
+     "form": "常规"
+    }
+   ],
+   "mid": [
+    {
+     "text": "我国月球探测工程登月阶段任务扎实推进,月球建房有望就地取材。",
+     "source": "news:上观新闻",
+     "form": "常规"
+    },
+    {
+     "text": "吉祥方舟号医院船与中国医疗队在加纳开展联合诊疗,军事外交的软性一面。",
+     "source": "news:央视",
+     "form": "常规"
+    },
+    {
+     "text": "法国主权信用评级展望遭下调,欧洲的经济面和政治面在互相牵动。",
+     "source": "news:央视晚间新闻",
+     "form": "常规"
+    },
+    {
+     "text": "菲律宾马荣火山喷发,警戒级别上调,周边国家的应急机制跟着启动。",
+     "source": "news:央视晚间新闻",
+     "form": "常规"
+    },
+    {
+     "text": "第140届广交会第三期开展,外贸的窗口期和国际局势的关联一直很紧。",
+     "source": "news:央视晚间新闻",
+     "form": "常规"
+    }
+   ]
+  },
+  {
+   "id": "I15",
+   "domain": "兴趣域·数学物理AI",
+   "query_type": "问句",
+   "query": "微分几何里流形和嵌入这两个概念怎么理解",
+   "high": [
+    {
+     "text": "在数学中，流形是可以局部欧几里得空间化的一个拓扑空间，即在此拓扑空间中每个点附近局部类似于欧氏空间",
+     "source": "ext:维基百科",
+     "form": "常规",
+     "capturedAt": "",
+     "url": "https://zh.m.wikipedia.org/zh/%E6%B5%81%E5%BD%A2#1"
+    },
+    {
+     "text": "嵌入是把一个空间完整地放进另一个空间还不产生自交,高维里总给低维流形留得住位置。",
+     "source": "自造·口语换说法",
+     "form": "换说法",
+     "rw": "定义白话化(嵌入→完整放进去不自交)"
+    },
+    {
+     "text": "把弯曲的面摊平必然有地方拉伸变形,所以嵌入映射保的是结构不是距离。",
+     "source": "自造·换说法(直觉句)",
+     "form": "换说法",
+     "rw": "类比式改写"
+    },
+    {
+     "text": "Whitney 嵌入定理说任何 n 维光滑流形都能嵌入到二维 n 加若干的欧氏空间里去,这是降维的上界保证。",
+     "source": "自造·数学表述",
+     "form": "长文"
+    },
+    {
+     "text": "embedding 在机器学习里借的是微分几何这个词,把离散对象放进连续向量空间再做运算。",
+     "source": "自造·跨域换说法",
+     "form": "换说法",
+     "rw": "跨域迁移改写"
+    }
+   ],
+   "mid": [
+    {
+     "text": "n 维流形是一个拓扑空间，其性质是每个点都有一个邻域，该邻域同胚于 n 维欧氏空间的一个开集",
+     "source": "ext:维基百科",
+     "form": "常规",
+     "capturedAt": "",
+     "url": "https://zh.m.wikipedia.org/zh/%E6%B5%81%E5%BD%A2#1"
+    },
+    {
+     "text": "首批风云气象卫星极端天气 AI 模型发布,物理过程和机器学习在气象上会师了。",
+     "source": "news:央视",
+     "form": "常规"
+    },
+    {
+     "text": "拓扑性质是拉伸不变的那些,切割和粘合会破坏的性质不算在内。",
+     "source": "自造·相关学科",
+     "form": "常规"
+    },
+    {
+     "text": " Loss 值这个概念从悬空设定里来,和真实损失的语义隔着一层翻译。",
+     "source": "自造·弱相关",
+     "form": "常规"
+    },
+    {
+     "text": "曲率和联络是刻画流形几何的第二层工具,只看局部坐标是不够的。",
+     "source": "自造·相关学科",
+     "form": "常规"
+    }
+   ]
+  },
+  {
+   "id": "I16",
+   "domain": "兴趣域·工作向领域",
+   "query_type": "问句",
+   "query": "自然资源管理和低空经济的数字化监管怎么结合起来",
+   "high": [
+    {
+     "text": "自然资源部门可聚焦低空空域数字化表示、空地一体化空间规划、低空无人机遥感网建设等方向",
+     "source": "ext:维普网",
+     "form": "常规",
+     "capturedAt": "",
+     "url": "https://mqikan.cqvip.com/article/ArticleDetail?id=7202992436"
+    },
+    {
+     "text": "低空经济要飞起来,先得把空域和地面上谁的地、谁的山、谁的生态红线对清楚,两套监管的数据得打通。",
+     "source": "自造·口语换说法",
+     "form": "换说法",
+     "rw": "政策白话化"
+    },
+    {
+     "text": "找矿行动取得一批较好成果,矿产资源的数字化台账是自然资源监管的基础件。",
+     "source": "news:央视晚间新闻",
+     "form": "常规"
+    },
+    {
+     "text": "无人机巡查耕地和矿区,监管数据回传平台之后要有统一的空间参照和时段对齐,否则比对无从谈起。",
+     "source": "自造·长文(题材级)",
+     "form": "长文"
+    },
+    {
+     "text": "低空飞行计划审批涉及空域、气象、地面设施多方数据,监管平台的第一步是把 authority 边界划清。",
+     "source": "自造·中英混杂(题材级)",
+     "form": "中英混杂"
+    }
+   ],
+   "mid": [
+    {
+     "text": "世界生态恢复旗舰项目评选里中国有个蓝湾行动,海洋生态的数字化监管是同类思路。",
+     "source": "news:央视",
+     "form": "常规"
+    },
+    {
+     "text": "加强低空无人机在自然资源调查、自然资源保护、土地批后监管、执法监督等方面的应用",
+     "source": "ext:维普网",
+     "form": "常规",
+     "capturedAt": "",
+     "url": "https://mqikan.cqvip.com/article/ArticleDetail?id=7202992436"
+    },
+    {
+     "text": "低空无人智能遥感监测网络系统依托无人机机巢，可接入实时现场画面和三维场景",
+     "source": "ext:甘肃自然资源",
+     "form": "常规",
+     "capturedAt": "2026-10-26",
+     "url": "http://zrzy.gansu.gov.cn/zrzy/c107752/202610/174414541.shtml"
+    },
+    {
+     "text": "一批新规将于11月起施行,监管类的立法进度和产业成熟度之间总是有时差。",
+     "source": "news:央视晚间新闻",
+     "form": "常规"
+    },
+    {
+     "text": "陪诊行业出了首个国家标准,新兴行业的监管路径大都是从标准开始补的。",
+     "source": "news:央视晚间新闻",
+     "form": "常规"
+    }
+   ]
+  }
+ ]
 }

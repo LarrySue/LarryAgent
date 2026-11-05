@@ -8,9 +8,11 @@
    "query": "后端接口为什么突然全部返回 401 了",
    "high": [
     {
-     "text": "服务端上了 api_key 校验之后，客户端必须带着 Bearer 凭证请求，没带证的调用一律 401。",
-     "source": "自造改写·#10 定案",
-     "form": "常规"
+     "text": "未授权、403 禁止访问、签名校验失败，先看鉴权层：响应体错误码、Token 签发时间与有效期、签名原文",
+     "source": "ext:ONES",
+     "form": "常规",
+     "capturedAt": "2026-10-31",
+     "url": "https://ones.cn/blog/knowledge/api-call-failure-causes-diagnosis-14bd874785becce1"
     },
     {
      "text": "锁了门就要配钥匙，只上锁不发钥匙的话前端直接全打不开，这个坑实测踩过一次。",
@@ -37,14 +39,18 @@
    ],
    "mid": [
     {
-     "text": "模板文件里的钥匙字段必须是空串，真值只允许出现在实际实例的配置里，不进仓库。",
-     "source": "自造·纪律半相关",
-     "form": "常规"
+     "text": "认证与授权环节最常见的失败原因是 Token 过期或被吊销",
+     "source": "ext:ONES",
+     "form": "常规",
+     "capturedAt": "2026-10-31",
+     "url": "https://ones.cn/blog/knowledge/api-call-failure-causes-diagnosis-14bd874785becce1"
     },
     {
-     "text": "九项复验是自建临时实例独立跑的，不是采信交付方的自述。",
-     "source": "自造·复验半相关",
-     "form": "常规"
+     "text": "凭证到期提醒：Token 过期导致的 401，建立凭证台账，记录签发与到期时间，提前设置提醒",
+     "source": "ext:ONES",
+     "form": "常规",
+     "capturedAt": "2026-10-31",
+     "url": "https://ones.cn/blog/knowledge/api-call-failure-causes-diagnosis-14bd874785becce1"
     },
     {
      "text": "剩余的面还有云侧的 key、HTTPS 和反向代理那几层，都在目标态清单里。",
@@ -70,9 +76,11 @@
    "query": "配置模板和实际实例的字段集合要能对得上",
    "high": [
     {
-     "text": "模板文件和实例配置做递归键路径对比，两边集合相等、差集为空才算同构。",
-     "source": "自造改写·复验口径",
-     "form": "常规"
+     "text": "配置漂移指主机实际配置与预期基准产生差异的现象，可能由人工误操作、自动化脚本缺陷或环境差异导致",
+     "source": "ext:天翼云",
+     "form": "常规",
+     "capturedAt": "2025-05-06",
+     "url": "https://www.ctyun.cn/developer/article/671195368828997#1"
     },
     {
      "text": "怕开发和实际跑的脱节，所以模板里有的字段实例里必须有，实例新增的也要回补进模板。",
@@ -99,24 +107,32 @@
    ],
    "mid": [
     {
-     "text": "凭据形态在模板里零命中，逐行扫描过才敢说模板没有真值。",
-     "source": "自造·安全半相关",
-     "form": "常规"
+     "text": "在分布式系统与多环境部署场景下，云主机配置漂移已成为影响系统稳定性与合规性的核心风险",
+     "source": "ext:天翼云",
+     "form": "常规",
+     "capturedAt": "2025-05-06",
+     "url": "https://www.ctyun.cn/developer/article/671195368828997#1"
     },
     {
-     "text": "复验读数是独立复算的，69 等于 69，不是采信交付方自己报的数。",
-     "source": "自造·复验弱相关",
-     "form": "常规"
+     "text": "测试与生产环境配置手工同步会产生漂移：分别导出两套环境的字段、工作流、规则清单，做逐项差异对照",
+     "source": "ext:ones.com.cn",
+     "form": "常规",
+     "capturedAt": "2026-11-02",
+     "url": "https://ones.com.cn/knowledge/research-platform-config-chaos-governance-38edc5a698980017"
     },
     {
-     "text": "11 处缺口的两侧计数一致，总数 51 和 69 的差是口径不是缺口。",
-     "source": "自造·读数弱相关",
-     "form": "常规"
+     "text": "配置混乱先拆症状：字段与状态口径不一致、工作流分支冲突、权限失控、环境配置漂移",
+     "source": "ext:ones.com.cn",
+     "form": "常规",
+     "capturedAt": "2026-11-02",
+     "url": "https://ones.com.cn/knowledge/research-platform-config-chaos-governance-38edc5a698980017"
     },
     {
-     "text": "模板的 role 字段结构和实例的写法对不齐就会在启动时静默跳过。",
-     "source": "自造·风险半相关",
-     "form": "常规"
+     "text": "研发平台配置混乱通常不是单点故障，而是规则定义分散、配置入口多头、变更缺少评审留痕几类原因叠加的结果",
+     "source": "ext:ones.com.cn",
+     "form": "常规",
+     "capturedAt": "2026-11-02",
+     "url": "https://ones.com.cn/knowledge/research-platform-config-chaos-governance-38edc5a698980017"
     },
     {
      "text": "yaml 的引号坑踩过一次，字符串里的特殊字符要显式引起来。",
@@ -132,9 +148,11 @@
    "query": "记忆召回的排序现在是按时间还是按相关度",
    "high": [
     {
-     "text": "召回 SQL 用的是 id 倒序取最近八条，按时间排的，相关度排序还没有实现。",
-     "source": "自造改写·3.6 实测",
-     "form": "常规"
+     "text": "通过传入 session_id 作为软信号权重，系统会在召回时优先考虑该会话内的内容",
+     "source": "ext:GitHub",
+     "form": "常规",
+     "capturedAt": "2026-10-28",
+     "url": "https://github.com/heaven999b/hello-agent-system/blob/a84b5669258cc84623ef534bb67c9755920f7064/lessons/04_context_memory/README.md#3"
     },
     {
      "text": "现在翻记忆是看谁最后说的，不是看谁说得最贴题，库一大就会翻到一堆不相关的最近记录。",
@@ -161,14 +179,18 @@
    ],
    "mid": [
     {
-     "text": "向量召回归档那条的取证有实跑记录和独立复核，全机配置里向量地址零命中。",
-     "source": "自造·半相关",
-     "form": "常规"
+     "text": "Dynamic Composite Ranking: weights configurable, default 0.6 similarity + 0.3 recency",
+     "source": "ext:PyPI",
+     "form": "常规",
+     "capturedAt": "2026-04-16",
+     "url": "https://pypi.org/project/unimem/0.2.0/#1"
     },
     {
-     "text": "双写的成本是嵌入计算加网络传输加存储，在读写路径都没接的情况下是纯开销。",
-     "source": "自造·成本弱相关",
-     "form": "常规"
+     "text": "Fine 模式增加重排序环节，提升召回内容的相关度",
+     "source": "ext:GitHub",
+     "form": "常规",
+     "capturedAt": "2026-10-28",
+     "url": "https://github.com/heaven999b/hello-agent-system/blob/a84b5669258cc84623ef534bb67c9755920f7064/lessons/04_context_memory/README.md#3"
     },
     {
      "text": "插件目录里 import 不到依赖包，配了向量库也起不来，这是依赖解析的边界。",
@@ -194,9 +216,11 @@
    "query": "交流区清退旧内容的时候怎么保证信息不丢",
    "high": [
     {
-     "text": "清退的判据是结论均已落稳定落点，每一段清理都要登记承接文件和提交号，可回溯。",
-     "source": "自造改写·清理规矩",
-     "form": "常规"
+     "text": "审计日志主表保留天数 180 天，超期搬入归档表",
+     "source": "ext:GitHub",
+     "form": "常规",
+     "capturedAt": "2025-07-14",
+     "url": "https://github.com/bkywksj/ruoyi-plus-uniapp-docs/blob/fd15c262d22a2040ed3f67662fae0e5537390cd5/docs/practices/features/security-compliance.md#2"
     },
     {
      "text": "删之前先逐段确认搬干净了，没接住的那几条要单独分流立新条目，不能跟着段落一起消失。",
@@ -223,14 +247,18 @@
    ],
    "mid": [
     {
-     "text": "交流区常有并行写入者，写之前要查工作区状态，撞车就停手上报。",
-     "source": "自造·半相关",
-     "form": "常规"
+     "text": "清空日志时数据会自动搬到归档表保留，不会被物理删除",
+     "source": "ext:GitHub",
+     "form": "常规",
+     "capturedAt": "2025-07-14",
+     "url": "https://github.com/bkywksj/ruoyi-plus-uniapp-docs/blob/fd15c262d22a2040ed3f67662fae0e5537390cd5/docs/practices/features/security-compliance.md#2"
     },
     {
-     "text": "引用交流区的结论要能回到原文，翻不回去的转述不能当依据。",
-     "source": "自造·弱相关",
-     "form": "常规"
+     "text": "AUDIT LOG RETENTION DAYS 值表示审计日志文件保留的天数",
+     "source": "ext:NetApp",
+     "form": "常规",
+     "capturedAt": "",
+     "url": "https://docs.netapp.com/zh-cn/active-iq-unified-manager-916/pdfs/sidebar/%e6%89%a7%e8%a1%8c%e9%85%8d%e7%bd%ae%e5%92%8c%e7%ae%a1%e7%90%86%e4%bb%bb%e5%8a%a1.pdf#7#7#7"
     },
     {
      "text": "清退稿和派发稿按各区规矩处理，有的保留判据正本，有的只留指针。",
@@ -286,19 +314,25 @@
    ],
    "mid": [
     {
-     "text": "无法判也必须写明缺哪份证据，不许滑进大概没问题，那是把没查成说成了没问题。",
-     "source": "自造·纪律半相关",
-     "form": "常规"
+     "text": "假完成就是这种状态：产出在表面上满足完成信号，实际在一个或多个完成条件上落空",
+     "source": "ext:掘金",
+     "form": "常规",
+     "capturedAt": "2026-10-26",
+     "url": "https://juejin.cn/post/7701258021997133833#1"
     },
     {
-     "text": "判据是出单人写的，出单人不在场才判得干净，所以复验找外部的人。",
-     "source": "自造·独立性半相关",
-     "form": "常规"
+     "text": "代码能跑、测试全绿，为什么还不能算完成",
+     "source": "ext:掘金",
+     "form": "常规",
+     "capturedAt": "2026-10-26",
+     "url": "https://juejin.cn/post/7701258021997133833#1"
     },
     {
-     "text": "有病史的条目复发率高，曾被回退过的要全部必查，不抽样。",
-     "source": "自造·抽样规则半相关",
-     "form": "常规"
+     "text": "AI 编码工具能改多个文件、能跑命令之后，测试通过越来越难直接等于完成",
+     "source": "ext:掘金",
+     "form": "常规",
+     "capturedAt": "2026-10-26",
+     "url": "https://juejin.cn/post/7701258021997133833#1"
     },
     {
      "text": "人家自己说了没做完的不算假完成，拿未完成当假完成判会让诚实报价的人反受罚。",

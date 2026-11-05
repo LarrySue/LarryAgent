@@ -7,9 +7,11 @@
    "domain": "工作域",
    "high": [
     {
-     "text": "召回路径对 session_id 做了等值过滤，当前会话写入的记忆不会在同会话的召回结果里再次出现。",
-     "source": "自造改写·docs 口径",
-     "form": "常规"
+     "text": "跨 Cube 检索时可以同时指定多个 Cube ID，算法会并行从这些隔离的记忆体中召回最相关内容",
+     "source": "ext:GitHub",
+     "form": "常规",
+     "capturedAt": "2026-10-28",
+     "url": "https://github.com/heaven999b/hello-agent-system/blob/a84b5669258cc84623ef534bb67c9755920f7064/lessons/04_context_memory/README.md#3"
     },
     {
      "text": "两个对话窗口各自聊的内容不能互相翻到，新开一个会话看到的上下文只有它自己的历史。",
@@ -36,19 +38,25 @@
    ],
    "mid": [
     {
-     "text": "记忆无归属边界的时候所有会话共享同一份最近消息，这是老大二轮实测的体感问题。",
-     "source": "自造改写·TODO",
-     "form": "常规"
+     "text": "软信号权重：通过传入 session_id，系统会在召回时优先考虑该会话内的内容",
+     "source": "ext:GitHub",
+     "form": "常规",
+     "capturedAt": "2026-10-28",
+     "url": "https://github.com/heaven999b/hello-agent-system/blob/a84b5669258cc84623ef534bb67c9755920f7064/lessons/04_context_memory/README.md#3"
     },
     {
-     "text": "会话之间是共享记忆还是各自隔离，这个归属模型讨论到最后拆成了好几层。",
-     "source": "自造·半相关",
-     "form": "常规"
+     "text": "摘要记录来源 memory id，删除时级联重算或标记",
+     "source": "ext:GitHub",
+     "form": "常规",
+     "capturedAt": "2026-09-26",
+     "url": "https://github.com/heaven999b/hello-agent-system/blob/a84b5669258cc84623ef534bb67c9755920f7064/lessons/04_context_memory/README.md#3"
     },
     {
-     "text": "时间倒序排序在库小的时候近似于相关排序，库大了之后最近的不一定是最相关的。",
-     "source": "自造·远端半相关",
-     "form": "常规"
+     "text": "身份只从可信的会话上下文来（ToolContext），不从模型参数来",
+     "source": "ext:GitHub",
+     "form": "常规",
+     "capturedAt": "2026-09-26",
+     "url": "https://github.com/heaven999b/hello-agent-system/blob/a84b5669258cc84623ef534bb67c9755920f7064/lessons/04_context_memory/README.md#3"
     },
     {
      "text": "注入上下文的面有两个，同一段文本注两次的问题和排序无关，可以单独先裁。",
@@ -171,9 +179,11 @@
    "domain": "工作域",
    "high": [
     {
-     "text": "CoT 存档三态：返回且已采到、返回但未采到、未返回，三种状态在落盘时显式标注。",
-     "source": "自造改写·J5/J6 口径",
-     "form": "常规"
+     "text": "在回答展示还是隐藏之前，必须先分清三个完全不同的对象：模型继续生成用的内部推理、系统记录的执行轨迹、面向用户的最终解释",
+     "source": "ext:walkinglabs",
+     "form": "常规",
+     "capturedAt": "2026-08-18",
+     "url": "https://walkinglabs.github.io/hands-on-modern-rl/chapter19_reasoning/cot-visibility-alignment"
     },
     {
      "text": "模型给的思考内容有的能完整收进库里，有的给了但没抓全，还有的根本没给，这三种情况不能混成一种记。",
@@ -193,16 +203,20 @@
      "form": "长文"
     },
     {
-     "text": "reasoning chunks 落盘时带时间戳 dt，存档侧不做任何整理，原始流原样保存。",
-     "source": "自造改写·J6 交付口径",
-     "form": "常规"
+     "text": "OpenAI 的 o1 系列是隐藏推理链的代表：用户拿不到内部的推理文本，只能看到最终答案，或者经过整理的简短说明",
+     "source": "ext:walkinglabs",
+     "form": "常规",
+     "capturedAt": "2026-08-18",
+     "url": "https://walkinglabs.github.io/hands-on-modern-rl/chapter19_reasoning/cot-visibility-alignment"
     }
    ],
    "mid": [
     {
-     "text": "provider 只有在 reasoner 模型上才返回 reasoning_content，普通模型测了也是白测。",
-     "source": "自造改写·取证 20:25",
-     "form": "常规"
+     "text": "a reasoning trace is a structured, reviewable record of what was built and why",
+     "source": "ext:PyPI",
+     "form": "常规",
+     "capturedAt": "2026-06-16",
+     "url": "https://pypi.org/project/ponens/1.20.0/#1"
     },
     {
      "text": "B 回传侧从同源未证升为可排期，但顺序要等 A 侧落地之后再判。",
@@ -335,9 +349,11 @@
    "domain": "工作域",
    "high": [
     {
-     "text": "启动时断言数据库路径必须落在当前 home 之内，不属于就直接 fail，不是 warn。",
-     "source": "自造改写·ff9392c",
-     "form": "常规"
+     "text": "创建与生产数据库结构一致的独立副本，仅用于测试",
+     "source": "ext:Tencent",
+     "form": "常规",
+     "capturedAt": "2025-04-01",
+     "url": "https://cloud.tencent.com.cn/developer/article/2509935?from=15425&frompage=seopage#1"
     },
     {
      "text": "跑测试之前先确认库文件在临时场地里，指着真库就直接拦下来不让启动。",
@@ -364,24 +380,32 @@
    ],
    "mid": [
     {
-     "text": "pytest 通道有会话级 fixture 兜底，但 node 侧跑插件完全不经 conftest，那个通道是空白。",
-     "source": "自造改写·TODO 102",
-     "form": "常规"
+     "text": "使用 Docker 或 Kubernetes 创建独立环境，挂载测试数据库",
+     "source": "ext:Tencent",
+     "form": "常规",
+     "capturedAt": "2025-04-01",
+     "url": "https://cloud.tencent.com.cn/developer/article/2509935?from=15425&frompage=seopage#1"
     },
     {
-     "text": "allowOutsideHome 是显式豁免通道，豁免时每次启动都要打一行带绝对路径的审计日志。",
-     "source": "自造·半相关",
-     "form": "常规"
+     "text": "日志隔离：避免测试日志混入生产日志系统，例如使用独立管道",
+     "source": "ext:Tencent",
+     "form": "常规",
+     "capturedAt": "2025-04-01",
+     "url": "https://cloud.tencent.com.cn/developer/article/2509935?from=15425&frompage=seopage#1"
     },
     {
-     "text": "临时 home 连库文件都没生成，两次写入全落在了主 home 的真库上，修改时间是坐实的证据。",
-     "source": "自造·事故叙述半相关",
-     "form": "常规"
+     "text": "测试后的数据清理也很重要，需要确保测试产生的临时数据不会混入生产数据中",
+     "source": "ext:Tencent",
+     "form": "常规",
+     "capturedAt": "2025-04-01",
+     "url": "https://cloud.tencent.com.cn/developer/article/2509935?from=15425&frompage=seopage#1"
     },
     {
-     "text": "覆盖范围不能写成记忆插件专用，任何开独立场地跑测试的场景都涉及同一条断言。",
-     "source": "自造·弱相关",
-     "form": "常规"
+     "text": "资源隔离也是关键，可能需要使用独立的服务器或容器，或者限制测试的时间段",
+     "source": "ext:Tencent",
+     "form": "常规",
+     "capturedAt": "2025-04-01",
+     "url": "https://cloud.tencent.com.cn/developer/article/2509935?from=15425&frompage=seopage#1"
     },
     {
      "text": "SDK 通道会把子进程失败的原因吞掉，判失败原因要裸起 driver 直接拿标准错误。",
@@ -529,29 +553,39 @@
    ],
    "mid": [
     {
-     "text": "P7 部署件同步已经挂进目标态，方向是对的，还没有落地排期。",
-     "source": "自造·半相关",
-     "form": "常规"
+     "text": "交付环境衔接失败往往发生在构建产物传到目标环境、配置注入、服务启动或状态回写这几个交接点上",
+     "source": "ext:ones.com.cn",
+     "form": "常规",
+     "capturedAt": "2026-11-02",
+     "url": "https://ones.com.cn/knowledge/delivery-environment-handoff-failure-causes-4055c53ccb81dc5b"
     },
     {
-     "text": "取证期间撞上并行写入，另一个在飞任务重建了构建产物，现场状态在审计中间变了。",
-     "source": "自造·弱相关",
-     "form": "常规"
+     "text": "同一句部署失败背后可能是配置差异、凭据过期、制品不完整、网络不通或脚本逻辑问题",
+     "source": "ext:ones.com.cn",
+     "form": "常规",
+     "capturedAt": "2026-11-02",
+     "url": "https://ones.com.cn/knowledge/delivery-environment-handoff-failure-causes-4055c53ccb81dc5b"
     },
     {
-     "text": "实跑读数和源码读数是两件事，代码里有不等于跑的那份里有。",
-     "source": "自造·原则半相关",
-     "form": "常规"
+     "text": "制品与依赖：用校验值核对制品完整性，确认构建编号与预期版本一致，检查依赖版本是否被锁定",
+     "source": "ext:ones.com.cn",
+     "form": "常规",
+     "capturedAt": "2026-11-02",
+     "url": "https://ones.com.cn/knowledge/delivery-environment-handoff-failure-causes-4055c53ccb81dc5b"
     },
     {
-     "text": "manifest 里登记的文件大小和实际 stat 出来的对不上，就是实体漂移的信号。",
-     "source": "自造·方法半相关",
-     "form": "常规"
+     "text": "环境版本与预期不一致：制品版本选错、缓存未刷新、部署到了错误的目标环境",
+     "source": "ext:ones.com.cn",
+     "form": "常规",
+     "capturedAt": "2026-11-02",
+     "url": "https://ones.com.cn/knowledge/delivery-environment-handoff-failure-causes-4055c53ccb81dc5b"
     },
     {
-     "text": "变更记录里的措辞为了让检查字面通过而被换过词，记账不能给判据让路。",
-     "source": "自造·形态①弱相关",
-     "form": "常规"
+     "text": "交付环境衔接失败集中在五个交接点：构建产物传递、部署执行、配置注入、服务启动、状态回写",
+     "source": "ext:ones.com.cn",
+     "form": "常规",
+     "capturedAt": "2026-11-02",
+     "url": "https://ones.com.cn/knowledge/delivery-environment-handoff-failure-causes-4055c53ccb81dc5b"
     }
    ],
    "noise": [
@@ -681,9 +715,11 @@
      "rw": "同义改写"
     },
     {
-     "text": "minScore 这种参数要动检索实现，那是二期另一单的活，实验阶段先不动实现只动语料。",
-     "source": "自造·边界相关",
-     "form": "常规"
+     "text": "要打造高精度的工业级 RAG，相似度阈值截断是守住生成质量底线不可逾越的关键机制",
+     "source": "ext:阿里云开发者社区",
+     "form": "常规",
+     "capturedAt": "2026-08-13",
+     "url": "https://developer.aliyun.com/article/1755790#1"
     },
     {
      "text": "cosine 相似度落在哪个区间才算相关，不猜，先看三组语料的实际分布再定。",
@@ -693,14 +729,18 @@
    ],
    "mid": [
     {
-     "text": "间隙的定义是高相关最低分减去噪声最高分，正值才有分开的可能。",
-     "source": "自造·定义半相关",
-     "form": "常规"
+     "text": "机械式固定 Top-K 检索在面对知识库外提问时，极易强行返回低相似度伪相关切块，诱发严重的模型幻觉",
+     "source": "ext:tencent.cn",
+     "form": "常规",
+     "capturedAt": "2026-08-13",
+     "url": "https://developer.aliyun.com/article/1755790#1"
     },
     {
-     "text": "扩样的目的不是补数据，是验证那个被推翻的假设到底是不是普遍现象。",
-     "source": "自造·任务半相关",
-     "form": "常规"
+     "text": "当所有检索结果的相似度均低于设定阈值时，系统能够果断判定知识库无相关记录，直接触发标准拒答模板",
+     "source": "ext:阿里云开发者社区",
+     "form": "常规",
+     "capturedAt": "2026-08-13",
+     "url": "https://developer.aliyun.com/article/1755790#1"
     },
     {
      "text": "判据只能从真正见过的样本里取，不能从它该有的样子里取，这条是今晚全家的共识。",
@@ -828,9 +868,11 @@
    "domain": "工作域",
    "high": [
     {
-     "text": "服务端上了 api_key 校验之后，客户端必须带着 Bearer 凭证请求，没带证的调用一律 401。",
-     "source": "自造改写·#10 定案",
-     "form": "常规"
+     "text": "未授权、403 禁止访问、签名校验失败，先看鉴权层：响应体错误码、Token 签发时间与有效期、签名原文",
+     "source": "ext:ONES",
+     "form": "常规",
+     "capturedAt": "2026-10-31",
+     "url": "https://ones.cn/blog/knowledge/api-call-failure-causes-diagnosis-14bd874785becce1"
     },
     {
      "text": "锁了门就要配钥匙，只上锁不发钥匙的话前端直接全打不开，这个坑实测踩过一次。",
@@ -857,14 +899,18 @@
    ],
    "mid": [
     {
-     "text": "模板文件里的钥匙字段必须是空串，真值只允许出现在实际实例的配置里，不进仓库。",
-     "source": "自造·纪律半相关",
-     "form": "常规"
+     "text": "认证与授权环节最常见的失败原因是 Token 过期或被吊销",
+     "source": "ext:ONES",
+     "form": "常规",
+     "capturedAt": "2026-10-31",
+     "url": "https://ones.cn/blog/knowledge/api-call-failure-causes-diagnosis-14bd874785becce1"
     },
     {
-     "text": "九项复验是自建临时实例独立跑的，不是采信交付方的自述。",
-     "source": "自造·复验半相关",
-     "form": "常规"
+     "text": "凭证到期提醒：Token 过期导致的 401，建立凭证台账，记录签发与到期时间，提前设置提醒",
+     "source": "ext:ONES",
+     "form": "常规",
+     "capturedAt": "2026-10-31",
+     "url": "https://ones.cn/blog/knowledge/api-call-failure-causes-diagnosis-14bd874785becce1"
     },
     {
      "text": "剩余的面还有云侧的 key、HTTPS 和反向代理那几层，都在目标态清单里。",
@@ -992,9 +1038,11 @@
    "domain": "工作域",
    "high": [
     {
-     "text": "模板文件和实例配置做递归键路径对比，两边集合相等、差集为空才算同构。",
-     "source": "自造改写·复验口径",
-     "form": "常规"
+     "text": "配置漂移指主机实际配置与预期基准产生差异的现象，可能由人工误操作、自动化脚本缺陷或环境差异导致",
+     "source": "ext:天翼云",
+     "form": "常规",
+     "capturedAt": "2025-05-06",
+     "url": "https://www.ctyun.cn/developer/article/671195368828997#1"
     },
     {
      "text": "怕开发和实际跑的脱节，所以模板里有的字段实例里必须有，实例新增的也要回补进模板。",
@@ -1021,24 +1069,32 @@
    ],
    "mid": [
     {
-     "text": "凭据形态在模板里零命中，逐行扫描过才敢说模板没有真值。",
-     "source": "自造·安全半相关",
-     "form": "常规"
+     "text": "在分布式系统与多环境部署场景下，云主机配置漂移已成为影响系统稳定性与合规性的核心风险",
+     "source": "ext:天翼云",
+     "form": "常规",
+     "capturedAt": "2025-05-06",
+     "url": "https://www.ctyun.cn/developer/article/671195368828997#1"
     },
     {
-     "text": "复验读数是独立复算的，69 等于 69，不是采信交付方自己报的数。",
-     "source": "自造·复验弱相关",
-     "form": "常规"
+     "text": "测试与生产环境配置手工同步会产生漂移：分别导出两套环境的字段、工作流、规则清单，做逐项差异对照",
+     "source": "ext:ones.com.cn",
+     "form": "常规",
+     "capturedAt": "2026-11-02",
+     "url": "https://ones.com.cn/knowledge/research-platform-config-chaos-governance-38edc5a698980017"
     },
     {
-     "text": "11 处缺口的两侧计数一致，总数 51 和 69 的差是口径不是缺口。",
-     "source": "自造·读数弱相关",
-     "form": "常规"
+     "text": "配置混乱先拆症状：字段与状态口径不一致、工作流分支冲突、权限失控、环境配置漂移",
+     "source": "ext:ones.com.cn",
+     "form": "常规",
+     "capturedAt": "2026-11-02",
+     "url": "https://ones.com.cn/knowledge/research-platform-config-chaos-governance-38edc5a698980017"
     },
     {
-     "text": "模板的 role 字段结构和实例的写法对不齐就会在启动时静默跳过。",
-     "source": "自造·风险半相关",
-     "form": "常规"
+     "text": "研发平台配置混乱通常不是单点故障，而是规则定义分散、配置入口多头、变更缺少评审留痕几类原因叠加的结果",
+     "source": "ext:ones.com.cn",
+     "form": "常规",
+     "capturedAt": "2026-11-02",
+     "url": "https://ones.com.cn/knowledge/research-platform-config-chaos-governance-38edc5a698980017"
     },
     {
      "text": "yaml 的引号坑踩过一次，字符串里的特殊字符要显式引起来。",
@@ -1156,9 +1212,11 @@
    "domain": "工作域",
    "high": [
     {
-     "text": "召回 SQL 用的是 id 倒序取最近八条，按时间排的，相关度排序还没有实现。",
-     "source": "自造改写·3.6 实测",
-     "form": "常规"
+     "text": "通过传入 session_id 作为软信号权重，系统会在召回时优先考虑该会话内的内容",
+     "source": "ext:GitHub",
+     "form": "常规",
+     "capturedAt": "2026-10-28",
+     "url": "https://github.com/heaven999b/hello-agent-system/blob/a84b5669258cc84623ef534bb67c9755920f7064/lessons/04_context_memory/README.md#3"
     },
     {
      "text": "现在翻记忆是看谁最后说的，不是看谁说得最贴题，库一大就会翻到一堆不相关的最近记录。",
@@ -1185,14 +1243,18 @@
    ],
    "mid": [
     {
-     "text": "向量召回归档那条的取证有实跑记录和独立复核，全机配置里向量地址零命中。",
-     "source": "自造·半相关",
-     "form": "常规"
+     "text": "Dynamic Composite Ranking: weights configurable, default 0.6 similarity + 0.3 recency",
+     "source": "ext:PyPI",
+     "form": "常规",
+     "capturedAt": "2026-04-16",
+     "url": "https://pypi.org/project/unimem/0.2.0/#1"
     },
     {
-     "text": "双写的成本是嵌入计算加网络传输加存储，在读写路径都没接的情况下是纯开销。",
-     "source": "自造·成本弱相关",
-     "form": "常规"
+     "text": "Fine 模式增加重排序环节，提升召回内容的相关度",
+     "source": "ext:GitHub",
+     "form": "常规",
+     "capturedAt": "2026-10-28",
+     "url": "https://github.com/heaven999b/hello-agent-system/blob/a84b5669258cc84623ef534bb67c9755920f7064/lessons/04_context_memory/README.md#3"
     },
     {
      "text": "插件目录里 import 不到依赖包，配了向量库也起不来，这是依赖解析的边界。",
@@ -1320,9 +1382,11 @@
    "domain": "工作域",
    "high": [
     {
-     "text": "清退的判据是结论均已落稳定落点，每一段清理都要登记承接文件和提交号，可回溯。",
-     "source": "自造改写·清理规矩",
-     "form": "常规"
+     "text": "审计日志主表保留天数 180 天，超期搬入归档表",
+     "source": "ext:GitHub",
+     "form": "常规",
+     "capturedAt": "2025-07-14",
+     "url": "https://github.com/bkywksj/ruoyi-plus-uniapp-docs/blob/fd15c262d22a2040ed3f67662fae0e5537390cd5/docs/practices/features/security-compliance.md#2"
     },
     {
      "text": "删之前先逐段确认搬干净了，没接住的那几条要单独分流立新条目，不能跟着段落一起消失。",
@@ -1349,14 +1413,18 @@
    ],
    "mid": [
     {
-     "text": "交流区常有并行写入者，写之前要查工作区状态，撞车就停手上报。",
-     "source": "自造·半相关",
-     "form": "常规"
+     "text": "清空日志时数据会自动搬到归档表保留，不会被物理删除",
+     "source": "ext:GitHub",
+     "form": "常规",
+     "capturedAt": "2025-07-14",
+     "url": "https://github.com/bkywksj/ruoyi-plus-uniapp-docs/blob/fd15c262d22a2040ed3f67662fae0e5537390cd5/docs/practices/features/security-compliance.md#2"
     },
     {
-     "text": "引用交流区的结论要能回到原文，翻不回去的转述不能当依据。",
-     "source": "自造·弱相关",
-     "form": "常规"
+     "text": "AUDIT LOG RETENTION DAYS 值表示审计日志文件保留的天数",
+     "source": "ext:NetApp",
+     "form": "常规",
+     "capturedAt": "",
+     "url": "https://docs.netapp.com/zh-cn/active-iq-unified-manager-916/pdfs/sidebar/%e6%89%a7%e8%a1%8c%e9%85%8d%e7%bd%ae%e5%92%8c%e7%ae%a1%e7%90%86%e4%bb%bb%e5%8a%a1.pdf#7#7#7"
     },
     {
      "text": "清退稿和派发稿按各区规矩处理，有的保留判据正本，有的只留指针。",
@@ -1514,19 +1582,25 @@
    ],
    "mid": [
     {
-     "text": "无法判也必须写明缺哪份证据，不许滑进大概没问题，那是把没查成说成了没问题。",
-     "source": "自造·纪律半相关",
-     "form": "常规"
+     "text": "假完成就是这种状态：产出在表面上满足完成信号，实际在一个或多个完成条件上落空",
+     "source": "ext:掘金",
+     "form": "常规",
+     "capturedAt": "2026-10-26",
+     "url": "https://juejin.cn/post/7701258021997133833#1"
     },
     {
-     "text": "判据是出单人写的，出单人不在场才判得干净，所以复验找外部的人。",
-     "source": "自造·独立性半相关",
-     "form": "常规"
+     "text": "代码能跑、测试全绿，为什么还不能算完成",
+     "source": "ext:掘金",
+     "form": "常规",
+     "capturedAt": "2026-10-26",
+     "url": "https://juejin.cn/post/7701258021997133833#1"
     },
     {
-     "text": "有病史的条目复发率高，曾被回退过的要全部必查，不抽样。",
-     "source": "自造·抽样规则半相关",
-     "form": "常规"
+     "text": "AI 编码工具能改多个文件、能跑命令之后，测试通过越来越难直接等于完成",
+     "source": "ext:掘金",
+     "form": "常规",
+     "capturedAt": "2026-10-26",
+     "url": "https://juejin.cn/post/7701258021997133833#1"
     },
     {
      "text": "人家自己说了没做完的不算假完成，拿未完成当假完成判会让诚实报价的人反受罚。",
@@ -1976,14 +2050,18 @@
    "domain": "英文域",
    "high": [
     {
-     "text": "A fixed absolute threshold on cosine similarity fails when paraphrased relevant items score lower than literal noise.",
-     "source": "自造·英文技术句",
-     "form": "常规"
+     "text": "A similarity threshold is a data-quality control, not a cost optimization",
+     "source": "ext:DigitalOcean",
+     "form": "常规",
+     "capturedAt": "2026",
+     "url": "https://github.com/betterstacks/unrag/blob/6e69c5d18d633cc9727ae926eadf4bf2cb2f61eb/apps/web/content/docs/rag/04-retrieval/01-topk-thresholds-and-no-good-match.mdx"
     },
     {
-     "text": "The score gap between highest noise and lowest relevant item must be positive before any cutoff makes sense.",
-     "source": "自造·英文技术句",
-     "form": "常规"
+     "text": "Filter to those above the threshold, then take the top five to ten of what remains",
+     "source": "ext:GitHub",
+     "form": "常规",
+     "capturedAt": "2026-01-25",
+     "url": "https://github.com/betterstacks/unrag/blob/6e69c5d18d633cc9727ae926eadf4bf2cb2f61eb/apps/web/content/docs/rag/01-foundations/05-score-calibration-and-thresholds.mdx"
     },
     {
      "text": "检索阈值实验的结论是:paraphrase hits often score below literal noise, so relative ranking beats absolute cutoffs.",
@@ -2323,9 +2401,11 @@
    "domain": "兴趣域·数学物理AI",
    "high": [
     {
-     "text": "流形是局部看起来像欧氏空间的拓扑空间,球面在每一点的小邻域里都近似一张平面。",
-     "source": "自造·数学表述",
-     "form": "常规"
+     "text": "在数学中，流形是可以局部欧几里得空间化的一个拓扑空间，即在此拓扑空间中每个点附近局部类似于欧氏空间",
+     "source": "ext:维基百科",
+     "form": "常规",
+     "capturedAt": "",
+     "url": "https://zh.m.wikipedia.org/zh/%E6%B5%81%E5%BD%A2#1"
     },
     {
      "text": "嵌入是把一个空间完整地放进另一个空间还不产生自交,高维里总给低维流形留得住位置。",
@@ -2353,9 +2433,11 @@
    ],
    "mid": [
     {
-     "text": "AI 模型里的向量表示其实就是在做一种软性的嵌入,维数是人为选的超参。",
-     "source": "自造·半相关",
-     "form": "常规"
+     "text": "n 维流形是一个拓扑空间，其性质是每个点都有一个邻域，该邻域同胚于 n 维欧氏空间的一个开集",
+     "source": "ext:维基百科",
+     "form": "常规",
+     "capturedAt": "",
+     "url": "https://zh.m.wikipedia.org/zh/%E6%B5%81%E5%BD%A2#1"
     },
     {
      "text": "首批风云气象卫星极端天气 AI 模型发布,物理过程和机器学习在气象上会师了。",
@@ -2489,9 +2571,11 @@
    "domain": "兴趣域·工作向领域",
    "high": [
     {
-     "text": "自然资源的确权登记和国土空间规划的数据底座,可以给低空航线的审批提供地物参照。",
-     "source": "自造·题材级(无真实项目细节)",
-     "form": "常规"
+     "text": "自然资源部门可聚焦低空空域数字化表示、空地一体化空间规划、低空无人机遥感网建设等方向",
+     "source": "ext:维普网",
+     "form": "常规",
+     "capturedAt": "",
+     "url": "https://mqikan.cqvip.com/article/ArticleDetail?id=7202992436"
     },
     {
      "text": "低空经济要飞起来,先得把空域和地面上谁的地、谁的山、谁的生态红线对清楚,两套监管的数据得打通。",
@@ -2524,14 +2608,18 @@
      "capturedAt": "2026-11-01"
     },
     {
-     "text": "数字政务的难点通常不在系统在部门,数据归谁管比数据怎么算更难谈。",
-     "source": "自造·半相关",
-     "form": "常规"
+     "text": "加强低空无人机在自然资源调查、自然资源保护、土地批后监管、执法监督等方面的应用",
+     "source": "ext:维普网",
+     "form": "常规",
+     "capturedAt": "",
+     "url": "https://mqikan.cqvip.com/article/ArticleDetail?id=7202992436"
     },
     {
-     "text": "地理信息系统的图层叠加思路,放在低空监管上就是空域层、地物层、计划层的对齐。",
-     "source": "自造·半相关",
-     "form": "常规"
+     "text": "低空无人智能遥感监测网络系统依托无人机机巢，可接入实时现场画面和三维场景",
+     "source": "ext:甘肃自然资源",
+     "form": "常规",
+     "capturedAt": "2026-10-26",
+     "url": "http://zrzy.gansu.gov.cn/zrzy/c107752/202610/174414541.shtml"
     },
     {
      "text": "一批新规将于11月起施行,监管类的立法进度和产业成熟度之间总是有时差。",

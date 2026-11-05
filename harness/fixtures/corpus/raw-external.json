@@ -1,0 +1,304 @@
+{
+ "W01": [
+  {
+   "text": "跨 Cube 检索时可以同时指定多个 Cube ID，算法会并行从这些隔离的记忆体中召回最相关内容",
+   "source": "ext:GitHub",
+   "capturedAt": "2026-10-28",
+   "url": "https://github.com/heaven999b/hello-agent-system/blob/a84b5669258cc84623ef534bb67c9755920f7064/lessons/04_context_memory/README.md#3"
+  },
+  {
+   "text": "软信号权重：通过传入 session_id，系统会在召回时优先考虑该会话内的内容",
+   "source": "ext:GitHub",
+   "capturedAt": "2026-10-28",
+   "url": "https://github.com/heaven999b/hello-agent-system/blob/a84b5669258cc84623ef534bb67c9755920f7064/lessons/04_context_memory/README.md#3"
+  },
+  {
+   "text": "摘要记录来源 memory id，删除时级联重算或标记",
+   "source": "ext:GitHub",
+   "capturedAt": "2026-09-26",
+   "url": "https://github.com/heaven999b/hello-agent-system/blob/a84b5669258cc84623ef534bb67c9755920f7064/lessons/04_context_memory/README.md#3"
+  },
+  {
+   "text": "身份只从可信的会话上下文来（ToolContext），不从模型参数来",
+   "source": "ext:GitHub",
+   "capturedAt": "2026-09-26",
+   "url": "https://github.com/heaven999b/hello-agent-system/blob/a84b5669258cc84623ef534bb67c9755920f7064/lessons/04_context_memory/README.md#3"
+  }
+ ],
+ "W02": [
+  {
+   "text": "在回答展示还是隐藏之前，必须先分清三个完全不同的对象：模型继续生成用的内部推理、系统记录的执行轨迹、面向用户的最终解释",
+   "source": "ext:walkinglabs",
+   "capturedAt": "2026-08-18",
+   "url": "https://walkinglabs.github.io/hands-on-modern-rl/chapter19_reasoning/cot-visibility-alignment"
+  },
+  {
+   "text": "OpenAI 的 o1 系列是隐藏推理链的代表：用户拿不到内部的推理文本，只能看到最终答案，或者经过整理的简短说明",
+   "source": "ext:walkinglabs",
+   "capturedAt": "2026-08-18",
+   "url": "https://walkinglabs.github.io/hands-on-modern-rl/chapter19_reasoning/cot-visibility-alignment"
+  },
+  {
+   "text": "a reasoning trace is a structured, reviewable record of what was built and why",
+   "source": "ext:PyPI",
+   "capturedAt": "2026-06-16",
+   "url": "https://pypi.org/project/ponens/1.20.0/#1"
+  }
+ ],
+ "W03": [
+  {
+   "text": "创建与生产数据库结构一致的独立副本，仅用于测试",
+   "source": "ext:Tencent",
+   "capturedAt": "2025-04-01",
+   "url": "https://cloud.tencent.com.cn/developer/article/2509935?from=15425&frompage=seopage#1"
+  },
+  {
+   "text": "使用 Docker 或 Kubernetes 创建独立环境，挂载测试数据库",
+   "source": "ext:Tencent",
+   "capturedAt": "2025-04-01",
+   "url": "https://cloud.tencent.com.cn/developer/article/2509935?from=15425&frompage=seopage#1"
+  },
+  {
+   "text": "日志隔离：避免测试日志混入生产日志系统，例如使用独立管道",
+   "source": "ext:Tencent",
+   "capturedAt": "2025-04-01",
+   "url": "https://cloud.tencent.com.cn/developer/article/2509935?from=15425&frompage=seopage#1"
+  },
+  {
+   "text": "测试后的数据清理也很重要，需要确保测试产生的临时数据不会混入生产数据中",
+   "source": "ext:Tencent",
+   "capturedAt": "2025-04-01",
+   "url": "https://cloud.tencent.com.cn/developer/article/2509935?from=15425&frompage=seopage#1"
+  },
+  {
+   "text": "资源隔离也是关键，可能需要使用独立的服务器或容器，或者限制测试的时间段",
+   "source": "ext:Tencent",
+   "capturedAt": "2025-04-01",
+   "url": "https://cloud.tencent.com.cn/developer/article/2509935?from=15425&frompage=seopage#1"
+  }
+ ],
+ "W04": [
+  {
+   "text": "交付环境衔接失败往往发生在构建产物传到目标环境、配置注入、服务启动或状态回写这几个交接点上",
+   "source": "ext:ones.com.cn",
+   "capturedAt": "2026-11-02",
+   "url": "https://ones.com.cn/knowledge/delivery-environment-handoff-failure-causes-4055c53ccb81dc5b"
+  },
+  {
+   "text": "同一句部署失败背后可能是配置差异、凭据过期、制品不完整、网络不通或脚本逻辑问题",
+   "source": "ext:ones.com.cn",
+   "capturedAt": "2026-11-02",
+   "url": "https://ones.com.cn/knowledge/delivery-environment-handoff-failure-causes-4055c53ccb81dc5b"
+  },
+  {
+   "text": "制品与依赖：用校验值核对制品完整性，确认构建编号与预期版本一致，检查依赖版本是否被锁定",
+   "source": "ext:ones.com.cn",
+   "capturedAt": "2026-11-02",
+   "url": "https://ones.com.cn/knowledge/delivery-environment-handoff-failure-causes-4055c53ccb81dc5b"
+  },
+  {
+   "text": "环境版本与预期不一致：制品版本选错、缓存未刷新、部署到了错误的目标环境",
+   "source": "ext:ones.com.cn",
+   "capturedAt": "2026-11-02",
+   "url": "https://ones.com.cn/knowledge/delivery-environment-handoff-failure-causes-4055c53ccb81dc5b"
+  },
+  {
+   "text": "交付环境衔接失败集中在五个交接点：构建产物传递、部署执行、配置注入、服务启动、状态回写",
+   "source": "ext:ones.com.cn",
+   "capturedAt": "2026-11-02",
+   "url": "https://ones.com.cn/knowledge/delivery-environment-handoff-failure-causes-4055c53ccb81dc5b"
+  }
+ ],
+ "W05": [
+  {
+   "text": "要打造高精度的工业级 RAG，相似度阈值截断是守住生成质量底线不可逾越的关键机制",
+   "source": "ext:阿里云开发者社区",
+   "capturedAt": "2026-08-13",
+   "url": "https://developer.aliyun.com/article/1755790#1"
+  },
+  {
+   "text": "机械式固定 Top-K 检索在面对知识库外提问时，极易强行返回低相似度伪相关切块，诱发严重的模型幻觉",
+   "source": "ext:tencent.cn",
+   "capturedAt": "2026-08-13",
+   "url": "https://developer.aliyun.com/article/1755790#1"
+  },
+  {
+   "text": "当所有检索结果的相似度均低于设定阈值时，系统能够果断判定知识库无相关记录，直接触发标准拒答模板",
+   "source": "ext:阿里云开发者社区",
+   "capturedAt": "2026-08-13",
+   "url": "https://developer.aliyun.com/article/1755790#1"
+  }
+ ],
+ "W06": [
+  {
+   "text": "未授权、403 禁止访问、签名校验失败，先看鉴权层：响应体错误码、Token 签发时间与有效期、签名原文",
+   "source": "ext:ONES",
+   "capturedAt": "2026-10-31",
+   "url": "https://ones.cn/blog/knowledge/api-call-failure-causes-diagnosis-14bd874785becce1"
+  },
+  {
+   "text": "认证与授权环节最常见的失败原因是 Token 过期或被吊销",
+   "source": "ext:ONES",
+   "capturedAt": "2026-10-31",
+   "url": "https://ones.cn/blog/knowledge/api-call-failure-causes-diagnosis-14bd874785becce1"
+  },
+  {
+   "text": "凭证到期提醒：Token 过期导致的 401，建立凭证台账，记录签发与到期时间，提前设置提醒",
+   "source": "ext:ONES",
+   "capturedAt": "2026-10-31",
+   "url": "https://ones.cn/blog/knowledge/api-call-failure-causes-diagnosis-14bd874785becce1"
+  }
+ ],
+ "W07": [
+  {
+   "text": "配置漂移指主机实际配置与预期基准产生差异的现象，可能由人工误操作、自动化脚本缺陷或环境差异导致",
+   "source": "ext:天翼云",
+   "capturedAt": "2025-05-06",
+   "url": "https://www.ctyun.cn/developer/article/671195368828997#1"
+  },
+  {
+   "text": "在分布式系统与多环境部署场景下，云主机配置漂移已成为影响系统稳定性与合规性的核心风险",
+   "source": "ext:天翼云",
+   "capturedAt": "2025-05-06",
+   "url": "https://www.ctyun.cn/developer/article/671195368828997#1"
+  },
+  {
+   "text": "测试与生产环境配置手工同步会产生漂移：分别导出两套环境的字段、工作流、规则清单，做逐项差异对照",
+   "source": "ext:ones.com.cn",
+   "capturedAt": "2026-11-02",
+   "url": "https://ones.com.cn/knowledge/research-platform-config-chaos-governance-38edc5a698980017"
+  },
+  {
+   "text": "配置混乱先拆症状：字段与状态口径不一致、工作流分支冲突、权限失控、环境配置漂移",
+   "source": "ext:ones.com.cn",
+   "capturedAt": "2026-11-02",
+   "url": "https://ones.com.cn/knowledge/research-platform-config-chaos-governance-38edc5a698980017"
+  },
+  {
+   "text": "研发平台配置混乱通常不是单点故障，而是规则定义分散、配置入口多头、变更缺少评审留痕几类原因叠加的结果",
+   "source": "ext:ones.com.cn",
+   "capturedAt": "2026-11-02",
+   "url": "https://ones.com.cn/knowledge/research-platform-config-chaos-governance-38edc5a698980017"
+  }
+ ],
+ "W08": [
+  {
+   "text": "通过传入 session_id 作为软信号权重，系统会在召回时优先考虑该会话内的内容",
+   "source": "ext:GitHub",
+   "capturedAt": "2026-10-28",
+   "url": "https://github.com/heaven999b/hello-agent-system/blob/a84b5669258cc84623ef534bb67c9755920f7064/lessons/04_context_memory/README.md#3"
+  },
+  {
+   "text": "Dynamic Composite Ranking: weights configurable, default 0.6 similarity + 0.3 recency",
+   "source": "ext:PyPI",
+   "capturedAt": "2026-04-16",
+   "url": "https://pypi.org/project/unimem/0.2.0/#1"
+  },
+  {
+   "text": "Fine 模式增加重排序环节，提升召回内容的相关度",
+   "source": "ext:GitHub",
+   "capturedAt": "2026-10-28",
+   "url": "https://github.com/heaven999b/hello-agent-system/blob/a84b5669258cc84623ef534bb67c9755920f7064/lessons/04_context_memory/README.md#3"
+  }
+ ],
+ "W09": [
+  {
+   "text": "审计日志主表保留天数 180 天，超期搬入归档表",
+   "source": "ext:GitHub",
+   "capturedAt": "2025-07-14",
+   "url": "https://github.com/bkywksj/ruoyi-plus-uniapp-docs/blob/fd15c262d22a2040ed3f67662fae0e5537390cd5/docs/practices/features/security-compliance.md#2"
+  },
+  {
+   "text": "清空日志时数据会自动搬到归档表保留，不会被物理删除",
+   "source": "ext:GitHub",
+   "capturedAt": "2025-07-14",
+   "url": "https://github.com/bkywksj/ruoyi-plus-uniapp-docs/blob/fd15c262d22a2040ed3f67662fae0e5537390cd5/docs/practices/features/security-compliance.md#2"
+  },
+  {
+   "text": "AUDIT LOG RETENTION DAYS 值表示审计日志文件保留的天数",
+   "source": "ext:NetApp",
+   "capturedAt": "",
+   "url": "https://docs.netapp.com/zh-cn/active-iq-unified-manager-916/pdfs/sidebar/%e6%89%a7%e8%a1%8c%e9%85%8d%e7%bd%ae%e5%92%8c%e7%ae%a1%e7%90%86%e4%bb%bb%e5%8a%a1.pdf#7#7#7"
+  }
+ ],
+ "W10": [
+  {
+   "text": "假完成就是这种状态：产出在表面上满足完成信号，实际在一个或多个完成条件上落空",
+   "source": "ext:掘金",
+   "capturedAt": "2026-10-26",
+   "url": "https://juejin.cn/post/7701258021997133833#1"
+  },
+  {
+   "text": "代码能跑、测试全绿，为什么还不能算完成",
+   "source": "ext:掘金",
+   "capturedAt": "2026-10-26",
+   "url": "https://juejin.cn/post/7701258021997133833#1"
+  },
+  {
+   "text": "AI 编码工具能改多个文件、能跑命令之后，测试通过越来越难直接等于完成",
+   "source": "ext:掘金",
+   "capturedAt": "2026-10-26",
+   "url": "https://juejin.cn/post/7701258021997133833#1"
+  }
+ ],
+ "E13": [
+  {
+   "text": "A similarity threshold is a data-quality control, not a cost optimization",
+   "source": "ext:DigitalOcean",
+   "capturedAt": "2026",
+   "url": "https://github.com/betterstacks/unrag/blob/6e69c5d18d633cc9727ae926eadf4bf2cb2f61eb/apps/web/content/docs/rag/04-retrieval/01-topk-thresholds-and-no-good-match.mdx"
+  },
+  {
+   "text": "Filter to those above the threshold, then take the top five to ten of what remains",
+   "source": "ext:GitHub",
+   "capturedAt": "2026-01-25",
+   "url": "https://github.com/betterstacks/unrag/blob/6e69c5d18d633cc9727ae926eadf4bf2cb2f61eb/apps/web/content/docs/rag/01-foundations/05-score-calibration-and-thresholds.mdx"
+  }
+ ],
+ "I15": [
+  {
+   "text": "在数学中，流形是可以局部欧几里得空间化的一个拓扑空间，即在此拓扑空间中每个点附近局部类似于欧氏空间",
+   "source": "ext:维基百科",
+   "capturedAt": "",
+   "url": "https://zh.m.wikipedia.org/zh/%E6%B5%81%E5%BD%A2#1"
+  },
+  {
+   "text": "n 维流形是一个拓扑空间，其性质是每个点都有一个邻域，该邻域同胚于 n 维欧氏空间的一个开集",
+   "source": "ext:维基百科",
+   "capturedAt": "",
+   "url": "https://zh.m.wikipedia.org/zh/%E6%B5%81%E5%BD%A2#1"
+  }
+ ],
+ "I16": [
+  {
+   "text": "自然资源部门可聚焦低空空域数字化表示、空地一体化空间规划、低空无人机遥感网建设等方向",
+   "source": "ext:维普网",
+   "capturedAt": "",
+   "url": "https://mqikan.cqvip.com/article/ArticleDetail?id=7202992436"
+  },
+  {
+   "text": "加强低空无人机在自然资源调查、自然资源保护、土地批后监管、执法监督等方面的应用",
+   "source": "ext:维普网",
+   "capturedAt": "",
+   "url": "https://mqikan.cqvip.com/article/ArticleDetail?id=7202992436"
+  },
+  {
+   "text": "低空无人智能遥感监测网络系统依托无人机机巢，可接入实时现场画面和三维场景",
+   "source": "ext:甘肃自然资源",
+   "capturedAt": "2026-10-26",
+   "url": "http://zrzy.gansu.gov.cn/zrzy/c107752/202610/174414541.shtml"
+  },
+  {
+   "text": "低空经济发展逐渐涉及低空空域的规划和管理等核心议题",
+   "source": "ext:维普网",
+   "capturedAt": "",
+   "url": "https://mqikan.cqvip.com/article/ArticleDetail?id=7202992436"
+  },
+  {
+   "text": "随着低空经济成为国家战略性新兴产业，传统空域管理手段却陷入管不住、效率低的困境",
+   "source": "ext:山东省大数据局",
+   "capturedAt": "2025-10-16",
+   "url": "http://bdb.shandong.gov.cn/art/2025/10/17/art_79181_10336811.html"
+  }
+ ]
+}
