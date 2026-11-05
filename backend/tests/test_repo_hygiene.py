@@ -425,7 +425,13 @@ ACTIVE_CODE_DIRS = (
     "client/src-tauri/src",
     "scripts",
 )
-ACTIVE_CODE_SUFFIXES = frozenset({".py", ".mjs", ".cjs", ".js", ".ts", ".vue", ".rs"})
+ACTIVE_CODE_SUFFIXES = frozenset({
+    ".py", ".mjs", ".cjs", ".js", ".ts", ".vue", ".rs",
+    # ⚠️ `.json` 必须在内 —— 2026-11-05 下午由实际语料暴露出来的漏洞：
+    # 语料库天然以 JSON 落地（`{name, query, high[], mid[], noise[]}` 那种形态），
+    # 只扫代码后缀 ⇒ **语料本身成了扫描盲区**，而这恰恰是污染最集中的地方。
+    ".json",
+})
 SKIP_DIR_NAMES = frozenset({
     "node_modules", "__pycache__", ".git", "target", "dist", "build", ".venv",
 })
@@ -568,3 +574,13 @@ def test_persona_token_scan_works(tmp_path):
     (doc / "note.md").write_text("窗台 晒太阳 橘猫\n", encoding="utf-8")
     assert len(scan_persona_tokens(tmp_path / "dirty", PERSONA_TOKENS_STRONG)) == 1, \
         "docs 不在白名单 ⇒ 讨论这件事的文档不该被判红"
+
+    # ---- 红 4：`.json` 必须在扫描面（语料库天然是 JSON） ----
+    # 2026-11-05 由实际语料暴露：只扫代码后缀时，「语料库」本身是盲区。
+    corpus = tmp_path / "dirty" / "harness" / "fixtures"
+    corpus.mkdir(parents=True)
+    (corpus / "corpus.json").write_text(
+        '{"cases":[{"high":["猫在窗台上晒太阳"]}]}\n', encoding="utf-8"
+    )
+    assert len(scan_persona_tokens(tmp_path / "dirty", PERSONA_TOKENS_STRONG)) == 2, \
+        "JSON 语料必须被扫到 —— 否则语料库自己成了最大的盲区"
