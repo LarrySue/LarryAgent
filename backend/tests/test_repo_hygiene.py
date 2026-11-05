@@ -1,9 +1,16 @@
 """
-仓库根卫生守卫：约定名文件 ⛔ 不得出现在「会被工具自动加载」的位置
+仓库卫生守卫（两组判据）
+
+| 组 | 管什么 | 起于 |
+|---|---|---|
+| **第一组** 约定名文件 | **位置**：文件有没有落在「会被工具自动加载」的地方 | 2026-11-05 凌晨（`AGENTS.md` 事故） |
+| **第二组** 家人特征词 | **内容**：测试素材里有没有写着谁的特征 | 2026-11-05 下午（老大指出「只封了位置、没封内容」） |
+
+⚠️ 两组是**两个面**，⛔ 别把一组当另一组已覆盖。
 
 职责
 ----
-把一条**早就存在、但从未自动执行**的判据变成 pytest 会跑的东西：
+把**早就存在、但从未自动执行**的判据变成 pytest 会跑的东西：
 
 - 判据出处：`docs/ai-governance.md:58` ——「**仓根 `AGENTS.md` 已撤出**」
   「**不是私有通道**——两道共用面」「此段留作「为何不用通用约定名」的依据」。
@@ -41,10 +48,12 @@
 
 与其他模块的关系
 ----------------
-- 判据来源：`docs/ai-governance.md:58`
+- 判据来源：`docs/ai-governance.md:58`（第一组）／`TODO.md`〈K 单〉＋ `exchange/log-trae.md`〈K 单〉（第二组）
 - 配套的事后扫（内容层：六位名字／特征词）：`verify-ai-delivery` S3「同批自查第二项」
 - 配套的出稿约束（上游不产生）：`dispatch-ai-task` 铁律 21
 - 同族守卫：探针侧的 `harness/scripts/embed-probe/probe-guard.mjs`（盯的是 `~/.dsh`）
+- 第二组的根治面：素材唯一来源 `harness/fixtures/memory-samples.mjs`（K 单交付后存在）
+  —— ⚠️ 本文件只保证「不再变多、最终归零」，**不保证素材本身好**：素材质量要靠人审（老大也看）
 
 ⚠️ 诚实边界（照实写，⛔ 别读成「污染已封死」）
 ---------------------------------------------
@@ -55,6 +64,15 @@
    用户全局层不在本片的扫描范围内（它们是合法的，且不属于「项目根」这个概念）。
 3. **「我有没有被污染」这个自述没有证据资格** —— 包括任何 AI 自己说的。
    工具读到什么**自己无感知**（千绪分辨不出来，WB 亦然）⇒ 只能查外部实物。
+4. **第二组只知道词表里的词** —— 家人特征**不可穷举**（同约定名清单）。
+   换个说法就能绕过：把「窗台晒太阳」写成「喜欢靠窗的位置」「爱待在暖和的地方」，
+   词表一条都抓不到，而污染效果一样（甚至更好，因为更像通用描述）。
+   ⇒ 词表是**下限**，不是防线。真正的防线是「**素材只从唯一来源取**」（K 单 §2 的 K-1／K-3）
+   ＋ 人审（老大 2026-11-05 明确要一起看）。
+5. **本文件自己被豁免**（见 `SCAN_EXCLUDE_RELPATHS`）—— 判据本体必须能引用它要禁的词，
+   所以它是唯一的字面盲区。理由与风险面对比写在那个常量旁边。
+6. **抓不到 embedding 层面的「语义世界」** —— 本组只扫字面。而真正被抹平的是
+   「这个家里的东西**在语义空间里跟外面的东西无法区分**」这件事，字面扫描看不到它。
 """
 
 import os
@@ -366,3 +384,187 @@ def test_ancestors_terminate_at_drive_root():
     assert ancs, "至少应有一个祖先（盘符根）"
     assert ancs[-1].parent == ancs[-1], f"最后一个应是盘符根（parent 等于自身），实际 {ancs[-1]}"
     assert len(ancs) < 32, f"祖先数异常（{len(ancs)} 个）：{ancs}"
+
+
+# ===========================================================================
+# 第二组判据：测试素材 ⛔ 不得带家人特征（K 单 · 2026-11-05）
+# ===========================================================================
+#
+# 为什么需要这一组（它在防什么）
+# ------------------------------
+# 上一组管的是「**文件落在哪**」（约定名文件落进会被自动加载的位置）。
+# 这一组管的是「**内容是什么**」—— 两件事，2026-11-05 之前只站住了前一件。
+#
+# 污染的真实机制：探针的 fixture 里写了「某人喜欢在窗台晒太阳」这类素材，
+#   ① 探针跑**真模型**时它是 prompt ⇒ 模型读到即参与（`docs/la-space/requirements.md:49`）
+#   ② 探针产物落进 `_trae-evidence/` ⇒ 之后**任何查证据的人都会读到**
+#   ③ 成了「共享的语义世界」⇒ 家里的独特性在语义层被抹平
+#
+# ⇒ 2026-11-04 22:39 的 `AGENTS.md` 事故，内容就逐字来自
+#   `harness/scripts/probe-32c/run-probe.mjs:48`（WB 次日实测溯源）。
+#   **这不是产品残留，是我们自己的测试在持续生产。**
+#
+# 两条测试的分工（⛔ 别合并成一条）
+# ------------------------------
+# | 测试 | 性质 | 现在 | K 单交付后 |
+# |---|---|---|---|
+# | `..._not_increasing` | **止血锁**：不许变多 | 🟢 绿 | 🟢 绿 |
+# | `..._fully_cleared` | **完工锁**：必须归零 | 🔴 红（xfail 兜住） | 🟢 变绿 ⇒ **strict 触发 XPASS 报错** |
+#
+# ⚠️ 完工锁用 `xfail(strict=True)` 是**故意的**：K 单交付后它会从 xfail 变成
+#   「非预期通过」而**报错** ⇒ 强制有人回来摘掉标记、把 BASELINE 改成 0。
+#   否则"15 处改成 0 处"这件事永远没有机械提醒，只靠人记得（＝不会发生）。
+
+# 活代码目录白名单（⛔ 不用黑名单 —— 新目录会自动纳入扫描才安全）
+# ⚠️ `docs/` `exchange/` `archive/` `ref/` `.workbuddy/` `_trae-evidence/` **不在其中**：
+#   前几处天然要讨论这件事（写出来是必要的），后两处是史料与取证产物（改了＝篡改）。
+ACTIVE_CODE_DIRS = (
+    "backend",
+    "harness",
+    "client/src",
+    "client/src-tauri/src",
+    "scripts",
+)
+ACTIVE_CODE_SUFFIXES = frozenset({".py", ".mjs", ".cjs", ".js", ".ts", ".vue", ".rs"})
+SKIP_DIR_NAMES = frozenset({
+    "node_modules", "__pycache__", ".git", "target", "dist", "build", ".venv",
+})
+
+# ⚠️ 精确豁免（只此一个文件，⛔ 不按模式匹配、不给通配余地）
+# 判据本体必须能引用它要禁的东西 —— 注释里说清「禁什么」、负证样例里造一次真命中，
+# 否则这条判据既不可读也不可说。2026-11-05 首次跑就撞上了：
+#   不豁免时 21 处 > 基线 15 处，多出的 6 处全部来自**本文件自己**。
+# 🔴 诚实边界：这是**唯一的扫描盲区** —— 本文件自身被注入污染时判据看不到。
+#   接受它的理由：本文件是人可读、每次改动都会进 git diff 的 400 行小文件，
+#   而素材量在 8 个探针里。盲区大小与风险面差着两个数量级。
+SCAN_EXCLUDE_RELPATHS = frozenset({"backend/tests/test_repo_hygiene.py"})
+
+# 🔴 强特征词：几乎只在这种「拟人化素材」语境里出现，命中即真阳性
+PERSONA_TOKENS_STRONG = (
+    "窗台", "晒太阳", "橘猫", "团子", "猫娘", "兽耳", "猫耳", "毛茸", "打盹",
+)
+# ⚠️ 弱特征词：可能有正当技术用途（如「长尾」），只报不阻断
+PERSONA_TOKENS_WEAK = (
+    "尾巴", "神兽", "猫头鹰", "狐狸", "鹦鹉",
+)
+
+# 2026-11-05 15:5x WB 实测基线（`grep -rnE ... harness/` ⇒ 15 处／8 文件）。
+# K 单交付后本值改为 0。
+BASELINE_STRONG_HITS = 15
+
+
+def iter_active_code_files(root: Path):
+    """遍历 root 下的活代码文件（只走白名单目录，跳过 node_modules 等）。"""
+    for rel in ACTIVE_CODE_DIRS:
+        base = root / rel
+        if not base.is_dir():
+            continue
+        for dirpath, dirnames, filenames in os.walk(base):
+            dirnames[:] = [d for d in dirnames if d not in SKIP_DIR_NAMES]
+            for name in filenames:
+                if Path(name).suffix.lower() in ACTIVE_CODE_SUFFIXES:
+                    yield Path(dirpath) / name
+
+
+def scan_persona_tokens(root: Path, tokens=()):
+    """返回 [(相对路径, 行号, 命中词, 该行前 60 字)]。读不到的文件跳过（不抛）。"""
+    hits = []
+    for path in iter_active_code_files(root):
+        try:
+            text = path.read_text(encoding="utf-8", errors="ignore")
+        except OSError:
+            continue
+        try:
+            rel = path.relative_to(root).as_posix()
+        except ValueError:
+            rel = str(path)
+        if rel in SCAN_EXCLUDE_RELPATHS:
+            continue
+        for lineno, line in enumerate(text.splitlines(), 1):
+            for tok in tokens:
+                if tok in line:
+                    hits.append((rel, lineno, tok, line.strip()[:60]))
+                    break  # 一行只记一次，避免「窗台晒太阳」重复计
+    return hits
+
+
+def test_persona_tokens_not_increasing():
+    """止血锁：**不许变多**。
+
+    ⛔ 为什么不是直接断言「零命中」：K 单交付前有 15 处存量，直接断言 0 会让
+    归零前的每一次 `pytest` 都红 —— 红了就没人当回事，那条测试等于废掉。
+    ⇒ 存量归零由 `test_persona_tokens_fully_cleared` 管，本条只管**不许新增**。
+    """
+    hits = scan_persona_tokens(REPO_ROOT, PERSONA_TOKENS_STRONG)
+    assert len(hits) <= BASELINE_STRONG_HITS, (
+        f"🔴 家人特征词命中 **变多** 了：{len(hits)} 处 > 基线 {BASELINE_STRONG_HITS} 处\n"
+        f"新增的（超出基线的那部分）：\n"
+        + "\n".join(f"  {r}:{n}  [{t}]  {s}" for r, n, t, s in hits[BASELINE_STRONG_HITS:])
+        + "\n\n"
+        f"为什么这是硬失败：这些词进了测试素材 = 进了模型上下文（读到即参与），\n"
+        f"也会随证据落进 `_trae-evidence/` 被后来的人读到。\n"
+        f"⇒ 素材一律用**事务性偏好**（如「导出统一用 CSV / 编码 GBK」），\n"
+        f"⛔ 不用「谁喜欢什么／谁的性格／谁的物种」。\n"
+        f"规则正本：`TODO.md`〈K 单〉／`exchange/log-trae.md`〈📮 派发 · K 单〉"
+    )
+
+
+@pytest.mark.xfail(
+    strict=True,
+    reason=(
+        "K 单（2026-11-05 派发 Trae）交付前，harness 下仍有 15 处素材带家人特征词。"
+        "交付后本条会变绿 ⇒ strict 触发 XPASS 报错 ⇒ 请回来摘掉本标记并把 BASELINE_STRONG_HITS 改为 0。"
+    ),
+)
+def test_persona_tokens_fully_cleared():
+    """完工锁：存量必须归零（K-2 的机器化）。
+
+    ⚠️ 这条才是我方对「测试污染认知」这件事的最终承诺面。
+    """
+    hits = scan_persona_tokens(REPO_ROOT, PERSONA_TOKENS_STRONG)
+    detail = "\n".join(f"  {r}:{n}  [{t}]  {s}" for r, n, t, s in hits[:20])
+    more = f"\n  … 另有 {len(hits) - 20} 处" if len(hits) > 20 else ""
+    assert not hits, (
+        f"🔴 活代码里仍有 {len(hits)} 处家人特征词（K 单未闭合）：\n{detail}{more}\n"
+        f"\n"
+        f"处置：全部改走唯一来源 `harness/fixtures/memory-samples.mjs`，"
+        f"并换成事务性偏好素材。判据见 `exchange/log-trae.md`〈K 单〉§2。"
+    )
+
+
+def test_persona_token_scan_works(tmp_path):
+    """负证：证明上面两条判据**不是恒绿**（函数级，⛔ 绝不动真仓）。
+
+    正负对照成对给 —— 对照组防「函数恒返回命中」，红组防「函数恒返回空」。
+    """
+    # ---- 对照（GREEN）：干净文件 ⇒ 零命中 ----
+    clean = tmp_path / "clean" / "harness"
+    clean.mkdir(parents=True)
+    (clean / "ok.mjs").write_text("const x = '导出统一用 CSV，编码 GBK';\n", encoding="utf-8")
+    assert scan_persona_tokens(tmp_path / "clean", PERSONA_TOKENS_STRONG) == [], \
+        "干净素材不该命中 —— 否则函数恒真"
+
+    # ---- 红 1：命中强特征词 ----
+    dirty = tmp_path / "dirty" / "harness"
+    dirty.mkdir(parents=True)
+    (dirty / "bad.mjs").write_text(
+        "const s = '我家的橘猫团子最爱趴在朝南的窗台上晒太阳';\n", encoding="utf-8"
+    )
+    hits = scan_persona_tokens(tmp_path / "dirty", PERSONA_TOKENS_STRONG)
+    assert hits, "含强特征词的文件必须被抓到"
+    assert hits[0][0] == "harness/bad.mjs", f"相对路径应可读，实际 {hits[0][0]}"
+    assert hits[0][1] == 1, f"行号应为 1，实际 {hits[0][1]}"
+
+    # ---- 红 2：node_modules 里不算（⛔ 否则会把第三方依赖全拖进来） ----
+    vendor = tmp_path / "dirty" / "harness" / "node_modules" / "pkg"
+    vendor.mkdir(parents=True)
+    (vendor / "x.mjs").write_text("const s = '猫在窗台上晒太阳';\n", encoding="utf-8")
+    assert len(scan_persona_tokens(tmp_path / "dirty", PERSONA_TOKENS_STRONG)) == 1, \
+        "node_modules 必须被跳过，否则基线全是第三方噪音"
+
+    # ---- 红 3：非活代码目录（docs）不在扫描面 ----
+    doc = tmp_path / "dirty" / "docs"
+    doc.mkdir(parents=True)
+    (doc / "note.md").write_text("窗台 晒太阳 橘猫\n", encoding="utf-8")
+    assert len(scan_persona_tokens(tmp_path / "dirty", PERSONA_TOKENS_STRONG)) == 1, \
+        "docs 不在白名单 ⇒ 讨论这件事的文档不该被判红"

@@ -666,6 +666,18 @@
 
 ### 待派发
 
+- [ ] 🔴 **K 单 · 测试语料库（8 探针素材收口 ＋ 15 处特征文案替换）** —— 🔵 **已派发（含稿位）→ `exchange/log-trae.md`〈📮 派发 · K 单 · 测试语料库〉**（WB 2026-11-05 15:5x；执行人 Trae）。**老大 15:43：「其他工作先往后延，这个最重要」** ⇒ R 单（仓库根守卫 JS 半）与 G 单（docs 落地）**顺延**，⛔ 非取消。
+  - **为什么现在做**：老大 15:40 指出「LA 的测试会污染 AI 认知」这件事没解决。WB 复查定性 —— **昨晚封的是「文件落在哪」（仓根守卫），没碰「内容是什么」（测试素材本身）**，两件事只站住了一件。
+  - 🟢 **实测基线（WB 2026-11-05 15:5x）**：`grep -rnE "窗台|晒太阳|橘猫|团子|猫娘|毛茸|打盹|尾巴" harness/ --include=*.mjs --include=*.ts --include=*.js | grep -v node_modules` ⇒ **15 处 ／ 8 个文件**。⚠️ 每处用法不同（A 类＝余弦构造、文案仅标签；B 类＝真 embedding、文案即被测对象；L 类＝真喂 LLM 的 prompt），**替换的安全边界各不相同** —— 逐处分类见派发稿 §1 表。
+  - **三步**：① 止血（15 处替换）② **根治（素材收进 `harness/fixtures/memory-samples.mjs` 唯一来源＋自带 `assertNeutral`）** ③ 上锁（本条）。老大原话「集中就好排查」。
+  - **判据正本**：`exchange/log-trae.md`〈K 单〉§2 的 K-1～K-6（**临时落点，活日志会被清**）⇒ ⏳ 待 docs 落地时迁 `docs/local-env.md`（与 G 单同批）。
+  - ✅ **WB 自留第 3 步 · 已落（2026-11-05 16:0x）**：`backend/tests/test_repo_hygiene.py` 新增第二组判据（`test_persona_tokens_not_increasing` 止血锁 ／ `test_persona_tokens_fully_cleared` 完工锁 ／ `test_persona_token_scan_works` 负证）。**读数：基线 186 → 188 passed ＋ 1 xfailed**（🟢 WB 自跑）。
+    - **扫描面**＝活代码白名单 `backend`／`harness`／`client/src`／`client/src-tauri/src`／`scripts`（⛔ 不用黑名单 —— 新目录须自动纳入）。🟢 实测：污染只在 `harness/`，`backend`／`client`／`scripts` 当前零命中（不是假设，是跑过）。
+    - **两条锁的分工**：`not_increasing` 断言「≤ 基线 15」，**现在就是绿的**（管"不许变多"）；`fully_cleared` 断言「== 0」，现在红但被 `xfail(strict=True)` 兜住 —— **K 单交付后它变绿会触发 XPASS 报错**，强制有人回来摘标记并把 `BASELINE_STRONG_HITS` 改 0。⇒ 「15→0」这件事从此有机械提醒，不靠人记得。
+    - 🔴 **首跑就抓到我自己**：不豁免时 21 处 > 基线 15，多出的 6 处全部来自**本判据文件自己**（注释与负证样例必然要写出那些词）。⇒ 加 `SCAN_EXCLUDE_RELPATHS` 精确豁免这一个文件，并在常量旁写明这是唯一字面盲区及接受它的理由。**这条与 11-04 板上「为了禁止它，我把原句抄进了会被反复加载的文件里」是同一形状 —— 由我自己那条判据当场抓出。**
+    - ⚠️ **诚实边界（已写进文件头）**：词表只知已知词，**换个说法就绕过**（「喜欢靠窗的位置」抓不到）⇒ 词表是下限不是防线；真防线是「素材只从唯一来源取」＋ 人审。
+  - ⚠️ **诚实边界**：`_trae-evidence/` 下 **34 个文件**含同款文案，**本单不处置**（是取证产物，改了＝篡改证据）⇒ 本单只保证「**不再生产新的**」，⛔ 不得声称「历史污染已清除」。
+
 - ✅ **dev 环境 `server.api_key` 上锁 ；客户端配发钥匙**（**已闭环 2026-10-29 12:42**；**云部署架构稿拆分（B 案）同日办结**）⏩ **完成态快照（派发实况 / 复验读数 / yaml 引号坑 / B 案三层拆分执行）已归档 ⇒ `archive/roadmap-history.md`〈2026-10-29 办结〉**；**定案正本 = `docs/deployment-architecture.md`**，未决四条在 `exchange/deployment-architecture.md`（未定案）。⛔ 本行不再承载判据；交付读数 ⇒ `docs/deployment-architecture.md` §九 变更记录 ＋ git 本笔提交。
 
 - ✅ **`client/chat.html` 退役**（**已闭环 2026-10-29 12:30**｜并入上条派发 J5，同一块落地｜2026-10-29 · 老大 11:00 定原则）
