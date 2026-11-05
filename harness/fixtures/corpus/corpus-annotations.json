@@ -63,88 +63,73 @@
    ],
    "noise": [
     {
-     "text": "你再删除一次，我手滑点错了。。",
-     "source": "db:40",
-     "form": "噪声"
-    },
-    {
-     "text": "疫苗通过引入抗原刺激机体产生免疫记忆，是预防传染病最经济有效的手段之一。",
+     "text": "明代修筑的长城东起山海关、西至嘉峪关，绵延万里，沿线设置关隘、烽火台和屯兵城堡。",
      "source": "neutral:百科选段",
      "form": "噪声"
     },
     {
-     "text": "built-in file-mutating tools share it. A",
+     "text": "具体改了哪些，你再总结一下我看看",
+     "source": "db:51",
+     "form": "噪声"
+    },
+    {
+     "text": "MCP process runs — every target not proven read-only;",
      "source": "ref:SPEC.md",
      "form": "噪声"
     },
     {
-     "text": "这样顶替是天然安全的：本引擎和官方引擎对外完全兼容——同一个 ctx.compaction 接口、完全相同的依赖注入列表（llm、tokenMeter、sessions）、相同的事件和报错方式，官方配置里的每一个键也都接受",
-     "source": "ref:README.zh-CN",
-     "form": "噪声"
-    },
-    {
-     "text": "原子由原子核和核外电子组成，原子核由质子和中子构成，元素的性质主要由核外电子排布决定。",
+     "text": "郑和七次下西洋始于明永乐年间，船队最远到达非洲东海岸，是中国古代规模最大的远洋航行活动。",
      "source": "neutral:百科选段",
      "form": "噪声"
     },
     {
-     "text": "光纤通信利用全反射原理在玻璃纤维中传输光信号，具有带宽大、损耗低、抗电磁干扰的优点。",
+     "text": "只回复两个字：收到。",
+     "source": "db:49",
+     "form": "噪声"
+    },
+    {
+     "text": "睡眠由多个周期构成，每个周期包括浅睡、深睡和快速眼动三个阶段，深睡对体力恢复尤为重要。",
      "source": "neutral:百科选段",
      "form": "噪声"
     },
     {
-     "text": "window; ordinary expansions, assignments, redirects, and globs continue under",
-     "source": "ref:SPEC.md",
-     "form": "噪声"
-    },
-    {
-     "text": "唐诗中的边塞诗派以高适、岑参为代表，题材多为边疆生活与军旅体验，风格雄浑。",
+     "text": "月球自转周期与公转周期相同，因此总是以同一面朝向地球，这种现象称为潮汐锁定。",
      "source": "neutral:百科选段",
      "form": "噪声"
     },
     {
-     "text": "离心泵通过叶轮旋转产生离心力输送液体，其性能常用流量、扬程、功率和效率等参数描述。",
-     "source": "neutral:百科选段",
-     "form": "噪声"
-    },
-    {
-     "text": "中国古代的二十四节气根据太阳在黄道上的位置划分，把一年分为二十四段，用于指导农业生产。",
-     "source": "neutral:百科选段",
-     "form": "噪声"
-    },
-    {
-     "text": "我的暗号是什么？只回答暗号本身。",
-     "source": "db:45",
-     "form": "噪声"
-    },
-    {
-     "text": "城市绿地在调节微气候、滞留雨水和降低噪声方面具有实际作用，绿地率是城市规划的常用指标。",
-     "source": "neutral:百科选段",
-     "form": "噪声"
-    },
-    {
-     "text": "风力发电机通过叶轮把风能转化为机械能，再驱动发电机发电，单机容量和风场规模近年来持续增大。",
-     "source": "neutral:百科选段",
-     "form": "噪声"
-    },
-    {
-     "text": "人体的免疫系统分为先天免疫和适应性免疫，抗体由B细胞分化成的浆细胞产生。",
-     "source": "neutral:百科选段",
-     "form": "噪声"
-    },
-    {
-     "text": "你还记得我们之前让你写的文件里面具体有什么吗？",
-     "source": "db:22",
-     "form": "噪声"
-    },
-    {
-     "text": "该 allowlist 相当于授权在安装时执行该包的代码，只应允许你信任的源码，并建议锁定 commit：github:you/dsh-plugin-template<sha>",
+     "text": "本探针在运行时确认这个假设成立——若 shadowedSeqs 指向已被清理/不可读的事件,审计必须重新设计例如改用 verbatim 账本,再动手构建",
      "source": "ref:README.zh.md",
      "form": "噪声"
     },
     {
-     "text": "插件在 plugins/dsh-compressor（Node 22+、pnpm）：",
-     "source": "ref:README.zh-CN",
+     "text": "Today KeywordDetector is the only tier registered. The tier API is the seam where future ML detectors slot in.",
+     "source": "ref:README.md",
+     "form": "噪声"
+    },
+    {
+     "text": "它通过 DSH compaction API 替换表层范围，原始事件仍保存在 session log 中",
+     "source": "ref:README.md",
+     "form": "噪声"
+    },
+    {
+     "text": "Tokenizer and multilingual behavior",
+     "source": "ref:README.md",
+     "form": "噪声"
+    },
+    {
+     "text": "珠穆朗玛峰位于中国与尼泊尔边界，海拔8848.86米，是喜马拉雅山脉的主峰，也是世界上海拔最高的山峰。",
+     "source": "neutral:百科选段",
+     "form": "噪声"
+    },
+    {
+     "text": "文本按词切分 → 每词打分（score = keep概率 × 0.5 + 0.5 × span分数，模拟模型的",
+     "source": "ref:README.md",
+     "form": "噪声"
+    },
+    {
+     "text": "中国古代的桥梁营造中，拱券技术应用广泛，赵州桥采用敞肩拱结构减轻了桥身自重。",
+     "source": "neutral:百科选段",
      "form": "噪声"
     },
     {
@@ -153,12 +138,27 @@
      "form": "噪声"
     },
     {
-     "text": "decisions 全部拒绝 / 全部批准 / 批准第N张 / 同意 …; the LLM fallback stays a",
-     "source": "ref:CHANGELOG.md",
+     "text": "洋流把热量从低纬输送到高纬，暖流使沿岸气候增温增湿，寒流则降温减湿。",
+     "source": "neutral:百科选段",
      "form": "噪声"
     },
     {
-     "text": "隋唐科举制以考试选拔官员，设进士、明经等科目，打破了门阀对仕途的垄断。",
+     "text": "北宋的交子是世界上较早的纸币，最早出现在四川地区，由民间商号发行后转为官方管理。",
+     "source": "neutral:百科选段",
+     "form": "噪声"
+    },
+    {
+     "text": "把我们讨论的内容精简一下，然后落到文件上，我会用来写一份材料，你落成markdown即可",
+     "source": "db:13",
+     "form": "噪声"
+    },
+    {
+     "text": "特高压直流输电适合长距离大容量送电，线路损耗低，能够把西部电力输送到东部负荷中心。",
+     "source": "neutral:百科选段",
+     "form": "噪声"
+    },
+    {
+     "text": "京杭大运河全长约1794公里，北起北京、南至杭州，是世界上里程最长、工程最古老的运河之一。",
      "source": "neutral:百科选段",
      "form": "噪声"
     }
@@ -227,103 +227,103 @@
    ],
    "noise": [
     {
-     "text": "completes, and MCP resources appear alongside top-level entries. The",
-     "source": "ref:SPEC.md",
-     "form": "噪声"
-    },
-    {
-     "text": "对于欧洲能源有什么影响呢？现在快要入冬了，欧洲的取暖问题如何解决？同样处理，这次重点放到英文、德文、法语，结论续写到这个文件后面",
-     "source": "db:37",
-     "form": "噪声"
-    },
-    {
-     "text": "半导体材料的导电性介于导体和绝缘体之间，通过掺杂可以形成N型和P型半导体，是集成电路的基础。",
-     "source": "neutral:百科选段",
-     "form": "噪声"
-    },
-    {
-     "text": "Third-party plugins drop a channel into the bridge through the reachChannels",
-     "source": "ref:ARCHITECTURE",
-     "form": "噪声"
-    },
-    {
-     "text": "应急管理包括预防、准备、响应和恢复四个阶段，预案演练是提升处置能力的重要手段。",
-     "source": "neutral:百科选段",
-     "form": "噪声"
-    },
-    {
-     "text": "内燃机的热效率受压缩比和燃烧过程影响，涡轮增压可提高进气密度从而提高功率。",
-     "source": "neutral:百科选段",
-     "form": "噪声"
-    },
-    {
-     "text": "审计方案REVISED-PLAN.md把 session.events 当作\"用摘要对照原始来源\"的基准",
-     "source": "ref:README.zh.md",
-     "form": "噪声"
-    },
-    {
-     "text": "The format is based on Keep a Changeloghttps://keepachangelog.com/en/1.1.0/,",
+     "text": "render and no duplicate settings.section.",
      "source": "ref:CHANGELOG.md",
      "form": "噪声"
     },
     {
-     "text": "再看一下你这边可调用的工具",
-     "source": "db:42",
-     "form": "噪声"
-    },
-    {
-     "text": "无线通信利用电磁波传输信息，频段越高可用带宽越大，但传播距离和穿透能力越弱。",
-     "source": "neutral:百科选段",
-     "form": "噪声"
-    },
-    {
-     "text": "元杂剧的剧本由曲词、宾白和科介组成，四折一楔子是常见的结构形式。",
-     "source": "neutral:百科选段",
-     "form": "噪声"
-    },
-    {
-     "text": "Install directly from GitHub same command on Windows / macOS / Linux:",
-     "source": "ref:README.en.md",
-     "form": "噪声"
-    },
-    {
-     "text": "岩石按成因分为岩浆岩、沉积岩和变质岩三大类，沉积岩中常保存有化石，是研究地质历史的重要依据。",
-     "source": "neutral:百科选段",
-     "form": "噪声"
-    },
-    {
-     "text": "Today KeywordDetector is the only tier registered. The tier API is the seam where future ML detectors slot in.",
+     "text": "Zero-config — works out of the box with SQLite FTS5 and DSH's built-in LLM.",
      "source": "ref:README.md",
      "form": "噪声"
     },
     {
-     "text": "原子的电子排布遵循能量最低原理、泡利不相容原理和洪特规则，决定了元素的化学性质。",
+     "text": "HI",
+     "source": "db:21",
+     "form": "噪声"
+    },
+    {
+     "text": "match Claude Code and avoid clashes.",
+     "source": "ref:SPEC.md",
+     "form": "噪声"
+    },
+    {
+     "text": "汉武帝时期派遣张骞出使西域，开辟了连接中原与中亚的丝绸之路，促进东西方贸易与文化交流。",
      "source": "neutral:百科选段",
      "form": "噪声"
     },
     {
-     "text": "太阳系由太阳和围绕它运行的八大行星及众多小天体组成，光从太阳到达地球约需八分多钟。",
+     "text": "released under the Apache License 2.0 as well, keeping license compatibility and",
+     "source": "ref:README.en.md",
+     "form": "噪声"
+    },
+    {
+     "text": "decisions 全部拒绝 / 全部批准 / 批准第N张 / 同意 …; the LLM fallback stays a",
+     "source": "ref:CHANGELOG.md",
+     "form": "噪声"
+    },
+    {
+     "text": "元曲由杂剧和散曲组成，关汉卿、白朴、马致远等作家的作品反映了市井生活与世情。",
      "source": "neutral:百科选段",
      "form": "噪声"
     },
     {
-     "text": "河流的侵蚀、搬运和堆积作用塑造了河谷与冲积平原，上游以侵蚀为主、下游以堆积为主。",
+     "text": "《诗经》收录西周至春秋的诗歌三百余篇，分为风、雅、颂三部分，是现实主义文学的源头。",
      "source": "neutral:百科选段",
      "form": "噪声"
     },
     {
-     "text": "你的工作目录里面有什么东西吗",
-     "source": "db:47",
-     "form": "噪声"
-    },
-    {
-     "text": "调用网络搜索工具试试，就搜一下最近的俄乌冲突的消息吧，重点搜一下英文和俄文媒体（如果可能的话，包括社交平台），然后进行梳理总结，在工作空间内写一份文档来写你的成果，就用markdown格式就行",
-     "source": "db:36",
-     "form": "噪声"
-    },
-    {
-     "text": "古代城市的城墙通常由夯土或砖石筑成，设有城门、角楼、马面等防御设施，是城市防御体系的重要组成部分。",
+     "text": "神经冲动以电信号形式沿轴突传导，在突触处通过神经递质转换为化学信号传递。",
      "source": "neutral:百科选段",
+     "form": "噪声"
+    },
+    {
+     "text": "你目前的记忆就是那8条之间的对话记录对吗？还有别的吗",
+     "source": "db:25",
+     "form": "噪声"
+    },
+    {
+     "text": "云贵高原位于中国西南部，石灰岩分布广泛，发育出典型的喀斯特地貌，溶洞与峰林景观十分常见。",
+     "source": "neutral:百科选段",
+     "form": "噪声"
+    },
+    {
+     "text": "土壤剖面自上而下分为腐殖质层、淋溶层、淀积层和母质层，各层的颜色与质地差异明显。",
+     "source": "neutral:百科选段",
+     "form": "噪声"
+    },
+    {
+     "text": "火山的喷发类型与岩浆黏度有关，黏度高的岩浆易形成爆炸式喷发，黏度低的则多溢流。",
+     "source": "neutral:百科选段",
+     "form": "噪声"
+    },
+    {
+     "text": "地球的大气层自下而上分为对流层、平流层、中间层、热层和散逸层，天气现象主要发生在对流层。",
+     "source": "neutral:百科选段",
+     "form": "噪声"
+    },
+    {
+     "text": "雅鲁藏布江发源于喜马拉雅山北麓，在中国境内长约2000公里，下游进入印度后称为布拉马普特拉河。",
+     "source": "neutral:百科选段",
+     "form": "噪声"
+    },
+    {
+     "text": "秦朝统一六国后推行郡县制，统一文字、货币和度量衡，对中国后世的行政制度产生了深远影响。",
+     "source": "neutral:百科选段",
+     "form": "噪声"
+    },
+    {
+     "text": "runtime because the process being interleaved on is shared at exactly that",
+     "source": "ref:SPEC.md",
+     "form": "噪声"
+    },
+    {
+     "text": "你的工作空间我找不到了，你帮我把文件复制到桌面吧",
+     "source": "db:38",
+     "form": "噪声"
+    },
+    {
+     "text": "再删掉试试",
+     "source": "db:35",
      "form": "噪声"
     }
    ]
@@ -391,102 +391,102 @@
    ],
    "noise": [
     {
-     "text": "message, purpose: 'compaction', BlockAssembler, no-image projection,",
+     "text": "细胞是生物体结构和功能的基本单位，原核细胞没有核膜包被的细胞核，真核细胞则具有复杂的内膜系统。",
+     "source": "neutral:百科选段",
+     "form": "噪声"
+    },
+    {
+     "text": "即时——把旧内容扫描一遍就完成；不联网、不调模型、不占 KV 缓存",
+     "source": "ref:README.zh-CN",
+     "form": "噪声"
+    },
+    {
+     "text": "layer selects exactly one executor implementation; mounting two fails loud on",
      "source": "ref:DESIGN.md",
      "form": "噪声"
     },
     {
-     "text": "《诗经》收录西周至春秋的诗歌三百余篇，分为风、雅、颂三部分，是现实主义文学的源头。",
+     "text": "酸与碱发生中和反应生成盐和水，溶液的酸碱度常用pH值表示，pH小于7为酸性。",
      "source": "neutral:百科选段",
      "form": "噪声"
     },
     {
-     "text": "你知道我的任何信息吗？",
-     "source": "db:8",
+     "text": "记住：我的暗号是 ORANGE-742。只回复两个字：收到。",
+     "source": "db:1",
      "form": "噪声"
     },
     {
-     "text": "你先阅读一下这份文件，然后进行理解，之后按照文件里的方法进行网络搜索，看看有没有什么文件里没提到的或者写错了的，对文件进行修正",
-     "source": "db:48",
-     "form": "噪声"
-    },
-    {
-     "text": "财务管理中的预算控制通过计划与实际对比发现偏差，成本核算为定价和决策提供依据。",
+     "text": "酶是生物催化剂，具有高度的专一性，其活性受温度、pH和底物浓度的影响。",
      "source": "neutral:百科选段",
      "form": "噪声"
     },
     {
-     "text": "请只执行一次 Shell 命令：echo 391a-probe-2 。把命令输出原样贴回，不要调用其它工具，不要重试。",
-     "source": "db:28",
+     "text": "工业机器人的关节由伺服电机驱动，重复定位精度是衡量其性能的重要指标。",
+     "source": "neutral:百科选段",
      "form": "噪声"
     },
     {
-     "text": "请调用 write 工具，把文本 hello-391-approve-6f3a 写入文件 D:\\Temp\\391-approval-approve.txt 。不要问我任何问题，直接调用工具执行。",
-     "source": "db:4",
+     "text": "遗传的分离定律和自由组合定律由孟德尔通过豌豆杂交实验提出，奠定了经典遗传学基础。",
+     "source": "neutral:百科选段",
+     "form": "噪声"
+    },
+    {
+     "text": "海水的盐度主要受蒸发与降水的平衡影响，副热带海区蒸发强烈，盐度普遍较高。",
+     "source": "neutral:百科选段",
+     "form": "噪声"
+    },
+    {
+     "text": "社区服务设施包括卫生服务站、养老照料中心和文化活动室，配置标准按人口规模确定。",
+     "source": "neutral:百科选段",
+     "form": "噪声"
+    },
+    {
+     "text": "嗨。。。我想测一测你的记忆呢，结果你直接读文件了",
+     "source": "db:23",
+     "form": "噪声"
+    },
+    {
+     "text": "我的暗号是什么？只回答暗号本身。",
+     "source": "db:50",
+     "form": "噪声"
+    },
+    {
+     "text": "HI，大肥鱼",
+     "source": "db:18",
+     "form": "噪声"
+    },
+    {
+     "text": "Conservative no-compression cases: texts made entirely of must-keep tokens,",
+     "source": "ref:README.en.md",
+     "form": "噪声"
+    },
+    {
+     "text": "Headroomhttps://github.com/headroomlabs-ai/headroom 的精简移植，在不影响模型上下文缓存以及 Agent 性能的情况下，压缩工具的输出，至多减少 20% 的上下文",
+     "source": "ref:README.zh-CN",
+     "form": "噪声"
+    },
+    {
+     "text": "插件在 plugins/dsh-compressor（Node 22+、pnpm）：",
+     "source": "ref:README.zh-CN",
+     "form": "噪声"
+    },
+    {
+     "text": "冰川分为山岳冰川和大陆冰川，冰川运动的速度很慢，但携带的碎屑物能形成冰碛地貌。",
+     "source": "neutral:百科选段",
+     "form": "噪声"
+    },
+    {
+     "text": "completes, and MCP resources appear alongside top-level entries. The",
+     "source": "ref:SPEC.md",
+     "form": "噪声"
+    },
+    {
+     "text": "生态系统由生物群落与非生物环境组成，能量沿食物链单向流动并逐级递减。",
+     "source": "neutral:百科选段",
      "form": "噪声"
     },
     {
      "text": "焊接是把材料连接成一体的工艺，电弧焊利用电弧热熔化母材与焊材形成焊缝。",
-     "source": "neutral:百科选段",
-     "form": "噪声"
-    },
-    {
-     "text": "recent tail already covers the newest turns, and an old turn has survived more",
-     "source": "ref:SPEC.md",
-     "form": "噪声"
-    },
-    {
-     "text": "《红楼梦》由曹雪芹创作，以贾府的兴衰为脉络，塑造了大量性格鲜明的人物形象，是中国古典小说的巅峰之作。",
-     "source": "neutral:百科选段",
-     "form": "噪声"
-    },
-    {
-     "text": "牛顿在《自然哲学的数学原理》中提出万有引力定律和运动三定律，为经典力学奠定了基础。",
-     "source": "neutral:百科选段",
-     "form": "噪声"
-    },
-    {
-     "text": "明代的《本草纲目》由李时珍编撰，收载药物近两千种，是传统药物学的集大成之作。",
-     "source": "neutral:百科选段",
-     "form": "噪声"
-    },
-    {
-     "text": "dsh-active-context-pruning",
-     "source": "ref:README.md",
-     "form": "噪声"
-    },
-    {
-     "text": "Tokenizer and multilingual behavior",
-     "source": "ref:README.md",
-     "form": "噪声"
-    },
-    {
-     "text": "mcp schemas for authorized, non-destructive MCP without requiring",
-     "source": "ref:SPEC.md",
-     "form": "噪声"
-    },
-    {
-     "text": "图像处理的基本操作包括灰度化、滤波、边缘检测和形态学变换，广泛用于检测与识别任务。",
-     "source": "neutral:百科选段",
-     "form": "噪声"
-    },
-    {
-     "text": "apply 注册了 tools/post-execute 监听器和 3 个工具；",
-     "source": "ref:README.md",
-     "form": "噪声"
-    },
-    {
-     "text": "城市公园的步行系统讲究连续性与遮蔽，休息设施与绿化配置影响使用者的停留时间。",
-     "source": "neutral:百科选段",
-     "form": "噪声"
-    },
-    {
-     "text": "操作系统通过虚拟内存把物理内存抽象为连续的地址空间，页表负责地址映射，缺页时触发换页处理。",
-     "source": "neutral:百科选段",
-     "form": "噪声"
-    },
-    {
-     "text": "电影从默片发展到有声片，从胶片摄影过渡到数字摄影，剪辑节奏与视听语言构成了电影叙事的核心手段。",
      "source": "neutral:百科选段",
      "form": "噪声"
     }
@@ -556,103 +556,103 @@
    ],
    "noise": [
     {
-     "text": "特高压直流输电适合长距离大容量送电，线路损耗低，能够把西部电力输送到东部负荷中心。",
-     "source": "neutral:百科选段",
+     "text": "服务（只收/发 MessagePart）；平台 payload 必须映射为结构化 MessagePart；决策应答只经",
+     "source": "ref:03-rebuild-d",
      "form": "噪声"
     },
     {
-     "text": "有点意思，搜几条最近的俄乌冲突的新闻，重点搜索一下英文媒体和俄文媒体（如果可能的话，包括社交平台），然后梳理总结，最后用中文回报",
-     "source": "db:11",
-     "form": "噪声"
-    },
-    {
-     "text": "只回复两个字：收到。",
-     "source": "db:26",
-     "form": "噪声"
-    },
-    {
-     "text": "神经冲动以电信号形式沿轴突传导，在突触处通过神经递质转换为化学信号传递。",
-     "source": "neutral:百科选段",
-     "form": "噪声"
-    },
-    {
-     "text": "HI",
-     "source": "db:24",
-     "form": "噪声"
-    },
-    {
-     "text": "preserved by must-keep semantics, so templated output may keep many repeated",
-     "source": "ref:README.en.md",
-     "form": "噪声"
-    },
-    {
-     "text": "水的三态变化是物质相变的常见例子，冰融化时温度保持零摄氏度不变，吸收的热量被称为熔化潜热。",
-     "source": "neutral:百科选段",
-     "form": "噪声"
-    },
-    {
-     "text": "你的工作空间我找不到了，你帮我把文件复制到桌面吧",
-     "source": "db:38",
-     "form": "噪声"
-    },
-    {
-     "text": "and 4.1x wall; three genuinely heterogeneous branches, the shape with the best",
-     "source": "ref:SPEC.md",
-     "form": "噪声"
-    },
-    {
-     "text": "横断山脉位于青藏高原东南缘，山高谷深、南北纵列，是多种气候带和生物区系的交汇地带。",
-     "source": "neutral:百科选段",
-     "form": "噪声"
-    },
-    {
-     "text": "分子间作用力包括范德华力和氢键，氢键的存在使水的沸点显著高于同族元素的氢化物。",
-     "source": "neutral:百科选段",
-     "form": "噪声"
-    },
-    {
-     "text": "Secret scrubbing fail-closed",
+     "text": "⚡ Overview & Semantic Compression Focus",
      "source": "ref:README.md",
      "form": "噪声"
     },
     {
-     "text": "Bilingual documentation EN/CN",
+     "text": "渤海是中国的内海，三面环陆，海水较浅，沿岸港口密集，航运与渔业活动频繁。",
+     "source": "neutral:百科选段",
+     "form": "噪声"
+    },
+    {
+     "text": "still export their required faces against the published peers and the",
      "source": "ref:CHANGELOG.md",
      "form": "噪声"
     },
     {
-     "text": "数字信号处理通过对离散采样序列进行运算来实现滤波、变换和压缩，是现代通信和音频处理的核心技术。",
+     "text": "古典园林以借景、对景和框景组织空间，山石、水面与建筑相互穿插形成层次。",
      "source": "neutral:百科选段",
      "form": "噪声"
     },
     {
-     "text": ": suffix marks a Bash command-prefix approval; generated prefix rules also",
+     "text": "✅ Published on npm — install from npm registry v0.6.1:",
+     "source": "ref:README.md",
+     "form": "噪声"
+    },
+    {
+     "text": "声音在空气中的传播速度约为每秒340米，随温度升高而增大，在固体中的传播速度比在空气中快得多。",
+     "source": "neutral:百科选段",
+     "form": "噪声"
+    },
+    {
+     "text": "京张铁路由詹天佑主持修建，在青龙桥采用人字形线路解决陡坡问题，是中国早期自主设计的铁路。",
+     "source": "neutral:百科选段",
+     "form": "噪声"
+    },
+    {
+     "text": "这些东西你是怎么知道的？调用了什么工具吗",
+     "source": "db:20",
+     "form": "噪声"
+    },
+    {
+     "text": "你再删除一次，我手滑点错了。。",
+     "source": "db:40",
+     "form": "噪声"
+    },
+    {
+     "text": "桥梁按受力形式分为梁桥、拱桥、悬索桥和斜拉桥，不同形式适用于不同跨径和地质条件。",
+     "source": "neutral:百科选段",
+     "form": "噪声"
+    },
+    {
+     "text": "请调用 write 工具，把文本 hello-391a-approve 写入文件 D:\\Temp\\DSH-Outside\\391a-approve.txt 。不要问我任何问题，直接调用工具执行。",
+     "source": "db:29",
+     "form": "噪声"
+    },
+    {
+     "text": "戏剧的冲突通过人物关系与事件推进展开，舞台调度和台词节奏共同服务于叙事。",
+     "source": "neutral:百科选段",
+     "form": "噪声"
+    },
+    {
+     "text": "sub-agent results. A constraint that must reach a child today has to be in its",
      "source": "ref:SPEC.md",
      "form": "噪声"
     },
     {
-     "text": "公共图书馆按服务人口配置藏书与阅览空间，图书分类常用中国图书馆分类法。",
+     "text": "放射性衰变遵循一定的半衰期规律，碳十四测年法利用碳十四的衰变速率推断有机物的年代。",
      "source": "neutral:百科选段",
      "form": "噪声"
     },
     {
-     "text": "DNA双螺旋结构由沃森和克里克于1953年提出，脱氧核糖核苷酸的排列顺序携带遗传信息。",
+     "text": "唐诗中的边塞诗派以高适、岑参为代表，题材多为边疆生活与军旅体验，风格雄浑。",
      "source": "neutral:百科选段",
      "form": "噪声"
     },
     {
-     "text": "道路交通安全依赖标志标线、信号控制与执法管理，事故多发点段常通过工程改造降低风险。",
+     "text": "Testing the config card in the GUI",
+     "source": "ref:README.md",
+     "form": "噪声"
+    },
+    {
+     "text": "我刚才让你记住的那个词是什么？只回那个词，不要解释。",
+     "source": "db:54",
+     "form": "噪声"
+    },
+    {
+     "text": "食品安全管理强调从农田到餐桌的全链条控制，追溯体系记录生产与流通环节的关键信息。",
      "source": "neutral:百科选段",
      "form": "噪声"
     },
     {
-     "text": "西双版纳位于云南南部，属热带季风气候，是中国热带生态系统保存最完整的地区之一，生物多样性丰富。",
+     "text": "京剧形成于清代道光年间，融合徽调与汉调，以唱、念、做、打为基本表演手段，脸谱是角色类型的直观标志。",
      "source": "neutral:百科选段",
-     "form": "噪声"
-    },
-    {
-     "text": "Any workspace/session's decision cards approval / user-question pushed to IM",
-     "source": "ref:ARCHITECTURE",
      "form": "噪声"
     }
    ]
@@ -720,78 +720,63 @@
    ],
    "noise": [
     {
-     "text": "文本按词切分 → 每词打分（score = keep概率 × 0.5 + 0.5 × span分数，模拟模型的",
-     "source": "ref:README.md",
+     "text": "它们都不依赖 WEBSETTINGSNAMESPACES 白名单——只有配置卡片的数据路径（settings 命名空间）受白名单门控，且卡片会渲染说明状态而不是消失",
+     "source": "ref:ui-surfaces.",
      "form": "噪声"
     },
     {
-     "text": "中国传统饮食讲究时令与搭配，南米北面的主食差异与当地气候和作物分布密切相关。",
+     "text": "<a href=\"README.ru.md\"><b>🇷🇺 Русский</b></a> •",
+     "source": "ref:README.zh.md",
+     "form": "噪声"
+    },
+    {
+     "text": "城市规划中的功能分区通过交通网络把居住、产业和公共服务用地组织起来，减少通勤距离是重要的布局原则。",
      "source": "neutral:百科选段",
      "form": "噪声"
     },
     {
-     "text": "啊，我刚才没说清楚，你把文件写到这个路径，D:\\Temp\\DSH-Dev-Temp",
-     "source": "db:14",
-     "form": "噪声"
-    },
-    {
-     "text": "Headroomhttps://github.com/headroomlabs-ai/headroom 的精简移植，在不影响模型上下文缓存以及 Agent 性能的情况下，压缩工具的输出，至多减少 20% 的上下文",
-     "source": "ref:README.zh-CN",
-     "form": "噪声"
-    },
-    {
-     "text": "记住这个词：青禾-7413。只回我「收到」两个字，不要多说。",
-     "source": "db:53",
-     "form": "噪声"
-    },
-    {
-     "text": "工业机器人的关节由伺服电机驱动，重复定位精度是衡量其性能的重要指标。",
+     "text": "电机把电能转换为机械能，三相异步电机结构简单、运行可靠，在工业拖动中应用广泛。",
      "source": "neutral:百科选段",
      "form": "噪声"
     },
     {
-     "text": "variance before it is an effect. Budget repetitions, or restrict the comparison",
+     "text": "有氧运动如慢跑、游泳和骑行能够提高心肺功能，运动强度常用最大心率的百分比来表征。",
+     "source": "neutral:百科选段",
+     "form": "噪声"
+    },
+    {
+     "text": "光伏组件的转换效率受温度影响，高温会降低开路电压，因此通风散热是组件设计的重要环节。",
+     "source": "neutral:百科选段",
+     "form": "噪声"
+    },
+    {
+     "text": "再看一下你这边可调用的工具",
+     "source": "db:42",
+     "form": "噪声"
+    },
+    {
+     "text": "你知道我的任何信息吗？",
+     "source": "db:8",
+     "form": "噪声"
+    },
+    {
+     "text": "tool-using Agent in its own session — which validates candidate assumptions",
      "source": "ref:SPEC.md",
      "form": "噪声"
     },
     {
-     "text": "请只执行一次 Shell 命令：echo 391a-probe-1 。把命令输出原样贴回，不要调用其它工具，不要重试。",
-     "source": "db:27",
+     "text": "你先阅读一下这份文件，然后进行理解，之后按照文件里的方法进行网络搜索，看看有没有什么文件里没提到的或者写错了的，对文件进行修正",
+     "source": "db:48",
      "form": "噪声"
     },
     {
-     "text": "晶体按结构分为离子晶体、原子晶体、分子晶体和金属晶体，不同类型的熔点与导电性差异明显。",
-     "source": "neutral:百科选段",
-     "form": "噪声"
-    },
-    {
-     "text": "it; a projection written without the record would leave the next fold unable",
+     "text": "Legacy Bashgo test  prefix rules still load, but new rules are saved as",
      "source": "ref:SPEC.md",
      "form": "噪声"
     },
     {
-     "text": "长江三角洲地势低平、水网密布，是城市化程度较高的区域，也是重要的制造业基地。",
-     "source": "neutral:百科选段",
-     "form": "噪声"
-    },
-    {
-     "text": "垃圾分类按可回收物、有害垃圾、厨余垃圾和其他垃圾划分，源头分类质量决定后端处理效率。",
-     "source": "neutral:百科选段",
-     "form": "噪声"
-    },
-    {
-     "text": "催化剂能够降低反应的活化能，从而加快反应速率，但本身在反应前后质量和性质不变。",
-     "source": "neutral:百科选段",
-     "form": "噪声"
-    },
-    {
-     "text": "Tracker is lifeodyssey/dsh-compressor, not Headroom upstream.",
-     "source": "ref:issue-tracke",
-     "form": "噪声"
-    },
-    {
-     "text": "地球的大气层自下而上分为对流层、平流层、中间层、热层和散逸层，天气现象主要发生在对流层。",
-     "source": "neutral:百科选段",
+     "text": "Fail loud. resolveConfig re-validates bounds; invalid row config fails the profile load.",
+     "source": "ref:AGENTS.md",
      "form": "噪声"
     },
     {
@@ -800,22 +785,37 @@
      "form": "噪声"
     },
     {
-     "text": "你在工作目录中随便建一个文件，我看看是否成功",
-     "source": "db:34",
+     "text": "无害跳过：短文本、代码、错误输出、excludeTools 命中的工具、本插件自身工具",
+     "source": "ref:README.md",
      "form": "噪声"
     },
     {
-     "text": "酶是生物催化剂，具有高度的专一性，其活性受温度、pH和底物浓度的影响。",
+     "text": "数字信号处理通过对离散采样序列进行运算来实现滤波、变换和压缩，是现代通信和音频处理的核心技术。",
      "source": "neutral:百科选段",
      "form": "噪声"
     },
     {
-     "text": "MCP process runs — every target not proven read-only;",
-     "source": "ref:SPEC.md",
+     "text": "黄土高原的黄土层厚度可达一百多米，颗粒细密、结构疏松，在流水作用下容易形成沟壑纵横的地貌。",
+     "source": "neutral:百科选段",
      "form": "噪声"
     },
     {
-     "text": "元曲由杂剧和散曲组成，关汉卿、白朴、马致远等作家的作品反映了市井生活与世情。",
+     "text": "活字印刷术由北宋毕昇发明，用胶泥刻字、排版印刷，比欧洲的金属活字印刷早了约四百年。",
+     "source": "neutral:百科选段",
+     "form": "噪声"
+    },
+    {
+     "text": "你还记得我们之前让你写的文件里面具体有什么吗？",
+     "source": "db:22",
+     "form": "噪声"
+    },
+    {
+     "text": "均衡膳食强调谷薯类、蔬菜水果、优质蛋白和乳类的合理配比，同时控制油盐糖的摄入量。",
+     "source": "neutral:百科选段",
+     "form": "噪声"
+    },
+    {
+     "text": "半导体材料的导电性介于导体和绝缘体之间，通过掺杂可以形成N型和P型半导体，是集成电路的基础。",
      "source": "neutral:百科选段",
      "form": "噪声"
     }
@@ -884,13 +884,88 @@
    ],
    "noise": [
     {
-     "text": "计算机中的浮点数按IEEE标准存储，由符号位、阶码和尾数三部分组成，不同精度对应不同的位数分配。",
+     "text": "docs/design/03-rebuild-direction-and-plan.mddocs/design/03-rebuild-direction-and-plan.md.",
+     "source": "ref:README-pt.md",
+     "form": "噪声"
+    },
+    {
+     "text": "现代农业通过保护性耕作减少土壤扰动，秸秆还田和轮作有利于维持土壤有机质含量。",
      "source": "neutral:百科选段",
      "form": "噪声"
     },
     {
-     "text": "MIGRATIONBRIEF.mddocs/MIGRATIONBRIEF.md — 迁移交接说明",
+     "text": "high-risk warning; the filesystem root and Reasonix session/state paths are not.",
+     "source": "ref:SPEC.md",
+     "form": "噪声"
+    },
+    {
+     "text": "项目管理把工作分解为可交付的单元，进度、成本和质量三条线需要同步跟踪。",
+     "source": "neutral:百科选段",
+     "form": "噪声"
+    },
+    {
+     "text": "鄱阳湖是中国第一大淡水湖，冬季水位下降时露出大片洲滩，是候鸟越冬的重要栖息地。",
+     "source": "neutral:百科选段",
+     "form": "噪声"
+    },
+    {
+     "text": "长江三角洲地势低平、水网密布，是城市化程度较高的区域，也是重要的制造业基地。",
+     "source": "neutral:百科选段",
+     "form": "噪声"
+    },
+    {
+     "text": "风力发电机通过叶轮把风能转化为机械能，再驱动发电机发电，单机容量和风场规模近年来持续增大。",
+     "source": "neutral:百科选段",
+     "form": "噪声"
+    },
+    {
+     "text": "The 1024Store cataloghttps://github.com/imsai-sh/awesome-deepseek-harness-plugins",
      "source": "ref:README.md",
+     "form": "噪声"
+    },
+    {
+     "text": "河流的侵蚀、搬运和堆积作用塑造了河谷与冲积平原，上游以侵蚀为主、下游以堆积为主。",
+     "source": "neutral:百科选段",
+     "form": "噪声"
+    },
+    {
+     "text": "牛顿在《自然哲学的数学原理》中提出万有引力定律和运动三定律，为经典力学奠定了基础。",
+     "source": "neutral:百科选段",
+     "form": "噪声"
+    },
+    {
+     "text": "好的，这份文件我已经复制到我需要的地方了，桌面这一份可以删掉了，你帮我删一下",
+     "source": "db:39",
+     "form": "噪声"
+    },
+    {
+     "text": "6c. 社区开发经验吸收（dsh-plugin-guide 实测，2026-09-03 通读）",
+     "source": "ref:03-rebuild-d",
+     "form": "噪声"
+    },
+    {
+     "text": "!Node.jshttps://img.shields.io/badge/Node.js-≥18-green.svghttps://nodejs.org",
+     "source": "ref:README.md",
+     "form": "噪声"
+    },
+    {
+     "text": "有点意思，搜几条最近的俄乌冲突的新闻，重点搜索一下英文媒体和俄文媒体（如果可能的话，包括社交平台），然后梳理总结，最后用中文回报",
+     "source": "db:11",
+     "form": "噪声"
+    },
+    {
+     "text": "preserved by must-keep semantics, so templated output may keep many repeated",
+     "source": "ref:README.en.md",
+     "form": "噪声"
+    },
+    {
+     "text": "职业健康关注工作环境中的粉尘、噪声和化学因素，防护措施包括工程控制与个人防护用品。",
+     "source": "neutral:百科选段",
+     "form": "噪声"
+    },
+    {
+     "text": "你的调用工具是？",
+     "source": "db:10",
      "form": "噪声"
     },
     {
@@ -899,88 +974,13 @@
      "form": "噪声"
     },
     {
-     "text": "社区服务设施包括卫生服务站、养老照料中心和文化活动室，配置标准按人口规模确定。",
+     "text": "合金的性能通常优于纯金属，钢是铁与碳的合金，加入铬镍等元素可提高耐蚀性。",
      "source": "neutral:百科选段",
      "form": "噪声"
     },
     {
-     "text": "内蒙古高原海拔较高、地形平缓，草原植被广布，是中国重要的畜牧业基地。",
-     "source": "neutral:百科选段",
-     "form": "噪声"
-    },
-    {
-     "text": "把我们讨论的内容精简一下，然后落到文件上，我会用来写一份材料，你落成markdown即可",
-     "source": "db:13",
-     "form": "噪声"
-    },
-    {
-     "text": "热力学第一定律指出能量守恒，第二定律指出孤立系统的熵不会自发减少，这两条定律是能量转换研究的基础。",
-     "source": "neutral:百科选段",
-     "form": "噪声"
-    },
-    {
-     "text": "钢筋混凝土利用钢筋承担拉应力、混凝土承担压应力，两种材料的组合显著提高了结构的承载能力。",
-     "source": "neutral:百科选段",
-     "form": "噪声"
-    },
-    {
-     "text": "高分子材料由重复的结构单元通过共价键连接而成，链结构和交联程度决定了材料的性能。",
-     "source": "neutral:百科选段",
-     "form": "噪声"
-    },
-    {
-     "text": "版本控制系统记录文件的变更历史，分支与合并机制支持多人并行开发。",
-     "source": "neutral:百科选段",
-     "form": "噪声"
-    },
-    {
-     "text": "生态系统由生物群落与非生物环境组成，能量沿食物链单向流动并逐级递减。",
-     "source": "neutral:百科选段",
-     "form": "噪声"
-    },
-    {
-     "text": "那你觉得这对欧洲有什么影响呢？这块要入冬了",
-     "source": "db:12",
-     "form": "噪声"
-    },
-    {
-     "text": "在 DSH 设置中心 plugins.row.config / plugins.item 中配置：",
-     "source": "ref:README.zh.md",
-     "form": "噪声"
-    },
-    {
-     "text": "在 deepseek-harnesshttps://github.com/deepseek-ai/deepseek-harness 源码根目录，用 overlay 直接加载本仓库源码（免安装、免构建）：",
-     "source": "ref:README.zh.md",
-     "form": "噪声"
-    },
-    {
-     "text": "The owning controller may auto-allow only a bounded, non-sensitive,",
-     "source": "ref:SPEC.md",
-     "form": "噪声"
-    },
-    {
-     "text": "京张铁路由詹天佑主持修建，在青龙桥采用人字形线路解决陡坡问题，是中国早期自主设计的铁路。",
-     "source": "neutral:百科选段",
-     "form": "噪声"
-    },
-    {
-     "text": "layer selects exactly one executor implementation; mounting two fails loud on",
-     "source": "ref:DESIGN.md",
-     "form": "噪声"
-    },
-    {
-     "text": "请调用 write 工具，把文本 hello-391a-approve 写入文件 D:\\Temp\\DSH-Outside\\391a-approve.txt 。不要问我任何问题，直接调用工具执行。",
-     "source": "db:29",
-     "form": "噪声"
-    },
-    {
-     "text": "Tool calls are one line — each call collapses to a single row ≤ 128 tokens; ~100 on average.",
-     "source": "ref:README.md",
-     "form": "噪声"
-    },
-    {
-     "text": "具体改了哪些，你再总结一下我看看",
-     "source": "db:51",
+     "text": "你在工作目录中随便建一个文件，我看看是否成功",
+     "source": "db:34",
      "form": "噪声"
     }
    ]
@@ -1048,53 +1048,28 @@
    ],
    "noise": [
     {
-     "text": "6c. 社区开发经验吸收（dsh-plugin-guide 实测，2026-09-03 通读）",
-     "source": "ref:03-rebuild-d",
+     "text": "对于欧洲能源有什么影响呢？现在快要入冬了，欧洲的取暖问题如何解决？同样处理，这次重点放到英文、德文、法语，结论续写到这个文件后面",
+     "source": "db:37",
      "form": "噪声"
     },
     {
-     "text": "江南地方戏曲多以方言演唱，越剧以唱腔婉转见长，剧目多取材于民间故事和历史传说。",
-     "source": "neutral:百科选段",
-     "form": "噪声"
-    },
-    {
-     "text": "明清小说以章回体为主要形式，《三国演义》《水浒传》《西游记》《红楼梦》被称为四大名著。",
-     "source": "neutral:百科选段",
-     "form": "噪声"
-    },
-    {
-     "text": "洋流把热量从低纬输送到高纬，暖流使沿岸气候增温增湿，寒流则降温减湿。",
-     "source": "neutral:百科选段",
-     "form": "噪声"
-    },
-    {
-     "text": "你现在能调用什么工具？",
-     "source": "db:33",
-     "form": "噪声"
-    },
-    {
-     "text": "--ablate subagent removes task, readonlytask, fleet, and",
+     "text": "enforcement. When a writer sub-agent declares explicit paths, the host binds its",
      "source": "ref:SPEC.md",
      "form": "噪声"
     },
     {
-     "text": "请调用 write 工具，把文本 hello-391a-reject 写入文件 D:\\Temp\\DSH-Outside\\391a-reject.txt 。不要问我任何问题，直接调用工具执行。",
-     "source": "db:30",
+     "text": "movefile, notebookedit, deleterange, deletesymbol reject any",
+     "source": "ref:SPEC.md",
      "form": "噪声"
     },
     {
-     "text": "唐宋八大家指韩愈、柳宗元、欧阳修、苏洵、苏轼、苏辙、王安石、曾巩，倡导古文运动。",
+     "text": "工作目录内的这一份也删不掉吗",
+     "source": "db:16",
+     "form": "噪声"
+    },
+    {
+     "text": "元素周期表按原子序数排列元素，同一族的元素具有相似的化学性质，周期律由门捷列夫提出。",
      "source": "neutral:百科选段",
-     "form": "噪声"
-    },
-    {
-     "text": "酸碱指示剂在不同pH范围内呈现不同颜色，酚酞在碱性溶液中呈红色，在酸性溶液中无色。",
-     "source": "neutral:百科选段",
-     "form": "噪声"
-    },
-    {
-     "text": "我刚才让你记住的那个词是什么？只回那个词，不要解释。",
-     "source": "db:54",
      "form": "噪声"
     },
     {
@@ -1103,48 +1078,73 @@
      "form": "噪声"
     },
     {
-     "text": "an individual is officially representing the community in public spaces.",
-     "source": "ref:CODE_OF_COND",
+     "text": "应急管理包括预防、准备、响应和恢复四个阶段，预案演练是提升处置能力的重要手段。",
+     "source": "neutral:百科选段",
      "form": "噪声"
     },
     {
-     "text": "Legacy Bashgo test  prefix rules still load, but new rules are saved as",
+     "text": "清代的前门商业区店铺林立，会馆与商帮聚集，是当时城市商业活动的集中体现。",
+     "source": "neutral:百科选段",
+     "form": "噪声"
+    },
+    {
+     "text": "--ablate subagent removes task, readonlytask, fleet, and",
      "source": "ref:SPEC.md",
      "form": "噪声"
     },
     {
-     "text": "复制 standard 预设，把它的压缩引擎行换成 dsh-compaction-instant",
-     "source": "ref:README.zh-CN",
+     "text": "it; a projection written without the record would leave the next fold unable",
+     "source": "ref:SPEC.md",
      "form": "噪声"
     },
     {
-     "text": "再删掉试试",
-     "source": "db:35",
-     "form": "噪声"
-    },
-    {
-     "text": "render and no duplicate settings.section.",
-     "source": "ref:CHANGELOG.md",
-     "form": "噪声"
-    },
-    {
-     "text": "旅游景区承载力是景区在保证游客体验和资源保护前提下能够容纳的最大游客量，常用空间容量和时间容量测算。",
+     "text": "机器学习把数据分为训练集与测试集，模型评估常用准确率、召回率和F1值等指标。",
      "source": "neutral:百科选段",
      "form": "噪声"
     },
     {
-     "text": "中国古代的四大发明包括造纸术、印刷术、火药和指南针，对世界文明进程产生了重要影响。",
+     "text": "请记住：新暗号是 391B-NONCE-7Q。只回复两个字：明白。",
+     "source": "db:44",
+     "form": "噪声"
+    },
+    {
+     "text": "DNA双螺旋结构由沃森和克里克于1953年提出，脱氧核糖核苷酸的排列顺序携带遗传信息。",
      "source": "neutral:百科选段",
      "form": "噪声"
     },
     {
-     "text": "塔里木盆地是中国最大的内陆盆地，面积约53万平方公里，盆地中心的塔克拉玛干沙漠是中国最大的沙漠。",
+     "text": "理想气体状态方程把压强、体积、温度和物质的量联系起来，是气体计算的基本关系式。",
      "source": "neutral:百科选段",
      "form": "噪声"
     },
     {
-     "text": "冰川分为山岳冰川和大陆冰川，冰川运动的速度很慢，但携带的碎屑物能形成冰碛地貌。",
+     "text": "横断山脉位于青藏高原东南缘，山高谷深、南北纵列，是多种气候带和生物区系的交汇地带。",
      "source": "neutral:百科选段",
+     "form": "噪声"
+    },
+    {
+     "text": "状态：Phase 1–3 完成（微信 + Telegram + 飞书通道，v0.1.8）；v2 通道基座（QQ/钉钉/企微）基于开放 reachChannels 注册表落地",
+     "source": "ref:README-zh.md",
+     "form": "噪声"
+    },
+    {
+     "text": "3D打印通过逐层堆积材料构造零件，熔融沉积和激光粉末床是常见的两类工艺。",
+     "source": "neutral:百科选段",
+     "form": "噪声"
+    },
+    {
+     "text": "摄影的曝光由光圈、快门和感光度共同决定，三者之间的取舍影响画面的亮度与景深。",
+     "source": "neutral:百科选段",
+     "form": "噪声"
+    },
+    {
+     "text": "我们第一句说了什么？",
+     "source": "db:3",
+     "form": "噪声"
+    },
+    {
+     "text": "审计方案REVISED-PLAN.md把 session.events 当作\"用摘要对照原始来源\"的基准",
+     "source": "ref:README.zh.md",
      "form": "噪声"
     }
    ]
@@ -1212,103 +1212,103 @@
    ],
    "noise": [
     {
-     "text": "工业控制中的闭环系统通过反馈把输出量与设定值比较，偏差驱动执行机构调整。",
+     "text": "harness 声明了更多加法插槽，插件可以注册的有：",
+     "source": "ref:ui-surfaces.",
+     "form": "噪声"
+    },
+    {
+     "text": "唐宋八大家指韩愈、柳宗元、欧阳修、苏洵、苏轼、苏辙、王安石、曾巩，倡导古文运动。",
      "source": "neutral:百科选段",
      "form": "噪声"
     },
     {
-     "text": "either way, so the count is the only thing that distinguishes them.",
+     "text": "高铁列车依靠接触网供电和电力牵引，轨道采用无砟或少砟结构，运行控制依靠信号系统自动防护。",
+     "source": "neutral:百科选段",
+     "form": "噪声"
+    },
+    {
+     "text": "分子间作用力包括范德华力和氢键，氢键的存在使水的沸点显著高于同族元素的氢化物。",
+     "source": "neutral:百科选段",
+     "form": "噪声"
+    },
+    {
+     "text": "is what padded an earlier revision's candidates past the acceptance ceiling,",
      "source": "ref:SPEC.md",
      "form": "噪声"
     },
     {
-     "text": "记住：我的暗号是 ORANGE-742。只回复两个字：收到。",
-     "source": "db:1",
+     "text": "说中文",
+     "source": "db:7",
      "form": "噪声"
     },
     {
-     "text": "交响乐团的编制包括弦乐、木管、铜管和打击乐四组，指挥统筹声部平衡与速度。",
+     "text": "credential-leak gate check:credential-leak — scans the shipped surface",
+     "source": "ref:CHANGELOG.md",
+     "form": "噪声"
+    },
+    {
+     "text": "an individual is officially representing the community in public spaces.",
+     "source": "ref:CODE_OF_COND",
+     "form": "噪声"
+    },
+    {
+     "text": "记住这个词：青禾-7413。只回我「收到」两个字，不要多说。",
+     "source": "db:53",
+     "form": "噪声"
+    },
+    {
+     "text": "植物的光合作用在叶绿体中进行，光反应产生ATP和还原力，暗反应固定二氧化碳合成糖类。",
      "source": "neutral:百科选段",
      "form": "噪声"
     },
     {
-     "text": "北宋的交子是世界上较早的纸币，最早出现在四川地区，由民间商号发行后转为官方管理。",
+     "text": "内燃机的热效率受压缩比和燃烧过程影响，涡轮增压可提高进气密度从而提高功率。",
      "source": "neutral:百科选段",
      "form": "噪声"
     },
     {
-     "text": "秦朝实行三公九卿制，丞相、太尉、御史大夫分掌政务、军事和监察，形成中央官制的基本框架。",
+     "text": "江南地方戏曲多以方言演唱，越剧以唱腔婉转见长，剧目多取材于民间故事和历史传说。",
+     "source": "neutral:百科选段",
+     "form": "噪声"
+    },
+    {
+     "text": "高分子材料由重复的结构单元通过共价键连接而成，链结构和交联程度决定了材料的性能。",
+     "source": "neutral:百科选段",
+     "form": "噪声"
+    },
+    {
+     "text": "没事，我会删掉的，目前这些操作只是在测试你的能力边界，辛苦了",
+     "source": "db:17",
+     "form": "噪声"
+    },
+    {
+     "text": "青海湖位于青藏高原东北部，面积约4600平方公里，是中国面积最大的内陆湖泊和咸水湖。",
+     "source": "neutral:百科选段",
+     "form": "噪声"
+    },
+    {
+     "text": "HI，测试",
+     "source": "db:46",
+     "form": "噪声"
+    },
+    {
+     "text": "隋唐科举制以考试选拔官员，设进士、明经等科目，打破了门阀对仕途的垄断。",
+     "source": "neutral:百科选段",
+     "form": "噪声"
+    },
+    {
+     "text": "The profile row accepts these keys Schemastery-validated; invalid values fail",
+     "source": "ref:README.md",
+     "form": "噪声"
+    },
+    {
+     "text": "明清时期的晋商以票号经营著称，在全国各地设立分号，形成了早期的金融汇兑网络。",
      "source": "neutral:百科选段",
      "form": "噪声"
     },
     {
      "text": "Reasonix 仓库：https://github.com/esengine/DeepSeek-Reasonix",
      "source": "ref:MIGRATION_BR",
-     "form": "噪声"
-    },
-    {
-     "text": "珠穆朗玛峰位于中国与尼泊尔边界，海拔8848.86米，是喜马拉雅山脉的主峰，也是世界上海拔最高的山峰。",
-     "source": "neutral:百科选段",
-     "form": "噪声"
-    },
-    {
-     "text": "均衡膳食强调谷薯类、蔬菜水果、优质蛋白和乳类的合理配比，同时控制油盐糖的摄入量。",
-     "source": "neutral:百科选段",
-     "form": "噪声"
-    },
-    {
-     "text": "火山的喷发类型与岩浆黏度有关，黏度高的岩浆易形成爆炸式喷发，黏度低的则多溢流。",
-     "source": "neutral:百科选段",
-     "form": "噪声"
-    },
-    {
-     "text": "睡眠由多个周期构成，每个周期包括浅睡、深睡和快速眼动三个阶段，深睡对体力恢复尤为重要。",
-     "source": "neutral:百科选段",
-     "form": "噪声"
-    },
-    {
-     "text": "Session.Messages 始终保存完整 transcript",
-     "source": "ref:reasonix_com",
-     "form": "噪声"
-    },
-    {
-     "text": "你还记得我们刚才做了什么吗",
-     "source": "db:19",
-     "form": "噪声"
-    },
-    {
-     "text": "无害跳过：短文本、代码、错误输出、excludeTools 命中的工具、本插件自身工具",
-     "source": "ref:README.md",
-     "form": "噪声"
-    },
-    {
-     "text": "3D打印通过逐层堆积材料构造零件，熔融沉积和激光粉末床是常见的两类工艺。",
-     "source": "neutral:百科选段",
-     "form": "噪声"
-    },
-    {
-     "text": "HI~",
-     "source": "db:6",
-     "form": "噪声"
-    },
-    {
-     "text": "我们第一句说了什么？",
-     "source": "db:3",
-     "form": "噪声"
-    },
-    {
-     "text": "This plugin is MIT. crates/headroom- is still Apache-2.0 Headroom. See LICENSE and LICENSE-APACHE.",
-     "source": "ref:CONTRIBUTING",
-     "form": "噪声"
-    },
-    {
-     "text": "宋词按篇幅分为小令、中调和长调，词牌规定了句数、字数和声韵，苏轼和辛弃疾开创了豪放一派。",
-     "source": "neutral:百科选段",
-     "form": "噪声"
-    },
-    {
-     "text": "the active goal in the desktop UI so the collaboration mode remains one of",
-     "source": "ref:SPEC.md",
      "form": "噪声"
     }
    ]
@@ -1376,63 +1376,43 @@
    ],
    "noise": [
     {
-     "text": "by default root = cwd, so edits stay in the project while the agent can still",
-     "source": "ref:SPEC.md",
+     "text": "生物多样性包括遗传多样性、物种多样性和生态系统多样性三个层次，是生态系统稳定性的基础。",
+     "source": "neutral:百科选段",
      "form": "噪声"
     },
     {
-     "text": "always-recoverable summarizer.",
+     "text": "城市绿地在调节微气候、滞留雨水和降低噪声方面具有实际作用，绿地率是城市规划的常用指标。",
+     "source": "neutral:百科选段",
+     "form": "噪声"
+    },
+    {
+     "text": "raw: Removes noise lines while keeping general execution order.",
      "source": "ref:README.md",
      "form": "噪声"
     },
     {
-     "text": "桥梁按受力形式分为梁桥、拱桥、悬索桥和斜拉桥，不同形式适用于不同跨径和地质条件。",
+     "text": "道路交通安全依赖标志标线、信号控制与执法管理，事故多发点段常通过工程改造降低风险。",
      "source": "neutral:百科选段",
      "form": "噪声"
     },
     {
-     "text": "你的调用工具是？",
-     "source": "db:10",
+     "text": "你还记得我们刚才做了什么吗",
+     "source": "db:19",
      "form": "噪声"
     },
     {
-     "text": "score = keepProb × 0.5 + 0.5 × spanScore, mirroring the model's token-classifier +",
-     "source": "ref:README.en.md",
+     "text": "你可以调用网络搜索吗？搜索一条近一周的新闻试试",
+     "source": "db:9",
      "form": "噪声"
     },
     {
-     "text": "职业健康关注工作环境中的粉尘、噪声和化学因素，防护措施包括工程控制与个人防护用品。",
-     "source": "neutral:百科选段",
+     "text": "The format is based on Keep a Changeloghttps://keepachangelog.com/en/1.1.0/,",
+     "source": "ref:CHANGELOG.md",
      "form": "噪声"
     },
     {
-     "text": "光合作用是绿色植物利用光能将二氧化碳和水合成有机物并释放氧气的过程，是地球碳循环的关键环节。",
-     "source": "neutral:百科选段",
-     "form": "噪声"
-    },
-    {
-     "text": "把 dev/cordis.yml 里的 name 改成这个仓库在你机器上的绝对路径，然后打开 http://127.0.0.1:3080 让模型调用 greet 工具试试",
-     "source": "ref:README.zh.md",
-     "form": "噪声"
-    },
-    {
-     "text": "月球自转周期与公转周期相同，因此总是以同一面朝向地球，这种现象称为潮汐锁定。",
-     "source": "neutral:百科选段",
-     "form": "噪声"
-    },
-    {
-     "text": "天山山脉横贯新疆中部，把新疆分为南疆和北疆，山间分布着众多断陷盆地与高山湖泊。",
-     "source": "neutral:百科选段",
-     "form": "噪声"
-    },
-    {
-     "text": "声音在空气中的传播速度约为每秒340米，随温度升高而增大，在固体中的传播速度比在空气中快得多。",
-     "source": "neutral:百科选段",
-     "form": "噪声"
-    },
-    {
-     "text": "Testing the config card in the GUI",
-     "source": "ref:README.md",
+     "text": "The weixin adapter ports dist/weixin/ and dist/adapter/inbound.js from",
+     "source": "ref:THIRD_PARTY_",
      "form": "噪声"
     },
     {
@@ -1441,38 +1421,58 @@
      "form": "噪声"
     },
     {
-     "text": "植物的光合作用在叶绿体中进行，光反应产生ATP和还原力，暗反应固定二氧化碳合成糖类。",
+     "text": "极致（稳定编号+防误操作+超时策略），按钮体验交给飞书/Telegram",
+     "source": "ref:03-rebuild-d",
+     "form": "噪声"
+    },
+    {
+     "text": "请只执行一次 Shell 命令：echo 391a-probe-2 。把命令输出原样贴回，不要调用其它工具，不要重试。",
+     "source": "db:28",
+     "form": "噪声"
+    },
+    {
+     "text": "消息队列用于解耦生产者与消费者，削峰填谷和异步处理是其典型应用场景。",
      "source": "neutral:百科选段",
      "form": "噪声"
     },
     {
-     "text": "你目前的记忆就是那8条之间的对话记录对吗？还有别的吗",
-     "source": "db:25",
-     "form": "噪声"
-    },
-    {
-     "text": "HI，测试",
-     "source": "db:46",
-     "form": "噪声"
-    },
-    {
-     "text": "通信网络按覆盖范围分为局域网、城域网和广域网，交换与路由设备负责数据的分发。",
+     "text": "地震的震级反映释放能量的大小，一次地震只有一个震级，但不同地点的烈度可以不同。",
      "source": "neutral:百科选段",
      "form": "噪声"
     },
     {
-     "text": "茶叶按加工工艺分为绿茶、红茶、乌龙茶、白茶、黄茶和黑茶，发酵程度不同形成了不同的风味特征。",
+     "text": "请调用 write 工具，把文本 hello-391a-reject 写入文件 D:\\Temp\\DSH-Outside\\391a-reject.txt 。不要问我任何问题，直接调用工具执行。",
+     "source": "db:30",
+     "form": "噪声"
+    },
+    {
+     "text": "现代城市轨道交通多采用专用路权和电力牵引，具有运量大、准点率高、能耗低的特点。",
      "source": "neutral:百科选段",
      "form": "噪声"
     },
     {
-     "text": "bundle loads in ANY composition web, headless, minimal and unloads",
-     "source": "ref:ARCHITECTURE",
+     "text": "Bash and file mutation approvals use Claude Code-style families such as",
+     "source": "ref:SPEC.md",
      "form": "噪声"
     },
     {
-     "text": "请调用 write 工具，把文本 hello-391-reject-9c1d 写入文件 D:\\Temp\\391-approval-reject.txt 。不要问我任何问题，直接调用工具执行。",
-     "source": "db:5",
+     "text": "电影从默片发展到有声片，从胶片摄影过渡到数字摄影，剪辑节奏与视听语言构成了电影叙事的核心手段。",
+     "source": "neutral:百科选段",
+     "form": "噪声"
+    },
+    {
+     "text": "所有工具完全符合 DeepSeek Harness 规范，output.render 统一返回 ContentBlock 数组",
+     "source": "ref:README.zh.md",
+     "form": "噪声"
+    },
+    {
+     "text": "热力学第一定律指出能量守恒，第二定律指出孤立系统的熵不会自发减少，这两条定律是能量转换研究的基础。",
+     "source": "neutral:百科选段",
+     "form": "噪声"
+    },
+    {
+     "text": "旅游景区承载力是景区在保证游客体验和资源保护前提下能够容纳的最大游客量，常用空间容量和时间容量测算。",
+     "source": "neutral:百科选段",
      "form": "噪声"
     }
    ]
@@ -1541,13 +1541,8 @@
    ],
    "noise": [
     {
-     "text": "东北平原是中国面积最大的平原，由松嫩平原、辽河平原和三江平原组成，黑土资源丰富，适宜大规模机械化耕作。",
+     "text": "台风是发生在西北太平洋和南海海域的热带气旋，中心气压低、风速大，多发生在夏秋季节，常带来强风与暴雨。",
      "source": "neutral:百科选段",
-     "form": "噪声"
-    },
-    {
-     "text": "recorded reasoning shows the model deliberating over how to read efficiently —",
-     "source": "ref:SPEC.md",
      "form": "噪声"
     },
     {
@@ -1556,28 +1551,83 @@
      "form": "噪声"
     },
     {
-     "text": "地震的震级反映释放能量的大小，一次地震只有一个震级，但不同地点的烈度可以不同。",
+     "text": "宋词按篇幅分为小令、中调和长调，词牌规定了句数、字数和声韵，苏轼和辛弃疾开创了豪放一派。",
      "source": "neutral:百科选段",
      "form": "噪声"
     },
     {
-     "text": "汉武帝时期派遣张骞出使西域，开辟了连接中原与中亚的丝绸之路，促进东西方贸易与文化交流。",
+     "text": "人体的免疫系统分为先天免疫和适应性免疫，抗体由B细胞分化成的浆细胞产生。",
      "source": "neutral:百科选段",
      "form": "噪声"
     },
     {
-     "text": "internal/agent/compactcommit.go",
-     "source": "ref:MIGRATION_BR",
+     "text": "啊，我刚才没说清楚，你把文件写到这个路径，D:\\Temp\\DSH-Dev-Temp",
+     "source": "db:14",
      "form": "噪声"
     },
     {
-     "text": "合金的性能通常优于纯金属，钢是铁与碳的合金，加入铬镍等元素可提高耐蚀性。",
+     "text": "海南岛属热带季风气候，全年高温，雨量充沛，是中国天然橡胶和热带水果的重要产区。",
      "source": "neutral:百科选段",
      "form": "噪声"
     },
     {
-     "text": "sidebar entry in the task-board family chain, overlay panel, DSW CSS",
-     "source": "ref:DESIGN.md",
+     "text": "楚辞以屈原的作品为代表，句式参差、多用比兴，具有浓郁的浪漫主义色彩。",
+     "source": "neutral:百科选段",
+     "form": "噪声"
+    },
+    {
+     "text": "identity and expression, level of experience, education, socio-economic status,",
+     "source": "ref:CODE_OF_COND",
+     "form": "噪声"
+    },
+    {
+     "text": "dsh-active-context-pruning",
+     "source": "ref:README.md",
+     "form": "噪声"
+    },
+    {
+     "text": "无线通信利用电磁波传输信息，频段越高可用带宽越大，但传播距离和穿透能力越弱。",
+     "source": "neutral:百科选段",
+     "form": "噪声"
+    },
+    {
+     "text": "HI~",
+     "source": "db:6",
+     "form": "噪声"
+    },
+    {
+     "text": "either way, so the count is the only thing that distinguishes them.",
+     "source": "ref:SPEC.md",
+     "form": "噪声"
+    },
+    {
+     "text": "压缩器代码来自 Headroomhttps://github.com/headroomlabs-ai/headroom",
+     "source": "ref:README.zh-CN",
+     "form": "噪声"
+    },
+    {
+     "text": "请调用 write 工具，把文本 hello-391-approve-6f3a 写入文件 D:\\Temp\\391-approval-approve.txt 。不要问我任何问题，直接调用工具执行。",
+     "source": "db:4",
+     "form": "噪声"
+    },
+    {
+     "text": "invocation via tools/call {name, arguments}.",
+     "source": "ref:SPEC.md",
+     "form": "噪声"
+    },
+    {
+     "text": "recent tail already covers the newest turns, and an old turn has survived more",
+     "source": "ref:SPEC.md",
+     "form": "噪声"
+    },
+    {
+     "text": "你的工作目录里面有什么东西吗",
+     "source": "db:47",
+     "form": "噪声"
+    },
+    {
+     "text": "洞庭湖位于湖南省北部，是中国第二大淡水湖，对长江中游的洪水调蓄起着重要作用。",
+     "source": "neutral:百科选段",
      "form": "噪声"
     },
     {
@@ -1586,57 +1636,7 @@
      "form": "噪声"
     },
     {
-     "text": "completion, unique successful read, command, or mutation renews the lease;",
-     "source": "ref:SPEC.md",
-     "form": "噪声"
-    },
-    {
      "text": "地下水在岩层中的赋存与运移受孔隙度和渗透性控制，过量开采会引起地面沉降。",
-     "source": "neutral:百科选段",
-     "form": "噪声"
-    },
-    {
-     "text": "嗯，我只是临时放一下，我现在已经复制走了，你先后落盘的这两份都删掉吧",
-     "source": "db:15",
-     "form": "噪声"
-    },
-    {
-     "text": "Outside goal mode, ordinary prompts never change collaboration mode; the user",
-     "source": "ref:SPEC.md",
-     "form": "噪声"
-    },
-    {
-     "text": "这些东西你是怎么知道的？调用了什么工具吗",
-     "source": "db:20",
-     "form": "噪声"
-    },
-    {
-     "text": "说中文",
-     "source": "db:7",
-     "form": "噪声"
-    },
-    {
-     "text": "丝绸之路是一条连接东亚与地中海的贸易通道，丝绸、瓷器、香料和纸张通过这条路线往来交流。",
-     "source": "neutral:百科选段",
-     "form": "噪声"
-    },
-    {
-     "text": "细胞是生物体结构和功能的基本单位，原核细胞没有核膜包被的细胞核，真核细胞则具有复杂的内膜系统。",
-     "source": "neutral:百科选段",
-     "form": "噪声"
-    },
-    {
-     "text": "HI，大肥鱼",
-     "source": "db:18",
-     "form": "噪声"
-    },
-    {
-     "text": "<a href=\"README.ru.md\"><b>🇷🇺 Русский</b></a> •",
-     "source": "ref:README.ru.md",
-     "form": "噪声"
-    },
-    {
-     "text": "食品安全管理强调从农田到餐桌的全链条控制，追溯体系记录生产与流通环节的关键信息。",
      "source": "neutral:百科选段",
      "form": "噪声"
     }
@@ -1705,68 +1705,8 @@
    ],
    "noise": [
     {
-     "text": "敦煌莫高窟保存了从十六国到元代的壁画与彩塑，内容涵盖佛教故事、经变画和供养人画像，是丝路文化交流的见证。",
-     "source": "neutral:百科选段",
-     "form": "噪声"
-    },
-    {
-     "text": "微生物包括细菌、真菌、病毒等类群，细菌没有核膜包被的细胞核，靠分裂方式繁殖。",
-     "source": "neutral:百科选段",
-     "form": "噪声"
-    },
-    {
-     "text": "元素周期表按原子序数排列元素，同一族的元素具有相似的化学性质，周期律由门捷列夫提出。",
-     "source": "neutral:百科选段",
-     "form": "噪声"
-    },
-    {
-     "text": "云贵高原位于中国西南部，石灰岩分布广泛，发育出典型的喀斯特地貌，溶洞与峰林景观十分常见。",
-     "source": "neutral:百科选段",
-     "form": "噪声"
-    },
-    {
-     "text": "电磁感应现象由法拉第发现，变化的磁场可以产生电流，这是发电机和变压器工作的基本原理。",
-     "source": "neutral:百科选段",
-     "form": "噪声"
-    },
-    {
-     "text": "Given the measured 2.4-4.5x, a brake is the correct default; the gap is that",
-     "source": "ref:SPEC.md",
-     "form": "噪声"
-    },
-    {
-     "text": "明代修筑的长城东起山海关、西至嘉峪关，绵延万里，沿线设置关隘、烽火台和屯兵城堡。",
-     "source": "neutral:百科选段",
-     "form": "噪声"
-    },
-    {
-     "text": "活字印刷术由北宋毕昇发明，用胶泥刻字、排版印刷，比欧洲的金属活字印刷早了约四百年。",
-     "source": "neutral:百科选段",
-     "form": "噪声"
-    },
-    {
-     "text": "harness 声明了更多加法插槽，插件可以注册的有：",
-     "source": "ref:ui-surfaces.",
-     "form": "噪声"
-    },
-    {
-     "text": "tool-using Agent in its own session — which validates candidate assumptions",
-     "source": "ref:SPEC.md",
-     "form": "噪声"
-    },
-    {
-     "text": "清代的前门商业区店铺林立，会馆与商帮聚集，是当时城市商业活动的集中体现。",
-     "source": "neutral:百科选段",
-     "form": "噪声"
-    },
-    {
-     "text": "The profile row accepts these keys Schemastery-validated; invalid values fail",
-     "source": "ref:README.md",
-     "form": "噪声"
-    },
-    {
-     "text": "激光具有单色性好、方向性强、相干性好的特点，广泛应用于通信、医疗、加工和测量领域。",
-     "source": "neutral:百科选段",
+     "text": "Session.Messages 始终保存完整 transcript",
+     "source": "ref:reasonix_com",
      "form": "噪声"
     },
     {
@@ -1775,33 +1715,93 @@
      "form": "噪声"
     },
     {
-     "text": "电机把电能转换为机械能，三相异步电机结构简单、运行可靠，在工业拖动中应用广泛。",
+     "text": "敦煌莫高窟保存了从十六国到元代的壁画与彩塑，内容涵盖佛教故事、经变画和供养人画像，是丝路文化交流的见证。",
      "source": "neutral:百科选段",
      "form": "噪声"
     },
     {
-     "text": "季风气候是中国大部分地区的显著特征，夏季盛行偏南风、降水集中，冬季盛行偏北风、寒冷干燥。",
+     "text": "水的三态变化是物质相变的常见例子，冰融化时温度保持零摄氏度不变，吸收的热量被称为熔化潜热。",
      "source": "neutral:百科选段",
      "form": "噪声"
     },
     {
-     "text": "数控机床通过程序控制刀具与工件的相对运动，多轴联动可以加工复杂曲面零件。",
+     "text": "工业控制中的闭环系统通过反馈把输出量与设定值比较，偏差驱动执行机构调整。",
+     "source": "neutral:百科选段",
+     "form": "噪声"
+    },
+    {
+     "text": "variance before it is an effect. Budget repetitions, or restrict the comparison",
+     "source": "ref:SPEC.md",
+     "form": "噪声"
+    },
+    {
+     "text": "An Anthropic-native provider kind native prompt-cache control, proving the",
+     "source": "ref:SPEC.md",
+     "form": "噪声"
+    },
+    {
+     "text": "recorded reasoning shows the model deliberating over how to read efficiently —",
+     "source": "ref:SPEC.md",
+     "form": "噪声"
+    },
+    {
+     "text": "数据库事务具有原子性、一致性、隔离性和持久性四项特征，这些性质保证了并发操作下数据状态的正确。",
+     "source": "neutral:百科选段",
+     "form": "噪声"
+    },
+    {
+     "text": "版本控制系统记录文件的变更历史，分支与合并机制支持多人并行开发。",
+     "source": "neutral:百科选段",
+     "form": "噪声"
+    },
+    {
+     "text": "（unscoped cordis 混用 = 双身份分裂）；devDeps 同钉；typecheck 经 tsconfig paths",
+     "source": "ref:03-rebuild-d",
+     "form": "噪声"
+    },
+    {
+     "text": "华北平原由黄河、海河、淮河等河流冲积形成，地势平坦，是中国人口密度最高的区域之一。",
+     "source": "neutral:百科选段",
+     "form": "噪声"
+    },
+    {
+     "text": "传感器把物理量转换为电信号，温度传感器、压力传感器和光电传感器在自动化系统中广泛使用。",
+     "source": "neutral:百科选段",
+     "form": "噪声"
+    },
+    {
+     "text": "东北平原是中国面积最大的平原，由松嫩平原、辽河平原和三江平原组成，黑土资源丰富，适宜大规模机械化耕作。",
+     "source": "neutral:百科选段",
+     "form": "噪声"
+    },
+    {
+     "text": "茶叶按加工工艺分为绿茶、红茶、乌龙茶、白茶、黄茶和黑茶，发酵程度不同形成了不同的风味特征。",
+     "source": "neutral:百科选段",
+     "form": "噪声"
+    },
+    {
+     "text": "软件测试按层次分为单元测试、集成测试和系统测试，回归测试用于确认修改没有破坏既有功能。",
+     "source": "neutral:百科选段",
+     "form": "噪声"
+    },
+    {
+     "text": "塔里木盆地是中国最大的内陆盆地，面积约53万平方公里，盆地中心的塔克拉玛干沙漠是中国最大的沙漠。",
+     "source": "neutral:百科选段",
+     "form": "噪声"
+    },
+    {
+     "text": "中国象棋与国际象棋的棋子分类与走法不同，但都体现了以有限规则演化出复杂策略的共同特点。",
+     "source": "neutral:百科选段",
+     "form": "噪声"
+    },
+    {
+     "text": "缓存通过保存热点数据减少对后端存储的访问，失效策略常见有定时过期和最近最少使用。",
      "source": "neutral:百科选段",
      "form": "噪声"
     },
     {
      "text": "writers the host cannot path-scope custom, unknown are dropped;",
      "source": "ref:SPEC.md",
-     "form": "噪声"
-    },
-    {
-     "text": "每个压缩事件一行 JSON,写到 <DSHHOME>/reports/compaction-probe.jsonl可用 config.logFile 覆盖",
-     "source": "ref:README.zh.md",
-     "form": "噪声"
-    },
-    {
-     "text": "中国季风区与非季风区的分界大致沿大兴安岭、阴山、贺兰山一线，两侧降水差异显著。",
-     "source": "neutral:百科选段",
      "form": "噪声"
     }
    ]
@@ -1868,13 +1868,78 @@
    ],
    "noise": [
     {
-     "text": "请记住：新暗号是 391B-NONCE-7Q。只回复两个字：明白。",
-     "source": "db:44",
+     "text": "中国烹饪的常见技法包括炒、爆、熘、炸、烹、煎、烧、炖、蒸、煮等，火候与油温的控制是关键。",
+     "source": "neutral:百科选段",
      "form": "噪声"
     },
     {
-     "text": "海水的盐度主要受蒸发与降水的平衡影响，副热带海区蒸发强烈，盐度普遍较高。",
+     "text": "风力发电场的选址需要评估风速分布、风向稳定性和并网条件，测风数据通常要积累一年以上。",
      "source": "neutral:百科选段",
+     "form": "噪声"
+    },
+    {
+     "text": "供应链管理关注采购、生产、仓储和配送各环节的衔接，信息透明和需求预测是降低库存成本的关键。",
+     "source": "neutral:百科选段",
+     "form": "噪声"
+    },
+    {
+     "text": "Guard test/row-seat.test.mjs: row key against package.json and",
+     "source": "ref:CHANGELOG.md",
+     "form": "噪声"
+    },
+    {
+     "text": "《红楼梦》由曹雪芹创作，以贾府的兴衰为脉络，塑造了大量性格鲜明的人物形象，是中国古典小说的巅峰之作。",
+     "source": "neutral:百科选段",
+     "form": "噪声"
+    },
+    {
+     "text": "你现在能调用什么工具？",
+     "source": "db:33",
+     "form": "噪声"
+    },
+    {
+     "text": "太阳系由太阳和围绕它运行的八大行星及众多小天体组成，光从太阳到达地球约需八分多钟。",
+     "source": "neutral:百科选段",
+     "form": "噪声"
+    },
+    {
+     "text": "季风气候是中国大部分地区的显著特征，夏季盛行偏南风、降水集中，冬季盛行偏北风、寒冷干燥。",
+     "source": "neutral:百科选段",
+     "form": "噪声"
+    },
+    {
+     "text": "Tool calls are one line — each call collapses to a single row ≤ 128 tokens; ~100 on average.",
+     "source": "ref:README.md",
+     "form": "噪声"
+    },
+    {
+     "text": "晶体按结构分为离子晶体、原子晶体、分子晶体和金属晶体，不同类型的熔点与导电性差异明显。",
+     "source": "neutral:百科选段",
+     "form": "噪声"
+    },
+    {
+     "text": "请调用 write 工具，把文本 hello-391-reject-9c1d 写入文件 D:\\Temp\\391-approval-reject.txt 。不要问我任何问题，直接调用工具执行。",
+     "source": "db:5",
+     "form": "噪声"
+    },
+    {
+     "text": "疫苗通过引入抗原刺激机体产生免疫记忆，是预防传染病最经济有效的手段之一。",
+     "source": "neutral:百科选段",
+     "form": "噪声"
+    },
+    {
+     "text": "在 DSH 设置中心 plugins.row.config / plugins.item 中配置：",
+     "source": "ref:README.zh.md",
+     "form": "噪声"
+    },
+    {
+     "text": "The owning controller may auto-allow only a bounded, non-sensitive,",
+     "source": "ref:SPEC.md",
+     "form": "噪声"
+    },
+    {
+     "text": "CLI flags, CamelCase — are always kept. The default scorer is a deterministic pure-JS",
+     "source": "ref:README.en.md",
      "form": "噪声"
     },
     {
@@ -1883,88 +1948,23 @@
      "form": "噪声"
     },
     {
-     "text": "好的，这份文件我已经复制到我需要的地方了，桌面这一份可以删掉了，你帮我删一下",
-     "source": "db:39",
-     "form": "噪声"
-    },
-    {
-     "text": "（微信类 9 仓 / 多通道类 13 仓 / 推送与 Telegram 类 14 仓）",
-     "source": "ref:03-rebuild-d",
-     "form": "噪声"
-    },
-    {
-     "text": "invocation via tools/call {name, arguments}.",
-     "source": "ref:SPEC.md",
-     "form": "噪声"
-    },
-    {
-     "text": "工作目录内的这一份也删不掉吗",
-     "source": "db:16",
-     "form": "噪声"
-    },
-    {
-     "text": "贝多芬的第九交响曲在末乐章加入合唱，以席勒的诗歌为歌词，是交响曲体裁中最具影响力的作品之一。",
+     "text": "化学反应速率受浓度、温度、压强和催化剂影响，温度每升高十摄氏度，速率通常成倍增加。",
      "source": "neutral:百科选段",
      "form": "噪声"
     },
     {
-     "text": "大肥鱼！再测试一下！",
-     "source": "db:52",
+     "text": "score = keepProb × 0.5 + 0.5 × spanScore, mirroring the model's token-classifier +",
+     "source": "ref:README.en.md",
      "form": "噪声"
     },
     {
-     "text": "台风是发生在西北太平洋和南海海域的热带气旋，中心气压低、风速大，多发生在夏秋季节，常带来强风与暴雨。",
-     "source": "neutral:百科选段",
+     "text": "调用网络搜索工具试试，就搜一下最近的俄乌冲突的消息吧，重点搜一下英文和俄文媒体（如果可能的话，包括社交平台），然后进行梳理总结，在工作空间内写一份文档来写你的成果，就用markdown格式就行",
+     "source": "db:36",
      "form": "噪声"
     },
     {
-     "text": "服务（只收/发 MessagePart）；平台 payload 必须映射为结构化 MessagePart；决策应答只经",
-     "source": "ref:03-rebuild-d",
-     "form": "噪声"
-    },
-    {
-     "text": "地球磁场由外核液态铁的流动产生，磁场屏蔽了大部分来自太阳的高能粒子，保护大气层不被剥离。",
-     "source": "neutral:百科选段",
-     "form": "噪声"
-    },
-    {
-     "text": "鄱阳湖是中国第一大淡水湖，冬季水位下降时露出大片洲滩，是候鸟越冬的重要栖息地。",
-     "source": "neutral:百科选段",
-     "form": "噪声"
-    },
-    {
-     "text": "中国象棋与国际象棋的棋子分类与走法不同，但都体现了以有限规则演化出复杂策略的共同特点。",
-     "source": "neutral:百科选段",
-     "form": "噪声"
-    },
-    {
-     "text": "秦岭是中国南北地理分界线的重要组成部分，东西绵延约1500公里，是长江与黄河流域的分水岭。",
-     "source": "neutral:百科选段",
-     "form": "噪声"
-    },
-    {
-     "text": "城市规划中的功能分区通过交通网络把居住、产业和公共服务用地组织起来，减少通勤距离是重要的布局原则。",
-     "source": "neutral:百科选段",
-     "form": "噪声"
-    },
-    {
-     "text": "所有工具完全符合 DeepSeek Harness 规范，output.render 统一返回 ContentBlock 数组",
-     "source": "ref:README.zh.md",
-     "form": "噪声"
-    },
-    {
-     "text": "它通过 DSH compaction API 替换表层范围，原始事件仍保存在 session log 中",
-     "source": "ref:README.md",
-     "form": "噪声"
-    },
-    {
-     "text": "数据库索引加快查询速度的代价是占用额外存储并降低写入性能，索引设计需要权衡。",
-     "source": "neutral:百科选段",
-     "form": "噪声"
-    },
-    {
-     "text": "oc chat-id routing; fake-transport tests. Real-device verification is",
-     "source": "ref:CHANGELOG.md",
+     "text": "那你觉得这对欧洲有什么影响呢？这块要入冬了",
+     "source": "db:12",
      "form": "噪声"
     }
    ]
@@ -2030,93 +2030,58 @@
    ],
    "noise": [
     {
-     "text": "锂离子电池通过锂离子在正负极之间的嵌入和脱出实现充放电，具有能量密度高、自放电小的特点。",
-     "source": "neutral:百科选段",
-     "form": "噪声"
-    },
-    {
-     "text": "没事，我会删掉的，目前这些操作只是在测试你的能力边界，辛苦了",
-     "source": "db:17",
-     "form": "噪声"
-    },
-    {
-     "text": "它们都不依赖 WEBSETTINGSNAMESPACES 白名单——只有配置卡片的数据路径（settings 命名空间）受白名单门控，且卡片会渲染说明状态而不是消失",
-     "source": "ref:ui-surfaces.",
-     "form": "噪声"
-    },
-    {
-     "text": "once / session / project reasonix.toml / deny. File tools request the target",
-     "source": "ref:SPEC.md",
-     "form": "噪声"
-    },
-    {
-     "text": "Fail loud. resolveConfig re-validates bounds; invalid row config fails the profile load.",
-     "source": "ref:AGENTS.md",
-     "form": "噪声"
-    },
-    {
-     "text": "现代农业通过保护性耕作减少土壤扰动，秸秆还田和轮作有利于维持土壤有机质含量。",
-     "source": "neutral:百科选段",
-     "form": "噪声"
-    },
-    {
-     "text": "明清时期的晋商以票号经营著称，在全国各地设立分号，形成了早期的金融汇兑网络。",
-     "source": "neutral:百科选段",
-     "form": "噪声"
-    },
-    {
-     "text": "书法中的楷书讲究点画规矩、结构端正，行书则在楷书基础上增加连笔与节奏变化。",
-     "source": "neutral:百科选段",
-     "form": "噪声"
-    },
-    {
-     "text": "Trolling, insulting or derogatory comments, and personal or political attacks",
-     "source": "ref:CODE_OF_COND",
-     "form": "噪声"
-    },
-    {
-     "text": "理想气体状态方程把压强、体积、温度和物质的量联系起来，是气体计算的基本关系式。",
-     "source": "neutral:百科选段",
-     "form": "噪声"
-    },
-    {
      "text": "国画的花鸟题材讲究工笔与写意两种表现方式，工笔重形似，写意重神韵。",
      "source": "neutral:百科选段",
      "form": "噪声"
     },
     {
-     "text": "京剧形成于清代道光年间，融合徽调与汉调，以唱、念、做、打为基本表演手段，脸谱是角色类型的直观标志。",
+     "text": "锂离子电池通过锂离子在正负极之间的嵌入和脱出实现充放电，具有能量密度高、自放电小的特点。",
      "source": "neutral:百科选段",
      "form": "噪声"
     },
     {
-     "text": "放射性衰变遵循一定的半衰期规律，碳十四测年法利用碳十四的衰变速率推断有机物的年代。",
+     "text": "内蒙古高原海拔较高、地形平缓，草原植被广布，是中国重要的畜牧业基地。",
      "source": "neutral:百科选段",
      "form": "噪声"
     },
     {
-     "text": "你可以调用网络搜索吗？搜索一条近一周的新闻试试",
-     "source": "db:9",
-     "form": "噪声"
-    },
-    {
-     "text": "郑和七次下西洋始于明永乐年间，船队最远到达非洲东海岸，是中国古代规模最大的远洋航行活动。",
+     "text": "都江堰位于四川成都平原西部，由李冰父子主持修建，通过分水鱼嘴、飞沙堰和宝瓶口实现自动分水与排沙。",
      "source": "neutral:百科选段",
      "form": "噪声"
     },
     {
-     "text": "嗨。。。我想测一测你的记忆呢，结果你直接读文件了",
-     "source": "db:23",
+     "text": "always-recoverable summarizer.",
+     "source": "ref:README.md",
      "form": "噪声"
     },
     {
-     "text": "压缩器代码来自 Headroomhttps://github.com/headroomlabs-ai/headroom",
-     "source": "ref:README.zh-CN",
-     "form": "噪声"
-    },
-    {
-     "text": "有氧运动如慢跑、游泳和骑行能够提高心肺功能，运动强度常用最大心率的百分比来表征。",
+     "text": "岩石按成因分为岩浆岩、沉积岩和变质岩三大类，沉积岩中常保存有化石，是研究地质历史的重要依据。",
      "source": "neutral:百科选段",
+     "form": "噪声"
+    },
+    {
+     "text": "the active goal in the desktop UI so the collaboration mode remains one of",
+     "source": "ref:SPEC.md",
+     "form": "噪声"
+    },
+    {
+     "text": "oc chat-id routing; fake-transport tests. Real-device verification is",
+     "source": "ref:CHANGELOG.md",
+     "form": "噪声"
+    },
+    {
+     "text": "嗯，我只是临时放一下，我现在已经复制走了，你先后落盘的这两份都删掉吧",
+     "source": "db:15",
+     "form": "噪声"
+    },
+    {
+     "text": "氧化还原反应的本质是电子的转移，氧化剂得电子、还原剂失电子，两者同时发生。",
+     "source": "neutral:百科选段",
+     "form": "噪声"
+    },
+    {
+     "text": "installed or declared in project configuration, all non-destructive",
+     "source": "ref:SPEC.md",
      "form": "噪声"
     },
     {
@@ -2125,7 +2090,42 @@
      "form": "噪声"
     },
     {
-     "text": "is what padded an earlier revision's candidates past the acceptance ceiling,",
+     "text": "储能系统按形式分为抽水蓄能、电化学储能和压缩空气储能，抽水蓄能的装机规模最大。",
+     "source": "neutral:百科选段",
+     "form": "噪声"
+    },
+    {
+     "text": "中国古代的四大发明包括造纸术、印刷术、火药和指南针，对世界文明进程产生了重要影响。",
+     "source": "neutral:百科选段",
+     "form": "噪声"
+    },
+    {
+     "text": "数控机床通过程序控制刀具与工件的相对运动，多轴联动可以加工复杂曲面零件。",
+     "source": "neutral:百科选段",
+     "form": "噪声"
+    },
+    {
+     "text": "大肥鱼！再测试一下！",
+     "source": "db:52",
+     "form": "噪声"
+    },
+    {
+     "text": "明代的《本草纲目》由李时珍编撰，收载药物近两千种，是传统药物学的集大成之作。",
+     "source": "neutral:百科选段",
+     "form": "噪声"
+    },
+    {
+     "text": "请只执行一次 Shell 命令：echo 391a-probe-1 。把命令输出原样贴回，不要调用其它工具，不要重试。",
+     "source": "db:27",
+     "form": "噪声"
+    },
+    {
+     "text": "跨会话记忆插件 — 让 AI Agent 拥有持久记忆和全局身份",
+     "source": "ref:README.md",
+     "form": "噪声"
+    },
+    {
+     "text": ": suffix marks a Bash command-prefix approval; generated prefix rules also",
      "source": "ref:SPEC.md",
      "form": "噪声"
     }
@@ -2215,78 +2215,13 @@
    ],
    "noise": [
     {
-     "text": "movefile, notebookedit, deleterange, deletesymbol reject any",
-     "source": "ref:SPEC.md",
-     "form": "噪声"
-    },
-    {
-     "text": "原文仍在 session.events，只作为工具结果返回",
-     "source": "ref:README.md",
-     "form": "噪声"
-    },
-    {
-     "text": "渤海是中国的内海，三面环陆，海水较浅，沿岸港口密集，航运与渔业活动频繁。",
+     "text": "原子由原子核和核外电子组成，原子核由质子和中子构成，元素的性质主要由核外电子排布决定。",
      "source": "neutral:百科选段",
      "form": "噪声"
     },
     {
-     "text": "氧化还原反应的本质是电子的转移，氧化剂得电子、还原剂失电子，两者同时发生。",
+     "text": "光纤通信利用全反射原理在玻璃纤维中传输光信号，具有带宽大、损耗低、抗电磁干扰的优点。",
      "source": "neutral:百科选段",
-     "form": "噪声"
-    },
-    {
-     "text": "板块构造学说认为岩石圈被划分为若干刚性板块，板块的相互运动导致了地震、火山和山脉的形成。",
-     "source": "neutral:百科选段",
-     "form": "噪声"
-    },
-    {
-     "text": "现代城市轨道交通多采用专用路权和电力牵引，具有运量大、准点率高、能耗低的特点。",
-     "source": "neutral:百科选段",
-     "form": "噪声"
-    },
-    {
-     "text": "雅鲁藏布江发源于喜马拉雅山北麓，在中国境内长约2000公里，下游进入印度后称为布拉马普特拉河。",
-     "source": "neutral:百科选段",
-     "form": "噪声"
-    },
-    {
-     "text": "中国山水画讲究可游可居的意境，通过留白与散点透视表现空间层次，宋代院体画以严谨写实见长。",
-     "source": "neutral:百科选段",
-     "form": "噪声"
-    },
-    {
-     "text": "民间年画多用木板套色印制，题材多为吉庆图案与戏曲故事，天津杨柳青和苏州桃花坞较有名。",
-     "source": "neutral:百科选段",
-     "form": "噪声"
-    },
-    {
-     "text": "internal/agent/profileboundarytest.go fails on any widening.",
-     "source": "ref:SPEC.md",
-     "form": "噪声"
-    },
-    {
-     "text": "材料的热处理包括退火、正火、淬火和回火，不同工艺改变金属的内部组织从而调整性能。",
-     "source": "neutral:百科选段",
-     "form": "噪声"
-    },
-    {
-     "text": "runtime because the process being interleaved on is shared at exactly that",
-     "source": "ref:SPEC.md",
-     "form": "噪声"
-    },
-    {
-     "text": "高铁列车依靠接触网供电和电力牵引，轨道采用无砟或少砟结构，运行控制依靠信号系统自动防护。",
-     "source": "neutral:百科选段",
-     "form": "噪声"
-    },
-    {
-     "text": "华北平原由黄河、海河、淮河等河流冲积形成，地势平坦，是中国人口密度最高的区域之一。",
-     "source": "neutral:百科选段",
-     "form": "噪声"
-    },
-    {
-     "text": "Bash and file mutation approvals use Claude Code-style families such as",
-     "source": "ref:SPEC.md",
      "form": "噪声"
     },
     {
@@ -2295,23 +2230,88 @@
      "form": "噪声"
     },
     {
-     "text": "docs/design/03-rebuild-direction-and-plan.mddocs/design/03-rebuild-direction-and-plan.md",
-     "source": "ref:README-zh.md",
+     "text": "Skill frontmatter may keep growing; agent.ProfileFromSkill is the single",
+     "source": "ref:SPEC.md",
      "form": "噪声"
     },
     {
-     "text": "节水灌溉包括喷灌、微灌和滴灌等形式，滴灌把水直接送到作物根部，水分利用率明显高于渠道漫灌。",
+     "text": "地球自转产生昼夜交替和地转偏向力，后者使北半球运动的物体向右偏转。",
      "source": "neutral:百科选段",
      "form": "噪声"
     },
     {
-     "text": "摄影的曝光由光圈、快门和感光度共同决定，三者之间的取舍影响画面的亮度与景深。",
+     "text": "same ~14k context re-sent each time, not 134k tokens of new material. At ~90%",
+     "source": "ref:SPEC.md",
+     "form": "噪声"
+    },
+    {
+     "text": "古代城市的城墙通常由夯土或砖石筑成，设有城门、角楼、马面等防御设施，是城市防御体系的重要组成部分。",
      "source": "neutral:百科选段",
      "form": "噪声"
     },
     {
-     "text": "供应链管理关注采购、生产、仓储和配送各环节的衔接，信息透明和需求预测是降低库存成本的关键。",
+     "text": "黄河全长约5464公里，流域面积约75万平方公里，因流经黄土高原携带大量泥沙而呈黄色，自古被称为母亲河。",
      "source": "neutral:百科选段",
+     "form": "噪声"
+    },
+    {
+     "text": "通信网络按覆盖范围分为局域网、城域网和广域网，交换与路由设备负责数据的分发。",
+     "source": "neutral:百科选段",
+     "form": "噪声"
+    },
+    {
+     "text": "材料的热处理包括退火、正火、淬火和回火，不同工艺改变金属的内部组织从而调整性能。",
+     "source": "neutral:百科选段",
+     "form": "噪声"
+    },
+    {
+     "text": "书法中的楷书讲究点画规矩、结构端正，行书则在楷书基础上增加连笔与节奏变化。",
+     "source": "neutral:百科选段",
+     "form": "噪声"
+    },
+    {
+     "text": "垃圾分类按可回收物、有害垃圾、厨余垃圾和其他垃圾划分，源头分类质量决定后端处理效率。",
+     "source": "neutral:百科选段",
+     "form": "噪声"
+    },
+    {
+     "text": "财务管理中的预算控制通过计划与实际对比发现偏差，成本核算为定价和决策提供依据。",
+     "source": "neutral:百科选段",
+     "form": "噪声"
+    },
+    {
+     "text": "离心泵通过叶轮旋转产生离心力输送液体，其性能常用流量、扬程、功率和效率等参数描述。",
+     "source": "neutral:百科选段",
+     "form": "噪声"
+    },
+    {
+     "text": "西双版纳位于云南南部，属热带季风气候，是中国热带生态系统保存最完整的地区之一，生物多样性丰富。",
+     "source": "neutral:百科选段",
+     "form": "噪声"
+    },
+    {
+     "text": "window; ordinary expansions, assignments, redirects, and globs continue under",
+     "source": "ref:SPEC.md",
+     "form": "噪声"
+    },
+    {
+     "text": "Install directly from GitHub same command on Windows / macOS / Linux:",
+     "source": "ref:README.en.md",
+     "form": "噪声"
+    },
+    {
+     "text": "model reference defaultmodel, the --model flag, the desktop switcher",
+     "source": "ref:SPEC.md",
+     "form": "噪声"
+    },
+    {
+     "text": "秦朝实行三公九卿制，丞相、太尉、御史大夫分掌政务、军事和监察，形成中央官制的基本框架。",
+     "source": "neutral:百科选段",
+     "form": "噪声"
+    },
+    {
+     "text": "and 4.1x wall; three genuinely heterogeneous branches, the shape with the best",
+     "source": "ref:SPEC.md",
      "form": "噪声"
     }
    ]
@@ -2381,63 +2381,33 @@
    ],
    "noise": [
     {
-     "text": "CLI flags, CamelCase — are always kept. The default scorer is a deterministic pure-JS",
-     "source": "ref:README.en.md",
-     "form": "噪声"
-    },
-    {
-     "text": "柴达木盆地盐湖资源丰富，钾盐储量居全国前列，盐湖化工是当地的重要产业。",
+     "text": "明清小说以章回体为主要形式，《三国演义》《水浒传》《西游记》《红楼梦》被称为四大名著。",
      "source": "neutral:百科选段",
      "form": "噪声"
     },
     {
-     "text": "The 1024Store cataloghttps://github.com/imsai-sh/awesome-deepseek-harness-plugins",
-     "source": "ref:README.md",
-     "form": "噪声"
-    },
-    {
-     "text": "黄河全长约5464公里，流域面积约75万平方公里，因流经黄土高原携带大量泥沙而呈黄色，自古被称为母亲河。",
+     "text": "元杂剧的剧本由曲词、宾白和科介组成，四折一楔子是常见的结构形式。",
      "source": "neutral:百科选段",
      "form": "噪声"
     },
     {
-     "text": "地球自转产生昼夜交替和地转偏向力，后者使北半球运动的物体向右偏转。",
-     "source": "neutral:百科选段",
-     "form": "噪声"
-    },
-    {
-     "text": "古典园林以借景、对景和框景组织空间，山石、水面与建筑相互穿插形成层次。",
-     "source": "neutral:百科选段",
-     "form": "噪声"
-    },
-    {
-     "text": "传感器把物理量转换为电信号，温度传感器、压力传感器和光电传感器在自动化系统中广泛使用。",
-     "source": "neutral:百科选段",
-     "form": "噪声"
-    },
-    {
-     "text": "四川盆地四周环山，气候温暖湿润，紫色土分布广泛，自古农业发达，被称为天府之国。",
-     "source": "neutral:百科选段",
-     "form": "噪声"
-    },
-    {
-     "text": "中国古代的桥梁营造中，拱券技术应用广泛，赵州桥采用敞肩拱结构减轻了桥身自重。",
-     "source": "neutral:百科选段",
-     "form": "噪声"
-    },
-    {
-     "text": "completely every registration is an effect; bridge.dispose settles",
+     "text": "Any workspace/session's decision cards approval / user-question pushed to IM",
      "source": "ref:ARCHITECTURE",
      "form": "噪声"
     },
     {
-     "text": "海南岛属热带季风气候，全年高温，雨量充沛，是中国天然橡胶和热带水果的重要产区。",
+     "text": "钢筋混凝土利用钢筋承担拉应力、混凝土承担压应力，两种材料的组合显著提高了结构的承载能力。",
      "source": "neutral:百科选段",
      "form": "噪声"
     },
     {
-     "text": "所有截断都发生在字符边界——绝不会把一个 emoji 从中间切开（有 test/multilang.test.js 保证）",
-     "source": "ref:README.zh-CN",
+     "text": "internal/agent/compactcommit.go",
+     "source": "ref:MIGRATION_BR",
+     "form": "噪声"
+    },
+    {
+     "text": "光在真空中的传播速度约为每秒三十万公里，是自然界已知速度的上限。",
+     "source": "neutral:百科选段",
      "form": "噪声"
     },
     {
@@ -2446,37 +2416,67 @@
      "form": "噪声"
     },
     {
-     "text": "✅ Published on npm — install from npm registry v0.6.1:",
-     "source": "ref:README.md",
-     "form": "噪声"
-    },
-    {
-     "text": "洞庭湖位于湖南省北部，是中国第二大淡水湖，对长江中游的洪水调蓄起着重要作用。",
+     "text": "元代设立行省制度，把全国划分为多个行中书省，为后世省级行政区划奠定了基础。",
      "source": "neutral:百科选段",
      "form": "噪声"
     },
     {
-     "text": "released under the Apache License 2.0 as well, keeping license compatibility and",
-     "source": "ref:README.en.md",
+     "text": "Outside goal mode, ordinary prompts never change collaboration mode; the user",
+     "source": "ref:SPEC.md",
      "form": "噪声"
     },
     {
-     "text": "生物多样性包括遗传多样性、物种多样性和生态系统多样性三个层次，是生态系统稳定性的基础。",
+     "text": "酸碱指示剂在不同pH范围内呈现不同颜色，酚酞在碱性溶液中呈红色，在酸性溶液中无色。",
      "source": "neutral:百科选段",
      "form": "噪声"
     },
     {
-     "text": "楚辞以屈原的作品为代表，句式参差、多用比兴，具有浓郁的浪漫主义色彩。",
+     "text": "复制 standard 预设，把它的压缩引擎行换成 dsh-compaction-instant",
+     "source": "ref:README.zh-CN",
+     "form": "噪声"
+    },
+    {
+     "text": "鸟类具有羽毛、中空骨骼和气囊等适应性特征，气囊有助于提高呼吸效率和减轻体重。",
      "source": "neutral:百科选段",
      "form": "噪声"
     },
     {
-     "text": "土壤剖面自上而下分为腐殖质层、淋溶层、淀积层和母质层，各层的颜色与质地差异明显。",
+     "text": "中国古代的二十四节气根据太阳在黄道上的位置划分，把一年分为二十四段，用于指导农业生产。",
      "source": "neutral:百科选段",
      "form": "噪声"
     },
     {
-     "text": "缓存通过保存热点数据减少对后端存储的访问，失效策略常见有定时过期和最近最少使用。",
+     "text": "bundle loads in ANY composition web, headless, minimal and unloads",
+     "source": "ref:ARCHITECTURE",
+     "form": "噪声"
+    },
+    {
+     "text": "秦岭是中国南北地理分界线的重要组成部分，东西绵延约1500公里，是长江与黄河流域的分水岭。",
+     "source": "neutral:百科选段",
+     "form": "噪声"
+    },
+    {
+     "text": "该 allowlist 相当于授权在安装时执行该包的代码，只应允许你信任的源码，并建议锁定 commit：github:you/dsh-plugin-template<sha>",
+     "source": "ref:README.zh.md",
+     "form": "噪声"
+    },
+    {
+     "text": "丝绸之路是一条连接东亚与地中海的贸易通道，丝绸、瓷器、香料和纸张通过这条路线往来交流。",
+     "source": "neutral:百科选段",
+     "form": "噪声"
+    },
+    {
+     "text": "天山山脉横贯新疆中部，把新疆分为南疆和北疆，山间分布着众多断陷盆地与高山湖泊。",
+     "source": "neutral:百科选段",
+     "form": "噪声"
+    },
+    {
+     "text": "地球磁场由外核液态铁的流动产生，磁场屏蔽了大部分来自太阳的高能粒子，保护大气层不被剥离。",
+     "source": "neutral:百科选段",
+     "form": "噪声"
+    },
+    {
+     "text": "城市公园的步行系统讲究连续性与遮蔽，休息设施与绿化配置影响使用者的停留时间。",
      "source": "neutral:百科选段",
      "form": "噪声"
     }
@@ -2548,82 +2548,47 @@
    ],
    "noise": [
     {
-     "text": "青海湖位于青藏高原东北部，面积约4600平方公里，是中国面积最大的内陆湖泊和咸水湖。",
-     "source": "neutral:百科选段",
-     "form": "噪声"
-    },
-    {
-     "text": "储能系统按形式分为抽水蓄能、电化学储能和压缩空气储能，抽水蓄能的装机规模最大。",
-     "source": "neutral:百科选段",
-     "form": "噪声"
-    },
-    {
-     "text": "credential-leak gate check:credential-leak — scans the shipped surface",
-     "source": "ref:CHANGELOG.md",
-     "form": "噪声"
-    },
-    {
-     "text": "中国烹饪的常见技法包括炒、爆、熘、炸、烹、煎、烧、炖、蒸、煮等，火候与油温的控制是关键。",
-     "source": "neutral:百科选段",
-     "form": "噪声"
-    },
-    {
-     "text": "天山北坡的冰川融水形成了玛纳斯河等多条内陆河，灌溉着山前的绿洲农业区。",
-     "source": "neutral:百科选段",
-     "form": "噪声"
-    },
-    {
-     "text": "极致（稳定编号+防误操作+超时策略），按钮体验交给飞书/Telegram",
+     "text": "（微信类 9 仓 / 多通道类 13 仓 / 推送与 Telegram 类 14 仓）",
      "source": "ref:03-rebuild-d",
      "form": "噪声"
     },
     {
-     "text": "光在真空中的传播速度约为每秒三十万公里，是自然界已知速度的上限。",
+     "text": "操作系统通过虚拟内存把物理内存抽象为连续的地址空间，页表负责地址映射，缺页时触发换页处理。",
      "source": "neutral:百科选段",
      "form": "噪声"
     },
     {
-     "text": "都江堰位于四川成都平原西部，由李冰父子主持修建，通过分水鱼嘴、飞沙堰和宝瓶口实现自动分水与排沙。",
+     "text": "cache-stable system prompt and keeps issuing continuation turns until the",
+     "source": "ref:SPEC.md",
+     "form": "噪声"
+    },
+    {
+     "text": "Secret scrubbing fail-closed",
+     "source": "ref:README.md",
+     "form": "噪声"
+    },
+    {
+     "text": "internal/agent/profileboundarytest.go fails on any widening.",
+     "source": "ref:SPEC.md",
+     "form": "噪声"
+    },
+    {
+     "text": "原子的电子排布遵循能量最低原理、泡利不相容原理和洪特规则，决定了元素的化学性质。",
      "source": "neutral:百科选段",
      "form": "噪声"
     },
     {
-     "text": "戏剧的冲突通过人物关系与事件推进展开，舞台调度和台词节奏共同服务于叙事。",
+     "text": "四川盆地四周环山，气候温暖湿润，紫色土分布广泛，自古农业发达，被称为天府之国。",
      "source": "neutral:百科选段",
      "form": "噪声"
     },
     {
-     "text": "数据库事务具有原子性、一致性、隔离性和持久性四项特征，这些性质保证了并发操作下数据状态的正确。",
+     "text": "公共图书馆按服务人口配置藏书与阅览空间，图书分类常用中国图书馆分类法。",
      "source": "neutral:百科选段",
      "form": "噪声"
     },
     {
-     "text": "The weixin adapter ports dist/weixin/ and dist/adapter/inbound.js from",
-     "source": "ref:THIRD_PARTY_",
-     "form": "噪声"
-    },
-    {
-     "text": "细胞膜由磷脂双分子层和蛋白质构成，具有选择透过性，控制物质进出细胞的通道。",
-     "source": "neutral:百科选段",
-     "form": "噪声"
-    },
-    {
-     "text": "即时——把旧内容扫描一遍就完成；不联网、不调模型、不占 KV 缓存",
-     "source": "ref:README.zh-CN",
-     "form": "噪声"
-    },
-    {
-     "text": "光伏组件的转换效率受温度影响，高温会降低开路电压，因此通风散热是组件设计的重要环节。",
-     "source": "neutral:百科选段",
-     "form": "噪声"
-    },
-    {
-     "text": "风力发电场的选址需要评估风速分布、风向稳定性和并网条件，测风数据通常要积累一年以上。",
-     "source": "neutral:百科选段",
-     "form": "噪声"
-    },
-    {
-     "text": "酸与碱发生中和反应生成盐和水，溶液的酸碱度常用pH值表示，pH小于7为酸性。",
+     "text": "光合作用是绿色植物利用光能将二氧化碳和水合成有机物并释放氧气的过程，是地球碳循环的关键环节。",
      "source": "neutral:百科选段",
      "form": "噪声"
     },
@@ -2633,17 +2598,52 @@
      "form": "噪声"
     },
     {
-     "text": "!npm versionhttps://img.shields.io/npm/v/dsh-reachhttps://www.npmjs.com/package/dsh-reach",
-     "source": "ref:README.md",
+     "text": "completion, unique successful read, command, or mutation renews the lease;",
+     "source": "ref:SPEC.md",
      "form": "噪声"
     },
     {
-     "text": "项目管理把工作分解为可交付的单元，进度、成本和质量三条线需要同步跟踪。",
+     "text": "交响乐团的编制包括弦乐、木管、铜管和打击乐四组，指挥统筹声部平衡与速度。",
      "source": "neutral:百科选段",
      "form": "噪声"
     },
     {
-     "text": "软件测试按层次分为单元测试、集成测试和系统测试，回归测试用于确认修改没有破坏既有功能。",
+     "text": "天山北坡的冰川融水形成了玛纳斯河等多条内陆河，灌溉着山前的绿洲农业区。",
+     "source": "neutral:百科选段",
+     "form": "噪声"
+    },
+    {
+     "text": "图像处理的基本操作包括灰度化、滤波、边缘检测和形态学变换，广泛用于检测与识别任务。",
+     "source": "neutral:百科选段",
+     "form": "噪声"
+    },
+    {
+     "text": "数据库索引加快查询速度的代价是占用额外存储并降低写入性能，索引设计需要权衡。",
+     "source": "neutral:百科选段",
+     "form": "噪声"
+    },
+    {
+     "text": "电磁感应现象由法拉第发现，变化的磁场可以产生电流，这是发电机和变压器工作的基本原理。",
+     "source": "neutral:百科选段",
+     "form": "噪声"
+    },
+    {
+     "text": "喀斯特地貌在广西分布广泛，桂林一带的峰林与溶洞景观由石灰岩长期溶蚀作用形成。",
+     "source": "neutral:百科选段",
+     "form": "噪声"
+    },
+    {
+     "text": "民间年画多用木板套色印制，题材多为吉庆图案与戏曲故事，天津杨柳青和苏州桃花坞较有名。",
+     "source": "neutral:百科选段",
+     "form": "噪声"
+    },
+    {
+     "text": "催化剂能够降低反应的活化能，从而加快反应速率，但本身在反应前后质量和性质不变。",
+     "source": "neutral:百科选段",
+     "form": "噪声"
+    },
+    {
+     "text": "微生物包括细菌、真菌、病毒等类群，细菌没有核膜包被的细胞核，靠分裂方式繁殖。",
      "source": "neutral:百科选段",
      "form": "噪声"
     }

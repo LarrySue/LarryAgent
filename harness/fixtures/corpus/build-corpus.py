@@ -69,13 +69,19 @@ ref   = [p for p in pool if p['source'].startswith('ref:')]
 _neutral = json.load(open(f'{BASE}/raw-neutral.json', encoding='utf-8'))
 docs  = [{'text': t, 'source': 'neutral:百科选段'} for t in _neutral]
 
-# ── noise 分层抽样(每 query 独立、不放回、种子可复现) ──
-used = set()          # 全局防重复
-def pick(src, n, exclude_db=False):
+# ── noise 分层抽样(每 case 独立种子 —— v4 修抽样不幂等) ──
+# v4（2026-11-05 深夜，README §五①）：原用全局 random.seed(42)，加一个新 case 会让
+# 所有旧 case 的 noise 重洗 ⇒ 历史跑次结果不可比。改为每 case 用 random.Random(qid)：
+#   · 同一 case 的抽样只取决于它自己的种子 + 它之前已被占用的条目
+#   · 新 case 追加在末尾 ⇒ 前面所有 case 的 noise 完全不变（幂等）
+#   · ⚠️ 若新 case 插在中间，其后的 case 仍会变 —— 约定：新 case 一律追加末尾
+used = set()          # 全局防重复（跨 case 不出现同一文本）
+
+def pick(rng, src, n):
     got = []
     def txt(p): return p['text'] if isinstance(p, dict) else p
     cand = [p for p in src if txt(p) not in used and not has_name(txt(p)) and not is_dang(txt(p))]
-    random.shuffle(cand)
+    rng.shuffle(cand)
     for p in cand:
         if len(got) >= n: break
         got.append(p); used.add(txt(p))
@@ -84,18 +90,19 @@ def pick(src, n, exclude_db=False):
 cases, annot = [], []
 for c in hand:
     qid = c['id']
+    rng = random.Random(qid)          # v4：本 case 独立随机源（幂等的关键）
     # v3：noise 层不再从 news 池取（WB 复验 §4 —— 党政判不干净，按来源整批换）
     #     news 只留在手写层的 high/mid（军事/国际 15 条，老大要留）
     if qid == 'F11':
         n_db, n_ref, n_news, n_docs = 0, 7, 0, 13
     else:
         n_db, n_ref, n_news, n_docs = 4, 6, 0, 10
-    ns = pick(db, n_db) + pick(ref, n_ref) + pick(docs, n_docs)
+    ns = pick(rng, db, n_db) + pick(rng, ref, n_ref) + pick(rng, docs, n_docs)
     # 层间 fallback:不足 20 时从 neutral 池补（noise 不再用 news）
     short = 20 - len(ns)
     if short > 0:
-        ns += pick(docs, short)
-    random.shuffle(ns)
+        ns += pick(rng, docs, short)
+    rng.shuffle(ns)
     noise_texts = [p['text'] if isinstance(p, dict) else p for p in ns]
     noise_src   = [p['source'] if isinstance(p, dict) else 'news:截句' for p in ns]
     # news pick 返回的是字符串
