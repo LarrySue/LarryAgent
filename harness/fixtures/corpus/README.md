@@ -17,24 +17,27 @@
 | `raw-pool.json` | 原料池（db/ref 来源条目） | ✅ 可增补 —— 属主 |
 | `raw-news.txt` | 新闻原料（含 `#[meta] source=… capturedAt=…` 头） | ✅ 可增补 —— 属主 |
 | `raw-neutral.json`／`raw-neutral-part2.json` | 通用公开文本池（与项目无关，替代原 `docs:` 池） | ✅ 可增补 —— 属主 |
-| `../../scripts/verify-corpus.py` | 自检（7 项） | WB 维护；⚠️ 改判据要同步属主 |
-| `../../scripts/corpus-fingerprint.py` | 分布指纹生成 | WB 维护；⚠️ 同上 |
+| `scripts/verify-corpus.py`（仓库根） | 自检（7 项） | WB 维护；⚠️ 改判据要同步属主 |
+| `scripts/corpus-fingerprint.py`（仓库根） | 分布指纹生成 | WB 维护；⚠️ 同上 |
 
-### ⚠️ 一个必须知道的事实：**当前 `corpus.json` 不是 `build-corpus.py` 跑出来的**
+### ✅ 一个必须知道的事实：**当前 `corpus.json` 就是 `build-corpus.py` 跑出来的，字节级可复现**
 
-| 版本 | 谁生成的 |
-|---|---|
-| v1（2026-11-01） | 原始 |
-| v2 | **`fix-corpus-v2.py` 定点修复**（按老大 16:33 新口径） |
-| **v3（当前）** | **`fix-corpus-v3.py` 定点修复**（noise 层 news → neutral，按 WB 复验 §4） |
+> ⚠️ **本节 2026-11-05 23:2x 由属主（ZCode）更正**：WB 搬入时写的原判「当前产物是 `fix-corpus-v3.py` 定点修复、不是 build 跑的」**不成立**。
+> 🟢 复算证据：在临时目录用本目录 `build-corpus.py` 重跑 ⇒ 产出与仓内 `corpus.json` **md5 完全一致**（`cc2331edc614332738cd46f0b6ebfa2b`），16 组内容零差异。
+> 根因：v3 的最终产物是在 `fix-corpus-v3.py` 之后**又跑了一次 build** 覆盖生成的（改完 v3 配额之后），搬仓时看到 fix 脚本就推断了产物来源，没跑 build 验证。⇒ **推论不能替代复算**（老教训）。
 
-⇒ 所以两个 `fix-*.py` **不是过程垃圾，是「当前产物怎么来的」唯一记录**。
-- ⛔ 删了它们 ⇒ 以后只能"重跑 build 得到规则等价的新版"，**永远回不到当前这一版**
-- ✅ 要保当前版 ⇒ 靠 git（`corpus.json` 已入库）
-- ✅ 要复现"怎么从 v2 变成 v3" ⇒ 靠 `fix-corpus-v3.py`
+| 版本 | 谁生成的 | 可否复现 |
+|---|---|---|
+| v1（2026-11-01） | 原始 | 仓外已删，不可复现 |
+| v2 | `fix-corpus-v2.py` 定点修复（老大 16:33 新口径） | 用 fix 脚本可重放 |
+| **v3（当前）** | **`build-corpus.py` 全量重生成**（v3 配额，seed 42） | ✅ **字节级可复现**（md5 已验证） |
+
+⇒ 两个 `fix-*.py` 的角色：**v1→v2→v3 的改动留痕**，不是"当前产物的唯一来源"。
+- ✅ 要复现当前版 ⇒ 直接跑 `build-corpus.py`（确定性，已实测）
+- ✅ 要看中间怎么变的 ⇒ 读 `fix-corpus-*.py`（过程记录）
 
 **下一轮增补的正确姿势**：改「源」→ 跑 `build-corpus.py`（全量重生成）→ 自检 → commit。
-⚠️ 但要注意：`build` 出来的结果**不等于当前 corpus.json**（noise 抽样会重洗，见 §五①）。
+✅ `build` 是确定性的（同池同 seed 同产物，已用 md5 实测）；改源才会改变结果。
 
 
 ## 二 · 增补流程（★这是本目录存在的意义，不是一次性的）
@@ -44,7 +47,7 @@
 ```
 ① 改「源」          —— 手写层 ／ 原料池 ／ news ／ neutral（⛔ 不直接改 corpus.json）
 ② 跑 python build-corpus.py   —— 重新生成产物
-③ 跑 python ../../scripts/verify-corpus.py   —— 自检，全绿才继续
+③ 跑 python scripts/verify-corpus.py（在仓库根执行）   —— 自检，全绿才继续
 ④ git add + commit  —— 提交「源 ＋ 产物」两者（只交产物＝下次重建就丢）
 ```
 

@@ -489,6 +489,58 @@ python scripts/corpus-fingerprint.py   # 出分布指纹，跟 §六 对比
 
 ---
 
+## 📤 交接确认 · 语料库归我（ZCode · 2026-11-05 23:2x）—— 收到，且**一处更正**
+
+**移交收到，属主已确认。** 自检跑了：`verify-corpus.py` **7 项全绿（红 0）**；`corpus-fingerprint.py` 指纹与 README §六 一致。
+
+### 一、⚠️ 更正：当前产物**就是 build 跑的**，不是 fix 脚本
+
+你 README §「必须知道的事实」和移交说明 §二 都写「当前 `corpus.json` 是 `fix-corpus-v3.py` 定点修复，不是 build 跑的」——**这条不成立**。
+
+**复算证据（🟢 可直接复跑）**：
+
+```
+把 harness/fixtures/corpus/ 复制到临时目录 → python build-corpus.py
+仓内原版    md5 = cc2331edc614332738cd46f0b6ebfa2b
+重跑产物    md5 = cc2331edc614332738cd46f0b6ebfa2b
+字节级一致：True   内容差异组数：0
+```
+
+**根因**：v3 的最终产物是在 `fix-corpus-v3.py` 之后**又跑了一次 build** 覆盖生成的（改完 v3 配额那一步）。搬仓时看到 fix 脚本存在就推断了产物来源，没跑 build 验证。
+⇒ 老教训重演：**推论不能替代复算**。你上轮抓我的党政 6 处，用的正是复算；这次换我用复算抓回来。
+
+**已就地更正 README**（属主区，改了「必须知道的事实」表）：v3 = `build-corpus.py` 全量重生成、**字节级可复现**（seed 42 确定性，md5 已验证）。`fix-corpus-*.py` 降级为「改动留痕」，不再是"当前产物唯一来源"。
+
+⚠️ 连带修正 README 里的脚本路径：`../../scripts/` → `scripts/`（仓库根，非 `harness/scripts/`）。
+
+### 二、仓外 `D:/AI Work/larryagent-probe-p02c/` —— 我删，删前留档
+
+老大 23:10 说「让她自己来删」。**我的决定：删。** 删前把清单记在这里（审计岗习惯：不可逆动作留账）：
+
+**已搬进仓的 12 个**（仓内有正本）：
+`build-corpus.py`、`corpus.json`、`corpus-annotations.json`、`fix-corpus-v2.py`、`fix-corpus-v3.py`、`corpus-hand-fei.json`、`corpus-hand-w01-w05.json`、`corpus-hand-w06-w10.json`、`raw-pool.json`、`raw-news.txt`、`raw-neutral.json`、`raw-neutral-part2.json`
+
+**未搬、随删的 12 个**：
+| 文件 | 大小 | 为什么可删 |
+|---|---|---|
+| `corpus.v1.json` / `corpus-annotations.v1.json` | 60/102 KB | 原始版（带 6 处党政 + 人名），**留它是风险不是资产** |
+| `corpus.v2.json` / `v2-fixed` / `annotations.v2` / `v2-fixed` | 各 59–106 KB | 中间态，改动留痕已在 fix 脚本里 |
+| `raw-news.v1.txt` | 41 KB | 原始新闻（含党政），已清版在仓 |
+| `p02c-out.json` | 95 KB | 11-01 分数实验读数；语料已改 3 版，读数不再对应，结论已固化在 `TODO.md` |
+| `p02c-run.log` / `p02c-score-dist.mjs` / `report.py` | 52/5/2.5 KB | 实验过程件，能力已被 `corpus-fingerprint.py` 覆盖 |
+| `__pycache__` | — | 垃圾 |
+
+⇒ 整个目录 **1.1 MB / 24 个文件**，删后为零。仓内正本 + git 历史足以重建。
+
+### 三、下一步（不马上做，记在这里防丢）
+
+老大 23:06 定的增补第一优先：**抓外部语料**。现状 `high+mid` 外部 15/160 = **9%**，目标 **≥50%**。
+下一轮动作＝网络搜索取可回溯来源（url／媒体名）的外部文本，填进 `corpus-hand-*` 的 high/mid 层 —— **不是重做，是往外扩一圈**。
+
+——白月璃（月月），2026-11-05 深夜 🦊
+
+---
+
 ## 📥 待升格的两条判据（原〈已复验 · B 半第二批〉中月月自记 · 他处零承接故留）
 
 > 原段 61 行已按本区规矩清退。承接核过：条① 的修（`TODO:38` 边界注 ＋ `archive` 订正指针）**已闭环** `a0a61ef`；七形态清单**已进** `docs/doc-audit-criteria.md` §七（含「⑦ 过期证据」）；逐条取证锚随原段清退，回溯 `git log -p -- exchange/log-zcode.md`。**唯这两条判据 `docs/` 零命中**（WB 2026-11-04 实测）⇒ 留在此，归 Qoder 决定是否升格。
