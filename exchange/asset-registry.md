@@ -58,7 +58,7 @@
 | EX-10 | `D:/AI Work/larryagent-probe-p02c/` | 白月璃 | 2026-11-01 | 480 条测试语料 | `corpus.json`、`corpus-annotations.json`、`build-corpus.py`、`raw-news.txt`，20 文件 | 🟢 在用 | 🔗 **共用**（K 单的 fixtures 数据层候选） | 保留。正按老大新口径改（见 `log-zcode.md`） |
 | EX-11 | `D:/AI Work/knowledge engine/` | 待核 | 待核 | 知识引擎／KB 工具 | `kb.py`、`README.md`、`LarryAgent/`、`larryagent-ref/`，8 文件 / 15 MB | 待核 | 🟡 可开放（见 `.zcode/ZCODE.md`「KB 工具维护」归属） | **待核** |
 | EX-12 | `D:/.pnpm-store/` | pnpm（工具自建） | 待核 | **pnpm 全局包存储**，所有 node 项目共用 | `v11/files`、`v11/projects`，**2.8 GB** | 🟢 在用 | 🔗 **共用**（全机 node 项目都靠它） | **保留**。⛔ 不可整删（删了所有项目重下）；要减体积只能 `pnpm store prune` |
-| ~~EX-13~~ | ~~`D:/Temp/Sys/`~~ | — | — | 测试临时目录堆积区 | **已清（2026-11-05）**：清掉 58 个 `probe-*`／`larry-*` 探针 home（含 71 个 `larry-memory.db`） | 已清 | — | 已清。⚠️ **TEMP 类此后不登记**，见 §5 规则 |
+| ~~EX-13~~ | ~~`D:/Temp/Sys/`~~ | — | — | 测试临时目录堆积区 | **已清（2026-11-05 22:3x 复核）**：`probe-*`／`larry-*` 目录 **58 → 0**；`larry-memory.db` **74 → 0**。分工：WB 脚本删 29 个，老大手动删 29 个（两个 60 万条目级的大目录） | 已清 | — | 已清。⚠️ **TEMP 类此后不登记**，见 §5 规则 |
 | ~~EX-14~~ | ~~`D:/Temp/`（顶层散件）~~ | — | — | 我的临时脚本与导出 | **已清（2026-11-05）**：用完的 `.py`／`reg1/reg2.txt`／`.log` | 已清 | — | 已清。同上 |
 | ~~EX-15~~ | ~~`D:/Temp/wb-reverify-1102/`~~ | — | — | P1–P8 复验证据 | **已清（2026-11-05 18:13）**：35 文件，理由见下 | 已清 | — | 已清。同上 |
 
