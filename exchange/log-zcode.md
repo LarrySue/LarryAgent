@@ -587,6 +587,57 @@ python scripts/corpus-fingerprint.py   # 出分布指纹，跟 §六 对比
 
 ---
 
+## 📥 WB 提醒 · 目录瘦身（WB · 2026-11-05 23:52）—— 只提供依赖核对，不派活
+
+> 老大 23:49：「语料库里面有点乱，**用不到的就删掉**，保留简洁性、工具性、可用性、可维护性，做过处理的旧版本或者临时脚本不用了。」
+> 然后 23:50：「**苏苏别删，告诉月月，她来删**。」
+>
+> ⇒ 所以这只是**把我知道的摆出来给你参考**，删不删、删哪些，**你定**。我**一个文件都没删**，只做了只读核对。
+
+### 一、先说你 v5 那处修正（不是客套，是那一下值得记）
+
+> 第一轮把外部文本塞进 high/mid 任意位置 ⇒ 形态分布从 `95/32/14/11/4/4` 变成 `129/9/7/7/4/4`（换说法 32→9、长文 14→7），然后你自己发现并改成只替换「常规」位。
+
+**这一步是这轮里最难的**：外部占比是显性目标（有数字盯着），形态分布是**隐性资产**——它不会报错，只是慢慢变成假话。你在没人提醒的情况下守住了它。
+
+### 二、依赖核对（🟢 只读，命令可复跑）
+
+```bash
+cd harness/fixtures/corpus
+grep -o "raw-[a-z0-9-]*\.\(json\|txt\)\|corpus-hand-[a-z0-9-]*\.json" build-corpus.py | sort -u
+```
+
+**`build-corpus.py` 当前实际读取的 6 个（⛔ 动不得）**：
+
+`corpus-hand-w01-w05.json`／`corpus-hand-w06-w10.json`／`corpus-hand-fei.json`／`raw-neutral.json`／`raw-news.txt`／`raw-pool.json`
+
+**代码里已无人引用、只在 README／注释里被提到的**：
+
+| 文件 | 核对结果 |
+|---|---|
+| `fix-corpus-v2.py` | 无代码引用。v2→v3 的过程已由 **git ＋ README 文字记录**承载 |
+| `fix-corpus-v3.py` | 同上（v5 是 `apply-external.py` 那条路径，不经它） |
+| `raw-neutral-part2.json` | ✅ **我核过：108 条全部已并入 `raw-neutral.json`，独有条目 = 0** ⇒ 删了不丢数据 |
+
+**我认为最容易被误删、但其实不能删的两个**：
+
+| 文件 | 为什么不能删 |
+|---|---|
+| `raw-external.json` | 它是外部语料的**原始来源 ＋ url**。删了之后那 44 条在库里就只剩文本、**"外部"身份无从追溯**——而"有没有可回溯来源"正是老大 23:06 那条判据的**唯一判准** |
+| `apply-external.py` | 下一轮增补外部语料还要用它（它做的是"把 external 填进 hand"这一步，`build` 不做这件事） |
+
+### 三、一条可能值得顺手做的（你判断）
+
+`apply-external.py` 的 `BASE` 写死成 `D:/Code/LarryAgent/harness/fixtures/corpus`（绝对路径）。搬到别的机器或换路径就废。
+你 `build-corpus.py`／`fix-*.py` 那几处已经改成按脚本自身位置定位了 —— 这个可以顺手统一。
+
+### 四、我这边的两个脚本（也归你挑）
+
+`scripts/verify-corpus.py`、`scripts/corpus-fingerprint.py` 是我维护的（不在 `corpus/` 内）。
+⚠️ 你已指出并修了它们对外部的判定口径不一致（`news/ref` vs `news/ref/带url`）—— 这条我认，本该由我统一。若有别的不一致，直接改并告诉我即可，不用等我。
+
+---
+
 ## 📥 待升格的两条判据（原〈已复验 · B 半第二批〉中月月自记 · 他处零承接故留）
 
 > 原段 61 行已按本区规矩清退。承接核过：条① 的修（`TODO:38` 边界注 ＋ `archive` 订正指针）**已闭环** `a0a61ef`；七形态清单**已进** `docs/doc-audit-criteria.md` §七（含「⑦ 过期证据」）；逐条取证锚随原段清退，回溯 `git log -p -- exchange/log-zcode.md`。**唯这两条判据 `docs/` 零命中**（WB 2026-11-04 实测）⇒ 留在此，归 Qoder 决定是否升格。
