@@ -118,6 +118,120 @@ GUARDED_SUFFIXES = (".md", ".mdc")
 
 
 # ---------------------------------------------------------------------------
+# 🔴 第三组判据（2026-11-05 23:2x 老大指出缺口后补）：**任何一级子目录**都算
+# ---------------------------------------------------------------------------
+# 为什么必须有这一组 —— 前两组漏掉的那一半：
+# `docs/dsh/dsh-agents-md.md` §3.1 明写 DSH 的加载链是
+#   $DSH_HOME/AGENTS.md → <repo>/AGENTS.md → **逐级子目录** → <cwd>/AGENTS.md
+# 候选名默认 `AGENTS.md` / `CLAUDE.md`。
+# ⇒ **不是只看仓根**：cwd 落在哪一级，那一级（以及项目根到它之间的每一层）
+#   的这两个文件都会被当「项目级约束」注入。
+# ⇒ 而本项目有 27 处 cwd 落在仓内（千绪 2026-11-04 报）⇒ 这个面被显著放大。
+# ⚠️ 前两组的盲区正在这里：它们只盯仓根顶层 + 祖先链，**子目录是空的**。
+CONVENTION_ANYWHERE = (
+    "AGENTS.md", "AGENT.md", "AGENTS.local.md",
+    "CLAUDE.md", "CLAUDE.local.md",
+    "GEMINI.md", "QWEN.md",
+)
+# 合法豁免：各家 AI 的**私有目录**。这些是工具自己的正当代谢路径
+# （10-15 起定的架构：角色自述放各家目录，仓根不放通用约定名）。
+PRIVATE_DIR_PREFIXES = (
+    ".claude/", ".zcode/", ".qoder/", ".trae/", ".workbuddy/", ".codebuddy/", ".cursor/",
+)
+# 不扫的重目录（第三方 / 史料 / 构建产物）
+SCAN_SKIP_PREFIXES = ("node_modules/", "client/node_modules/", "ref/", "archive/",
+                      "_trae-evidence/", ".git/", "client/src-tauri/target/")
+
+
+def find_convention_files_anywhere(root: Path):
+    """全仓任意层级的约定名文件（排除私有目录与第三方/史料）。
+
+    ⚠️ 与前两组的分工：
+    - `find_convention_files` ＝ 只仓根顶层
+    - `find_ancestor_convention_files` ＝ 只仓库**外**的祖先链
+    - **本函数 ＝ 仓内任意子目录** —— 三者合起来才覆盖完整加载链
+    """
+    hits = []
+    for dirpath, dirnames, filenames in os.walk(root):
+        rel_dir = Path(dirpath).relative_to(root).as_posix()
+        rel_dir = "" if rel_dir == "." else rel_dir + "/"
+        if rel_dir.startswith(SCAN_SKIP_PREFIXES) or rel_dir.startswith(PRIVATE_DIR_PREFIXES):
+            dirnames[:] = []
+            continue
+        # 私有目录不下钻（但它们本身不算命中）
+        dirnames[:] = [
+            d for d in dirnames
+            if not (rel_dir + d + "/").startswith(PRIVATE_DIR_PREFIXES)
+            and not (rel_dir + d + "/").startswith(SCAN_SKIP_PREFIXES)
+            and d not in {"node_modules", ".git", "__pycache__", "target"}
+        ]
+        for name in filenames:
+            if name in CONVENTION_ANYWHERE:
+                hits.append((rel_dir + name) if rel_dir else name)
+    return sorted(hits)
+
+
+def test_no_convention_file_in_any_subdir():
+    """🔴 **仓内任意子目录**不得出现 `AGENTS.md` / `CLAUDE.md` 等。
+
+    为什么这条不能靠前两组兜住：
+    DSH 的加载链是「项目根 → **逐级子目录** → cwd」，所以 `backend/AGENTS.md`、
+    `harness/CLAUDE.md`、`backend/tests/AGENTS.md` 统统会被当项目级约束注入 ——
+    而前两组一条都看不见它们。
+
+    ⚠️ 与「27 处 cwd 在仓内」联动的后果：cwd 每深入一层，就多一层被加载的面。
+    """
+    hits = find_convention_files_anywhere(REPO_ROOT)
+    detail = "\n".join("  " + h for h in hits[:20])
+    assert not hits, (
+        f"🔴 仓内子目录出现约定名文件 {len(hits)} 个：\n{detail}\n"
+        f"\n"
+        f"为什么这是硬失败：DSH 的加载链是「项目根 → 逐级子目录 → cwd」"
+        f"（`docs/dsh/dsh-agents-md.md` §3.1），候选名默认 `AGENTS.md` / `CLAUDE.md`。\n"
+        f"⇒ 这些文件会被当**项目级约束**注入给运行时 agent，读它的人不知道它是测试产物。\n"
+        f"\n"
+        f"处置：\n"
+        f"  1. 是测试/探针产物 ⇒ 删掉，并修产生它的代码（⛔ 只删不改，下次还长）\n"
+        f"  2. 是角色自述 ⇒ 移进该家私有目录（`.claude/` `.zcode/` …，本轮已豁免）\n"
+        f"  3. 确实必要 ⇒ 在本清单显式加豁免并写进 `docs/ai-governance.md:58`\n"
+    )
+
+
+def test_convention_scan_anywhere_works(tmp_path):
+    """负证：全仓子目录扫描必须能抓到，且必须放过私有目录。
+
+    ⛔ 绝不拿真仓造红（11-01 的教训：验防守把真环境污染了）。
+    """
+    root = tmp_path / "repo"
+    (root / "backend" / "tests").mkdir(parents=True)
+    (root / ".claude").mkdir(parents=True)
+    (root / "node_modules" / "pkg").mkdir(parents=True)
+
+    # 对照：干净子目录不该命中
+    assert find_convention_files_anywhere(root) == []
+
+    # 红 1：子目录里的 AGENTS.md 必须被抓到（这正是前两组的盲区）
+    (root / "backend" / "AGENTS.md").write_text("x", encoding="utf-8")
+    got = find_convention_files_anywhere(root)
+    assert "backend/AGENTS.md" in got, f"子目录约定名必须被抓到，实际 {got}"
+
+    # 红 2：再深一层也要抓
+    (root / "backend" / "tests" / "CLAUDE.md").write_text("x", encoding="utf-8")
+    got = find_convention_files_anywhere(root)
+    assert "backend/tests/CLAUDE.md" in got, f"深层子目录也要抓，实际 {got}"
+
+    # 对照：私有目录里的合法载体不该被判红
+    (root / ".claude" / "CLAUDE.md").write_text("x", encoding="utf-8")
+    got = find_convention_files_anywhere(root)
+    assert ".claude/CLAUDE.md" not in got, f"私有目录应豁免，实际 {got}"
+
+    # 对照：node_modules 里不扫（否则第三方噪音淹没真命中）
+    (root / "node_modules" / "pkg" / "AGENTS.md").write_text("x", encoding="utf-8")
+    got = find_convention_files_anywhere(root)
+    assert len(got) == 2, f"node_modules 应跳过，实际 {got}"
+
+
+# ---------------------------------------------------------------------------
 # 扫描函数（可参数化 —— 负证要拿它们跑临时目录，⛔ 不许拿真仓根造红）
 # ---------------------------------------------------------------------------
 
