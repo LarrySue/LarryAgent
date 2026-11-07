@@ -681,6 +681,7 @@
     - **2026-11-05 实测形态**：WB 新建 `scripts/verify-k-corpus.py`（词表定义在内）⇒ `test_repo_hygiene.py` 的完工锁从"该绿"变回红，而 `xfail` **看不出来**（它只知道"现在红着"，分不清"存量未清"与"新增第 N 个污染源"）。
     - ⇒ **已处置**：豁免表互加 ＋ `BASELINE_STRONG_HITS` 降到 0 ＋ 摘 xfail。
     - ⚠️ **留作陷阱记录**：`xfail(strict=True)` 兜住红，**也兜住了「红的原因变了」** —— 这是它的固有盲区。
+  - **③ 环境变量型路径依赖无文档**：`harness/scripts/embed-probe/p222-injection-visible-probe.mjs:36` 的 `OLD_SRC = process.env.P222_OLD_LIB ?? join(EVIDENCE, 'old-lib', 'index.js')` —— 新证据改落 `k-corpus/` 后默认路径即 MISS、退出 2，必须显式传 `P222_OLD_LIB`。**现状只有环境变量、没有注释说明为什么**，后人看到会当成可选开关。方向（待裁）：代码注释就地自足说明，或改成显式必填参数。
 
 - [ ] 🧹 **测试临时目录清理（EX-13／EX-14）** —— 来源＝老大 2026-11-05 17:36 补充盘点；正本 **`exchange/asset-registry.md`** 的 EX-13／EX-14（⛔ 判据与读数以该表为准，此处只留动作）
   - 🟢 **实况**：`D:/Temp/Sys/` **443 个目录**，项目相关约 241 个，含 **74 个 `larry-memory.db`**（`probe-*/*/` 下 71 个）；`D:/Temp/` 顶层 7 个我的临时 `.py` ＋ `reg1/reg2.txt`。生成时间横跨 09-22 → 11-04。
