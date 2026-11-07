@@ -30,8 +30,8 @@
 | `raw-pool.json` | 原料池（db/ref 来源条目） | ✅ 可增补 —— 属主 |
 | `raw-news.txt` | 新闻原料（含 `#[meta] source=… capturedAt=…` 头） | ✅ 可增补 —— 属主 |
 | `raw-neutral.json` ／ `raw-noise-ext.json` | 通用公开文本池（189 条）／**noise 层外部真实文本池**（931 条，带 url，v7 新增） | ✅ 可增补 —— 属主 |
-| `scripts/verify-corpus.py`（仓库根） | 自检（7 项） | WB 维护；⚠️ 改判据要同步属主 |
-| `scripts/corpus-fingerprint.py`（仓库根） | 分布指纹生成 | WB 维护；⚠️ 同上 |
+| `scripts/verify-corpus.py`（仓库根） | 自检（7 项） | **属主（ZCode）维护**（2026-11-07 起，老大定「语料全链归月月」）；WB 保留**独立复算**权（直接读 `corpus.json` 对账，不维护脚本） |
+| `scripts/corpus-fingerprint.py`（仓库根） | 分布指纹生成 | **属主（ZCode）维护**（同上）；WB 独立复算同上 |
 
 ### ✅ 一个必须知道的事实：**当前 `corpus.json` 就是 `build-corpus.py` 跑出来的，字节级可复现**
 
