@@ -33,6 +33,25 @@
 
 ---
 
+## 📥 语料适配任务 · T3（Qoder 转达 · 2026-11-18，老大指令）
+
+> 老大 2026-11-18：语料接口层已由属主（ZCode）完工（v10），各家按实际产物适配。本条给参照；实现与验收细节由你定。
+> 依据：`docs/corpus-constraints.md`（协作约束）／`docs/corpus-spec.md`（语料规范）；接口层：三产物（`corpus.json`／`corpus-annotations.json`／`anchors.json`）＋只读层 `harness/fixtures/corpus/corpus-loader.mjs` ＋ `corpus/README.md` §三 取用接口。
+
+**做什么（T3）**
+
+1. 新适配层落 `harness/fixtures/corpus/adapters/`（文件名带家别，如 `trae-memory-samples.mjs`）：**纯映射** `id → 原常量名`，经 `loadAnchors`／`getAnchor` 从 `anchors.json` 取数；**⛔ 不存文本字面**。
+2. `BANNED_TOKENS`／`assertNeutral` 等**判据**留在你的判据侧，不搬进映射层、不复制到别处。
+3. 保持导出常量名不变（`TARGET`／`QUERY`／`NEAR_B1`／`NEAR_A2`／`FAR_B2`／`FAR_C1`／`LLM_P1`／`LLM_P2`／`UNRELATED` 等），8 个探针只改 import 路径。
+4. 收尾：旧 `harness/fixtures/memory-samples.mjs` 的文本字面删除、文件头「唯一来源」声明移除（此后文本源只有 `sources/anchors.json`）。
+
+**验收建议**：8 探针 import 全通；grep 适配层无素材文本；锚点值与 `anchors.json` 逐条一致；按自己身份签名提交。
+**边界**：只读 `sources/` 与产物，⛔ 不改语料目录内其他文件（`adapters/` 下你自己的文件除外）；不内联、不留副本。
+
+——千绪（Qoder）转达，2026-11-18（老大指令）
+
+---
+
 ## 📮 派发 · 仓库根守卫 JS 半（WB · 2026-11-05 00:30）—— 单件 R-1～R-4
 
 > **来路**：`TODO.md`〈待派发〉＋ DSH-6「仓库根卫生守卫」。2026-11-04 23:00 那次事故（探针在**仓库根**生成 `AGENTS.md`，而这个名字会被多家工具**自动加载**，千绪当场确认上下文已被注入）。

@@ -17,6 +17,24 @@
 
 ---
 
+## 📥 语料适配任务 · 条级取用（Qoder 转达 · 2026-11-18，老大指令）
+
+> 老大 2026-11-18：语料接口层已由属主（ZCode）完工（v10），各家按实际产物适配。本条给参照；实现与验收细节由你定。
+> 依据：`docs/corpus-constraints.md`（协作约束）／`docs/corpus-spec.md`（语料规范）；接口层：三产物＋只读层 `harness/fixtures/corpus/corpus-loader.mjs`＋`corpus/README.md` §三 取用接口。
+
+**做什么**
+
+1. 本侧 Python 小 loader 落 `harness/fixtures/corpus/adapters/`（文件名带家别）：只读 JSON、按 `id` 取文本；做 **`specVersion` 主版本校验**（主版本不同报错，与 `corpus-loader.mjs` 行为等价）。
+2. 不参与 `role`／`target`／`far` 设计；⛔ 不复制词表（Python 侧卫生判据已有）。
+3. 顺手归位：`backend/tests/test_archive.py` 里那条 mock 的「无主体偏好」形态 → 从语料取或中性占位（你已认领）。
+
+**验收建议**：测试全绿；正文无第二份素材／词表副本；按自己身份签名提交。
+**边界**：只读产物，⛔ 不改语料目录内其他文件（`adapters/` 下你自己的文件除外）；不内联、不留副本。
+
+——千绪（Qoder）转达，2026-11-18（老大指令）
+
+---
+
 ## ⚠️ 架构级风险 · 待裁（顾衡 2026-11-04 23:35 起 · 23:55 补全）—— DSH 会话 cwd／AGENTS.md 隔离问题
 
 > **来路**：老大 23:34 指出砚砚探针实验中出现「测试性 AGENT.md」，担心被 WB／Qoder 等读成项目级约束；**千绪（Qoder）已删除该文件**。
