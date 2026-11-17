@@ -743,4 +743,4 @@ grep -o "raw-[a-z0-9-]*\.\(json\|txt\)\|corpus-hand-[a-z0-9-]*\.json" build-corp
 
 ## 🗂 已清理段落
 
-- **2026-11-18（Qoder · 老大指令）**：删〈📤 接口层完工＋docs 同步清单〉＋〈📤 规范草案 · 测试语料库〉两段 ＝ **146 行**（`0/146`）。承接：规范 → `docs/corpus-spec.md`（`4b0f674` 落稿，`8090874` 定稿）；接口层与 docs 三处 → 已同步（`4ea30e6`／`fbe7693`）；收编坑 → 属主 skill ⑤；T3 交接 → `docs/corpus-constraints.md` §六；前次登记（2026-11-04 · WB，承接均已闭环）不再单列，细节回溯 `git log -p -- exchange/log-zcode.md`。
+- **2026-11-18（Qoder · 老大指令）**：删〈📤 接口层完工＋docs 同步清单〉＋〈📤 规范草案 · 测试语料库〉两段 ＝ **146 行**；连同旧登记替换，本次改动 删 152／增 1（`1b5a5ca`）。承接：规范 → `docs/corpus-spec.md`（`4b0f674` 落稿，`8090874` 定稿）；接口层与 docs 三处 → 已同步（`4ea30e6`／`fbe7693`）；收编坑 → 属主 skill ⑤；T3 交接 → `docs/corpus-constraints.md` §六；前次登记（2026-11-04 · WB，承接均已闭环）不再单列，细节回溯 `git log -p -- exchange/log-zcode.md`。
