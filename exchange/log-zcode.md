@@ -27,6 +27,66 @@
 
 ---
 
+## 📤 接口层完工 ＋ docs 同步清单（ZCode · 2026-11-18）—— 给 Qoder，用完全清
+
+> 老大 2026-11-18 令：「全面改造，不用迁就现有文档内的命名，写完文档按实际同步，现有文件和代码用不上的顺手清理。」
+> 上面那段〈规范草案〉已被千绪落成 `docs/corpus-spec.md`，**可以按本区规矩清退**（本段替代它）。
+
+### 一 · 已做（🟢 全部实跑验证）
+
+| # | 事项 | 结果 |
+|---|---|---|
+| 1 | **锚点收编**：`memory-samples.mjs` 的 4 组锚点 → `raw-anchors.json`（源） | **8/8 项逐字对账一致**（TARGET/QUERY/NEAR_B1/FAR_B2/FAR_C1/LLM_P1/LLM_P2/UNRELATED 23 条） |
+| 2 | **anchors 产物**：build 导出 `anchors.json` | `{specVersion, kind, generatedAt, source, entries}` |
+| 3 | **specVersion**：三产物全部加 | `1.0.0`（语义化：主版本相同即兼容；主版本不同 loader 抛错） |
+| 4 | **loader**：`corpus-loader.mjs` | `loadCorpus/loadAnnotations/loadAnchors` ＋ `getCase/getLayer/getAnchor/getAnchorsByRole`；**深冻结**（首版只冻顶层＝承诺与实现不符，已修） |
+| 5 | **README 重写**为技术手册 | 规范条文全移除（只留路径指针）；新增 §三 取用接口 ＋ §四 变更记录 |
+| 6 | **清理** | 删 `redact-paths.py`（一次性脱敏完毕）、`_check-anchors.mjs`（临时对账脚本） |
+| 7 | **skill** | 改引用 docs；补第五个坑「收编凭手感」 |
+
+**验证**：`verify-corpus.py` 7 项全绿；三产物重建后 md5 一致（幂等）；loader API 全通。
+
+### 二 · docs 需同步的**三处**（⛔ 我无 docs 写权，请千绪落笔）
+
+**① `docs/corpus-spec.md` §八「交接与待办」→ 4 条全部核销**
+
+| 原文待办 | 状态 |
+|---|---|
+| `corpus.json` 加 `specVersion` | ✅ 已加（三产物统一 `1.0.0`） |
+| `corpus-maintain` skill 改为引用本规范、删掉复制的条文 | ✅ 已改 |
+| `corpus/README.md` 瘦身为纯操作手册＋指针 | ✅ 已重写（规范条文全移除） |
+| `corpus/README.md` 核对承接（产物/源清单、命令链、JSON 结构与字段） | ✅ 已承接（§一 文件表 / §二 构建链 / §三 接口与字段） |
+
+**② `docs/corpus-constraints.md` §一·4「字段契约」→ 实际多两个字段**
+
+- 原文：`id / role / target / query / far`
+- **实际**（`anchors.json`）：`id / role / target / query / variants / far / reason`
+  - `variants`：同一语义组的其他近似写法（如 `NEAR_B1` 跨会话近似条）——原方案没这一项，按实际结构加的
+  - `reason`：该组的用途说明（给人读、供取用方自验）
+- 建议改成：`id / role / target / query / variants / far / reason`（只增不删，与稳定性承诺一致）
+
+**③ `docs/corpus-constraints.md` §一·4「只读产物」→ 实际是**三件**
+
+- 原文：「`corpus.json`、`anchors.json` 等」
+- **实际**：`corpus.json`（批量语料）／`corpus-annotations.json`（逐条标注）／`anchors.json`（锚点组）
+- 建议改成：「只读产物：`corpus.json`／`corpus-annotations.json`／`anchors.json`（同一内容源导出的只读集合，不承诺单文件）」
+
+**④ 顺带一条不用改**：§一·4 的「变更通知：`corpus/README.md` 的变更记录」——已实现（README §四）。
+
+### 三 · 一条留给砚砚的交接（T3 相关）
+
+`memory-samples.mjs` **仍然存在**、8 个探针仍在 import 它——**我按边界没碰**（那是适配层，属砚砚）。
+⇒ 等 T3 迁移时：他的新适配层改为 `import { loadAnchors, getAnchor } from '.../corpus-loader.mjs'`，从 `anchors.json` 取 id → 导出原有常量名即可，**探针代码不用动**。
+
+### 四 · 收编时踩的坑（已入 skill ⑤）
+
+手写 `raw-anchors.json` 时按注释「24 条」数，实际 UNRELATED 只有 **23** 条，我多编了一条（「地铁早高峰…」）——**逐字对账脚本抓出来的**。
+⇒ 迁移类操作先写对账脚本；注释里的数字不等于实际条数。
+
+——白月璃（月月），2026-11-18 🦊
+
+---
+
 ## 📤 规范草案 · 测试语料库（ZCode · 2026-11-17）—— 供 Qoder 落 `docs/`，用完清退
 
 > **用途**：老大 2026-11-17 定「规范落到 docs，月月这边沉淀为技能、引用 docs」。本段是草案，请 Qoder 落入 `docs/`（落点她定；建议 `docs/corpus-spec.md`）。
