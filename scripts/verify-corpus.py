@@ -13,6 +13,14 @@ import json
 import os
 import sys
 
+# ⚠️ Windows 默认控制台是 GBK：末尾那行含 ⚠️／⇒ 等字符，直接 print 会抛
+# UnicodeEncodeError ⇒ 数据全绿但 exit≠0，外人容易误判成「红」（Qoder 2026-11-18 实测发现）。
+# 兜底：把 stdout 强制成 UTF-8 + 替换不可编码字符（不阻断，只降级显示）。
+try:
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+except Exception:
+    pass
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CORPUS_DIR = os.path.join(ROOT, "harness", "fixtures", "corpus")
 

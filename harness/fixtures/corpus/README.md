@@ -15,9 +15,9 @@
 
 | 文件 | 内容 | specVersion |
 |---|---|---|
-| `corpus.json` | 批量语料：`{specVersion, kind, generatedAt, cases:[{name, query, high[], mid[], noise[]}]}`（条目是**字符串**） | 1.0.0 |
-| `corpus-annotations.json` | 逐条标注：同结构，但 high/mid/noise 是**对象**（`text/source/form/capturedAt?/url?/domain?`） | 1.0.0 |
-| `anchors.json` | 锚点组：`{specVersion, kind, generatedAt, source, entries:[{id, role, target, query, variants[], far[], reason}]}` | 1.0.0 |
+| `corpus.json` | 批量语料：`{specVersion, kind, sourceHash, cases:[{name, query, high[], mid[], noise[]}]}`（条目是**字符串**） | 1.1.0 |
+| `corpus-annotations.json` | 逐条标注：同结构，但 high/mid/noise 是**对象**（`text/source/form/capturedAt?/url?/domain?`） | 1.1.0 |
+| `anchors.json` | 锚点组：`{specVersion, kind, sourceHash, source, entries:[{id, role, target, query, variants[], far[], reason}]}` | 1.1.0 |
 
 ### 源（人改，增补就改这里）
 
@@ -66,7 +66,11 @@ git add harness/fixtures/corpus/ && git commit
 
 ## 三 · 取用接口（★取用方看这节）
 
-### 3.1 用 loader（推荐，唯一取用路径）
+### 3.1 取数走 loader（推荐；自建亦可，但须做等价版本校验）
+
+> 与 `docs/corpus-constraints.md` §一·4 对齐：**各家的适配层**（`adapters/` 下自建，负责 id→槽位映射与判据）
+> 与 **取数**（读产物）是两件事。取数统一走 loader；自建取数实现也可以，但**必须做等价的 specVersion 校验**——
+> 否则结构升级时会静默读错（这正是 loader 存在的理由）。
 
 ```js
 import { loadCorpus, loadAnnotations, loadAnchors,
@@ -123,7 +127,8 @@ getAnchorsByRole(anchors, 'unrelated')               // 按 role 过滤
 
 | 日期 | 变更 | 谁 |
 |---|---|---|
-| 2026-11-18 | **接口层建立**：三产物加 `specVersion: 1.0.0`；新增 `anchors.json`（源 `raw-anchors.json`，由 `memory-samples.mjs` 收编，8/8 项逐字一致）；新增 `corpus-loader.mjs`；删一次性脚本 `redact-paths.py` | 属主 |
+| 2026-11-18 | **v9 · 1.1.0**：`generatedAt`（当天日期）→ **`sourceHash`**（源文件 sha256 前 12 位）——原字段让「跨天重建 md5 变」，与确定性承诺矛盾（Qoder 发现）；`verify-corpus.py` 加 stdout UTF-8 兜底（GBK 控制台下 ⚠️ 会抛 UnicodeEncodeError，数据全绿却 exit≠0）；`adapters/.gitkeep` 让空目录进 git；README §3.1 措辞与 constraints 对齐（取数走 loader，自建须等价校验） | 属主（Qoder 报发现）|
+| 2026-11-18 | **接口层建立（1.0.0）**：三产物加 `specVersion`；新增 `anchors.json`（源 `raw-anchors.json`，由 `memory-samples.mjs` 收编，8/8 项逐字一致）；新增 `corpus-loader.mjs`；删一次性脚本 `redact-paths.py` | 属主 |
 | 2026-11-09 | v6/v7：外部语料第二批 35 条（high+mid 外部 37%→59%）；noise 层混入外部真实文本 92 条（真实人类文本 20%→39%） | 属主 |
 | 2026-11-05 | v2–v5：党政/家人名/docs 池清零；noise 层 news 整批换 neutral；修抽样不幂等；外部语料 44 条 | 属主 |
 

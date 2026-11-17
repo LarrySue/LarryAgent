@@ -41,7 +41,7 @@ import { fileURLToPath } from 'node:url';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 /** 本 loader 支持的产物契约主版本。与产物 specVersion 的主版本比对。 */
-export const SPEC_VERSION = '1.0.0';
+export const SPEC_VERSION = '1.1.0';
 
 /** 语料库目录（按本文件位置定位，搬仓库/换机器都不用改）。 */
 export const CORPUS_DIR = __dirname;

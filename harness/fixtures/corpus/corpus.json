@@ -1,7 +1,7 @@
 {
- "specVersion": "1.0.0",
+ "specVersion": "1.1.0",
  "kind": "corpus",
- "generatedAt": "2026-11-18",
+ "sourceHash": "1a5ba4b1a0b1",
  "cases": [
   {
    "name": "W01·工作域",

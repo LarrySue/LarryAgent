@@ -16,7 +16,7 @@ v2 规则同步（2026-11-05，按老大 16:33 新口径 + WB 复查意见）：
 noise 分层抽样:db 4 + ref 6 + news 6 + neutral 4(F11 排 db,db 碎片已全进它的语料判层)。
 统计口径零改动——本脚本不碰探针。
 """
-import json, os, re, random, statistics
+import json, os, re, random, statistics, hashlib
 random.seed(42)
 # 2026-11-05 23:0x WB 搬入仓库后改：原本写死 `D:/AI Work/larryagent-probe-p02c`。
 # 改成按脚本自身位置定位 ⇒ 仓库在哪儿都能重建，⛔ 不再依赖某个人的工作目录。
@@ -159,12 +159,33 @@ for c in hand:
 # ── 产物导出（v8：加 specVersion + anchors.json）──
 # specVersion 语义：结构化契约的版本。取用方靠它判断「我读的这版结构对不对」。
 # 改结构必升版本（见 docs/corpus-spec.md §六）；加字段不升（只增不删）。
-SPEC_VERSION = '1.0.0'
-GEN_AT = __import__('time').strftime('%Y-%m-%d')
+#
+# ⚠️ 1.1.0（2026-11-18，Qoder 发现）：原字段 `generatedAt` 取当天日期 ⇒ 跨天重建 md5 就变，
+#    与「构建是确定性的（md5 可验）」自相矛盾。改为**源内容指纹** `sourceHash`
+#    （全部源文件按名排序后的 sha256 前 12 位）：同源 ⇒ 同 hash ⇒ 产物字节级稳定；
+#    附带好处：能反查「这份产物是从哪版源生成的」——日期这件事 git 已经记了，不需要重复。
+SPEC_VERSION = '1.1.0'
 
-json.dump({'specVersion': SPEC_VERSION, 'kind': 'corpus', 'generatedAt': GEN_AT, 'cases': cases},
+
+def source_fingerprint():
+    """全部源文件（按文件名排序）的 sha256 前 12 位。"""
+    srcs = [
+        'corpus-hand-w01-w05.json', 'corpus-hand-w06-w10.json', 'corpus-hand-fei.json',
+        'raw-anchors.json', 'raw-external.json', 'raw-external-2.json',
+        'raw-neutral.json', 'raw-news.txt', 'raw-noise-ext.json', 'raw-pool.json',
+    ]
+    h = hashlib.sha256()
+    for name in sorted(srcs):
+        with open(f'{BASE}/{name}', 'rb') as fh:
+            h.update(fh.read())
+    return h.hexdigest()[:12]
+
+
+SOURCE_HASH = source_fingerprint()
+
+json.dump({'specVersion': SPEC_VERSION, 'kind': 'corpus', 'sourceHash': SOURCE_HASH, 'cases': cases},
           open(f'{BASE}/corpus.json', 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
-json.dump({'specVersion': SPEC_VERSION, 'kind': 'annotations', 'generatedAt': GEN_AT, 'cases': annot},
+json.dump({'specVersion': SPEC_VERSION, 'kind': 'annotations', 'sourceHash': SOURCE_HASH, 'cases': annot},
           open(f'{BASE}/corpus-annotations.json', 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
 
 # anchors.json：锚点组产物（源＝raw-anchors.json；语言中立，JS/Python 均可读）
@@ -172,7 +193,7 @@ _anchors_src = json.load(open(f'{BASE}/raw-anchors.json', encoding='utf-8'))
 anchors_out = {
     'specVersion': SPEC_VERSION,
     'kind': 'anchors',
-    'generatedAt': GEN_AT,
+    'sourceHash': SOURCE_HASH,
     'source': 'raw-anchors.json',
     'entries': _anchors_src['entries'],
 }
