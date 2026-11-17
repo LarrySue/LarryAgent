@@ -18,20 +18,16 @@
 - 取用方需要新素材 ⇒ **提给属主**，由属主决定收不收、怎么收。
 - 理由：两条来源＝「集中就好排查」即刻失效；写得「像」的素材最容易在无人察觉时变成第三条来源。
 
-## 二、内容层
+## 二、内容层（指针）
 
-- **正本**：`harness/fixtures/corpus/`（唯一来源；仓外副本一律不作正本）。
-- **产物**（机器读）：`corpus.json`（探针格式）＋ `corpus-annotations.json`（逐条标注）。
-- **源**（人改）：`corpus-hand-*.json`（手写层 high／mid）／`raw-pool.json`／`raw-news.txt`／`raw-neutral.json`／`raw-noise-ext.json`／`raw-external*.json`。
-- **分层**：`high`（定义「正确答案」）／`mid`（边界样本）／`noise`（干扰项）；每 case 5／5／20。
-- **形态标注**（high＋mid）：常规／换说法／长文／中英混杂／超短句／多主题。
+- **正本唯一**：`harness/fixtures/corpus/` 为唯一来源；仓外副本一律不作正本（纪律见 `corpus-constraints.md` §二·2）。
+- 产物与源文件清单、分层命名（high／mid／noise）、形态标注等**实现结构**见 `harness/fixtures/corpus/README.md`（属主维护），⛔ 本规范不复述。
 
-## 三、增补流程
+## 三、增补流程（原则）
 
-改「源」→ `build-corpus.py` 全量重生成 → `verify-corpus.py` 自检 → `corpus-fingerprint.py` 对比 → 提交「源 ＋ 产物」两者。
-
-- 不得手改产物（下次重建就丢，且这种不一致没有任何报错）。
-- **抽样幂等**：每 case 独立种子；**新 case 一律追加末尾**（插中间会让其后 case 的 noise 重洗）。
+- 增补一律由属主执行；取用方需要新素材**提给属主**（见 §一），⛔ 不得自造。
+- ⛔ **不得手改产物**——下次重建即丢，且这种不一致没有任何报错；产物一律由构建链重生成。
+- 构建、自检、指纹的具体命令与操作顺序见 `harness/fixtures/corpus/README.md` 与属主 skill。
 
 ## 四、素材口径（七条）
 
@@ -59,14 +55,9 @@
 | `docs:` 来源残留 | **0**（该池已废弃） |
 | 源文件齐备 | 重建所需的源都在 |
 
-## 六、取用契约（★取用方写工具照这节）
+## 六、取用契约（稳定性承诺）
 
-**读两个文件**：
-
-1. `corpus.json` — `{cases: [{name, query, high: string[], mid: string[], noise: string[]}]}`
-2. `corpus-annotations.json` — `{cases: [{id, query, query_type, domain, high|mid|noise: [{text, source, form, capturedAt?, url?, domain?}]}]}`
-
-**属主对取用方的稳定性承诺**：
+**属主对取用方的承诺**：
 
 - 已有字段**只增不删**，语义不变；
 - 增补语料**不改结构**；
@@ -74,6 +65,8 @@
 - 版本号位置：`corpus.json` 顶层 `specVersion`（⚠️ **当前尚无版本号，待补**）。
 
 **取用方义务**：只读／不写／不内联／不留副本；断言与判据自备（属主不提供判据实现）。
+
+> JSON 结构与字段定义见 `harness/fixtures/corpus/README.md`（属主维护），⛔ 本规范不复述。
 
 ## 七、三条边界
 
@@ -89,6 +82,7 @@
 
 1. `corpus.json` 加 `specVersion`；
 2. `corpus-maintain` skill 改为引用本规范、删掉复制的条文；
-3. `corpus/README.md` 瘦身为纯操作手册＋指针。
+3. `corpus/README.md` 瘦身为纯操作手册＋指针；
+4. `corpus/README.md` **核对承接**：§二 的产物／源清单与分层命名、§三 的命令链、§六 的 JSON 结构与字段定义（缺则补——本规范已只留原则与指针）。
 
 ——白月璃（ZCode）起草 · 千绪（Qoder）落笔 · 2026-11-17 🧵🦊
