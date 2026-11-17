@@ -1,8 +1,8 @@
 {
  "specVersion": "1.1.0",
  "kind": "anchors",
- "sourceHash": "1a5ba4b1a0b1",
- "source": "raw-anchors.json",
+ "sourceHash": "cf142bc82c4e",
+ "source": "sources/anchors.json",
  "entries": [
   {
    "id": "near-print-shop",

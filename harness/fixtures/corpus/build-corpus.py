@@ -21,6 +21,7 @@ random.seed(42)
 # 2026-11-05 23:0x WB 搬入仓库后改：原本写死 `D:/AI Work/larryagent-probe-p02c`。
 # 改成按脚本自身位置定位 ⇒ 仓库在哪儿都能重建，⛔ 不再依赖某个人的工作目录。
 BASE = os.path.dirname(os.path.abspath(__file__))
+SRC = os.path.join(BASE, 'sources')     # 2026-11-18 重构：全部源收进 sources/，按角色命名
 CAPTURED = '2026-11-01'      # 原始抓取日（不是修复日）
 
 # v2 规则词表
@@ -39,12 +40,43 @@ def has_name(t):
 
 
 # ── 手写层(high/mid) ──
-hand = []
-for f in ('corpus-hand-w01-w05.json','corpus-hand-w06-w10.json','corpus-hand-fei.json'):
-    hand += json.load(open(f'{BASE}/{f}', encoding='utf-8'))['cases']
+hand = json.load(open(f'{SRC}/hand.json', encoding='utf-8'))['entries']
+
+# ── 外部语料合并（v10：原 apply-external.py 的职责并进 build，去掉那一步中间脚本）──
+# 规则不变：只填「常规」位、跳过 news/ext、幂等（已在语料里的外部文本不再重复填）。
+_ext = json.load(open(f'{SRC}/external.json', encoding='utf-8'))['entries']
+_used_ext = set()
+for c in hand:
+    for grp in ('high', 'mid'):
+        for it in c.get(grp, []):
+            if str(it.get('source', '')).startswith('ext:'):
+                _used_ext.add(it.get('text', ''))
+_ext_placed = 0
+for c in hand:
+    qid = c['id']
+    items = [x for x in _ext.get(qid, []) if x['text'] not in _used_ext]
+    idx = 0
+    for grp in ('high', 'mid'):
+        for old in c.get(grp, []):
+            if idx >= len(items):
+                break
+            if str(old.get('source', '')).startswith(('news:', 'ext:')):
+                continue                       # 新闻/已外部化的位不动
+            if old.get('form') != '常规':
+                continue                       # 特殊形态不换（核心资产）
+            new = items[idx]
+            old['text'] = new['text']
+            old['source'] = new['source']
+            old['capturedAt'] = new.get('capturedAt', '')
+            if new.get('url'):
+                old['url'] = new['url']
+            old['form'] = '常规'
+            idx += 1
+            _ext_placed += 1
+print(f'外部语料合并：本次填入 {_ext_placed} 条（幂等：已填过的不重填）')
 
 # ── news 截句 ──
-raw = open(f'{BASE}/raw-news.txt', encoding='utf-8').read()
+raw = open(f'{SRC}/news.txt', encoding='utf-8').read()
 raw = re.sub(r'###.*', '', raw)                     # 标题行
 raw = re.sub(r'#\[meta\].*', '', raw)               # v2 元数据行
 raw = re.sub(r'(正在加载|视频播放器|当前时间|时长|媒体流|加载完成|手机看|央视影音|扫一扫|栏目信息|栏目名称|栏目介绍|编辑：|责任编辑|首页|放大|对比色|内容简介|更新时间|视频简介|主要内容|- 视频简介).*', '', raw)
@@ -61,16 +93,16 @@ news_sents = [s for s in news_sents if not is_dang(s) and not has_name(s)]
 print(f'news 截句: {len(news_sents)}')
 
 # ── 原料池(db/ref/neutral) ──
-pool = json.load(open(f'{BASE}/raw-pool.json', encoding='utf-8'))
+pool = json.load(open(f'{SRC}/pool.json', encoding='utf-8'))
 db    = [p for p in pool if p['source'].startswith('db:')]
 ref   = [p for p in pool if p['source'].startswith('ref:')]
 # v2：docs 池废弃（本项目文档碎片会被当现行文档误读）→ 换通用公开文本
-_neutral = json.load(open(f'{BASE}/raw-neutral.json', encoding='utf-8'))
+_neutral = json.load(open(f'{SRC}/neutral.json', encoding='utf-8'))
 docs  = [{'text': t, 'source': 'neutral:百科选段'} for t in _neutral]
 # v7（2026-11-06 凌晨，属主 ZCode）：noise 层混入外部真实文本（noise-ext 池，带 url+capturedAt）
 #   目的：全库真实人类文本 20% -> 30%（README §二 配额）
 #   每.case 的 noise 配额改为 db 4 + ref 5 + noise-ext 5 + neutral 6（F11 除外）
-_npool = json.load(open(f'{BASE}/raw-noise-ext.json', encoding='utf-8'))
+_npool = json.load(open(f'{SRC}/noise-ext.json', encoding='utf-8'))
 
 # ── noise 分层抽样(每 case 独立种子 —— v4 修抽样不幂等) ──
 # v4（2026-11-05 深夜，README §五①）：原用全局 random.seed(42)，加一个新 case 会让
@@ -172,19 +204,20 @@ def source_fingerprint():
 
     ⚠️ 2026-11-18 修（Qoder 报）：原版**硬编码 10 个文件名** ⇒ 以后新增源文件若忘了同步，
     指纹会漏项（产物看着没变，实际源已变）。改为**按命名约定动态扫描**：
-      `corpus-hand-*.json` ／ `raw-*.json` ／ `raw-*.txt`
-    ⇒ **新增源文件必须以这两个前缀命名**，否则不会被计入指纹（约定写进 README §五）。
+      `sources/` 下**全部文件**
+    ⇒ **新增源文件放进 `sources/` 即自动计入指纹**（不再依赖文件名前缀）。
     产物自身（corpus.json / corpus-annotations.json / anchors.json）不匹配前缀，天然排除。
     """
     names = []
-    for pat in ('corpus-hand-*.json', 'raw-*.json', 'raw-*.txt'):
-        names.extend(os.path.basename(p) for p in glob.glob(f'{BASE}/{pat}'))
+    for p in glob.glob(f'{SRC}/*'):
+        if os.path.isfile(p):
+            names.append(os.path.basename(p))
     names = sorted(set(names))
     if not names:
         raise SystemExit('[build] 源文件扫描为空——路径或命名约定出问题了，拒绝生成产物')
     h = hashlib.sha256()
     for name in names:
-        with open(f'{BASE}/{name}', 'rb') as fh:
+        with open(f'{SRC}/{name}', 'rb') as fh:
             h.update(fh.read())
     return h.hexdigest()[:12]
 
@@ -197,12 +230,12 @@ json.dump({'specVersion': SPEC_VERSION, 'kind': 'annotations', 'sourceHash': SOU
           open(f'{BASE}/corpus-annotations.json', 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
 
 # anchors.json：锚点组产物（源＝raw-anchors.json；语言中立，JS/Python 均可读）
-_anchors_src = json.load(open(f'{BASE}/raw-anchors.json', encoding='utf-8'))
+_anchors_src = json.load(open(f'{SRC}/anchors.json', encoding='utf-8'))
 anchors_out = {
     'specVersion': SPEC_VERSION,
     'kind': 'anchors',
     'sourceHash': SOURCE_HASH,
-    'source': 'raw-anchors.json',
+    'source': 'sources/anchors.json',
     'entries': _anchors_src['entries'],
 }
 json.dump(anchors_out, open(f'{BASE}/anchors.json', 'w', encoding='utf-8'), ensure_ascii=False, indent=1)

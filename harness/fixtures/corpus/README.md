@@ -19,17 +19,20 @@
 | `corpus-annotations.json` | 逐条标注：同结构，但 high/mid/noise 是**对象**（`text/source/form/capturedAt?/url?/domain?`） | 1.1.0 |
 | `anchors.json` | 锚点组：`{specVersion, kind, sourceHash, source, entries:[{id, role, target, query, variants[], far[], reason}]}` | 1.1.0 |
 
-### 源（人改，增补就改这里）
+### 源（`sources/`，人改；增补就改这里）
 
 | 文件 | 角色 |
 |---|---|
-| `corpus-hand-w01-w05.json`／`w06-w10.json`／`fei.json` | **手写层**（high/mid 人工素材，增补主要改这里） |
-| `raw-anchors.json` | **锚点源**（anchor 组的唯一源；由 `harness/fixtures/memory-samples.mjs` 收编而来） |
-| `raw-external.json` ／ `raw-external-2.json` | 外部语料（带 url ＋ capturedAt 的真实网页文本） |
-| `raw-pool.json` | 原料池（`db:` 测试库碎片 ／ `ref:` 项目参考文档） |
-| `raw-news.txt` | 新闻原料（含 `#[meta] source=… capturedAt=…` 头） |
-| `raw-neutral.json` | 通用公开文本池（189 条，零 url ⇒ 按规范算自造） |
-| `raw-noise-ext.json` | noise 层外部真实文本池（931 条，带 url） |
+| `hand.json` | **手写层**（high/mid 人工素材，增补主要改这里；`entries` 数组） |
+| `external.json` | 外部语料（带 url ＋ capturedAt；build 幂等填入 hand 的「常规」位） |
+| `anchors.json` | **锚点源**（由 `harness/fixtures/memory-samples.mjs` 收编而来） |
+| `pool.json` | 原料池（`db:` 测试库碎片 ／ `ref:` 项目参考文档） |
+| `news.txt` | 新闻原料（含 `#[meta] source=… capturedAt=…` 头） |
+| `neutral.json` | 通用公开文本池（189 条，零 url ⇒ 按规范算自造） |
+| `noise-ext.json` | noise 层外部真实文本池（931 条，带 url） |
+
+> **命名约定**：源一律放 `sources/`，**放进去即自动计入 `sourceHash`**（不再依赖文件名前缀）。
+> ⚠️ 别再往 corpus/ 根下放源文件——根下只留产物、脚本、README、`sources/`、`adapters/`。
 
 ### 工具
 
@@ -37,7 +40,6 @@
 |---|---|---|
 | `build-corpus.py` | **全量重生成**三个产物（含 anchors 导出） | 属主 |
 | `corpus-loader.mjs` | **只读访问层**（取用方从这里拿数据，见 §三） | 属主 |
-| `apply-external.py` | 增补工具：把 `raw-external*.json` 填进 hand 层（幂等，可重复跑） | 属主 |
 | `adapters/` | **各家自己的取用工具**（⛔ 属主不碰；文件名带家别） | 各家 |
 | `scripts/verify-corpus.py`（仓库根） | 自检 7 项 | 属主（WB 保留独立复算权） |
 | `scripts/corpus-fingerprint.py`（仓库根） | 分布指纹 | 属主（同上） |
@@ -49,7 +51,7 @@
 ```bash
 cd D:/Code/LarryAgent
 
-# ① 改「源」（见 §一 源表）——⛔ 绝不手改产物
+# ① 改「源」（`sources/` 下，见 §一）——⛔ 绝不手改产物
 # ② 全量重生成
 cd harness/fixtures/corpus && python build-corpus.py
 # ③ 自检（7 项，全绿才继续；⚠️ 在仓库根执行）
@@ -127,6 +129,7 @@ getAnchorsByRole(anchors, 'unrelated')               // 按 role 过滤
 
 | 日期 | 变更 | 谁 |
 |---|---|---|
+| 2026-11-18 | **v10 · 目录重构**（老大令「直觉上好像有点乱」）：源文件全部收进 `sources/` 并按角色重命名——3 个 `corpus-hand-*` 合并为 `hand.json`、2 个 `raw-external*` 合并为 `external.json`、其余 5 个去掉 `raw-` 前缀；**`apply-external.py` 的职责并入 build**（外部语料作为独立源，幂等填「常规」位），脚本删除；`sourceHash` 改扫 `sources/` 全目录。🟢 **产物验证**：corpus/annotations 除 `sourceHash` 外**逐字节一致**，anchors 仅 `source` 路径更新 | 属主 |
 | 2026-11-18 | **v9.1**：`sourceHash` 源清单由**硬编码 10 个文件改为按命名约定动态扫描**（`corpus-hand-*` / `raw-*`，Qoder 报「新增源会漏项」）——等价性已验证：动态版 hash 与硬编码版**完全一致**（`1a5ba4b1a0b1`）；loader 头注释残留的 `generatedAt` 改为 `sourceHash` | 属主（Qoder 报发现）|
 | 2026-11-18 | **v9 · 1.1.0**：`generatedAt`（当天日期）→ **`sourceHash`**（源文件 sha256 前 12 位）——原字段让「跨天重建 md5 变」，与确定性承诺矛盾（Qoder 发现）；`verify-corpus.py` 加 stdout UTF-8 兜底（GBK 控制台下 ⚠️ 会抛 UnicodeEncodeError，数据全绿却 exit≠0）；`adapters/.gitkeep` 让空目录进 git；README §3.1 措辞与 constraints 对齐（取数走 loader，自建须等价校验） | 属主（Qoder 报发现）|
 | 2026-11-18 | **接口层建立（1.0.0）**：三产物加 `specVersion`；新增 `anchors.json`（源 `raw-anchors.json`，由 `memory-samples.mjs` 收编，8/8 项逐字一致）；新增 `corpus-loader.mjs`；删一次性脚本 `redact-paths.py` | 属主 |
@@ -142,7 +145,8 @@ getAnchorsByRole(anchors, 'unrelated')               // 按 role 过滤
 3. **抽样幂等**。每 case 独立随机源（`random.Random(qid)`）；**新 case 一律追加末尾**（插中间会让其后 case 的 noise 重洗）。
 4. **两个工具的外口径必须一致**。`verify-corpus.py` 与 `corpus-fingerprint.py` 判「外部」都是 `news/ref/带url`；改一个必须同步另一个。
 5. **收编不能凭手写**。11-18 收编锚点时手写多编了一条（注释说 24 条、实际 23 条），靠逐字对账脚本抓出。⇒ 迁移类操作**先写对账脚本**，别信手感。
-6. **新增源文件必须按命名约定**：`corpus-hand-*.json` ／ `raw-*.json` ／ `raw-*.txt`。`build-corpus.py` 的 `sourceHash` 按这三个模式**动态扫描**（11-18 由硬编码清单改来，Qoder 报「以后新增源会漏项」）。⇒ 起别的名字的文件**不会进指纹**，产物看起来没变、实际源已变。
+6. **新增源文件必须放进 `sources/`**。`sourceHash` 扫 `sources/` 下全部文件（11-18 由硬编码清单 → 命名前缀 → 目录扫描，两轮收敛）。
+   ⇒ **放在 `sources/` 之外的文件不会进指纹**，产物看起来没变、实际源已变。
 
 ---
 

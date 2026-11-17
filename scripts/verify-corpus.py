@@ -140,10 +140,17 @@ if ann:
     print("       目标：全库 ≥30% ｜ high+mid ≥50% —— ⚠️ 低于目标是历史既存，不判红，但新增必须往外部靠")
 
 # 源与产物一致性：手改产物会让这条失效
-add("源文件齐备", all(os.path.exists(os.path.join(CORPUS_DIR, f)) for f in (
-    "build-corpus.py", "raw-pool.json", "raw-news.txt", "raw-neutral.json",
-    "corpus-hand-w01-w05.json", "corpus-hand-w06-w10.json", "corpus-hand-fei.json")),
-    "重建所需的源文件是否都在")
+# ⚠️ 2026-11-18 重构：源全部收进 sources/ 并按角色重命名。
+#    旧版判据只查 7 个文件、且**漏了 noise-ext / anchors / external 三个源**（v5/v7 加源时没同步）——
+#    这次一并补齐：sources/ 下 7 件必需源 ＋ build 脚本。
+REQUIRED_SOURCES = ("hand.json", "external.json", "anchors.json",
+                    "pool.json", "news.txt", "neutral.json", "noise-ext.json")
+missing = [f for f in REQUIRED_SOURCES if not os.path.exists(os.path.join(CORPUS_DIR, "sources", f))]
+if not os.path.exists(os.path.join(CORPUS_DIR, "build-corpus.py")):
+    missing.append("build-corpus.py")
+add("源文件齐备", not missing,
+    "重建所需的源文件是否都在（缺：%s）" % (", ".join(missing) if missing
+                                          else "0 件，sources/ 7 件 ＋ build 全在"))
 
 print("-" * 68)
 bad = sum(1 for x in results if not x)
