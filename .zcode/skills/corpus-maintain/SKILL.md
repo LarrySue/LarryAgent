@@ -13,16 +13,17 @@ description: 增补／修复 LarryAgent 测试语料库（harness/fixtures/corpu
 - 要给语料加 query / 换素材 / 补外部语料
 - `verify-corpus.py` 报红（家人名 / 党政 / capturedAt / docs / 规模）
 - 要判断"这套语料测出来的结论能覆盖多大范围"（→ 读 README §六 指纹与边界）
-- 要增补/修改锚点组（anchors）→ 改 `raw-anchors.json`，build 会导出 `anchors.json`
+- 要增补/修改锚点组（anchors）→ 改 `sources/anchors.json`，build 会导出产物 `anchors.json`
 
 ## 做法（标准流程）
 
 ```bash
 cd D:/Code/LarryAgent
 
-# 1. 改「源」——⛔ 绝不手改 corpus.json（它是产物，下次重建就丢）
-#    可选源：corpus-hand-*.json（手写层 high/mid）／raw-pool.json（db/ref）
-#            raw-news.txt（新闻）／raw-neutral.json（通用文本）／raw-external.json（外部语料）
+# 1. 改「源」（全在 sources/ 下）——⛔ 绝不手改 corpus.json（它是产物，下次重建就丢）
+#    sources/hand.json（手写层 high/mid）／external.json（外部语料，build 幂等填入）
+#    pool.json（db/ref）／news.txt（新闻）／neutral.json（通用文本）／noise-ext.json（noise 外部）
+#    anchors.json（锚点源）
 # 2. 重建
 cd harness/fixtures/corpus && python build-corpus.py
 # 3. 自检（7 项全绿才继续；⚠️ 在仓库根执行）
@@ -55,7 +56,7 @@ high/mid 里有六种形态标注：常规／换说法／长文／中英混杂�
 ⇒ 现在每 case 用 `random.Random(qid)`。**新 case 一律追加末尾**——插中间仍会影响其后的 case。
 
 **⑤ 收编/迁移不能凭手写（2026-11-18 踩）**
-把 `memory-samples.mjs` 的锚点收编进 `raw-anchors.json` 时，手写多编了一条（注释说 24 条、实际 23 条），靠逐字对账脚本抓出。
+把 `memory-samples.mjs` 的锚点收编进 `sources/anchors.json` 时，手写多编了一条（注释说 24 条、实际 23 条），靠逐字对账脚本抓出。
 ⇒ 迁移类操作**先写对账脚本再动手**：读源、读新旧、逐字 `===` 比对，输出 `n/n 一致`。别信手感和注释里的数字。
 ⇒ 同理：改写已有文本时保留原相对表述（`capturedAt` 另立），⛔ 不篡改原文。
 
