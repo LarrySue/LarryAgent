@@ -156,8 +156,28 @@ for c in hand:
     annot.append({'id': qid, 'query': c['query'], 'query_type': c['query_type'], 'domain': c['domain'],
                   'high': hi, 'mid': mi, 'noise': noise_items})
 
-json.dump({'cases': cases}, open(f'{BASE}/corpus.json','w',encoding='utf-8'), ensure_ascii=False, indent=1)
-json.dump({'cases': annot}, open(f'{BASE}/corpus-annotations.json','w',encoding='utf-8'), ensure_ascii=False, indent=1)
+# ── 产物导出（v8：加 specVersion + anchors.json）──
+# specVersion 语义：结构化契约的版本。取用方靠它判断「我读的这版结构对不对」。
+# 改结构必升版本（见 docs/corpus-spec.md §六）；加字段不升（只增不删）。
+SPEC_VERSION = '1.0.0'
+GEN_AT = __import__('time').strftime('%Y-%m-%d')
+
+json.dump({'specVersion': SPEC_VERSION, 'kind': 'corpus', 'generatedAt': GEN_AT, 'cases': cases},
+          open(f'{BASE}/corpus.json', 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+json.dump({'specVersion': SPEC_VERSION, 'kind': 'annotations', 'generatedAt': GEN_AT, 'cases': annot},
+          open(f'{BASE}/corpus-annotations.json', 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+
+# anchors.json：锚点组产物（源＝raw-anchors.json；语言中立，JS/Python 均可读）
+_anchors_src = json.load(open(f'{BASE}/raw-anchors.json', encoding='utf-8'))
+anchors_out = {
+    'specVersion': SPEC_VERSION,
+    'kind': 'anchors',
+    'generatedAt': GEN_AT,
+    'source': 'raw-anchors.json',
+    'entries': _anchors_src['entries'],
+}
+json.dump(anchors_out, open(f'{BASE}/anchors.json', 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+print(f'anchors.json: {len(anchors_out["entries"])} 组')
 
 # ── Z-1 / Z-2 校验 ──
 total = sum(len(c['high'])+len(c['mid'])+len(c['noise']) for c in cases)

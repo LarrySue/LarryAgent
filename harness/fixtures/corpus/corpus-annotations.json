@@ -1,4 +1,7 @@
 {
+ "specVersion": "1.0.0",
+ "kind": "annotations",
+ "generatedAt": "2026-11-18",
  "cases": [
   {
    "id": "W01",

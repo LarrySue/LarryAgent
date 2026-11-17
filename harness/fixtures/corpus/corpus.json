@@ -1,4 +1,7 @@
 {
+ "specVersion": "1.0.0",
+ "kind": "corpus",
+ "generatedAt": "2026-11-18",
  "cases": [
   {
    "name": "W01·工作域",
