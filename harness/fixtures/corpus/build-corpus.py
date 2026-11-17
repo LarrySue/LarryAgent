@@ -16,7 +16,7 @@ v2 规则同步（2026-11-05，按老大 16:33 新口径 + WB 复查意见）：
 noise 分层抽样:db 4 + ref 6 + news 6 + neutral 4(F11 排 db,db 碎片已全进它的语料判层)。
 统计口径零改动——本脚本不碰探针。
 """
-import json, os, re, random, statistics, hashlib
+import json, os, re, random, statistics, hashlib, glob
 random.seed(42)
 # 2026-11-05 23:0x WB 搬入仓库后改：原本写死 `D:/AI Work/larryagent-probe-p02c`。
 # 改成按脚本自身位置定位 ⇒ 仓库在哪儿都能重建，⛔ 不再依赖某个人的工作目录。
@@ -168,14 +168,22 @@ SPEC_VERSION = '1.1.0'
 
 
 def source_fingerprint():
-    """全部源文件（按文件名排序）的 sha256 前 12 位。"""
-    srcs = [
-        'corpus-hand-w01-w05.json', 'corpus-hand-w06-w10.json', 'corpus-hand-fei.json',
-        'raw-anchors.json', 'raw-external.json', 'raw-external-2.json',
-        'raw-neutral.json', 'raw-news.txt', 'raw-noise-ext.json', 'raw-pool.json',
-    ]
+    """全部源文件的 sha256 前 12 位。
+
+    ⚠️ 2026-11-18 修（Qoder 报）：原版**硬编码 10 个文件名** ⇒ 以后新增源文件若忘了同步，
+    指纹会漏项（产物看着没变，实际源已变）。改为**按命名约定动态扫描**：
+      `corpus-hand-*.json` ／ `raw-*.json` ／ `raw-*.txt`
+    ⇒ **新增源文件必须以这两个前缀命名**，否则不会被计入指纹（约定写进 README §五）。
+    产物自身（corpus.json / corpus-annotations.json / anchors.json）不匹配前缀，天然排除。
+    """
+    names = []
+    for pat in ('corpus-hand-*.json', 'raw-*.json', 'raw-*.txt'):
+        names.extend(os.path.basename(p) for p in glob.glob(f'{BASE}/{pat}'))
+    names = sorted(set(names))
+    if not names:
+        raise SystemExit('[build] 源文件扫描为空——路径或命名约定出问题了，拒绝生成产物')
     h = hashlib.sha256()
-    for name in sorted(srcs):
+    for name in names:
         with open(f'{BASE}/{name}', 'rb') as fh:
             h.update(fh.read())
     return h.hexdigest()[:12]

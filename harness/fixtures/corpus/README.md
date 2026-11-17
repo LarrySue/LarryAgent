@@ -127,6 +127,7 @@ getAnchorsByRole(anchors, 'unrelated')               // 按 role 过滤
 
 | 日期 | 变更 | 谁 |
 |---|---|---|
+| 2026-11-18 | **v9.1**：`sourceHash` 源清单由**硬编码 10 个文件改为按命名约定动态扫描**（`corpus-hand-*` / `raw-*`，Qoder 报「新增源会漏项」）——等价性已验证：动态版 hash 与硬编码版**完全一致**（`1a5ba4b1a0b1`）；loader 头注释残留的 `generatedAt` 改为 `sourceHash` | 属主（Qoder 报发现）|
 | 2026-11-18 | **v9 · 1.1.0**：`generatedAt`（当天日期）→ **`sourceHash`**（源文件 sha256 前 12 位）——原字段让「跨天重建 md5 变」，与确定性承诺矛盾（Qoder 发现）；`verify-corpus.py` 加 stdout UTF-8 兜底（GBK 控制台下 ⚠️ 会抛 UnicodeEncodeError，数据全绿却 exit≠0）；`adapters/.gitkeep` 让空目录进 git；README §3.1 措辞与 constraints 对齐（取数走 loader，自建须等价校验） | 属主（Qoder 报发现）|
 | 2026-11-18 | **接口层建立（1.0.0）**：三产物加 `specVersion`；新增 `anchors.json`（源 `raw-anchors.json`，由 `memory-samples.mjs` 收编，8/8 项逐字一致）；新增 `corpus-loader.mjs`；删一次性脚本 `redact-paths.py` | 属主 |
 | 2026-11-09 | v6/v7：外部语料第二批 35 条（high+mid 外部 37%→59%）；noise 层混入外部真实文本 92 条（真实人类文本 20%→39%） | 属主 |
@@ -141,6 +142,7 @@ getAnchorsByRole(anchors, 'unrelated')               // 按 role 过滤
 3. **抽样幂等**。每 case 独立随机源（`random.Random(qid)`）；**新 case 一律追加末尾**（插中间会让其后 case 的 noise 重洗）。
 4. **两个工具的外口径必须一致**。`verify-corpus.py` 与 `corpus-fingerprint.py` 判「外部」都是 `news/ref/带url`；改一个必须同步另一个。
 5. **收编不能凭手写**。11-18 收编锚点时手写多编了一条（注释说 24 条、实际 23 条），靠逐字对账脚本抓出。⇒ 迁移类操作**先写对账脚本**，别信手感。
+6. **新增源文件必须按命名约定**：`corpus-hand-*.json` ／ `raw-*.json` ／ `raw-*.txt`。`build-corpus.py` 的 `sourceHash` 按这三个模式**动态扫描**（11-18 由硬编码清单改来，Qoder 报「以后新增源会漏项」）。⇒ 起别的名字的文件**不会进指纹**，产物看起来没变、实际源已变。
 
 ---
 

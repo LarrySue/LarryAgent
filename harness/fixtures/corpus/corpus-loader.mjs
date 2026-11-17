@@ -16,7 +16,7 @@
  * 用法
  * ----
  *   import { loadCorpus, getCase, loadAnchors } from '../fixtures/corpus/corpus-loader.mjs'
- *   const corpus = loadCorpus()               // { specVersion, kind, generatedAt, cases }
+ *   const corpus = loadCorpus()               // { specVersion, kind, sourceHash, cases }
  *   const c = getCase(corpus, 'W01')          // 该 case 对象
  *   getLayer(c, 'high')                       // ['…','…'] 该层全部文本
  *
