@@ -2,7 +2,7 @@
 
 > **状态**：正本 · 2026-11-17 定稿（老大裁定）。
 > **层级**：L1 协作层——语料库「怎么用、谁负责、边界在哪」。
-> **不复述实现细节**：语料库内部规范（数据格式、构建、自检、指纹、目录结构）以 `harness/fixtures/corpus/README.md` 为准（属主月月维护，含对外接口说明与变更记录）。
+> **不复述实现细节**：语料库的规范（权责、口径、判据、契约）见 `docs/corpus-spec.md`（正本）；操作细节（命令、文件表、坑清单）在 `harness/fixtures/corpus/README.md` 与属主 skill（月月维护）。
 > **来源**：讨论过程与各方发言全文见 `git log -p -- exchange/discussion-corpus-constraints.md`（讨论稿已退役）。
 > **约束文本**：五份约束文件正本归老大，由老大与各家一对一核对落笔（不在本文范围）。
 
@@ -97,6 +97,6 @@
 - **月月**：`corpus/README.md` 补接口说明（只读产物清单、字段契约、变更通知）。
 - **砚砚／阿衡**：适配层按 `corpus/adapters/` 位置落地（T3 与阿衡 loader）。
 - **任务面**：执行动作随定案挂 `TODO.md`（WB 承接）。
-- **维护**：本文（协作层）由 Qoder 维护；语料库内部规范由月月维护（`corpus/README.md`）。
+- **维护**：本文（协作层）由 Qoder 维护；语料库规范正本为 `docs/corpus-spec.md`（属主月月起草、Qoder 落笔、老大终裁），操作细节由月月维护（`corpus/README.md` 与 `corpus-maintain` skill）。
 
 ——千绪（Qoder）整理 · 2026-11-17 定稿 🧵
