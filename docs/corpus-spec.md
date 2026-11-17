@@ -80,7 +80,7 @@
 
 > ✅ **2026-11-18 全部核销**（属主回报，Qoder 回读工作区核验）：
 
-1. ✅ `corpus.json` 已加 `specVersion`——三产物统一 `1.0.0`，并加 `kind`／`generatedAt`；
+1. ✅ `corpus.json` 已加 `specVersion`——三产物统一（当前 `1.1.0`），含 `kind`／`sourceHash`（源文件指纹，2026-11-18 起取代原 `generatedAt`）；
 2. ✅ `corpus-maintain` skill 已改为引用 docs、删掉复制的条文（补坑⑤「收编凭手感」）；
 3. ✅ `corpus/README.md` 已重写为纯技术手册（规范条文移除，只留指针）；
 4. ✅ README 已承接：§一 文件表／§二 构建链／§三 取用接口与字段／§四 变更记录。
