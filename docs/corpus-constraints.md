@@ -86,7 +86,7 @@
 ## 六、待改项（交接留痕 · ⛔ 别忘）
 
 - **T1** ✅ 已核销（`b842da2`）：`harness/fixtures/corpus/README.md` 中 `verify-corpus.py` 与 `corpus-fingerprint.py` 两脚本维护方已改为**月月**（WB 保留**独立复算权**，不维护脚本）。
-- **T2（待改）**：`.zcode/ZCODE.md` 可写区域条款补 adapters 子句——「数据与语料链脚本归本人；`corpus/adapters/` 子目录归各家各自维护，本人不碰」。月月与老大一对一改。
+- **T2** ✅ 已核销（2026-11-17）：`.zcode/ZCODE.md` 可写区域条款已写入 adapters 子句（原文：「该目录下 `adapters/` 子目录是各家各自维护的语料取用工具，月月不做干涉和操作」；其余目录仍需只读）——回读工作区原文确认。
 - **T3（待改）**：砚砚 `memory-samples.mjs` 迁移进 `corpus/adapters/`，同时改造为「纯映射、不存文本字面」；8 个探针的 import 路径同步改。随 anchors 迁移一起做，两处内容并存 ≤ 一个提交。
 
 ---
