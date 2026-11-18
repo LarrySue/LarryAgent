@@ -62,7 +62,6 @@
 | 文件 | 内容 |
 |---|---|
 | `harness/fixtures/corpus/adapters/trae/memory-samples.mjs` | **纯映射**：`id → 旧常量名`，经 `loadAnchors`／`getAnchor` 取数；⛔ 零文本字面 |
-| `harness/fixtures/corpus/adapters/trae/criteria.mjs` | `BANNED_TOKENS` ＋ `assertNeutral`（判据，与映射分离） |
 | 8 个探针 | 只改 import 路径与注释；判据／阈值／断言**零改动** |
 | `harness/fixtures/memory-samples.mjs` | **删除**（内容已由 `sources/anchors.json` 承接） |
 
@@ -98,6 +97,8 @@ OK   memory-samples.mjs 特征词命中 []
 TOTAL_FAIL 0
 ```
 
+> ⚠️ 上面两行 `criteria.mjs` 是**当时**的原文读数；该文件已于同日按老大裁定删除（见〈自曝〉1），现存适配层只有 `memory-samples.mjs` 一个文件，其 0 命中读数仍成立。
+
 **③ 8 探针实跑**（stdout 原文见证据目录）：
 
 | 探针 | 类 | 读数 |
@@ -115,7 +116,7 @@ TOTAL_FAIL 0
 
 ### 自曝
 
-1. **`criteria.mjs` 目前无调用点**。任务书要求判据「留在判据侧、不搬进映射层」，所以我保留了它，但它是死代码 —— 素材闸的源头责任已随内容层归属主（`docs/corpus-spec.md` §五「家人名 0 命中」）。**要不要删，等老大一句话。**
+1. **`criteria.mjs` 初版保留后又删（2026-11-18 老大裁）**。任务书第 2 条要求判据「留在判据侧、不搬进映射层」，我据此留了一份 `BANNED_TOKENS`／`assertNeutral`；但它是**死代码** —— 素材闸的源头责任已随内容层归属主（`docs/corpus-spec.md` §五「家人名 0 命中」）。老大裁定删除，已删。⇒ 本侧适配层只剩纯映射，判据侧**不保留**重复词表。
 2. **给探针的注释也改了**（4 处路径文字），不只 import —— 否则注释指向已删除的文件，属误导。
 3. **对账脚本是临时的**（`D:\Temp\t3-*.py`），未落仓。
 
