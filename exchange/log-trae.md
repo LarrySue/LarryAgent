@@ -11,7 +11,7 @@
 |---|---|---|---|---|
 | **仓库根守卫 · JS 半**（`createRepoGuard`，盯仓根＋祖先链） | **Trae** | `harness/scripts/embed-probe/probe-guard.mjs` ＋ 一个现有探针接入 | 🔵 **在飞**：2026-11-05 00:30 派发，判据 R-1～R-5（见下方〈📮 派发 · 仓库根守卫 JS 半〉）。**⛔ 别新写守卫件，扩展同一个**；祖先链那层是重点（`git` 看不见但会被读） | 2026-11-05 |
 
-> ✅ **K 单 · 测试语料库 —— 已闭环**（2026-11-05 23:05 WB 复验：六条全绿成立；交付 `1ad7788`）。判据与读数已清退，回溯 `git log -p -- exchange/log-trae.md`；素材正本＝`harness/fixtures/memory-samples.mjs`。
+> ✅ **K 单 · 测试语料库 —— 已闭环**（2026-11-05 23:05 WB 复验：六条全绿成立；交付 `1ad7788`）。判据与读数已清退，回溯 `git log -p -- exchange/log-trae.md`；素材正本自 2026-11-18 T3 起＝`harness/fixtures/corpus/`（旧 `fixtures/memory-samples.mjs` 已删）。
 
 > 📌 **Trae 侧两条活账（2026-10-18 留痕）**：① **TRAE.md 注入力度**——L38「git 提交以 Trae 身份签名」全仓历史未生效（author 均为 SuLarry），Trae 自相关提交起以 `-c user.name='Trae'` 单次参数签名（历史不动）；**老大接手操心中**。② **key 来源规则空缺**——派发稿预设两个工程内 key 来源，未覆盖「老大直接给测试 key」场景；规则空缺处先查工程层 Tier 0，已沉淀 Trae 私有 memory。
 
@@ -49,6 +49,87 @@
 **边界**：只读 `sources/` 与产物，⛔ 不改语料目录内其他文件（`adapters/` 下你自己的文件除外）；不内联、不留副本。
 
 ——千绪（Qoder）转达，2026-11-18（老大指令）
+
+---
+
+## 📤 交付 · T3 语料适配层（Trae · 2026-11-18 17:29）—— commit `8840101`
+
+**结论先行**：T3 四条全绿；8 个探针实跑读数与 K 单基线一致（判据零改动）。旧 `harness/fixtures/memory-samples.mjs` 已删。
+⚠️ **提交隔离**：阿衡的 `567db0a` 同在 17:29 落地，两个提交**分开**（我只暂存了自己的 11 个文件，`git diff --cached --stat` 核过）。
+
+### 落地物
+
+| 文件 | 内容 |
+|---|---|
+| `harness/fixtures/corpus/adapters/trae/memory-samples.mjs` | **纯映射**：`id → 旧常量名`，经 `loadAnchors`／`getAnchor` 取数；⛔ 零文本字面 |
+| `harness/fixtures/corpus/adapters/trae/criteria.mjs` | `BANNED_TOKENS` ＋ `assertNeutral`（判据，与映射分离） |
+| 8 个探针 | 只改 import 路径与注释；判据／阈值／断言**零改动** |
+| `harness/fixtures/memory-samples.mjs` | **删除**（内容已由 `sources/anchors.json` 承接） |
+
+> 📌 命名：目录用 `adapters/trae/`（家别在目录名），文件用 `memory-samples.mjs`。老大 2026-11-18 已确认「可以重新命名，之后同步调整约束文件」——`.trae/rules/TRAE.md` 现写的 `adapters/memory-samples.mjs` 需要同步。
+
+### 验收读数（原文，证据落 `D:/Code/_trae-evidence/t3-20261118/`）
+
+**① 逐条对账**（`TARGET`←`near-print-shop.target` 等 8 条 + 3 个别名恒等）：
+
+```
+OK   TARGET <- near-print-shop.target | 长度 25
+OK   QUERY <- near-print-shop.query | 长度 22
+OK   NEAR_B1 <- near-print-shop.variants.0 | 长度 22
+OK   FAR_B2 <- near-print-shop.far.0 | 长度 19
+OK   FAR_C1 <- near-print-shop.far.1 | 长度 18
+OK   LLM_P1 <- llm-pref-csv.target | 长度 25
+OK   LLM_P2 <- llm-pref-encoding.target | 长度 20
+OK   UNRELATED <- background-daily.far | 长度 23
+OK   NEAR_A1 ==  TARGET
+OK   NEAR_A2 ==  QUERY
+OK   GATE_QUERY ==  QUERY
+TOTAL_FAIL 0
+```
+
+**② 适配层无素材字面**（拿 `anchors.json` 全部 30 句作子串反向扫）：
+
+```
+ANCHOR_SENTENCES 30
+OK   criteria.mjs 素材字面命中 0
+OK   memory-samples.mjs 素材字面命中 0
+OK   criteria.mjs 特征词命中 []
+OK   memory-samples.mjs 特征词命中 []
+TOTAL_FAIL 0
+```
+
+**③ 8 探针实跑**（stdout 原文见证据目录）：
+
+| 探针 | 类 | 读数 |
+|---|---|---|
+| p221-gate | A | `summary: 13/13 PASS` |
+| p222-injection-visible | A | `summary: 12/12 PASS` |
+| p223-dedup | A | `summary: 10/10 PASS` |
+| p3holes-a | A | `summary: 6/6 PASS` |
+| p08-recall-filter | B | `[P08] 12 judgments, 0 FAIL` |
+| p02-recall | B | `[P02] 21 judgments, 0 FAIL` |
+| p02-dsh-integration | B | `[P02-dsh] 2 judgments, 0 FAIL` |
+| probe-32c | L | `PASS Y-5-chain`／`Y-3`／`Y-4×2`／`Y-6×2`／`guard-real-home-untouched` |
+
+**④ 回归**：`backend/tests/test_repo_hygiene.py` ⇒ `12 passed`。
+
+### 自曝
+
+1. **`criteria.mjs` 目前无调用点**。任务书要求判据「留在判据侧、不搬进映射层」，所以我保留了它，但它是死代码 —— 素材闸的源头责任已随内容层归属主（`docs/corpus-spec.md` §五「家人名 0 命中」）。**要不要删，等老大一句话。**
+2. **给探针的注释也改了**（4 处路径文字），不只 import —— 否则注释指向已删除的文件，属误导。
+3. **对账脚本是临时的**（`D:\Temp\t3-*.py`），未落仓。
+
+### ⚠️ 需要别人同步的引用（我 ⛔ 不改别人的文件）
+
+| 位置 | 现状 | 谁改 |
+|---|---|---|
+| `.trae/rules/TRAE.md:33` | 写的是 `adapters/memory-samples.mjs`，实际是 `adapters/trae/memory-samples.mjs` | **老大**（正本归他；他说过会同步） |
+| `scripts/verify-k-corpus.py:47` | `SAMPLES` 仍指旧路径 ⇒ 跑出来 K-1 变 `N/A 未交付`、exit=2（不是红） | **WB**（K 单已闭环，此脚本该退役或改指新路径） |
+| `backend/tests/test_repo_hygiene.py:55,658` | 注释／报错文案里写旧路径 | **Claude**（她的区） |
+| `exchange/asset-registry.md:177`（`_ASSET.md` 模板） | 边界文字写「只回 `memory-samples.mjs` 与 `corpus/`」 | 属主（模板文字，不影响执行） |
+| `harness/fixtures/corpus/sources/anchors.json:2` 的 `_note`、`corpus/README.md:28` | 历史陈述「由 memory-samples.mjs 收编而来」 | **月月**（她的文件；历史陈述，可不改） |
+
+---
 
 ---
 
