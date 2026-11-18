@@ -29,7 +29,10 @@
  * 退出码：0 = 结构校验与对账均通过；1 = 硬问题（版号不一致／cases 对不上／必填字段缺失）
  */
 
-import { loadCorpus, loadAnnotations, loadAnchors, SPEC_VERSION } from '../../corpus-loader.mjs'
+import { createHash } from 'node:crypto'
+import fs from 'node:fs'
+import path from 'node:path'
+import { loadCorpus, loadAnnotations, loadAnchors, SPEC_VERSION, CORPUS_DIR } from '../../corpus-loader.mjs'
 
 const argv = process.argv.slice(2)
 const asJson = argv.includes('--json')
@@ -52,6 +55,23 @@ function fp(s) {
   const t = norm(s)
   for (let i = 0; i < t.length; i += 1) h = (h * 31 + t.charCodeAt(i)) >>> 0
   return h.toString(16).padStart(8, '0').slice(0, 8)
+}
+
+/**
+ * 产物文件自身的 sha256 前 12 位 —— 回答「这份产物和上次核的是不是同一份」。
+ *
+ * 为什么不只用产物里的 `sourceHash`：它只覆盖 `sources/*`，**不覆盖 build 脚本**
+ * ⇒ 「只改产线不改原料」的升级（如 v11 修去重规则）会让产物内容变、而 sourceHash 一字不动，
+ * 于是同一个标记下挂两份不同产物，外部无法把「规则升级」与「数据漂移」「自己算错」区分开。
+ * 取用方义务是「判据自备」（docs/corpus-spec.md §六），所以这枚指纹在本侧算，不依赖属主加字段。
+ */
+function artifactHash(file) {
+  try {
+    const buf = fs.readFileSync(path.join(dir || CORPUS_DIR, file))
+    return createHash('sha256').update(buf).digest('hex').slice(0, 12)
+  } catch {
+    return '(读不到)'
+  }
 }
 
 function layersOf(caseObj) {
@@ -212,6 +232,11 @@ const report = {
   generatedAt: stamp,
   loaderSpecVersion: SPEC_VERSION,
   productVersions: versions,
+  artifactHashes: {
+    'corpus.json': artifactHash('corpus.json'),
+    'corpus-annotations.json': artifactHash('corpus-annotations.json'),
+    'anchors.json': artifactHash('anchors.json'),
+  },
   corpus: {
     cases: corpusCases.length,
     layerTotals,
@@ -257,13 +282,14 @@ if (asJson) {
   L.push(`## 语料独立复算 · ${report.generatedAt}`)
   L.push('')
   L.push(`> loader 支持 ${SPEC_VERSION}；三产物 ${uniqVer.join(' / ')}`)
-  L.push('> ⛔ 本报告只含计数与条目标识，不含素材原文。')
+  L.push('> 判「是不是同一份产物」看 **artifactHash**；`sourceHash` 只跟原料走，**不含 build 脚本** ⇒ 只改产线时它不变。')
+  L.push('> 本报告只含计数与条目标识，不含素材原文。')
   L.push('')
-  L.push('| 产物 | specVersion | sourceHash |')
-  L.push('|---|---|---|')
-  L.push(`| corpus.json | ${versions.corpus} | \`${String(corpus.sourceHash).slice(0, 12)}\` |`)
-  L.push(`| corpus-annotations.json | ${versions.annotations} | \`${String(ann.sourceHash).slice(0, 12)}\` |`)
-  L.push(`| anchors.json | ${versions.anchors} | \`${String(anchors.sourceHash).slice(0, 12)}\` |`)
+  L.push('| 产物 | specVersion | sourceHash | artifactHash（文件自身） |')
+  L.push('|---|---|---|---|')
+  L.push(`| corpus.json | ${versions.corpus} | \`${String(corpus.sourceHash).slice(0, 12)}\` | \`${artifactHash('corpus.json')}\` |`)
+  L.push(`| corpus-annotations.json | ${versions.annotations} | \`${String(ann.sourceHash).slice(0, 12)}\` | \`${artifactHash('corpus-annotations.json')}\` |`)
+  L.push(`| anchors.json | ${versions.anchors} | \`${String(anchors.sourceHash).slice(0, 12)}\` | \`${artifactHash('anchors.json')}\` |`)
   L.push('')
   L.push('### 批量语料 corpus.json')
   L.push(`- cases **${corpusCases.length}**；条目合计 **${corpusTotal}**`)
