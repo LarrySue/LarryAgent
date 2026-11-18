@@ -129,6 +129,7 @@ getAnchorsByRole(anchors, 'unrelated')               // 按 role 过滤
 
 | 日期 | 变更 | 谁 |
 |---|---|---|
+| 2026-11-18 | **v11 · 修「防重复」的盲区**（WB 查重发现 5 组重复）：build 的 `used` 集合原来**只在 pick 抽样时填充**，没把 hand 层文本预先占位 ⇒ 「F11 手写层用了 `db:35`」而「W02 抽 noise 又抽到 `db:35`」，同一条同时出现在两层。修法：抽 noise 前先把 hand 的 high/mid 全文占位。🟢 结果：重复 **0 组**（原 3 组严格比对；WB 归一化口径下 5 组）；总条数 480、形态分布不变；db 进语料 51→48（正是被 hand 占用的那 3 条） | 属主（WB 报）|
 | 2026-11-18 | **v10 · 目录重构**（老大令「直觉上好像有点乱」）：源文件全部收进 `sources/` 并按角色重命名——3 个 `corpus-hand-*` 合并为 `hand.json`、2 个 `raw-external*` 合并为 `external.json`、其余 5 个去掉 `raw-` 前缀；**`apply-external.py` 的职责并入 build**（外部语料作为独立源，幂等填「常规」位），脚本删除；`sourceHash` 改扫 `sources/` 全目录。🟢 **产物验证**：corpus/annotations 除 `sourceHash` 外**逐字节一致**，anchors 仅 `source` 路径更新 | 属主 |
 | 2026-11-18 | **v9.1**：`sourceHash` 源清单由**硬编码 10 个文件改为按命名约定动态扫描**（`corpus-hand-*` / `raw-*`，Qoder 报「新增源会漏项」）——等价性已验证：动态版 hash 与硬编码版**完全一致**（`1a5ba4b1a0b1`）；loader 头注释残留的 `generatedAt` 改为 `sourceHash` | 属主（Qoder 报发现）|
 | 2026-11-18 | **v9 · 1.1.0**：`generatedAt`（当天日期）→ **`sourceHash`**（源文件 sha256 前 12 位）——原字段让「跨天重建 md5 变」，与确定性承诺矛盾（Qoder 发现）；`verify-corpus.py` 加 stdout UTF-8 兜底（GBK 控制台下 ⚠️ 会抛 UnicodeEncodeError，数据全绿却 exit≠0）；`adapters/.gitkeep` 让空目录进 git；README §3.1 措辞与 constraints 对齐（取数走 loader，自建须等价校验） | 属主（Qoder 报发现）|

@@ -110,7 +110,16 @@ _npool = json.load(open(f'{SRC}/noise-ext.json', encoding='utf-8'))
 #   · 同一 case 的抽样只取决于它自己的种子 + 它之前已被占用的条目
 #   · 新 case 追加在末尾 ⇒ 前面所有 case 的 noise 完全不变（幂等）
 #   · ⚠️ 若新 case 插在中间，其后的 case 仍会变 —— 约定：新 case 一律追加末尾
-used = set()          # 全局防重复（跨 case 不出现同一文本）
+# v11（2026-11-18，苏苏查重后修）：原版 used 只在 pick 抽样时填充，
+# **没把 hand 层（手写层）的文本预先占位** ⇒ 出现「F11 手写层用了 db:35」而「W02 抽 noise 又抽到 db:35」这类重复。
+# 现改为：先把 hand 的 high/mid 全文占位，再开始抽 noise ⇒ 「防重复」才覆盖 hand↔noise 这条边。
+used = set()
+for _c in hand:
+    for _g in ('high', 'mid'):
+        for _it in _c.get(_g, []):
+            _t = _it.get('text')
+            if _t:
+                used.add(_t)
 
 def pick(rng, src, n):
     got = []
