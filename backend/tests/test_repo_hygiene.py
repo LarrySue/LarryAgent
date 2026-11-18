@@ -52,7 +52,7 @@
 - 配套的事后扫（内容层：六位名字／特征词）：`verify-ai-delivery` S3「同批自查第二项」
 - 配套的出稿约束（上游不产生）：`dispatch-ai-task` 铁律 21
 - 同族守卫：探针侧的 `harness/scripts/embed-probe/probe-guard.mjs`（盯的是 `~/.dsh`）
-- 第二组的根治面：素材唯一来源 `harness/fixtures/memory-samples.mjs`（K 单交付后存在）
+- 第二组的根治面：素材唯一来源 `harness/fixtures/corpus/`（内容层正本；锚点组见 `anchors.json`，探针侧经 `adapters/trae/` 取用）
   —— ⚠️ 本文件只保证「不再变多、最终归零」，**不保证素材本身好**：素材质量要靠人审（老大也看）
 
 ⚠️ 诚实边界（照实写，⛔ 别读成「污染已封死」）
@@ -655,8 +655,9 @@ def test_persona_tokens_fully_cleared():
     assert not hits, (
         f"🔴 活代码里仍有 {len(hits)} 处家人特征词（K 单未闭合）：\n{detail}{more}\n"
         f"\n"
-        f"处置：全部改走唯一来源 `harness/fixtures/memory-samples.mjs`，"
-        f"并换成事务性偏好素材。判据见 `exchange/log-trae.md`〈K 单〉§2。\n"
+        f"处置：全部改走唯一来源 `harness/fixtures/corpus/`"
+        f"（锚点组 `anchors.json`；探针适配层 `adapters/trae/`），并换成事务性偏好素材。"
+        f"口径见 `docs/corpus-spec.md` §四；历史回溯 `git log -p -- exchange/log-trae.md`。\n"
         f"⚠️ 若新增的是**判据／工具脚本自己**（词表定义在里面）⇒ 加进上一行的 EXCLUDE，"
         f"⛔ 不要为了让本绿而改素材。"
     )
