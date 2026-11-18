@@ -1,7 +1,7 @@
 {
  "specVersion": "1.1.0",
  "kind": "annotations",
- "sourceHash": "cf142bc82c4e",
+ "sourceHash": "d217d7f4c78c",
  "cases": [
   {
    "id": "W01",
@@ -93,8 +93,8 @@
      "form": "噪声"
     },
     {
-     "text": "Trolling, insulting or derogatory comments, and personal or political attacks",
-     "source": "ref:CODE_OF_COND",
+     "text": "它通过 DSH compaction API 替换表层范围，原始事件仍保存在 session log 中",
+     "source": "ref:README.md",
      "form": "噪声"
     },
     {
@@ -105,13 +105,13 @@
      "capturedAt": "2026-11-06"
     },
     {
-     "text": "high-risk warning; the filesystem root and Reasonix session/state paths are not.",
-     "source": "ref:SPEC.md",
+     "text": "本探针在运行时确认这个假设成立——若 shadowedSeqs 指向已被清理/不可读的事件,审计必须重新设计例如改用 verbatim 账本,再动手构建",
+     "source": "ref:README.zh.md",
      "form": "噪声"
     },
     {
-     "text": "没事，我会删掉的，目前这些操作只是在测试你的能力边界，辛苦了",
-     "source": "db:17",
+     "text": "具体改了哪些，你再总结一下我看看",
+     "source": "db:51",
      "form": "噪声"
     },
     {
@@ -120,8 +120,8 @@
      "form": "噪声"
     },
     {
-     "text": "请调用 write 工具，把文本 hello-391-reject-9c1d 写入文件 D:\\Temp\\test-output\\391-approval-reject.txt 。不要问我任何问题，直接调用工具执行。",
-     "source": "db:5·路径已脱敏",
+     "text": "你再删除一次，我手滑点错了。。",
+     "source": "db:40",
      "form": "噪声"
     },
     {
@@ -130,8 +130,8 @@
      "form": "噪声"
     },
     {
-     "text": "请只执行一次 Shell 命令：echo 391a-probe-1 。把命令输出原样贴回，不要调用其它工具，不要重试。",
-     "source": "db:27",
+     "text": "只回复两个字：收到。",
+     "source": "db:49",
      "form": "噪声"
     },
     {
@@ -142,8 +142,8 @@
      "capturedAt": "2026-11-06"
     },
     {
-     "text": "（微信类 9 仓 / 多通道类 13 仓 / 推送与 Telegram 类 14 仓）",
-     "source": "ref:03-rebuild-d",
+     "text": "Tokenizer and multilingual behavior",
+     "source": "ref:README.md",
      "form": "噪声"
     },
     {
@@ -154,12 +154,12 @@
      "capturedAt": "2020-02-22"
     },
     {
-     "text": "啊，我刚才没说清楚，你把文件写到这个路径，D:\\Temp\\test-output",
-     "source": "db:14·路径已脱敏",
+     "text": "把我们讨论的内容精简一下，然后落到文件上，我会用来写一份材料，你落成markdown即可",
+     "source": "db:13",
      "form": "噪声"
     },
     {
-     "text": "Testing the config card in the GUI",
+     "text": "Today KeywordDetector is the only tier registered. The tier API is the seam where future ML detectors slot in.",
      "source": "ref:README.md",
      "form": "噪声"
     },
@@ -178,8 +178,8 @@
      "capturedAt": "2026-06-26"
     },
     {
-     "text": "MCP process runs — every target not proven read-only;",
-     "source": "ref:SPEC.md",
+     "text": "文本按词切分 → 每词打分（score = keep概率 × 0.5 + 0.5 × span分数，模拟模型的",
+     "source": "ref:README.md",
      "form": "噪声"
     },
     {
@@ -266,8 +266,8 @@
    ],
    "noise": [
     {
-     "text": "你知道我的任何信息吗？",
-     "source": "db:8",
+     "text": "好的，这份文件我已经复制到我需要的地方了，桌面这一份可以删掉了，你帮我删一下",
+     "source": "db:39",
      "form": "噪声"
     },
     {
@@ -284,7 +284,7 @@
     },
     {
      "text": "HI",
-     "source": "db:24",
+     "source": "db:21",
      "form": "噪声"
     },
     {
@@ -307,8 +307,8 @@
      "capturedAt": "2017-12-27"
     },
     {
-     "text": "你再删除一次，我手滑点错了。。",
-     "source": "db:40",
+     "text": "调用网络搜索工具试试，就搜一下最近的俄乌冲突的消息吧，重点搜一下英文和俄文媒体（如果可能的话，包括社交平台），然后进行梳理总结，在工作空间内写一份文档来写你的成果，就用markdown格式就行",
+     "source": "db:36",
      "form": "噪声"
     },
     {
@@ -337,8 +337,8 @@
      "form": "噪声"
     },
     {
-     "text": "MIGRATIONBRIEF.mddocs/MIGRATIONBRIEF.md — 迁移交接说明",
-     "source": "ref:README.md",
+     "text": "Bash and file mutation approvals use Claude Code-style families such as",
+     "source": "ref:SPEC.md",
      "form": "噪声"
     },
     {
@@ -474,13 +474,13 @@
      "form": "噪声"
     },
     {
-     "text": "你还记得我们刚才做了什么吗",
-     "source": "db:19",
+     "text": "嗯，我只是临时放一下，我现在已经复制走了，你先后落盘的这两份都删掉吧",
+     "source": "db:15",
      "form": "噪声"
     },
     {
-     "text": "HI，测试",
-     "source": "db:46",
+     "text": "你的工作目录里面有什么东西吗",
+     "source": "db:47",
      "form": "噪声"
     },
     {
@@ -516,8 +516,8 @@
      "form": "噪声"
     },
     {
-     "text": "!npm versionhttps://img.shields.io/npm/v/dsh-reachhttps://www.npmjs.com/package/dsh-reach",
-     "source": "ref:README.md",
+     "text": "decisions 全部拒绝 / 全部批准 / 批准第N张 / 同意 …; the LLM fallback stays a",
+     "source": "ref:CHANGELOG.md",
      "form": "噪声"
     },
     {
@@ -552,13 +552,13 @@
      "capturedAt": "2026-11-06"
     },
     {
-     "text": "即时——把旧内容扫描一遍就完成；不联网、不调模型、不占 KV 缓存",
-     "source": "ref:README.zh-CN",
+     "text": "极致（稳定编号+防误操作+超时策略），按钮体验交给飞书/Telegram",
+     "source": "ref:03-rebuild-d",
      "form": "噪声"
     },
     {
-     "text": "只回复两个字：收到。",
-     "source": "db:43",
+     "text": "你还记得我们刚才做了什么吗",
+     "source": "db:19",
      "form": "噪声"
     }
    ]
@@ -637,18 +637,18 @@
    ],
    "noise": [
     {
-     "text": "你目前的记忆就是那8条之间的对话记录对吗？还有别的吗",
-     "source": "db:25",
+     "text": "有点意思，搜几条最近的俄乌冲突的新闻，重点搜索一下英文媒体和俄文媒体（如果可能的话，包括社交平台），然后梳理总结，最后用中文回报",
+     "source": "db:11",
      "form": "噪声"
     },
     {
-     "text": "Reasonix 仓库：https://github.com/esengine/DeepSeek-Reasonix",
-     "source": "ref:MIGRATION_BR",
+     "text": "once / session / project reasonix.toml / deny. File tools request the target",
+     "source": "ref:SPEC.md",
      "form": "噪声"
     },
     {
-     "text": "请调用 write 工具，把文本 hello-391-approve-6f3a 写入文件 D:\\Temp\\test-output\\391-approval-approve.txt 。不要问我任何问题，直接调用工具执行。",
-     "source": "db:4·路径已脱敏",
+     "text": "请调用 write 工具，把文本 hello-391a-approve 写入文件 D:\\Temp\\test-output\\391a-approve.txt 。不要问我任何问题，直接调用工具执行。",
+     "source": "db:29·路径已脱敏",
      "form": "噪声"
     },
     {
@@ -657,8 +657,8 @@
      "form": "噪声"
     },
     {
-     "text": "文本按词切分 → 每词打分（score = keep概率 × 0.5 + 0.5 × span分数，模拟模型的",
-     "source": "ref:README.md",
+     "text": "Refresh the five-language README compatibility baseline to dsh-v0.1.5-rc.1 verified 2026-09-10.",
+     "source": "ref:CHANGELOG.md",
      "form": "噪声"
     },
     {
@@ -667,8 +667,8 @@
      "form": "噪声"
     },
     {
-     "text": "token meter: assistant/message ... is not assistant/chunk",
-     "source": "ref:MIGRATION_BR",
+     "text": "runtime because the process being interleaved on is shared at exactly that",
+     "source": "ref:SPEC.md",
      "form": "噪声"
     },
     {
@@ -679,8 +679,8 @@
      "capturedAt": "2020-02-22"
     },
     {
-     "text": "好的，这份文件我已经复制到我需要的地方了，桌面这一份可以删掉了，你帮我删一下",
-     "source": "db:39",
+     "text": "你还记得我们之前让你写的文件里面具体有什么吗？",
+     "source": "db:22",
      "form": "噪声"
     },
     {
@@ -696,8 +696,8 @@
      "capturedAt": "2003-06-18"
     },
     {
-     "text": "tool-using Agent in its own session — which validates candidate assumptions",
-     "source": "ref:SPEC.md",
+     "text": "token meter: assistant/message ... is not assistant/chunk",
+     "source": "ref:MIGRATION_BR",
      "form": "噪声"
     },
     {
@@ -706,8 +706,8 @@
      "form": "噪声"
     },
     {
-     "text": "HI，大肥鱼",
-     "source": "db:18",
+     "text": "对于欧洲能源有什么影响呢？现在快要入冬了，欧洲的取暖问题如何解决？同样处理，这次重点放到英文、德文、法语，结论续写到这个文件后面",
+     "source": "db:37",
      "form": "噪声"
     },
     {
@@ -735,8 +735,8 @@
      "capturedAt": "2017-12-27"
     },
     {
-     "text": "6c. 社区开发经验吸收（dsh-plugin-guide 实测，2026-09-03 通读）",
-     "source": "ref:03-rebuild-d",
+     "text": "Tool calls are one line — each call collapses to a single row ≤ 128 tokens; ~100 on average.",
+     "source": "ref:README.md",
      "form": "噪声"
     },
     {
@@ -823,8 +823,8 @@
    ],
    "noise": [
     {
-     "text": "每个压缩事件一行 JSON,写到 <DSHHOME>/reports/compaction-probe.jsonl可用 config.logFile 覆盖",
-     "source": "ref:README.zh.md",
+     "text": "cache-stable system prompt and keeps issuing continuation turns until the",
+     "source": "ref:SPEC.md",
      "form": "噪声"
     },
     {
@@ -833,13 +833,13 @@
      "form": "噪声"
     },
     {
-     "text": "oc chat-id routing; fake-transport tests. Real-device verification is",
-     "source": "ref:CHANGELOG.md",
+     "text": "writers the host cannot path-scope custom, unknown are dropped;",
+     "source": "ref:SPEC.md",
      "form": "噪声"
     },
     {
-     "text": "HI~",
-     "source": "db:6",
+     "text": "请调用 write 工具，把文本 hello-391-approve-6f3a 写入文件 D:\\Temp\\test-output\\391-approval-approve.txt 。不要问我任何问题，直接调用工具执行。",
+     "source": "db:4·路径已脱敏",
      "form": "噪声"
     },
     {
@@ -848,8 +848,8 @@
      "form": "噪声"
     },
     {
-     "text": "Tracker is lifeodyssey/dsh-compressor, not Headroom upstream.",
-     "source": "ref:issue-tracke",
+     "text": "Third-party plugins drop a channel into the bridge through the reachChannels",
+     "source": "ref:ARCHITECTURE",
      "form": "噪声"
     },
     {
@@ -879,8 +879,8 @@
      "capturedAt": "2022-10-11"
     },
     {
-     "text": "你还记得我们之前让你写的文件里面具体有什么吗？",
-     "source": "db:22",
+     "text": "工作目录内的这一份也删不掉吗",
+     "source": "db:16",
      "form": "噪声"
     },
     {
@@ -906,8 +906,8 @@
      "form": "噪声"
     },
     {
-     "text": "你在工作目录中随便建一个文件，我看看是否成功",
-     "source": "db:34",
+     "text": "请只执行一次 Shell 命令：echo 391a-probe-2 。把命令输出原样贴回，不要调用其它工具，不要重试。",
+     "source": "db:28",
      "form": "噪声"
     },
     {
@@ -1009,13 +1009,13 @@
    ],
    "noise": [
     {
-     "text": "an individual is officially representing the community in public spaces.",
-     "source": "ref:CODE_OF_COND",
+     "text": "Install directly from GitHub same command on Windows / macOS / Linux:",
+     "source": "ref:README.en.md",
      "form": "噪声"
     },
     {
-     "text": "对于欧洲能源有什么影响呢？现在快要入冬了，欧洲的取暖问题如何解决？同样处理，这次重点放到英文、德文、法语，结论续写到这个文件后面",
-     "source": "db:37",
+     "text": "你在工作目录中随便建一个文件，我看看是否成功",
+     "source": "db:34",
      "form": "噪声"
     },
     {
@@ -1041,13 +1041,13 @@
      "form": "噪声"
     },
     {
-     "text": "请记住：新暗号是 391B-NONCE-7Q。只回复两个字：明白。",
-     "source": "db:44",
+     "text": "记住这个词：青禾-7413。只回我「收到」两个字，不要多说。",
+     "source": "db:53",
      "form": "噪声"
     },
     {
-     "text": "cache-stable system prompt and keeps issuing continuation turns until the",
-     "source": "ref:SPEC.md",
+     "text": "!npm versionhttps://img.shields.io/npm/v/dsh-reachhttps://www.npmjs.com/package/dsh-reach",
+     "source": "ref:README.md",
      "form": "噪声"
     },
     {
@@ -1056,13 +1056,13 @@
      "form": "噪声"
     },
     {
-     "text": "调用网络搜索工具试试，就搜一下最近的俄乌冲突的消息吧，重点搜一下英文和俄文媒体（如果可能的话，包括社交平台），然后进行梳理总结，在工作空间内写一份文档来写你的成果，就用markdown格式就行",
-     "source": "db:36",
+     "text": "你的调用工具是？",
+     "source": "db:10",
      "form": "噪声"
     },
     {
-     "text": "Tool calls are one line — each call collapses to a single row ≤ 128 tokens; ~100 on average.",
-     "source": "ref:README.md",
+     "text": "在 deepseek-harnesshttps://github.com/deepseek-ai/deepseek-harness 源码根目录，用 overlay 直接加载本仓库源码（免安装、免构建）：",
+     "source": "ref:README.zh.md",
      "form": "噪声"
     },
     {
@@ -1097,8 +1097,8 @@
      "form": "噪声"
     },
     {
-     "text": "有点意思，搜几条最近的俄乌冲突的新闻，重点搜索一下英文媒体和俄文媒体（如果可能的话，包括社交平台），然后梳理总结，最后用中文回报",
-     "source": "db:11",
+     "text": "说中文",
+     "source": "db:7",
      "form": "噪声"
     },
     {
@@ -1210,8 +1210,8 @@
      "form": "噪声"
     },
     {
-     "text": "Today KeywordDetector is the only tier registered. The tier API is the seam where future ML detectors slot in.",
-     "source": "ref:README.md",
+     "text": "该 allowlist 相当于授权在安装时执行该包的代码，只应允许你信任的源码，并建议锁定 commit：github:you/dsh-plugin-template<sha>",
+     "source": "ref:README.zh.md",
      "form": "噪声"
     },
     {
@@ -1237,13 +1237,13 @@
      "capturedAt": "2017-12-27"
     },
     {
-     "text": "那你觉得这对欧洲有什么影响呢？这块要入冬了",
-     "source": "db:12",
+     "text": "你知道我的任何信息吗？",
+     "source": "db:8",
      "form": "噪声"
     },
     {
-     "text": "⚡ Overview & Semantic Compression Focus",
-     "source": "ref:README.md",
+     "text": "and 4.1x wall; three genuinely heterogeneous branches, the shape with the best",
+     "source": "ref:SPEC.md",
      "form": "噪声"
     },
     {
@@ -1266,18 +1266,18 @@
      "capturedAt": "2026-11-06"
     },
     {
-     "text": "嗨。。。我想测一测你的记忆呢，结果你直接读文件了",
-     "source": "db:23",
+     "text": "HI，大肥鱼",
+     "source": "db:18",
      "form": "噪声"
     },
     {
-     "text": "你的调用工具是？",
-     "source": "db:10",
+     "text": "HI~",
+     "source": "db:6",
      "form": "噪声"
     },
     {
-     "text": "（unscoped cordis 混用 = 双身份分裂）；devDeps 同钉；typecheck 经 tsconfig paths",
-     "source": "ref:03-rebuild-d",
+     "text": "The owning controller may auto-allow only a bounded, non-sensitive,",
+     "source": "ref:SPEC.md",
      "form": "噪声"
     },
     {
@@ -1295,7 +1295,7 @@
      "capturedAt": "2021-08-14"
     },
     {
-     "text": "Refresh the five-language README compatibility baseline to dsh-v0.1.5-rc.1 verified 2026-09-10.",
+     "text": "The format is based on Keep a Changeloghttps://keepachangelog.com/en/1.1.0/,",
      "source": "ref:CHANGELOG.md",
      "form": "噪声"
     },
@@ -1379,85 +1379,99 @@
    ],
    "noise": [
     {
-     "text": "部位不同，用料也不同，柱子墙身全部采用大理石垒砌，十分坚固",
+     "text": "都江堰位于四川成都平原西部，由李冰父子主持修建，通过分水鱼嘴、飞沙堰和宝瓶口实现自动分水与排沙。",
+     "source": "neutral:百科选段",
+     "form": "噪声"
+    },
+    {
+     "text": "离心泵通过叶轮旋转产生离心力输送液体，其性能常用流量、扬程、功率和效率等参数描述。",
+     "source": "neutral:百科选段",
+     "form": "噪声"
+    },
+    {
+     "text": "原文仍在 session.events，只作为工具结果返回",
+     "source": "ref:README.md",
+     "form": "噪声"
+    },
+    {
+     "text": "断層裂隙ノ幅モ數米ニ及ブモノ，又數分ニ過ギナイモノ等ガアル",
+     "source": "noise-ext:J-Stage",
+     "form": "噪声",
+     "url": "https://www.jstage.jst.go.jp/article/onki1935/2/1/2_1_4/_pdf/-char/ja#1#1#1",
+     "capturedAt": "2026-11-06"
+    },
+    {
+     "text": "不过，新疆维吾尔自治区气候中心的专家表示，近年来，新疆地区降水日数并未显著增多，降水量增多很大程度是因为单场降水变得更强",
+     "source": "noise-ext:新浪财经",
+     "form": "噪声",
+     "url": "https://finance.sina.cn/2021-08-15/detail-ikqcfncc3038126.d.html?from=wap#1",
+     "capturedAt": "2021-08-14"
+    },
+    {
+     "text": "鸟类具有羽毛、中空骨骼和气囊等适应性特征，气囊有助于提高呼吸效率和减轻体重。",
+     "source": "neutral:百科选段",
+     "form": "噪声"
+    },
+    {
+     "text": "每个压缩事件一行 JSON,写到 <DSHHOME>/reports/compaction-probe.jsonl可用 config.logFile 覆盖",
+     "source": "ref:README.zh.md",
+     "form": "噪声"
+    },
+    {
+     "text": "请只执行一次 Shell 命令：echo 391a-probe-1 。把命令输出原样贴回，不要调用其它工具，不要重试。",
+     "source": "db:27",
+     "form": "噪声"
+    },
+    {
+     "text": "啊，我刚才没说清楚，你把文件写到这个路径，D:\\Temp\\test-output",
+     "source": "db:14·路径已脱敏",
+     "form": "噪声"
+    },
+    {
+     "text": "你先阅读一下这份文件，然后进行理解，之后按照文件里的方法进行网络搜索，看看有没有什么文件里没提到的或者写错了的，对文件进行修正",
+     "source": "db:48",
+     "form": "噪声"
+    },
+    {
+     "text": "recorded reasoning shows the model deliberating over how to read efficiently —",
+     "source": "ref:SPEC.md",
+     "form": "噪声"
+    },
+    {
+     "text": "这些东西你是怎么知道的？调用了什么工具吗",
+     "source": "db:20",
+     "form": "噪声"
+    },
+    {
+     "text": "风力发电机通过叶轮把风能转化为机械能，再驱动发电机发电，单机容量和风场规模近年来持续增大。",
+     "source": "neutral:百科选段",
+     "form": "噪声"
+    },
+    {
+     "text": "锂离子电池通过锂离子在正负极之间的嵌入和脱出实现充放电，具有能量密度高、自放电小的特点。",
+     "source": "neutral:百科选段",
+     "form": "噪声"
+    },
+    {
+     "text": "迁徙路线不是随意画的，它往往沿着山脉、海岸和河谷这些天然走廊展开，哪一段食物多、哪一段能歇脚，长期磨合出来的路径比任何人为规划都更经得起季节的考验",
+     "source": "noise-ext:科普中国",
+     "form": "噪声",
+     "url": "https://cloud.kepuchina.cn/h5/detail?id=7500969318587498496#1",
+     "capturedAt": "2026-09-20"
+    },
+    {
+     "text": "他们更重视日常生活的居住和具体的享乐，更为实际，比较注重新技术成果在建筑中的推广和应用，以可以立即使用为目的",
      "source": "noise-ext:科普中国",
      "form": "噪声",
      "url": "https://cloud.kepuchina.cn/h5/detail?id=6974100960351641600#1",
      "capturedAt": "2017-12-27"
     },
     {
-     "text": "新蜂王会飞出蜂巢进行“婚飞”以进行交配，且每只蜂王通常不单只与一只雄蜂交配，最多可达十多只",
-     "source": "noise-ext:科普中国",
+     "text": "实验结果显示，电子应该具有一种可以与磁场相互作用的内禀角动量，因其性质与经典角动量相似，所以取名为“自旋",
+     "source": "noise-ext:中国物理学会期刊网",
      "form": "噪声",
-     "url": "https://cloud.kepuchina.cn/search/imgText?type=2&id=461681#1",
-     "capturedAt": "2020-02-22"
-    },
-    {
-     "text": "秦朝实行三公九卿制，丞相、太尉、御史大夫分掌政务、军事和监察，形成中央官制的基本框架。",
-     "source": "neutral:百科选段",
-     "form": "噪声"
-    },
-    {
-     "text": "具体改了哪些，你再总结一下我看看",
-     "source": "db:51",
-     "form": "噪声"
-    },
-    {
-     "text": "地球自转产生昼夜交替和地转偏向力，后者使北半球运动的物体向右偏转。",
-     "source": "neutral:百科选段",
-     "form": "噪声"
-    },
-    {
-     "text": "工作目录内的这一份也删不掉吗",
-     "source": "db:16",
-     "form": "噪声"
-    },
-    {
-     "text": "唐宋八大家指韩愈、柳宗元、欧阳修、苏洵、苏轼、苏辙、王安石、曾巩，倡导古文运动。",
-     "source": "neutral:百科选段",
-     "form": "噪声"
-    },
-    {
-     "text": "大肥鱼！再测试一下！",
-     "source": "db:52",
-     "form": "噪声"
-    },
-    {
-     "text": "Conservative no-compression cases: texts made entirely of must-keep tokens,",
-     "source": "ref:README.en.md",
-     "form": "噪声"
-    },
-    {
-     "text": "model reference defaultmodel, the --model flag, the desktop switcher",
-     "source": "ref:SPEC.md",
-     "form": "噪声"
-    },
-    {
-     "text": "服务（只收/发 MessagePart）；平台 payload 必须映射为结构化 MessagePart；决策应答只经",
-     "source": "ref:03-rebuild-d",
-     "form": "噪声"
-    },
-    {
-     "text": "声音在空气中的传播速度约为每秒340米，随温度升高而增大，在固体中的传播速度比在空气中快得多。",
-     "source": "neutral:百科选段",
-     "form": "噪声"
-    },
-    {
-     "text": "dsh-active-context-pruning",
-     "source": "ref:README.md",
-     "form": "噪声"
-    },
-    {
-     "text": "只回复 ok",
-     "source": "db:31",
-     "form": "噪声"
-    },
-    {
-     "text": "碰撞导致氮和氧原子的电子暂时跳跃到更高的“兴奋的”能量状态",
-     "source": "noise-ext:International Cloud Atlas",
-     "form": "噪声",
-     "url": "https://cloudatlas.wmo.int/zh-hans/polar-aurora.html",
-     "capturedAt": "2026-11-06"
+     "url": "https://www.cpsjournals.cn/index/news/detail/42257",
+     "capturedAt": "2022-08-03"
     },
     {
      "text": "贝多芬的第九交响曲在末乐章加入合唱，以席勒的诗歌为歌词，是交响曲体裁中最具影响力的作品之一。",
@@ -1465,28 +1479,14 @@
      "form": "噪声"
     },
     {
-     "text": "作为君权至上的大帝国，罗马城需要的是强悍的气魄，并且披上艺术与美的外衣，才能显现其气吞万里、雄霸天下的威严，大角斗场便代表了这种外显的炫耀与张扬",
-     "source": "noise-ext:科普中国",
-     "form": "噪声",
-     "url": "https://cloud.kepuchina.cn/h5/detail?id=6974100960351641600#1",
-     "capturedAt": "2017-12-27"
-    },
-    {
-     "text": "冰川分为山岳冰川和大陆冰川，冰川运动的速度很慢，但携带的碎屑物能形成冰碛地貌。",
-     "source": "neutral:百科选段",
+     "text": "apply 注册了 tools/post-execute 监听器和 3 个工具；",
+     "source": "ref:README.md",
      "form": "噪声"
     },
     {
-     "text": "wordcount, driven by an end-to-end test that builds the real binary.",
-     "source": "ref:SPEC.md",
+     "text": "插件在 plugins/dsh-compressor（Node 22+、pnpm）：",
+     "source": "ref:README.zh-CN",
      "form": "噪声"
-    },
-    {
-     "text": "日，和田地区到巴州且末县有28个气象站观测到暴雨，且末站以48.7毫米（26日）降水量破日降水量的历史极值",
-     "source": "noise-ext:新浪财经",
-     "form": "噪声",
-     "url": "https://finance.sina.cn/2021-08-15/detail-ikqcfncc3038126.d.html?from=wap#1",
-     "capturedAt": "2021-08-14"
     }
    ]
   },
@@ -1565,19 +1565,19 @@
    ],
    "noise": [
     {
-     "text": "completion, unique successful read, command, or mutation renews the lease;",
-     "source": "ref:SPEC.md",
+     "text": "MIGRATIONBRIEF.mddocs/MIGRATIONBRIEF.md — 迁移交接说明",
+     "source": "ref:README.md",
      "form": "噪声"
     },
     {
-     "text": "第二ノ岩脈又ハ岩床＝熱源ヲ有スル温泉ハ其數大約七十計リデアツテ，温泉ノ温度ハ餘リ高温デナイ",
+     "text": "次デ箱根火山＝屬スルモノハ大湧谷，小湧谷，湯本，塔ノ澤，座倉，官ノ下，强羅，仙石原，蔵ノ湯等所謂箱根七湯ハ悉タ其熱源ヲ箱根火山＝有スルモノデアル",
      "source": "noise-ext:J-Stage",
      "form": "噪声",
      "url": "https://www.jstage.jst.go.jp/article/onki1935/2/1/2_1_4/_pdf/-char/ja#1#1#1",
      "capturedAt": "2026-11-06"
     },
     {
-     "text": "either way, so the count is the only thing that distinguishes them.",
+     "text": "the active goal in the desktop UI so the collaboration mode remains one of",
      "source": "ref:SPEC.md",
      "form": "噪声"
     },
@@ -1587,32 +1587,32 @@
      "form": "噪声"
     },
     {
-     "text": "raw: Removes noise lines while keeping general execution order.",
-     "source": "ref:README.md",
+     "text": "Legacy Bashgo test  prefix rules still load, but new rules are saved as",
+     "source": "ref:SPEC.md",
      "form": "噪声"
     },
     {
-     "text": "存在し，そこでは岩石は部分的に溶けた状態となって",
+     "text": "域では深さ1 km で200℃を超えることがある",
      "source": "noise-ext:J-Stage",
      "form": "噪声",
      "url": "https://www.jstage.jst.go.jp/article/ieejjournal1888/99/8/99_8_712/_pdf/-char/ja#1#1#1",
      "capturedAt": "2026-11-06"
     },
     {
-     "text": "神经冲动以电信号形式沿轴突传导，在突触处通过神经递质转换为化学信号传递。",
+     "text": "河流的侵蚀、搬运和堆积作用塑造了河谷与冲积平原，上游以侵蚀为主、下游以堆积为主。",
      "source": "neutral:百科选段",
      "form": "噪声"
     },
     {
-     "text": "专家的结论是：新疆不是在简单地“变湿”，而是在“变得更极端",
+     "text": "对于极度干旱的地区，这点增量根本改变不了干旱的大格局",
      "source": "noise-ext:科普中国",
      "form": "噪声",
      "url": "https://cloud.kepuchina.cn/newSearch/imgText?id=7470092454038036480#1",
      "capturedAt": "2026-06-26"
     },
     {
-     "text": "这些东西你是怎么知道的？调用了什么工具吗",
-     "source": "db:20",
+     "text": "你可以调用网络搜索吗？搜索一条近一周的新闻试试",
+     "source": "db:9",
      "form": "噪声"
     },
     {
@@ -1621,46 +1621,46 @@
      "form": "噪声"
     },
     {
-     "text": "记住这个词：青禾-7413。只回我「收到」两个字，不要多说。",
-     "source": "db:53",
+     "text": "你现在能调用什么工具？",
+     "source": "db:33",
      "form": "噪声"
     },
     {
-     "text": "把我们讨论的内容精简一下，然后落到文件上，我会用来写一份材料，你落成markdown即可",
-     "source": "db:13",
+     "text": "大肥鱼！再测试一下！",
+     "source": "db:52",
      "form": "噪声"
     },
     {
-     "text": "风电场常建在山口和海岸这些风好之处，偏偏也是候鸟喜欢的通道，叶片转动对经过的鸟群构成直接威胁，选址时把雷达追踪到的密集航线让开几公里，往往就能把冲突降下来一大半",
+     "text": "另外，嗅觉也参与其中，部分种类的候鸟在嗅觉被干扰之后定位能力下降，提示气味线索可能是它们辨认最后一段路的方式",
      "source": "noise-ext:科普中国",
      "form": "噪声",
      "url": "https://cloud.kepuchina.cn/h5/detail?id=7500969318587498496#1",
      "capturedAt": "2026-09-20"
     },
     {
-     "text": "message, purpose: 'compaction', BlockAssembler, no-image projection,",
-     "source": "ref:DESIGN.md",
+     "text": "score = keepProb × 0.5 + 0.5 × spanScore, mirroring the model's token-classifier +",
+     "source": "ref:README.en.md",
      "form": "噪声"
     },
     {
-     "text": "牛顿在《自然哲学的数学原理》中提出万有引力定律和运动三定律，为经典力学奠定了基础。",
+     "text": "光在真空中的传播速度约为每秒三十万公里，是自然界已知速度的上限。",
      "source": "neutral:百科选段",
      "form": "噪声"
     },
     {
-     "text": "公元442年和508年发生的两次强烈地震对角斗场结构本身造成了严重的损坏，在中世纪时期该建筑物并没有受到任何保护，因此损坏进一步加剧，后来干脆被用来当作碉堡",
+     "text": "公元217年，角斗场遭雷击引起大火，受到部分毁坏，但是很快在238年又修复，继续举行人与兽或人与人之间的搏斗表演，这样的活动一直到公元523年才被完全禁止",
      "source": "noise-ext:科普中国",
      "form": "噪声",
      "url": "https://cloud.kepuchina.cn/h5/detail?id=6974100960351641600#1",
      "capturedAt": "2017-12-27"
     },
     {
-     "text": "电磁感应现象由法拉第发现，变化的磁场可以产生电流，这是发电机和变压器工作的基本原理。",
+     "text": "光合作用是绿色植物利用光能将二氧化碳和水合成有机物并释放氧气的过程，是地球碳循环的关键环节。",
      "source": "neutral:百科选段",
      "form": "噪声"
     },
     {
-     "text": "清代的前门商业区店铺林立，会馆与商帮聚集，是当时城市商业活动的集中体现。",
+     "text": "唐诗中的边塞诗派以高适、岑参为代表，题材多为边疆生活与军旅体验，风格雄浑。",
      "source": "neutral:百科选段",
      "form": "噪声"
     },
@@ -1670,8 +1670,8 @@
      "form": "噪声"
     },
     {
-     "text": "你的工作目录里面有什么东西吗",
-     "source": "db:47",
+     "text": "没事，我会删掉的，目前这些操作只是在测试你的能力边界，辛苦了",
+     "source": "db:17",
      "form": "噪声"
     }
    ]
@@ -1750,8 +1750,8 @@
    ],
    "noise": [
     {
-     "text": "你现在能调用什么工具？",
-     "source": "db:33",
+     "text": "只回复 ok",
+     "source": "db:31",
      "form": "噪声"
     },
     {
@@ -1762,8 +1762,8 @@
      "capturedAt": "2018-01-04"
     },
     {
-     "text": "审计方案REVISED-PLAN.md把 session.events 当作\"用摘要对照原始来源\"的基准",
-     "source": "ref:README.zh.md",
+     "text": "Session.Messages 始终保存完整历史；",
+     "source": "ref:MIGRATION_BR",
      "form": "噪声"
     },
     {
@@ -1774,7 +1774,7 @@
      "capturedAt": "2019-05-25"
     },
     {
-     "text": "生态系统由生物群落与非生物环境组成，能量沿食物链单向流动并逐级递减。",
+     "text": "微生物包括细菌、真菌、病毒等类群，细菌没有核膜包被的细胞核，靠分裂方式繁殖。",
      "source": "neutral:百科选段",
      "form": "噪声"
     },
@@ -1791,12 +1791,12 @@
      "form": "噪声"
     },
     {
-     "text": "你先阅读一下这份文件，然后进行理解，之后按照文件里的方法进行网络搜索，看看有没有什么文件里没提到的或者写错了的，对文件进行修正",
-     "source": "db:48",
+     "text": "请记住：新暗号是 391B-NONCE-7Q。只回复两个字：明白。",
+     "source": "db:44",
      "form": "噪声"
     },
     {
-     "text": "内蒙古高原海拔较高、地形平缓，草原植被广布，是中国重要的畜牧业基地。",
+     "text": "中国季风区与非季风区的分界大致沿大兴安岭、阴山、贺兰山一线，两侧降水差异显著。",
      "source": "neutral:百科选段",
      "form": "噪声"
     },
@@ -1806,7 +1806,7 @@
      "form": "噪声"
     },
     {
-     "text": "哺乳动物的体温调节依靠产热与散热的平衡，恒温特性使其能够适应较广的环境温度。",
+     "text": "火山的喷发类型与岩浆黏度有关，黏度高的岩浆易形成爆炸式喷发，黏度低的则多溢流。",
      "source": "neutral:百科选段",
      "form": "噪声"
     },
@@ -1828,12 +1828,12 @@
      "capturedAt": "2018-01-04"
     },
     {
-     "text": "same ~14k context re-sent each time, not 134k tokens of new material. At ~90%",
-     "source": "ref:SPEC.md",
+     "text": "Secret scrubbing fail-closed",
+     "source": "ref:README.md",
      "form": "噪声"
     },
     {
-     "text": "江南地方戏曲多以方言演唱，越剧以唱腔婉转见长，剧目多取材于民间故事和历史传说。",
+     "text": "中国烹饪的常见技法包括炒、爆、熘、炸、烹、煎、烧、炖、蒸、煮等，火候与油温的控制是关键。",
      "source": "neutral:百科选段",
      "form": "噪声"
     },
@@ -1843,15 +1843,15 @@
      "form": "噪声"
     },
     {
-     "text": "这种多重备份的思路，恰恰是现代工程里最稳妥的设计哲学",
+     "text": "把候鸟的导航拆开看，最让人感慨的是它并不依赖某一种神乎其技的感官，而是把太阳、星辰、磁场、气味、地标和记忆拼成了一套冗余系统，任何一层失灵，其余几层还能补上",
      "source": "noise-ext:科普中国",
      "form": "噪声",
      "url": "https://cloud.kepuchina.cn/h5/detail?id=7500969318587498496#1",
      "capturedAt": "2026-09-20"
     },
     {
-     "text": "is what padded an earlier revision's candidates past the acceptance ceiling,",
-     "source": "ref:SPEC.md",
+     "text": "审计方案REVISED-PLAN.md把 session.events 当作\"用摘要对照原始来源\"的基准",
+     "source": "ref:README.zh.md",
      "form": "噪声"
     },
     {
@@ -1873,20 +1873,6 @@
      "form": "超短句"
     },
     {
-     "text": "影子数据库虽然隔离性好，但维护成本较高",
-     "source": "ext:Tencent",
-     "form": "常规",
-     "capturedAt": "2025-04-01",
-     "url": "https://cloud.tencent.com.cn/developer/article/2509935?from=15425&frompage=seopage#1"
-    },
-    {
-     "text": "云服务：通过 VPC、子网和安全组隔离测试环境",
-     "source": "ext:Tencent",
-     "form": "常规",
-     "capturedAt": "2025-04-01",
-     "url": "https://cloud.tencent.com.cn/developer/article/2509935?from=15425&frompage=seopage#1"
-    },
-    {
      "text": "把这个文件先删了,然后再跑一遍生成新的",
      "source": "自造·同义换说法",
      "form": "换说法",
@@ -1897,6 +1883,16 @@
      "source": "自造·同义换说法",
      "form": "换说法",
      "rw": "书面化改写"
+    },
+    {
+     "text": "生成的文件放在临时目录里就行,不用提交",
+     "source": "自造·指令半相关",
+     "form": "常规"
+    },
+    {
+     "text": "重跑之前把旧目录清空,免得混进上一次的输出",
+     "source": "自造·半相关",
+     "form": "常规"
     }
    ],
    "mid": [
@@ -1911,74 +1907,69 @@
      "form": "超短句"
     },
     {
-     "text": "说中文",
-     "source": "db:7",
+     "text": "刚才那个还在吗",
+     "source": "自造·半相关",
      "form": "超短句"
     },
     {
-     "text": "生成的文件放在临时目录里就行,不用提交",
-     "source": "自造·指令半相关",
+     "text": "这个文件是不是还在原来的位置,没有动过",
+     "source": "自造·半相关",
      "form": "常规"
     },
     {
-     "text": "重跑之前把旧目录清空,免得混进上一次的输出",
+     "text": "生成之前先看看原来的内容有没有要保留的",
      "source": "自造·半相关",
      "form": "常规"
     }
    ],
    "noise": [
     {
+     "text": "茶叶按加工工艺分为绿茶、红茶、乌龙茶、白茶、黄茶和黑茶，发酵程度不同形成了不同的风味特征。",
+     "source": "neutral:百科选段",
+     "form": "噪声"
+    },
+    {
      "text": "电影从默片发展到有声片，从胶片摄影过渡到数字摄影，剪辑节奏与视听语言构成了电影叙事的核心手段。",
      "source": "neutral:百科选段",
      "form": "噪声"
     },
     {
-     "text": "京剧形成于清代道光年间，融合徽调与汉调，以唱、念、做、打为基本表演手段，脸谱是角色类型的直观标志。",
-     "source": "neutral:百科选段",
-     "form": "噪声"
-    },
-    {
-     "text": "但是在科技高度发达的现代社会，指南针在人类世界中已没有了用武之地，导航和定位都是通过卫星来实现的，即使是手机上的“指南针”APP，其原理也换成了“霍尔效应",
+     "text": "指南针的发明和传播对文明的发展产生了很大的影响，让航海时代和世界范围的交流成为可能",
      "source": "noise-ext:中国物理学会期刊网",
      "form": "噪声",
      "url": "https://www.cpsjournals.cn/index/news/detail/42257",
      "capturedAt": "2022-08-03"
     },
     {
-     "text": "酸与碱发生中和反应生成盐和水，溶液的酸碱度常用pH值表示，pH小于7为酸性。",
+     "text": "催化剂能够降低反应的活化能，从而加快反应速率，但本身在反应前后质量和性质不变。",
      "source": "neutral:百科选段",
      "form": "噪声"
     },
     {
-     "text": "和田常年平均降水量只有48.1毫米，6月19日到20日，一天就下了64.7毫米，直接打破有气象记录以来的历史极值",
+     "text": "沙漠里发洪水，这事儿听着是不是有点像科幻片",
      "source": "noise-ext:科普中国",
      "form": "噪声",
      "url": "https://cloud.kepuchina.cn/newSearch/imgText?id=7470092454038036480#1",
      "capturedAt": "2026-06-26"
     },
     {
-     "text": "天山山脉横贯新疆中部，把新疆分为南疆和北疆，山间分布着众多断陷盆地与高山湖泊。",
+     "text": "秦朝统一六国后推行郡县制，统一文字、货币和度量衡，对中国后世的行政制度产生了深远影响。",
      "source": "neutral:百科选段",
      "form": "噪声"
     },
     {
-     "text": "洋流把热量从低纬输送到高纬，暖流使沿岸气候增温增湿，寒流则降温减湿。",
+     "text": "风力发电场的选址需要评估风速分布、风向稳定性和并网条件，测风数据通常要积累一年以上。",
      "source": "neutral:百科选段",
      "form": "噪声"
     },
     {
-     "text": "软件测试按层次分为单元测试、集成测试和系统测试，回归测试用于确认修改没有破坏既有功能。",
+     "text": "版本控制系统记录文件的变更历史，分支与合并机制支持多人并行开发。",
      "source": "neutral:百科选段",
      "form": "噪声"
     },
     {
-     "text": "Session.Messages 始终保存完整历史；",
-     "source": "ref:MIGRATION_BR",
-     "form": "噪声"
-    },
-    {
-     "text": "Legacy Bashgo test  prefix rules still load, but new rules are saved as",
-     "source": "ref:SPEC.md",
+     "text": "⚡ Overview & Semantic Compression Focus",
+     "source": "ref:README.md",
      "form": "噪声"
     },
     {
@@ -1987,51 +1978,56 @@
      "form": "噪声"
     },
     {
-     "text": "score = keepProb × 0.5 + 0.5 × spanScore, mirroring the model's token-classifier +",
-     "source": "ref:README.en.md",
+     "text": "docs/design/03-rebuild-direction-and-plan.mddocs/design/03-rebuild-direction-and-plan.md",
+     "source": "ref:README-zh.md",
      "form": "噪声"
     },
     {
-     "text": "光伏组件的转换效率受温度影响，高温会降低开路电压，因此通风散热是组件设计的重要环节。",
+     "text": "completely every registration is an effect; bridge.dispose settles",
+     "source": "ref:ARCHITECTURE",
+     "form": "噪声"
+    },
+    {
+     "text": "特高压直流输电适合长距离大容量送电，线路损耗低，能够把西部电力输送到东部负荷中心。",
      "source": "neutral:百科选段",
      "form": "噪声"
     },
     {
-     "text": "岩石按成因分为岩浆岩、沉积岩和变质岩三大类，沉积岩中常保存有化石，是研究地质历史的重要依据。",
+     "text": "板块构造学说认为岩石圈被划分为若干刚性板块，板块的相互运动导致了地震、火山和山脉的形成。",
      "source": "neutral:百科选段",
      "form": "噪声"
     },
     {
-     "text": ": suffix marks a Bash command-prefix approval; generated prefix rules also",
-     "source": "ref:SPEC.md",
+     "text": "Testing the config card in the GUI",
+     "source": "ref:README.md",
      "form": "噪声"
     },
     {
-     "text": "Future perspectives of microflora functions in fermented tea",
+     "text": "Biochemical and organoleptic characteristics and chemical changes during tea fermentation",
      "source": "noise-ext:Springer",
      "form": "噪声",
      "url": "https://link.springer.com/content/pdf/10.1007/s11274-023-03701-5#1",
      "capturedAt": "2026-11-06"
     },
     {
-     "text": "CLI flags, CamelCase — are always kept. The default scorer is a deterministic pure-JS",
-     "source": "ref:README.en.md",
+     "text": "high-risk warning; the filesystem root and Reasonix session/state paths are not.",
+     "source": "ref:SPEC.md",
      "form": "噪声"
     },
     {
-     "text": "基督教《颂书》在古代罗马，城市中有很多大大小小的角斗场(类似今天的体育馆)，其中最著名的一个，是罗马城内的大角 ... 详情>>",
+     "text": "角斗场又名斗兽场、露天竞技场,因它建于弗拉维王朝 ... 详情>>",
      "source": "noise-ext:知网空间",
      "form": "噪声",
      "url": "https://wiki.cnki.com.cn/hotword/1515169.htm",
      "capturedAt": "2026-11-06"
     },
     {
-     "text": "window; ordinary expansions, assignments, redirects, and globs continue under",
-     "source": "ref:SPEC.md",
+     "text": "The 1024Store cataloghttps://github.com/imsai-sh/awesome-deepseek-harness-plugins",
+     "source": "ref:README.md",
      "form": "噪声"
     },
     {
-     "text": "茶叶按加工工艺分为绿茶、红茶、乌龙茶、白茶、黄茶和黑茶，发酵程度不同形成了不同的风味特征。",
+     "text": "有氧运动如慢跑、游泳和骑行能够提高心肺功能，运动强度常用最大心率的百分比来表征。",
      "source": "neutral:百科选段",
      "form": "噪声"
     }
@@ -2107,11 +2103,11 @@
    ],
    "noise": [
     {
-     "text": "可分为轻发酵茶、半发酵茶、全发酵茶、后发酵茶",
-     "source": "noise-ext:Hxytea",
+     "text": "摘要： | 中国产茶、饮茶历史悠久，赋予茶文化丰富的内涵",
+     "source": "noise-ext:中国科学院",
      "form": "噪声",
-     "url": "http://hxytea.com/mobile/news/detail?id=2042",
-     "capturedAt": "2018-02-27"
+     "url": "https://www.ihns.cas.cn/sourcedb/zh/fblw/202212/t20221209_6572844.html",
+     "capturedAt": "2022-12-08"
     },
     {
      "text": "由计算可得地球对月球的起潮力为月球对地球起潮力的22.17倍",
@@ -2121,79 +2117,30 @@
      "capturedAt": "2018-01-04"
     },
     {
-     "text": "太阳能光伏发电利用半导体的光伏效应把光能直接转换为电能，是分布式能源的重要形式。",
+     "text": "数据库事务具有原子性、一致性、隔离性和持久性四项特征，这些性质保证了并发操作下数据状态的正确。",
      "source": "neutral:百科选段",
      "form": "噪声"
     },
     {
-     "text": "插件在 plugins/dsh-compressor（Node 22+、pnpm）：",
-     "source": "ref:README.zh-CN",
+     "text": "This plugin is MIT. crates/headroom- is still Apache-2.0 Headroom. See LICENSE and LICENSE-APACHE.",
+     "source": "ref:CONTRIBUTING",
      "form": "噪声"
     },
     {
-     "text": "你可以调用网络搜索吗？搜索一条近一周的新闻试试",
-     "source": "db:9",
+     "text": "HI，测试",
+     "source": "db:46",
      "form": "噪声"
     },
     {
-     "text": "目前被广为接受的说法是，方向信息中有先天成分，而具体路线的记忆要靠后天学习",
+     "text": "这种精准程度单靠罗盘无法解释，通常要用多套机制共同作用来解释，包括对沿途地标的记忆、对磁场参数的感知以及气味线索",
      "source": "noise-ext:科普中国",
      "form": "噪声",
      "url": "https://cloud.kepuchina.cn/h5/detail?id=7500969318587498496#1",
      "capturedAt": "2026-09-20"
     },
     {
-     "text": "once / session / project reasonix.toml / deny. File tools request the target",
+     "text": "window; ordinary expansions, assignments, redirects, and globs continue under",
      "source": "ref:SPEC.md",
-     "form": "噪声"
-    },
-    {
-     "text": "sidebar entry in the task-board family chain, overlay panel, DSW CSS",
-     "source": "ref:DESIGN.md",
-     "form": "噪声"
-    },
-    {
-     "text": "极光” ，这一名称来自古罗马神话中的女神“奥罗拉”（ Aurora ） , 代表旭日东 升前的黎明",
-     "source": "noise-ext:手机网易网",
-     "form": "噪声",
-     "url": "https://m.163.com/dy/article/I38VL69C0511DC3G.html?spss=adap_pc",
-     "capturedAt": "2023-04-26"
-    },
-    {
-     "text": "请调用 write 工具，把文本 hello-391a-approve 写入文件 D:\\Temp\\test-output\\391a-approve.txt 。不要问我任何问题，直接调用工具执行。",
-     "source": "db:29·路径已脱敏",
-     "form": "噪声"
-    },
-    {
-     "text": "版本控制系统记录文件的变更历史，分支与合并机制支持多人并行开发。",
-     "source": "neutral:百科选段",
-     "form": "噪声"
-    },
-    {
-     "text": "现代农业通过保护性耕作减少土壤扰动，秸秆还田和轮作有利于维持土壤有机质含量。",
-     "source": "neutral:百科选段",
-     "form": "噪声"
-    },
-    {
-     "text": "嗯，我只是临时放一下，我现在已经复制走了，你先后落盘的这两份都删掉吧",
-     "source": "db:15",
-     "form": "噪声"
-    },
-    {
-     "text": "地下水在岩层中的赋存与运移受孔隙度和渗透性控制，过量开采会引起地面沉降。",
-     "source": "neutral:百科选段",
-     "form": "噪声"
-    },
-    {
-     "text": "但是近几十年持续不断的研究表明，候鸟可以感应到地磁场，并通过地磁场来进行导航",
-     "source": "noise-ext:中国物理学会期刊网",
-     "form": "噪声",
-     "url": "https://www.cpsjournals.cn/index/news/detail/42257",
-     "capturedAt": "2022-08-03"
-    },
-    {
-     "text": "遗传的分离定律和自由组合定律由孟德尔通过豌豆杂交实验提出，奠定了经典遗传学基础。",
-     "source": "neutral:百科选段",
      "form": "噪声"
     },
     {
@@ -2202,17 +2149,66 @@
      "form": "噪声"
     },
     {
-     "text": "by default root = cwd, so edits stay in the project while the agent can still",
-     "source": "ref:SPEC.md",
+     "text": "五彩缤纷的极光是地球上人们能看到的最美丽、最不可思议的自然现象",
+     "source": "noise-ext:手机网易网",
+     "form": "噪声",
+     "url": "https://m.163.com/dy/article/I38VL69C0511DC3G.html?spss=adap_pc",
+     "capturedAt": "2023-04-26"
+    },
+    {
+     "text": "请调用 write 工具，把文本 hello-391-reject-9c1d 写入文件 D:\\Temp\\test-output\\391-approval-reject.txt 。不要问我任何问题，直接调用工具执行。",
+     "source": "db:5·路径已脱敏",
      "form": "噪声"
     },
     {
-     "text": "请只执行一次 Shell 命令：echo 391a-probe-2 。把命令输出原样贴回，不要调用其它工具，不要重试。",
-     "source": "db:28",
+     "text": "数据库索引加快查询速度的代价是占用额外存储并降低写入性能，索引设计需要权衡。",
+     "source": "neutral:百科选段",
      "form": "噪声"
     },
     {
-     "text": "植物的光合作用在叶绿体中进行，光反应产生ATP和还原力，暗反应固定二氧化碳合成糖类。",
+     "text": "物流园区的选址通常考虑交通可达性、用地条件和服务半径，集疏运效率直接影响区域物流成本。",
+     "source": "neutral:百科选段",
+     "form": "噪声"
+    },
+    {
+     "text": "那你觉得这对欧洲有什么影响呢？这块要入冬了",
+     "source": "db:12",
+     "form": "噪声"
+    },
+    {
+     "text": "冰川分为山岳冰川和大陆冰川，冰川运动的速度很慢，但携带的碎屑物能形成冰碛地貌。",
+     "source": "neutral:百科选段",
+     "form": "噪声"
+    },
+    {
+     "text": "过去科学家们很难相信这么微弱的磁场能够对生物反应产生影响",
+     "source": "noise-ext:中国物理学会期刊网",
+     "form": "噪声",
+     "url": "https://www.cpsjournals.cn/index/news/detail/42257",
+     "capturedAt": "2022-08-03"
+    },
+    {
+     "text": "人体的免疫系统分为先天免疫和适应性免疫，抗体由B细胞分化成的浆细胞产生。",
+     "source": "neutral:百科选段",
+     "form": "噪声"
+    },
+    {
+     "text": "internal/agent/compactcommit.go",
+     "source": "ref:MIGRATION_BR",
+     "form": "噪声"
+    },
+    {
+     "text": "Zero-config — works out of the box with SQLite FTS5 and DSH's built-in LLM.",
+     "source": "ref:README.md",
+     "form": "噪声"
+    },
+    {
+     "text": "你目前的记忆就是那8条之间的对话记录对吗？还有别的吗",
+     "source": "db:25",
+     "form": "噪声"
+    },
+    {
+     "text": "神经冲动以电信号形式沿轴突传导，在突触处通过神经递质转换为化学信号传递。",
      "source": "neutral:百科选段",
      "form": "噪声"
     }
@@ -2293,58 +2289,15 @@
    ],
    "noise": [
     {
-     "text": "如果“女王”想要生产一个发育成 **工蜂** 的雌性卵，就会在卵排除体外时使它受精",
-     "source": "noise-ext:微信公众平台",
+     "text": "海洋潮汐从地球的旋转中获得能量，并在吸收能量过程中使地球旋转减慢",
+     "source": "noise-ext:科普中国",
      "form": "噪声",
-     "url": "http://mp.weixin.qq.com/s?__biz=MzUxOTI4MzM3NQ==&mid=2247493787&idx=1&sn=75d79e4945e3d40d736b125db9b40936",
-     "capturedAt": "2019-05-25"
+     "url": "https://cloud.kepuchina.cn/newSearch/imgText?id=6972624542457360384#1",
+     "capturedAt": "2018-01-04"
     },
     {
-     "text": "唐诗的格律在盛唐定型，五言和七言律诗讲究平仄对仗，杜甫的诗作以格律严谨、沉郁顿挫著称。",
+     "text": "中国古代的二十四节气根据太阳在黄道上的位置划分，把一年分为二十四段，用于指导农业生产。",
      "source": "neutral:百科选段",
-     "form": "噪声"
-    },
-    {
-     "text": "而且它们不像我们只依赖手机地图，它们的“定位方式”多得像一整套宇宙级导航包：星星、气味、地形、太阳、磁场，全都能用上",
-     "source": "noise-ext:科普中国",
-     "form": "噪声",
-     "url": "https://cloud.kepuchina.cn/h5/detail?id=7386881555741667328",
-     "capturedAt": "2025-11-10"
-    },
-    {
-     "text": "在它们的眼睛里存在一种特殊的光敏蛋白，这种蛋白在光照下会与地磁场发生化学反应，帮助鸟类识别磁场方向",
-     "source": "noise-ext:科普中国",
-     "form": "噪声",
-     "url": "https://cloud.kepuchina.cn/h5/detail?id=7386881555741667328",
-     "capturedAt": "2025-11-10"
-    },
-    {
-     "text": "preserved by must-keep semantics, so templated output may keep many repeated",
-     "source": "ref:README.en.md",
-     "form": "噪声"
-    },
-    {
-     "text": "Any workspace/session's decision cards approval / user-question pushed to IM",
-     "source": "ref:ARCHITECTURE",
-     "form": "噪声"
-    },
-    {
-     "text": "据传，爱因斯坦曾说：“蜜蜂消失后，人类只能活四年",
-     "source": "noise-ext:科普中国",
-     "form": "噪声",
-     "url": "https://cloud.kepuchina.cn/search/imgText?type=2&id=461681#1",
-     "capturedAt": "2020-02-22"
-    },
-    {
-     "text": "岩層ハ地球ノ收縮ニ隣因スル横壓力，又ハ岩層ノ比重ノ差 ニョツテ起ル沈降，隆起又ハ地震，火山作用，或ハ岩石自身ノ膨脹收縮等色々ノ原因ニョリ生 ズル大小，長短種々ノ裂隙ヲ共内ニ形成スルモノデアル",
-     "source": "noise-ext:J-Stage",
-     "form": "噪声",
-     "url": "https://www.jstage.jst.go.jp/article/onki1935/2/1/2_1_4/_pdf/-char/ja#1#1#1",
-     "capturedAt": "2026-11-06"
-    },
-    {
-     "text": "The weixin adapter ports dist/weixin/ and dist/adapter/inbound.js from",
-     "source": "ref:THIRD_PARTY_",
      "form": "噪声"
     },
     {
@@ -2353,50 +2306,79 @@
      "form": "噪声"
     },
     {
-     "text": "海洋潮汐从地球的旋转中获得能量，并在吸收能量过程中使地球旋转减慢",
+     "text": "别以为只有鸟类才有“内置GPS”，其实鱼、龟、昆虫，甚至龙虾，都有自己的导航系统",
      "source": "noise-ext:科普中国",
      "form": "噪声",
-     "url": "https://cloud.kepuchina.cn/newSearch/imgText?id=6972624542457360384#1",
-     "capturedAt": "2018-01-04"
+     "url": "https://cloud.kepuchina.cn/h5/detail?id=7386881555741667328",
+     "capturedAt": "2025-11-10"
     },
     {
-     "text": "明清时期的晋商以票号经营著称，在全国各地设立分号，形成了早期的金融汇兑网络。",
-     "source": "neutral:百科选段",
+     "text": "Ask decisions. Nested or indirect Bash remains stricter: headless",
+     "source": "ref:SPEC.md",
      "form": "噪声"
     },
     {
-     "text": "Secret scrubbing fail-closed",
-     "source": "ref:README.md",
+     "text": "preserved by must-keep semantics, so templated output may keep many repeated",
+     "source": "ref:README.en.md",
      "form": "噪声"
     },
     {
-     "text": "物流园区的选址通常考虑交通可达性、用地条件和服务半径，集疏运效率直接影响区域物流成本。",
-     "source": "neutral:百科选段",
-     "form": "噪声"
-    },
-    {
-     "text": "これまで世界で開発されている熱水形地熱地域、すなわちワイラケイ(ニュージーランド)、大岳、八丁堀、葛根田、セロプリエト (メキシコ) から産出する熱水はこの形のものに属する",
+     "text": "（1）アルカリ塩化物形成熱水 Na および K の塩化物を多く含有し、とくに Ca の塩化物を伴う形の熱水である",
      "source": "noise-ext:J-Stage",
      "form": "噪声",
      "url": "https://www.jstage.jst.go.jp/article/ieejjournal1888/99/8/99_8_712/_pdf/-char/ja#1#1#1",
      "capturedAt": "2026-11-06"
     },
     {
-     "text": "据常年的监测数据，塔克拉玛干沙漠腹地的年平均降雨量仅有100毫米左右",
+     "text": "近日，央视发布了一则新闻，我国最大的沙漠-塔克拉玛干沙漠今年出现了近十年最大的降雨，周边河水水位上涨，一些河水漫溢到沙漠中，形成了大量湖泊",
      "source": "noise-ext:百家号",
      "form": "噪声",
      "url": "https://baijiahao.baidu.com/s?for=pc&id=1747110049886090354&wfr=spider",
      "capturedAt": "2022-10-18"
     },
     {
-     "text": "3D打印通过逐层堆积材料构造零件，熔融沉积和激光粉末床是常见的两类工艺。",
+     "text": "Any workspace/session's decision cards approval / user-question pushed to IM",
+     "source": "ref:ARCHITECTURE",
+     "form": "噪声"
+    },
+    {
+     "text": "汉代设立太学，以儒家经典为教材，开创了官方系统培养人才的制度。",
      "source": "neutral:百科选段",
      "form": "噪声"
     },
     {
-     "text": "天山北坡的冰川融水形成了玛纳斯河等多条内陆河，灌溉着山前的绿洲农业区。",
+     "text": "Reasonix 仓库：https://github.com/esengine/DeepSeek-Reasonix",
+     "source": "ref:MIGRATION_BR",
+     "form": "噪声"
+    },
+    {
+     "text": "四川盆地四周环山，气候温暖湿润，紫色土分布广泛，自古农业发达，被称为天府之国。",
      "source": "neutral:百科选段",
      "form": "噪声"
+    },
+    {
+     "text": "嗨。。。我想测一测你的记忆呢，结果你直接读文件了",
+     "source": "db:23",
+     "form": "噪声"
+    },
+    {
+     "text": "传感器把物理量转换为电信号，温度传感器、压力传感器和光电传感器在自动化系统中广泛使用。",
+     "source": "neutral:百科选段",
+     "form": "噪声"
+    },
+    {
+     "text": "人类几百年前靠星象航海，还得用六分仪和天文钟",
+     "source": "noise-ext:科普中国",
+     "form": "噪声",
+     "url": "https://cloud.kepuchina.cn/h5/detail?id=7386881555741667328",
+     "capturedAt": "2025-11-10"
+    },
+    {
+     "text": "如果“女王”想要生产一个发育成 **工蜂** 的雌性卵，就会在卵排除体外时使它受精",
+     "source": "noise-ext:微信公众平台",
+     "form": "噪声",
+     "url": "http://mp.weixin.qq.com/s?__biz=MzUxOTI4MzM3NQ==&mid=2247493787&idx=1&sn=75d79e4945e3d40d736b125db9b40936",
+     "capturedAt": "2019-05-25"
     },
     {
      "text": "目前的理论和实验都没有发现电子的半径下限，因此电子是被当作点粒子来对待的",
@@ -2406,8 +2388,20 @@
      "capturedAt": "2022-08-03"
     },
     {
-     "text": "Zero-config — works out of the box with SQLite FTS5 and DSH's built-in LLM.",
-     "source": "ref:README.md",
+     "text": "中国山水画讲究可游可居的意境，通过留白与散点透视表现空间层次，宋代院体画以严谨写实见长。",
+     "source": "neutral:百科选段",
+     "form": "噪声"
+    },
+    {
+     "text": "第三ノ深成岩及水成岩地域ノ温泉ハ攝氏三十度位ノモノガ多ノ，名ノ知レタモノデハ村杉，中房，下昌，有馬等ノ温泉デアル",
+     "source": "noise-ext:J-Stage",
+     "form": "噪声",
+     "url": "https://www.jstage.jst.go.jp/article/onki1935/2/1/2_1_4/_pdf/-char/ja#1#1#1",
+     "capturedAt": "2026-11-06"
+    },
+    {
+     "text": "Fail loud. resolveConfig re-validates bounds; invalid row config fails the profile load.",
+     "source": "ref:AGENTS.md",
      "form": "噪声"
     }
    ]
@@ -2501,47 +2495,47 @@
      "form": "噪声"
     },
     {
-     "text": "它通过 DSH compaction API 替换表层范围，原始事件仍保存在 session log 中",
+     "text": "/next /help plus native DSH command passthrough.",
      "source": "ref:README.md",
      "form": "噪声"
     },
     {
-     "text": "黄土高原的黄土层厚度可达一百多米，颗粒细密、结构疏松，在流水作用下容易形成沟壑纵横的地貌。",
+     "text": "西双版纳位于云南南部，属热带季风气候，是中国热带生态系统保存最完整的地区之一，生物多样性丰富。",
      "source": "neutral:百科选段",
      "form": "噪声"
     },
     {
-     "text": "沙漠里发洪水，这事儿听着是不是有点像科幻片",
-     "source": "noise-ext:科普中国",
+     "text": "年，美国伊利诺伊大学的克劳斯·舒特恩（Klaus Schulten）教授提出了一个新的非常吸引人的理论——鸟类利用隐花色素感应地磁场的方向",
+     "source": "noise-ext:中国物理学会期刊网",
      "form": "噪声",
-     "url": "https://cloud.kepuchina.cn/newSearch/imgText?id=7470092454038036480#1",
-     "capturedAt": "2026-06-26"
+     "url": "https://www.cpsjournals.cn/index/news/detail/42257",
+     "capturedAt": "2022-08-03"
     },
     {
-     "text": "敦煌莫高窟保存了从十六国到元代的壁画与彩塑，内容涵盖佛教故事、经变画和供养人画像，是丝路文化交流的见证。",
+     "text": "中国传统饮食讲究时令与搭配，南米北面的主食差异与当地气候和作物分布密切相关。",
      "source": "neutral:百科选段",
      "form": "噪声"
     },
     {
-     "text": "現象はマグマとは異質の熱源からの熱エネルギーの放",
+     "text": "上昇は地下深部の熱エネルギーを地表近くまで供給す",
      "source": "noise-ext:J-Stage",
      "form": "噪声",
      "url": "https://www.jstage.jst.go.jp/article/ieejjournal1888/99/8/99_8_712/_pdf/-char/ja#1#1#1",
      "capturedAt": "2026-11-06"
     },
     {
-     "text": "海水的盐度主要受蒸发与降水的平衡影响，副热带海区蒸发强烈，盐度普遍较高。",
+     "text": "土壤剖面自上而下分为腐殖质层、淋溶层、淀积层和母质层，各层的颜色与质地差异明显。",
      "source": "neutral:百科选段",
      "form": "噪声"
     },
     {
-     "text": "人体的免疫系统分为先天免疫和适应性免疫，抗体由B细胞分化成的浆细胞产生。",
+     "text": "植物的光合作用在叶绿体中进行，光反应产生ATP和还原力，暗反应固定二氧化碳合成糖类。",
      "source": "neutral:百科选段",
      "form": "噪声"
     },
     {
-     "text": "原文仍在 session.events，只作为工具结果返回",
-     "source": "ref:README.md",
+     "text": "tool-using Agent in its own session — which validates candidate assumptions",
+     "source": "ref:SPEC.md",
      "form": "噪声"
     },
     {
@@ -2552,42 +2546,42 @@
      "capturedAt": "2019-05-25"
     },
     {
-     "text": "因而保护候鸟，不能只保护它们出生的湿地和过冬的南方，更要保护它们之间那条看不见的空中走廊，以及走廊上那些不起眼的落脚点",
+     "text": "所以迁徙通道保护在生态学上是一项具体工作，需要通过长期追踪数据确定关键停歇点，再针对性地保护",
      "source": "noise-ext:科普中国",
      "form": "噪声",
      "url": "https://cloud.kepuchina.cn/h5/detail?id=7500969318587498496#1",
      "capturedAt": "2026-09-20"
     },
     {
-     "text": "如果这种状态一直持续下去，塔克拉玛干沙漠会不会变成一个面积巨大的绿洲",
-     "source": "noise-ext:百家号",
+     "text": "对那些没有天文台的地方，可以参考距离最近的天文台数据来估计当地的K指数",
+     "source": "noise-ext:中国科普博览",
      "form": "噪声",
-     "url": "https://baijiahao.baidu.com/s?for=pc&id=1747110049886090354&wfr=spider",
-     "capturedAt": "2022-10-18"
-    },
-    {
-     "text": "Fail loud. resolveConfig re-validates bounds; invalid row config fails the profile load.",
-     "source": "ref:AGENTS.md",
-     "form": "噪声"
-    },
-    {
-     "text": "第1図は日本の油田地帯の平均地温こう配を示したものであるが、一般に25℃/km から50℃/km であり、場所によっては70℃/km に達するところもある",
-     "source": "noise-ext:J-Stage",
-     "form": "噪声",
-     "url": "https://www.jstage.jst.go.jp/article/ieejjournal1888/99/8/99_8_712/_pdf/-char/ja#1#1#1",
+     "url": "https://www.kepu.net.cn//zt/tiangongapp/kjhj_04.html",
      "capturedAt": "2026-11-06"
     },
     {
-     "text": "有氧运动如慢跑、游泳和骑行能够提高心肺功能，运动强度常用最大心率的百分比来表征。",
+     "text": "same ~14k context re-sent each time, not 134k tokens of new material. At ~90%",
+     "source": "ref:SPEC.md",
+     "form": "噪声"
+    },
+    {
+     "text": "第三阶段到来后，角斗士会扔开自己手上的盾，开始进行徒手搏斗",
+     "source": "noise-ext:科普中国",
+     "form": "噪声",
+     "url": "https://cloud.kepuchina.cn/h5/detail?id=6974100960351641600#1",
+     "capturedAt": "2017-12-27"
+    },
+    {
+     "text": "城市绿地在调节微气候、滞留雨水和降低噪声方面具有实际作用，绿地率是城市规划的常用指标。",
      "source": "neutral:百科选段",
      "form": "噪声"
     },
     {
-     "text": "图 3：拥有隐花色素的候鸟和拟南芥，其体内某些生化反应对磁场敏感",
-     "source": "noise-ext:中国物理学会期刊网",
+     "text": "发酵茶是指在茶叶制作中有“发酵”这一工序的茶的统称，茶树芽叶经过萎凋，揉切，发酵，干燥等初制工序制成毛茶后，再经精制制成的茶，就是发酵茶",
+     "source": "noise-ext:Hxytea",
      "form": "噪声",
-     "url": "https://www.cpsjournals.cn/index/news/detail/42257",
-     "capturedAt": "2022-08-03"
+     "url": "http://hxytea.com/mobile/news/detail?id=2042",
+     "capturedAt": "2018-02-27"
     },
     {
      "text": "社区服务设施包括卫生服务站、养老照料中心和文化活动室，配置标准按人口规模确定。",
@@ -2595,22 +2589,22 @@
      "form": "噪声"
     },
     {
-     "text": "此現象ハ我々ガ想像スルョリハ造カ ニ多ク且ソ大規模ニ形成セラルヘノデアル",
+     "text": "泉質カラ云フト単純泉，炭酸泉，「アルカリ」泉ガ多数デアル",
      "source": "noise-ext:J-Stage",
      "form": "噪声",
      "url": "https://www.jstage.jst.go.jp/article/onki1935/2/1/2_1_4/_pdf/-char/ja#1#1#1",
      "capturedAt": "2026-11-06"
     },
     {
-     "text": "图2 地球及磁层中的一些重要区域的剖面图",
+     "text": "太阳风是原来的地磁场扭曲而形成像彗星形状的磁层圈，如图",
      "source": "noise-ext:中国科普博览",
      "form": "噪声",
      "url": "https://www.kepu.net.cn//zt/tiangongapp/kjhj_04.html",
      "capturedAt": "2026-11-06"
     },
     {
-     "text": "and 4.1x wall; three genuinely heterogeneous branches, the shape with the best",
-     "source": "ref:SPEC.md",
+     "text": "Guard test/row-seat.test.mjs: row key against package.json and",
+     "source": "ref:CHANGELOG.md",
      "form": "噪声"
     }
    ]
@@ -2690,31 +2684,31 @@
    ],
    "noise": [
     {
-     "text": "更夸张的是，20日中午11点到下午2点，三个小时的降雨量就达到53.8毫米，比当地常年全年降水量还多",
-     "source": "noise-ext:科普中国",
+     "text": "与此同时，NGP每年会将收益的27%回馈给非营利组织——国家地理学会，用于支持其科研、探险、保育和教育等工作",
+     "source": "noise-ext:微信公众平台",
      "form": "噪声",
-     "url": "https://cloud.kepuchina.cn/newSearch/imgText?id=7470092454038036480#1",
-     "capturedAt": "2026-06-26"
+     "url": "http://mp.weixin.qq.com/s?__biz=MzUxOTI4MzM3NQ==&mid=2247493787&idx=1&sn=75d79e4945e3d40d736b125db9b40936",
+     "capturedAt": "2019-05-25"
     },
     {
-     "text": "它们都不依赖 WEBSETTINGSNAMESPACES 白名单——只有配置卡片的数据路径（settings 命名空间）受白名单门控，且卡片会渲染说明状态而不是消失",
-     "source": "ref:ui-surfaces.",
+     "text": "Bilingual documentation EN/CN",
+     "source": "ref:CHANGELOG.md",
      "form": "噪声"
     },
     {
-     "text": "只有在三个阶段都表现突出的角斗士才能成为优胜者",
+     "text": "后来，罗马帝国的许多城市都用石头兴建角斗场",
      "source": "noise-ext:科普中国",
      "form": "噪声",
      "url": "https://cloud.kepuchina.cn/h5/detail?id=6974100960351641600#1",
      "capturedAt": "2017-12-27"
     },
     {
-     "text": "The 1024Store cataloghttps://github.com/imsai-sh/awesome-deepseek-harness-plugins",
-     "source": "ref:README.md",
+     "text": "Tracker is lifeodyssey/dsh-compressor, not Headroom upstream.",
+     "source": "ref:issue-tracke",
      "form": "噪声"
     },
     {
-     "text": "钢筋混凝土利用钢筋承担拉应力、混凝土承担压应力，两种材料的组合显著提高了结构的承载能力。",
+     "text": "现代农业通过保护性耕作减少土壤扰动，秸秆还田和轮作有利于维持土壤有机质含量。",
      "source": "neutral:百科选段",
      "form": "噪声"
     },
@@ -2724,16 +2718,69 @@
      "form": "噪声"
     },
     {
-     "text": "正是这一特性使得候鸟可以利用隐花色素感应到地磁场的方向",
+     "text": "磁力计的数据通常是以每3小时给出地磁活动的水平",
+     "source": "noise-ext:中国科普博览",
+     "form": "噪声",
+     "url": "https://www.kepu.net.cn//zt/tiangongapp/kjhj_04.html",
+     "capturedAt": "2026-11-06"
+    },
+    {
+     "text": "明清的徽派建筑以粉墙黛瓦、马头墙为特征，天井与木雕装饰体现了聚族而居的居住形态。",
+     "source": "neutral:百科选段",
+     "form": "噪声"
+    },
+    {
+     "text": "is what padded an earlier revision's candidates past the acceptance ceiling,",
+     "source": "ref:SPEC.md",
+     "form": "噪声"
+    },
+    {
+     "text": "摄影的曝光由光圈、快门和感光度共同决定，三者之间的取舍影响画面的亮度与景深。",
+     "source": "neutral:百科选段",
+     "form": "噪声"
+    },
+    {
+     "text": "华北平原由黄河、海河、淮河等河流冲积形成，地势平坦，是中国人口密度最高的区域之一。",
+     "source": "neutral:百科选段",
+     "form": "噪声"
+    },
+    {
+     "text": "供应链管理关注采购、生产、仓储和配送各环节的衔接，信息透明和需求预测是降低库存成本的关键。",
+     "source": "neutral:百科选段",
+     "form": "噪声"
+    },
+    {
+     "text": "古代城市的城墙通常由夯土或砖石筑成，设有城门、角楼、马面等防御设施，是城市防御体系的重要组成部分。",
+     "source": "neutral:百科选段",
+     "form": "噪声"
+    },
+    {
+     "text": "而罗马城里的大角斗场无论是规模、技术水平和艺术风格都是古罗马建筑最杰出的代表",
+     "source": "noise-ext:科普中国",
+     "form": "噪声",
+     "url": "https://cloud.kepuchina.cn/h5/detail?id=6974100960351641600#1",
+     "capturedAt": "2017-12-27"
+    },
+    {
+     "text": "Xiguang Tuo | pile-fermentation (SSF) | *Bacillus* | Bacteria | Non-spore bacteria | Li et al. (2018b)",
+     "source": "noise-ext:Springer",
+     "form": "噪声",
+     "url": "https://link.springer.com/content/pdf/10.1007/s11274-023-03701-5#1",
+     "capturedAt": "2026-11-06"
+    },
+    {
+     "text": "（2）硫酸酸性形熱水火山地域の熱水にみられ、酸性を示し、Cl の含有量は少ない",
+     "source": "noise-ext:J-Stage",
+     "form": "噪声",
+     "url": "https://www.jstage.jst.go.jp/article/ieejjournal1888/99/8/99_8_712/_pdf/-char/ja#1#1#1",
+     "capturedAt": "2026-11-06"
+    },
+    {
+     "text": "自旋的取值是量子化的——只能取整数或者半整数，自旋是一个矢量，当我们沿某一个方向测量这个矢量的投影时，测量值也是量子化的",
      "source": "noise-ext:中国物理学会期刊网",
      "form": "噪声",
      "url": "https://www.cpsjournals.cn/index/news/detail/42257",
      "capturedAt": "2022-08-03"
-    },
-    {
-     "text": "雅鲁藏布江发源于喜马拉雅山北麓，在中国境内长约2000公里，下游进入印度后称为布拉马普特拉河。",
-     "source": "neutral:百科选段",
-     "form": "噪声"
     },
     {
      "text": "enforcement. When a writer sub-agent declares explicit paths, the host binds its",
@@ -2741,71 +2788,18 @@
      "form": "噪声"
     },
     {
-     "text": "中国古代的二十四节气根据太阳在黄道上的位置划分，把一年分为二十四段，用于指导农业生产。",
-     "source": "neutral:百科选段",
-     "form": "噪声"
-    },
-    {
-     "text": "书法中的楷书讲究点画规矩、结构端正，行书则在楷书基础上增加连笔与节奏变化。",
-     "source": "neutral:百科选段",
-     "form": "噪声"
-    },
-    {
-     "text": "疫苗通过引入抗原刺激机体产生免疫记忆，是预防传染病最经济有效的手段之一。",
-     "source": "neutral:百科选段",
-     "form": "噪声"
-    },
-    {
-     "text": "离心泵通过叶轮旋转产生离心力输送液体，其性能常用流量、扬程、功率和效率等参数描述。",
-     "source": "neutral:百科选段",
-     "form": "噪声"
-    },
-    {
-     "text": "这说明它用太阳位置加时间推算方向，而不是简单地朝着太阳飞",
+     "text": "每年秋天，成群的候雁从北方出发，沿着几条相对固定的路线一路南下，飞越几千公里，到了第二年春天再原路返回",
      "source": "noise-ext:科普中国",
      "form": "噪声",
      "url": "https://cloud.kepuchina.cn/h5/detail?id=7500969318587498496#1",
      "capturedAt": "2026-09-20"
     },
     {
-     "text": "Tea fermentation impact on biochemical characteristics and chemical composition",
-     "source": "noise-ext:Springer",
+     "text": "但是，量子力学——现代物理学的基石——会永远默默地为它们指明回家的方向",
+     "source": "noise-ext:中国物理学会期刊网",
      "form": "噪声",
-     "url": "https://link.springer.com/content/pdf/10.1007/s11274-023-03701-5#1",
-     "capturedAt": "2026-11-06"
-    },
-    {
-     "text": "他们更重视日常生活的居住和具体的享乐，更为实际，比较注重新技术成果在建筑中的推广和应用，以可以立即使用为目的",
-     "source": "noise-ext:科普中国",
-     "form": "噪声",
-     "url": "https://cloud.kepuchina.cn/h5/detail?id=6974100960351641600#1",
-     "capturedAt": "2017-12-27"
-    },
-    {
-     "text": "相反，在月相角属于60°–120°区间（主要对应“潮汐隆起”模型预示的下陷水区域）的186,968个海洋位置点中，56.38%发生了高潮",
-     "source": "noise-ext:EurekAlert!",
-     "form": "噪声",
-     "url": "https://www.eurekalert.org/news-releases/1139657?language=chinese",
-     "capturedAt": "2026-08-10"
-    },
-    {
-     "text": "recorded reasoning shows the model deliberating over how to read efficiently —",
-     "source": "ref:SPEC.md",
-     "form": "噪声"
-    },
-    {
-     "text": "花费了蜂生中头3天做清洁工作的工蜂，接下来将用大约一周的时间照料新生的宝宝们",
-     "source": "noise-ext:微信公众平台",
-     "form": "噪声",
-     "url": "http://mp.weixin.qq.com/s?__biz=MzUxOTI4MzM3NQ==&mid=2247493787&idx=1&sn=75d79e4945e3d40d736b125db9b40936",
-     "capturedAt": "2019-05-25"
-    },
-    {
-     "text": "Lactobacillus* | Yeast | Sugars metabolism | Tu et al. (2020)",
-     "source": "noise-ext:Springer",
-     "form": "噪声",
-     "url": "https://link.springer.com/content/pdf/10.1007/s11274-023-03701-5#1",
-     "capturedAt": "2026-11-06"
+     "url": "https://www.cpsjournals.cn/index/news/detail/42257",
+     "capturedAt": "2022-08-03"
     }
    ]
   },
@@ -2881,121 +2875,121 @@
    ],
    "noise": [
     {
-     "text": "This plugin is MIT. crates/headroom- is still Apache-2.0 Headroom. See LICENSE and LICENSE-APACHE.",
-     "source": "ref:CONTRIBUTING",
-     "form": "噪声"
-    },
-    {
-     "text": "Ask decisions. Nested or indirect Bash remains stricter: headless",
+     "text": "sub-agent results. A constraint that must reach a child today has to be in its",
      "source": "ref:SPEC.md",
      "form": "噪声"
     },
     {
-     "text": "火山的喷发类型与岩浆黏度有关，黏度高的岩浆易形成爆炸式喷发，黏度低的则多溢流。",
+     "text": "Trolling, insulting or derogatory comments, and personal or political attacks",
+     "source": "ref:CODE_OF_COND",
+     "form": "噪声"
+    },
+    {
+     "text": "大气环流由太阳辐射的纬度差异驱动，信风、西风和极地东风构成了全球风带的基本格局。",
      "source": "neutral:百科选段",
      "form": "噪声"
     },
     {
-     "text": "楚辞以屈原的作品为代表，句式参差、多用比兴，具有浓郁的浪漫主义色彩。",
+     "text": "唐宋八大家指韩愈、柳宗元、欧阳修、苏洵、苏轼、苏辙、王安石、曾巩，倡导古文运动。",
      "source": "neutral:百科选段",
      "form": "噪声"
     },
     {
-     "text": "如此兼具绿茶的清香甘醇以及红茶的色泽果香，极具特色．此茶因为部份发酵，因此叶子呈现“绿叶红镶边”的特殊美感",
+     "text": "在制作过程中将茶叶中叶绿素破坏，并使之发酵程度由20%至70%不等，是为半发酵茶，如铁观音、武夷岩茶等",
      "source": "noise-ext:Hxytea",
      "form": "噪声",
      "url": "http://hxytea.com/mobile/news/detail?id=2042",
      "capturedAt": "2018-02-27"
     },
     {
-     "text": "光合作用是绿色植物利用光能将二氧化碳和水合成有机物并释放氧气的过程，是地球碳循环的关键环节。",
+     "text": "细胞是生物体结构和功能的基本单位，原核细胞没有核膜包被的细胞核，真核细胞则具有复杂的内膜系统。",
      "source": "neutral:百科选段",
      "form": "噪声"
     },
     {
-     "text": "近几十年的科学研究揭示了候鸟导航的“关键零件”和原理——隐花色素4的自旋单态和自旋三重态对磁场的敏感依赖",
-     "source": "noise-ext:中国物理学会期刊网",
+     "text": "この種の熱水は一般に塩化物、特に NaCl に富む",
+     "source": "noise-ext:J-Stage",
      "form": "噪声",
-     "url": "https://www.cpsjournals.cn/index/news/detail/42257",
-     "capturedAt": "2022-08-03"
+     "url": "https://www.jstage.jst.go.jp/article/ieejjournal1888/99/8/99_8_712/_pdf/-char/ja#1#1#1",
+     "capturedAt": "2026-11-06"
     },
     {
-     "text": "到了公元79年，古羅馬鬥獸場已有兩層完工了",
+     "text": "只有到了用窯燒磚之後，磚頭的真正潛力才得以發現",
      "source": "noise-ext:央视网",
      "form": "噪声",
      "url": "https://big5.cctv.com/gate/big5/www.cctv.cn/world/outlook/2003-06-19/4648_3.shtml",
      "capturedAt": "2003-06-18"
     },
     {
-     "text": "identity and expression, level of experience, education, socio-economic status,",
-     "source": "ref:CODE_OF_COND",
+     "text": "!Node.jshttps://img.shields.io/badge/Node.js-≥18-green.svghttps://nodejs.org",
+     "source": "ref:README.md",
      "form": "噪声"
     },
     {
-     "text": "蜂蜡由工蜂腹部特殊腺体分泌而来，主要用于建造蜂巢及密封盖",
+     "text": "它们通过消化酶将花蜜中复合糖类转化成简单的糖，新鲜的蜂蜜被置于储存室中进行干燥，直至水含量低于20%，然后用蜂蜡覆盖起来保存",
      "source": "noise-ext:科普中国",
      "form": "噪声",
      "url": "https://cloud.kepuchina.cn/search/imgText?type=2&id=461681#1",
      "capturedAt": "2020-02-22"
     },
     {
-     "text": "apply 注册了 tools/post-execute 监听器和 3 个工具；",
-     "source": "ref:README.md",
+     "text": "still export their required faces against the published peers and the",
+     "source": "ref:CHANGELOG.md",
      "form": "噪声"
     },
     {
-     "text": "据说，它是罗马帝国在征服耶路撒冷之后，为了庆祝胜利和显示罗马帝国强大的威力，强迫8万名犹太人俘虏用工8年，修建而成的",
+     "text": "古罗马角斗场建于古罗马的弗拉维王朝时代，在公元72-79年，由韦帕芗皇帝开始修建，后由他的儿子提图斯接续完成",
      "source": "noise-ext:科普中国",
      "form": "噪声",
      "url": "https://cloud.kepuchina.cn/h5/detail?id=6974100960351641600#1",
      "capturedAt": "2017-12-27"
     },
     {
-     "text": "Get full-text access by signing in with your organisation",
-     "source": "noise-ext:ScienceDirect.com",
-     "form": "噪声",
-     "url": "https://www.sciencedirect.com/science/article/abs/pii/S0022169418308953#1",
-     "capturedAt": "2018-11-30"
-    },
-    {
-     "text": "中国气象局乌鲁木齐沙漠气象研究所研究员何清近日在接受专业科学平台《知识分子》访谈时说",
+     "text": "气候地理格局决定了西北地区不会变成江南，西北地区应继续大力节水、全民节水、精细化用水",
      "source": "noise-ext:新浪财经",
      "form": "噪声",
      "url": "https://finance.sina.cn/2021-08-15/detail-ikqcfncc3038126.d.html?from=wap#1",
      "capturedAt": "2021-08-14"
     },
     {
-     "text": "数据库事务具有原子性、一致性、隔离性和持久性四项特征，这些性质保证了并发操作下数据状态的正确。",
+     "text": "历史数据显示，塔克拉玛干沙漠平均年降水量不超过100毫米，但蒸发量却高达2500到3500毫米",
+     "source": "noise-ext:新浪财经",
+     "form": "噪声",
+     "url": "https://finance.sina.cn/2021-08-15/detail-ikqcfncc3038126.d.html?from=wap#1",
+     "capturedAt": "2021-08-14"
+    },
+    {
+     "text": "桥梁按受力形式分为梁桥、拱桥、悬索桥和斜拉桥，不同形式适用于不同跨径和地质条件。",
      "source": "neutral:百科选段",
      "form": "噪声"
     },
     {
-     "text": "明清的徽派建筑以粉墙黛瓦、马头墙为特征，天井与木雕装饰体现了聚族而居的居住形态。",
+     "text": "酸与碱发生中和反应生成盐和水，溶液的酸碱度常用pH值表示，pH小于7为酸性。",
      "source": "neutral:百科选段",
      "form": "噪声"
     },
     {
-     "text": "但是，量子力学——现代物理学的基石——会永远默默地为它们指明回家的方向",
+     "text": "候鸟大概永远不会像我们人类这样幸运，进化出能够理解物理规律的大脑",
      "source": "noise-ext:中国物理学会期刊网",
      "form": "噪声",
      "url": "https://www.cpsjournals.cn/index/news/detail/42257",
      "capturedAt": "2022-08-03"
     },
     {
-     "text": "Coccus* | | isolated by culture-dependent approach",
-     "source": "noise-ext:Springer",
+     "text": "大自然在几千万年的演化里，早已把冗余写进了候鸟的神经系统",
+     "source": "noise-ext:科普中国",
      "form": "噪声",
-     "url": "https://link.springer.com/content/pdf/10.1007/s11274-023-03701-5#1",
-     "capturedAt": "2026-11-06"
+     "url": "https://cloud.kepuchina.cn/h5/detail?id=7500969318587498496#1",
+     "capturedAt": "2026-09-20"
     },
     {
-     "text": "光在真空中的传播速度约为每秒三十万公里，是自然界已知速度的上限。",
+     "text": "水的三态变化是物质相变的常见例子，冰融化时温度保持零摄氏度不变，吸收的热量被称为熔化潜热。",
      "source": "neutral:百科选段",
      "form": "噪声"
     },
     {
-     "text": "runtime because the process being interleaved on is shared at exactly that",
-     "source": "ref:SPEC.md",
+     "text": "6c. 社区开发经验吸收（dsh-plugin-guide 实测，2026-09-03 通读）",
+     "source": "ref:03-rebuild-d",
      "form": "噪声"
     }
    ]

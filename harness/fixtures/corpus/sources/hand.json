@@ -751,20 +751,6 @@
      "form": "超短句"
     },
     {
-     "text": "影子数据库虽然隔离性好，但维护成本较高",
-     "source": "ext:Tencent",
-     "form": "常规",
-     "capturedAt": "2025-04-01",
-     "url": "https://cloud.tencent.com.cn/developer/article/2509935?from=15425&frompage=seopage#1"
-    },
-    {
-     "text": "云服务：通过 VPC、子网和安全组隔离测试环境",
-     "source": "ext:Tencent",
-     "form": "常规",
-     "capturedAt": "2025-04-01",
-     "url": "https://cloud.tencent.com.cn/developer/article/2509935?from=15425&frompage=seopage#1"
-    },
-    {
      "text": "把这个文件先删了,然后再跑一遍生成新的",
      "source": "自造·同义换说法",
      "form": "换说法",
@@ -775,6 +761,16 @@
      "source": "自造·同义换说法",
      "form": "换说法",
      "rw": "书面化改写"
+    },
+    {
+     "text": "生成的文件放在临时目录里就行,不用提交",
+     "source": "自造·指令半相关",
+     "form": "常规"
+    },
+    {
+     "text": "重跑之前把旧目录清空,免得混进上一次的输出",
+     "source": "自造·半相关",
+     "form": "常规"
     }
    ],
    "mid": [
@@ -789,17 +785,17 @@
      "form": "超短句"
     },
     {
-     "text": "说中文",
-     "source": "db:7",
+     "text": "刚才那个还在吗",
+     "source": "自造·半相关",
      "form": "超短句"
     },
     {
-     "text": "生成的文件放在临时目录里就行,不用提交",
-     "source": "自造·指令半相关",
+     "text": "这个文件是不是还在原来的位置,没有动过",
+     "source": "自造·半相关",
      "form": "常规"
     },
     {
-     "text": "重跑之前把旧目录清空,免得混进上一次的输出",
+     "text": "生成之前先看看原来的内容有没有要保留的",
      "source": "自造·半相关",
      "form": "常规"
     }

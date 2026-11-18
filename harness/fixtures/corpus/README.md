@@ -129,6 +129,7 @@ getAnchorsByRole(anchors, 'unrelated')               // 按 role 过滤
 
 | 日期 | 变更 | 谁 |
 |---|---|---|
+| 2026-11-18 | **v11.1 · F11 重排（方案 B）**：F11（形态域·碎片）的 high 层混入了两条**完全无关**的技术文档（`影子数据库…`／`云服务 VPC…`）——那是我 v5 增补外部语料时「只填常规位、不查相关性」留下的，直接违反 README 坑②自己写的那条。处置：`external.json` 删 F11 键（碎片域不该有技术文档）＋ hand 里重排——high 换成 5 条真相关（超短句1/换说法2/常规2），mid 补 3 条半相关（超短句1/常规2），**形态计数与原来完全一致** | 属主 |
 | 2026-11-18 | **v11 · 修「防重复」的盲区**（WB 查重发现 5 组重复）：build 的 `used` 集合原来**只在 pick 抽样时填充**，没把 hand 层文本预先占位 ⇒ 「F11 手写层用了 `db:35`」而「W02 抽 noise 又抽到 `db:35`」，同一条同时出现在两层。修法：抽 noise 前先把 hand 的 high/mid 全文占位。🟢 结果：重复 **0 组**（原 3 组严格比对；WB 归一化口径下 5 组）；总条数 480、形态分布不变；db 进语料 51→48（正是被 hand 占用的那 3 条） | 属主（WB 报）|
 | 2026-11-18 | **v10 · 目录重构**（老大令「直觉上好像有点乱」）：源文件全部收进 `sources/` 并按角色重命名——3 个 `corpus-hand-*` 合并为 `hand.json`、2 个 `raw-external*` 合并为 `external.json`、其余 5 个去掉 `raw-` 前缀；**`apply-external.py` 的职责并入 build**（外部语料作为独立源，幂等填「常规」位），脚本删除；`sourceHash` 改扫 `sources/` 全目录。🟢 **产物验证**：corpus/annotations 除 `sourceHash` 外**逐字节一致**，anchors 仅 `source` 路径更新 | 属主 |
 | 2026-11-18 | **v9.1**：`sourceHash` 源清单由**硬编码 10 个文件改为按命名约定动态扫描**（`corpus-hand-*` / `raw-*`，Qoder 报「新增源会漏项」）——等价性已验证：动态版 hash 与硬编码版**完全一致**（`1a5ba4b1a0b1`）；loader 头注释残留的 `generatedAt` 改为 `sourceHash` | 属主（Qoder 报发现）|

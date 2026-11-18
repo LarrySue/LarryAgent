@@ -477,26 +477,6 @@
     "url": "http://bdb.shandong.gov.cn/art/2025/10/17/art_79181_10336811.html"
    }
   ],
-  "F11": [
-   {
-    "text": "测试后的数据清理也很重要，需要确保测试产生的临时数据不会混入生产数据中",
-    "source": "ext:Tencent",
-    "capturedAt": "2025-04-01",
-    "url": "https://cloud.tencent.com.cn/developer/article/2509935?from=15425&frompage=seopage#1"
-   },
-   {
-    "text": "影子数据库虽然隔离性好，但维护成本较高",
-    "source": "ext:Tencent",
-    "capturedAt": "2025-04-01",
-    "url": "https://cloud.tencent.com.cn/developer/article/2509935?from=15425&frompage=seopage#1"
-   },
-   {
-    "text": "云服务：通过 VPC、子网和安全组隔离测试环境",
-    "source": "ext:Tencent",
-    "capturedAt": "2025-04-01",
-    "url": "https://cloud.tencent.com.cn/developer/article/2509935?from=15425&frompage=seopage#1"
-   }
-  ],
   "F12": [
    {
     "text": "排查顺序可以按症状调整：出现 401 或 403 直接从第二段开始",
