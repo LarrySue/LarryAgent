@@ -718,7 +718,7 @@
   - **为什么现在做**：老大 15:40 指出「LA 的测试会污染 AI 认知」这件事没解决。WB 复查定性 —— **昨晚封的是「文件落在哪」（仓根守卫），没碰「内容是什么」（测试素材本身）**，两件事只站住了一件。
   - 🟢 **实测基线（WB 2026-11-05 15:5x）**：`grep -rnE "窗台|晒太阳|橘猫|团子|猫娘|毛茸|打盹|尾巴" harness/ --include=*.mjs --include=*.ts --include=*.js | grep -v node_modules` ⇒ **15 处 ／ 8 个文件**。⚠️ 每处用法不同（A 类＝余弦构造、文案仅标签；B 类＝真 embedding、文案即被测对象；L 类＝真喂 LLM 的 prompt），**替换的安全边界各不相同** —— 逐处分类见派发稿 §1 表。
   - **三步**：① 止血（15 处替换）② **根治（素材收进 `harness/fixtures/memory-samples.mjs` 唯一来源＋自带 `assertNeutral`）** ③ 上锁（本条）。老大原话「集中就好排查」。
-  - **判据原文**：原 `exchange/log-trae.md`〈K 单〉§2 的 K-1～K-6 —— **已随 2026-11-07 清退**（取回：`git show 1a972d2^:exchange/log-trae.md`）。🔵 **2026-11-18 22:2x 已派 Qoder 迁 `docs/`**（`exchange/log-qoder.md`〈📮 派发 · K 单判据迁 docs〉）：**迁范式不迁字面** —— 原文的 `memory-samples.mjs` 已删（素材正本改 `corpus/`）、探针 7→8，照抄进 docs 等于塞一份指向已删文件的历史清单。落点由她选（`local-env.md` 探针节 或 `doc-audit-criteria.md`）。
+  - **判据原文**：原 `exchange/log-trae.md`〈K 单〉§2 的 K-1～K-6 —— **已随 2026-11-07 清退**（取回：`git show 1a972d2^:exchange/log-trae.md`）。✅ **2026-11-18 已迁存**：六条范式 P1–P6 → `docs/local-env.md` §16（`25828b4`，**迁范式不迁字面** —— 原文的 `memory-samples.mjs` 已删、探针清单已变，照抄会造新失活）。
   - ✅ **WB 自留第 3 步 · 已落（2026-11-05 16:0x）**：`backend/tests/test_repo_hygiene.py` 新增第二组判据（`test_persona_tokens_not_increasing` 止血锁 ／ `test_persona_tokens_fully_cleared` 完工锁 ／ `test_persona_token_scan_works` 负证）。**读数：基线 186 → 188 passed ＋ 1 xfailed**（🟢 WB 自跑）。
     - **扫描面**＝活代码白名单 `backend`／`harness`／`client/src`／`client/src-tauri/src`／`scripts`（⛔ 不用黑名单 —— 新目录须自动纳入）。🟢 实测：污染只在 `harness/`，`backend`／`client`／`scripts` 当前零命中（不是假设，是跑过）。
     - **两条锁的分工**：`not_increasing` 断言「≤ 基线 15」，**现在就是绿的**（管"不许变多"）；`fully_cleared` 断言「== 0」，现在红但被 `xfail(strict=True)` 兜住 —— **K 单交付后它变绿会触发 XPASS 报错**，强制有人回来摘标记并把 `BASELINE_STRONG_HITS` 改 0。⇒ 「15→0」这件事从此有机械提醒，不靠人记得。
