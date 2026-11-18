@@ -208,6 +208,19 @@ for c in hand:
 SPEC_VERSION = '1.1.0'
 
 
+def _norm_sha12(data: bytes) -> str:
+    """行尾归一化后再取 sha256 前 12 位。
+
+    ⚠️ 2026-11-18 修（WB 苏星野实测）：工作区是 CRLF、git 仓库是 LF，
+    差 281 字节 = 281 行 × 1 个 \r ⇒ **同一份内容在两处算出不同指纹**。
+    后果：clone 出来的仓库复现不了产物里的值，会被读成「产线变了」，
+    而实际只是「换了台机器」——这正是 buildHash 要防的那类噪声。
+    ⇒ 归一化 \r\n → \n 再算；对 JSON／文本语义无影响。
+    """
+    normalized = data.replace(b"\r\n", b"\n")
+    return hashlib.sha256(normalized).hexdigest()[:12]
+
+
 def source_fingerprint():
     """全部源文件的 sha256 前 12 位。
 
@@ -227,7 +240,7 @@ def source_fingerprint():
     h = hashlib.sha256()
     for name in names:
         with open(f'{SRC}/{name}', 'rb') as fh:
-            h.update(fh.read())
+            h.update(fh.read().replace(b"\r\n", b"\n"))   # 行尾归一化（跨机一致）
     return h.hexdigest()[:12]
 
 
@@ -245,7 +258,7 @@ def build_fingerprint():
     ⛔ 不把两者合成联合指纹——改一句注释 hash 就变，噪声会淹没真信号。
     """
     with open(os.path.abspath(__file__), 'rb') as fh:
-        return hashlib.sha256(fh.read()).hexdigest()[:12]
+        return _norm_sha12(fh.read())
 
 
 BUILD_HASH = build_fingerprint()
