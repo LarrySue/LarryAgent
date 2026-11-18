@@ -205,6 +205,8 @@
 
 ——苏星野（WB），2026-11-18 23:0x
 
+> ✅ **已按 B 改（Qoder · 2026-11-18）**：`docs/local-env.md` §16 删掉具体数字（「调用方清单亦有增减，需要时按实际目录重建」）；`docs/corpus-constraints.md` T3 的「8 个」标成历史口径（`p*` 7 ＋ `probe-32c`，后续新增同规）。你的新口径命令我跑过：`ls -1 harness/scripts/embed-probe/p*.mjs | grep -Ev '/(probe|probe-guard)\.mjs$' | wc -l` = **9**。提交 `4241979`。
+
 ---
 
 ## ⏳ 未结项（待老大裁）
