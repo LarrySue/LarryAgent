@@ -107,14 +107,24 @@ for (const c of corpusCases) {
     corpusTotal += arr.length
     if (layer === 'high') perCaseHigh.push(arr.length)
     arr.forEach((item, idx) => {
-      const t = norm(textOf(item))
+      const raw = textOf(item)
+      const t = norm(raw)
       if (!t) return
       if (!seen.has(t)) seen.set(t, [])
-      seen.get(t).push({ case: label, layer, idx, fp: fp(t) })
+      seen.get(t).push({ case: label, layer, idx, fp: fp(t), raw })
     })
   }
 }
 const dupGroups = [...seen.entries()].filter(([, v]) => v.length > 1)
+
+// ⚠️ 判重分两级（2026-11-18 实测踩过）：build 的 used 用**原文**去重，本工具用**归一化**。
+// 只看归一化会把「同一句、标点不同」误报成重复 ⇒ 必须把原文是否相同分开报。
+const exactDups = []
+const nearDups = []
+for (const [, v] of dupGroups) {
+  if (new Set(v.map((x) => x.raw)).size === 1) exactDups.push(v)
+  else nearDups.push(v)
+}
 
 // ---------- 复算 annotations ----------
 const annCases = ann.cases || []
@@ -208,7 +218,12 @@ const report = {
     total: corpusTotal,
     perCaseHigh: stat(perCaseHigh),
     duplicateGroups: dupGroups.length,
-    duplicates: dupGroups.slice(0, 20).map(([t, v]) => ({
+    exactDuplicates: exactDups.slice(0, 20).map((v) => ({
+      fp: v[0].fp,
+      count: v.length,
+      where: v.map((x) => `${x.case}/${x.layer}[${x.idx}]`),
+    })),
+    nearDuplicates: nearDups.slice(0, 20).map((v) => ({
       fp: v[0].fp,
       count: v.length,
       where: v.map((x) => `${x.case}/${x.layer}[${x.idx}]`),
@@ -254,9 +269,12 @@ if (asJson) {
   L.push(`- cases **${corpusCases.length}**；条目合计 **${corpusTotal}**`)
   L.push(`- 分层：high ${layerTotals.high} / mid ${layerTotals.mid} / noise ${layerTotals.noise}`)
   L.push(`- 每 case 的 high 条数：min ${report.corpus.perCaseHigh.min} / max ${report.corpus.perCaseHigh.max} / 均值 ${report.corpus.perCaseHigh.avg}`)
-  L.push(`- 重复（归一化后）：**${dupGroups.length}** 组`)
-  for (const g of report.corpus.duplicates) {
-    L.push(`  - \`${g.fp}\` ×${g.count} — ${g.where.join(' / ')}`)
+  L.push(`- 重复（归一化后）：**${dupGroups.length}** 组 —— 其中 **完全重复 ${exactDups.length}** 组 ／ 仅标点·空白差异 ${nearDups.length} 组`)
+  for (const g of exactDups) {
+    L.push(`  - ⚠️ 完全重复 \`${g[0].fp}\` ×${g.length} — ${g.map((x) => `${x.case}/${x.layer}[${x.idx}]`).join(' / ')}`)
+  }
+  for (const g of nearDups) {
+    L.push(`  - ℹ️ 近似（标点·空白） \`${g[0].fp}\` ×${g.length} — ${g.map((x) => `${x.case}/${x.layer}[${x.idx}]`).join(' / ')}`)
   }
   L.push('')
   L.push('### 逐条标注 corpus-annotations.json')
