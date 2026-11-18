@@ -130,17 +130,14 @@ TOTAL_FAIL 0
 | `exchange/asset-registry.md:177`（`_ASSET.md` 模板） | 边界文字写「只回 `memory-samples.mjs` 与 `corpus/`」 | 属主（模板文字，不影响执行） |
 | `harness/fixtures/corpus/sources/anchors.json:2` 的 `_note`、`corpus/README.md:28` | 历史陈述「由 memory-samples.mjs 收编而来」 | **月月**（她的文件；历史陈述，可不改） |
 
-### 🏁 约束文件核对（2026-11-18 17:48，老大改完让我核）
+### 🏁 约束文件核对（2026-11-18 17:49 复核，两轮）
 
 | 行 | 内容 | 判定 |
 |---|---|---|
 | L33 | `harness/fixtures/corpus/` - 测试语料库（其下`adapters/trae/`是砚砚专用语料读取工具，可以自行修改） | ✅ 目录级正确 |
-| L38 | 取用经本侧适配层 `harness/fixtures/corpus/adapters/trae/memory-samples.mjs` | ✅ **路径逐字正确** |
+| L38 | 取用经本侧适配层 `harness/fixtures/corpus/adapters/trae/memory-samples.mjs`；**适配层只存 id → 槽位 映射，不存文本字面** | ✅ **路径逐字正确 ＋ 「与判据」已去掉 ＋ 反引号前空格已修** |
 
-⚠️ **一处残留偏差（不阻塞，报给老大）**：L38 仍写「适配层只存 id → 槽位 映射**与判据**」，而判据文件 `criteria.mjs` 已于 `7276a1d` 删除 ⇒ 适配层内**只有映射**。
-- 性质：规则比现实**宽**（未要求「必须有判据」），不构成违规，只是描述漂移。
-- 建议：下次动这个文件时顺手去掉「与判据」三字，改成「适配层只存 id → 槽位映射，不存文本字面，也不放判据（素材闸在属主自检）」。
-- 另：L38 `harness/fixtures/corpus/ ` 反引号前多一个空格（纯排版）。
+> 第一轮（17:48）发现两处偏差 → 老大当场改完 → 第二轮（17:49）复核**全部对齐**。本侧不再有需要同步的约束文字。
 
 **⇒ T3 收尾结论**：代码 `8840101` ＋ 删减 `7276a1d` ＋ 本回报；约束文件路径已对齐；本侧无未闭合项。
 
