@@ -15,9 +15,9 @@
 
 | 文件 | 内容 | specVersion |
 |---|---|---|
-| `corpus.json` | 批量语料：`{specVersion, kind, sourceHash, cases:[{name, query, high[], mid[], noise[]}]}`（条目是**字符串**） | 1.1.0 |
+| `corpus.json` | 批量语料：`{specVersion, kind, sourceHash, buildHash, cases:[{name, query, high[], mid[], noise[]}]}`（条目是**字符串**） | 1.1.0 |
 | `corpus-annotations.json` | 逐条标注：同结构，但 high/mid/noise 是**对象**（`text/source/form/capturedAt?/url?/domain?`） | 1.1.0 |
-| `anchors.json` | 锚点组：`{specVersion, kind, sourceHash, source, entries:[{id, role, target, query, variants[], far[], reason}]}` | 1.1.0 |
+| `anchors.json` | 锚点组：`{specVersion, kind, sourceHash, buildHash, source, entries:[{id, role, target, query, variants[], far[], reason}]}` | 1.1.0 |
 
 ### 源（`sources/`，人改；增补就改这里）
 
@@ -115,7 +115,22 @@ getAnchorsByRole(anchors, 'unrelated')               // 按 role 过滤
 | `unrelated` | 背景无关语料（批量） | 噪声干扰 |
 | `label`／`long_text` | 预留（标签句／长文本） | — |
 
-### 3.4 版本兼容规则
+### 3.4 两个指纹：`sourceHash` 与 `buildHash`（2026-11-18 加，WB 报的契约缺口）
+
+产物顶层带两个指纹，**各管一类变化，互不干扰**——外部靠它们判断「这次变化能不能解释」：
+
+| 字段 | 覆盖什么 | 变了说明 |
+|---|---|---|
+| `sourceHash` | `sources/` 全部文件 | **素材变了**（增补/修正条目） |
+| `buildHash` | `build-corpus.py` 自身 | **产线变了**（改生成规则：去重/分层/抽样） |
+
+**为什么必须两条**：v11 那次只改了「防重复规则」、没动 `sources/` ⇒ 产物变了 276 行，而 `sourceHash` **一字未变**。外部看得到数值变化，却分不清是「属主升级规则」「数据漂移」还是「自己算错」——三者处置完全不同。加 `buildHash` 后：`sourceHash` 变＝素材变，`buildHash` 变＝产线变。
+
+⛔ **不合成联合指纹**：改一句注释 hash 就变，噪声会淹没真信号。
+
+> 🟢 正交性实测（2026-11-18）：v11 只改规则 ⇒ sourceHash 不变、buildHash 变；v11.1 只改源 ⇒ sourceHash 变、buildHash 不变。
+
+### 3.5 版本兼容规则
 
 `specVersion` ＝ `主.次.修`：
 
@@ -129,6 +144,7 @@ getAnchorsByRole(anchors, 'unrelated')               // 按 role 过滤
 
 | 日期 | 变更 | 谁 |
 |---|---|---|
+| 2026-11-18 | **v11.2 · 加 `buildHash`**（WB 报的契约缺口）：`sourceHash` 只覆盖「素材变」，但**改生成规则**同样改产物字节而标记不动 ⇒ 同一 `(1.1.0, sourceHash)` 下能挂两份不同产物（v11 实证：产物变 276 行、sourceHash 一字不变）。加 `buildHash`（本脚本 sha256 前 12 位）与 sourceHash 并列，三产物都带；字段只增不删，specVersion 不升。🟢 正交性已实测（v11 只改规则／v11.1 只改源，两指纹各动一个） | 属主（WB 报）|
 | 2026-11-18 | **v11.1 · F11 重排（方案 B）**：F11（形态域·碎片）的 high 层混入了两条**完全无关**的技术文档（`影子数据库…`／`云服务 VPC…`）——那是我 v5 增补外部语料时「只填常规位、不查相关性」留下的，直接违反 README 坑②自己写的那条。处置：`external.json` 删 F11 键（碎片域不该有技术文档）＋ hand 里重排——high 换成 5 条真相关（超短句1/换说法2/常规2），mid 补 3 条半相关（超短句1/常规2），**形态计数与原来完全一致** | 属主 |
 | 2026-11-18 | **v11 · 修「防重复」的盲区**（WB 查重发现 5 组重复）：build 的 `used` 集合原来**只在 pick 抽样时填充**，没把 hand 层文本预先占位 ⇒ 「F11 手写层用了 `db:35`」而「W02 抽 noise 又抽到 `db:35`」，同一条同时出现在两层。修法：抽 noise 前先把 hand 的 high/mid 全文占位。🟢 结果：重复 **0 组**（原 3 组严格比对；WB 归一化口径下 5 组）；总条数 480、形态分布不变；db 进语料 51→48（正是被 hand 占用的那 3 条） | 属主（WB 报）|
 | 2026-11-18 | **v10 · 目录重构**（老大令「直觉上好像有点乱」）：源文件全部收进 `sources/` 并按角色重命名——3 个 `corpus-hand-*` 合并为 `hand.json`、2 个 `raw-external*` 合并为 `external.json`、其余 5 个去掉 `raw-` 前缀；**`apply-external.py` 的职责并入 build**（外部语料作为独立源，幂等填「常规」位），脚本删除；`sourceHash` 改扫 `sources/` 全目录。🟢 **产物验证**：corpus/annotations 除 `sourceHash` 外**逐字节一致**，anchors 仅 `source` 路径更新 | 属主 |

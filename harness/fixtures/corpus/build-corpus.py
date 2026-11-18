@@ -233,9 +233,26 @@ def source_fingerprint():
 
 SOURCE_HASH = source_fingerprint()
 
-json.dump({'specVersion': SPEC_VERSION, 'kind': 'corpus', 'sourceHash': SOURCE_HASH, 'cases': cases},
+
+def build_fingerprint():
+    """产线指纹：本脚本自身的 sha256 前 12 位。
+
+    ⚠️ 2026-11-18 加（WB 苏星野报的契约缺口）：`sourceHash` 只覆盖「素材变了」，
+    但**改生成规则**（去重/分层/抽样）同样会改产物字节，而 sourceHash 纹丝不动
+    ⇒ 外部看到「同一标记挂着两份不同产物」，可观测但**不可归因**（分不清是规则升级、
+    数据漂移、还是自己算错，而三者处置完全不同）。
+    ⇒ 加 buildHash：外部读两条，`sourceHash` 变＝素材变，`buildHash` 变＝产线变。
+    ⛔ 不把两者合成联合指纹——改一句注释 hash 就变，噪声会淹没真信号。
+    """
+    with open(os.path.abspath(__file__), 'rb') as fh:
+        return hashlib.sha256(fh.read()).hexdigest()[:12]
+
+
+BUILD_HASH = build_fingerprint()
+
+json.dump({'specVersion': SPEC_VERSION, 'kind': 'corpus', 'sourceHash': SOURCE_HASH, 'buildHash': BUILD_HASH, 'cases': cases},
           open(f'{BASE}/corpus.json', 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
-json.dump({'specVersion': SPEC_VERSION, 'kind': 'annotations', 'sourceHash': SOURCE_HASH, 'cases': annot},
+json.dump({'specVersion': SPEC_VERSION, 'kind': 'annotations', 'sourceHash': SOURCE_HASH, 'buildHash': BUILD_HASH, 'cases': annot},
           open(f'{BASE}/corpus-annotations.json', 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
 
 # anchors.json：锚点组产物（源＝raw-anchors.json；语言中立，JS/Python 均可读）
@@ -244,6 +261,7 @@ anchors_out = {
     'specVersion': SPEC_VERSION,
     'kind': 'anchors',
     'sourceHash': SOURCE_HASH,
+    'buildHash': BUILD_HASH,
     'source': 'sources/anchors.json',
     'entries': _anchors_src['entries'],
 }

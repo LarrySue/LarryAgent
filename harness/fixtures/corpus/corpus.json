@@ -2,6 +2,7 @@
  "specVersion": "1.1.0",
  "kind": "corpus",
  "sourceHash": "d217d7f4c78c",
+ "buildHash": "6a716c653f64",
  "cases": [
   {
    "name": "W01·工作域",

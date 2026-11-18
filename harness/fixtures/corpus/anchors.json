@@ -2,6 +2,7 @@
  "specVersion": "1.1.0",
  "kind": "anchors",
  "sourceHash": "d217d7f4c78c",
+ "buildHash": "6a716c653f64",
  "source": "sources/anchors.json",
  "entries": [
   {
