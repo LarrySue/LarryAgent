@@ -711,14 +711,14 @@
   - ⇒ **改走登记表**（`exchange/asset-registry.md`）：证据目录靠 `_ASSET.md` 标记「⛔ 不得作为语料/示例/上下文来源引用」＋ 清单登记状态。**K 单负责源头不再生产**。
     - ⚠️ **2026-11-06 00:4x 措辞收窄（现行口径）**：上面引号内是**当时的原话**，字面过宽（会连「复验读证据」一起禁掉）；现行规则＝**「取证可读，取料不可」**，正本见 `exchange/asset-registry.md`〈四〉。⛔ 保留原文只为历史留痕，不删不改。
 
-- [x] ✅ **K 单 · 测试语料库（8 探针素材收口 ＋ 15 处特征文案替换）—— 已闭环（2026-11-05 23:05 WB 复验成立）**｜执行人 Trae｜派发稿与复验结论见 `exchange/log-trae.md`（⚠️ 活日志，会清）
+- [x] ✅ **K 单 · 测试语料库（8 探针素材收口 ＋ 15 处特征文案替换）—— 已闭环（2026-11-05 23:05 WB 复验成立）**｜执行人 Trae｜派发稿与复验结论**已于 2026-11-07 清退**（原指针写「见 `exchange/log-trae.md`」；现取回：`git show 1a972d2^:exchange/log-trae.md`）
   - 🟢 **WB 独立复验读数（非采信自报）**：原检索式 **0 命中**；负证（仓内证据同式）**33 文件命中 ⇒ 检索式有效**；8 探针**零字面残留**；B 类阈值对比派发基线 `7c040cd6` **数字零改动**；抽查 stdout 原文 —— `p221 13/13`／`p3holes-a 6/6`／`p08 12 judgments 0 FAIL`／`p02-recall 21 judgments 0 FAIL`／`p32c 7 项 PASS`（含草稿原文已是新素材、真实 home 未碰）；pytest **10 passed**（xfail 已按设计摘除）。
   - 🟢 **后端全量**：188 → **189 passed ＋ 3 skipped**（xfail 转正为 passed）。
   - **复验工具**：`scripts/verify-k-corpus.py`（一条命令跑五项，退出码 0绿/1红/2待交付）。
   - **为什么现在做**：老大 15:40 指出「LA 的测试会污染 AI 认知」这件事没解决。WB 复查定性 —— **昨晚封的是「文件落在哪」（仓根守卫），没碰「内容是什么」（测试素材本身）**，两件事只站住了一件。
   - 🟢 **实测基线（WB 2026-11-05 15:5x）**：`grep -rnE "窗台|晒太阳|橘猫|团子|猫娘|毛茸|打盹|尾巴" harness/ --include=*.mjs --include=*.ts --include=*.js | grep -v node_modules` ⇒ **15 处 ／ 8 个文件**。⚠️ 每处用法不同（A 类＝余弦构造、文案仅标签；B 类＝真 embedding、文案即被测对象；L 类＝真喂 LLM 的 prompt），**替换的安全边界各不相同** —— 逐处分类见派发稿 §1 表。
   - **三步**：① 止血（15 处替换）② **根治（素材收进 `harness/fixtures/memory-samples.mjs` 唯一来源＋自带 `assertNeutral`）** ③ 上锁（本条）。老大原话「集中就好排查」。
-  - **判据正本**：`exchange/log-trae.md`〈K 单〉§2 的 K-1～K-6（**临时落点，活日志会被清**）⇒ ⏳ 待 docs 落地时迁 `docs/local-env.md`（与 G 单同批）。
+  - **判据原文**：原 `exchange/log-trae.md`〈K 单〉§2 的 K-1～K-6 —— **已随 2026-11-07 清退**（取回：`git show 1a972d2^:exchange/log-trae.md`）⇒ ⏳ **仍待迁 `docs/local-env.md`**（与 G 单同批）。⚠️ 原句写「临时落点，活日志会被清」，现已成事实。
   - ✅ **WB 自留第 3 步 · 已落（2026-11-05 16:0x）**：`backend/tests/test_repo_hygiene.py` 新增第二组判据（`test_persona_tokens_not_increasing` 止血锁 ／ `test_persona_tokens_fully_cleared` 完工锁 ／ `test_persona_token_scan_works` 负证）。**读数：基线 186 → 188 passed ＋ 1 xfailed**（🟢 WB 自跑）。
     - **扫描面**＝活代码白名单 `backend`／`harness`／`client/src`／`client/src-tauri/src`／`scripts`（⛔ 不用黑名单 —— 新目录须自动纳入）。🟢 实测：污染只在 `harness/`，`backend`／`client`／`scripts` 当前零命中（不是假设，是跑过）。
     - **两条锁的分工**：`not_increasing` 断言「≤ 基线 15」，**现在就是绿的**（管"不许变多"）；`fully_cleared` 断言「== 0」，现在红但被 `xfail(strict=True)` 兜住 —— **K 单交付后它变绿会触发 XPASS 报错**，强制有人回来摘标记并把 `BASELINE_STRONG_HITS` 改 0。⇒ 「15→0」这件事从此有机械提醒，不靠人记得。
