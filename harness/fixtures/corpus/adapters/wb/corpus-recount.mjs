@@ -68,7 +68,11 @@ function fp(s) {
 function artifactHash(file) {
   try {
     const buf = fs.readFileSync(path.join(dir || CORPUS_DIR, file))
-    return createHash('sha256').update(buf).digest('hex').slice(0, 12)
+    // ⚠️ 算之前先把行尾归一化成 LF：本机工作区是 CRLF、git 里存 LF，
+    // 不归一化会让同一份内容在不同机器／不同 autocrlf 设置下算出不同指纹，
+    // 于是「产物变了」的信号里混进「换了台机器」的噪声（2026-11-18 实测：281 行差 281 字节）。
+    const norm = Buffer.from(buf.toString('utf8').replace(/\r\n/g, '\n'), 'utf8')
+    return createHash('sha256').update(norm).digest('hex').slice(0, 12)
   } catch {
     return '(读不到)'
   }
