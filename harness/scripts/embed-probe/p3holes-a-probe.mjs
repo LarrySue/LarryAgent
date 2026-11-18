@@ -21,7 +21,7 @@ import { join, resolve, sep } from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
 import { pathToFileURL } from 'node:url'
 import { createHomeGuard } from './probe-guard.mjs'
-import { TARGET, FAR_B2, GATE_QUERY } from '../../fixtures/memory-samples.mjs'
+import { TARGET, FAR_B2, GATE_QUERY } from '../../fixtures/corpus/adapters/trae/memory-samples.mjs'
 
 const HERE = import.meta.dirname
 const HARNESS = resolve(HERE, '..', '..')

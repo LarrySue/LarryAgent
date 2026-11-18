@@ -17,7 +17,7 @@ import { dirname, join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { DatabaseSync } from 'node:sqlite'
 import { DeepSeekHarness } from '@deepseek-ai/dsh-sdk-client'
-import { TARGET, QUERY, UNRELATED } from '../../fixtures/memory-samples.mjs'
+import { TARGET, QUERY, UNRELATED } from '../../fixtures/corpus/adapters/trae/memory-samples.mjs'
 
 const HERE = import.meta.dirname
 const HARNESS = resolve(HERE, '..', '..')
@@ -29,7 +29,7 @@ const MODEL_DIR = 'D:/Code/_models'
 const EVIDENCE = process.env.P02_EVIDENCE_DIR ?? 'D:/Code/_trae-evidence/p02-vector-recall'
 const KEEP_HOME = (process.env.P02_KEEP_HOME ?? '0') === '1'
 
-// 素材一律取自唯一来源 harness/fixtures/memory-samples.mjs（K 单）
+// 素材取自语料库锚点（经本侧适配层 adapters/trae/memory-samples.mjs，T3 纯映射）
 const target = TARGET
 const query = QUERY
 const unrelated = UNRELATED

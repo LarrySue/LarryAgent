@@ -21,7 +21,7 @@ import { tmpdir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
 import { pathToFileURL } from 'node:url'
-import { GATE_QUERY } from '../../fixtures/memory-samples.mjs'
+import { GATE_QUERY } from '../../fixtures/corpus/adapters/trae/memory-samples.mjs'
 
 const HERE = import.meta.dirname
 const HARNESS = resolve(HERE, '..', '..')

@@ -19,7 +19,7 @@ import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { DatabaseSync } from 'node:sqlite'
-import { NEAR_A1, NEAR_A2, NEAR_B1, FAR_B2, FAR_C1 } from '../../fixtures/memory-samples.mjs'
+import { NEAR_A1, NEAR_A2, NEAR_B1, FAR_B2, FAR_C1 } from '../../fixtures/corpus/adapters/trae/memory-samples.mjs'
 
 const HERE = import.meta.dirname
 const HARNESS = resolve(HERE, '..', '..')
@@ -219,7 +219,7 @@ if (!existsSync(REAL_DB)) {
 // ══════════════════════════════════════════════════════════════════════════
 // P8-a/b/c · 两条召回路径
 // ══════════════════════════════════════════════════════════════════════════
-// 素材取自唯一来源 harness/fixtures/memory-samples.mjs（K 单）；前缀是探针自己的标签，不是素材。
+// 素材取自语料库锚点（经本侧适配层 adapters/trae/memory-samples.mjs，T3 纯映射）；前缀是探针自己的标签，不是素材。
 const A1 = `A-同会话旧条：${NEAR_A1}`
 const A2 = `A-同会话新条：${NEAR_A2}`
 const B1 = `B-跨会话近似条：${NEAR_B1}`

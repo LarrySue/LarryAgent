@@ -17,7 +17,7 @@ import { zstdDecompressSync } from 'node:zlib'
 import { DeepSeekHarness } from '@deepseek-ai/dsh-sdk-client'
 import { createHomeGuard } from '../embed-probe/probe-guard.mjs'
 import { buildDraftPrompt } from '../../packages/plugin-s4-memory/lib/index.js'
-import { LLM_P1, LLM_P2 } from '../../fixtures/memory-samples.mjs'
+import { LLM_P1, LLM_P2 } from '../../fixtures/corpus/adapters/trae/memory-samples.mjs'
 
 const HERE = import.meta.dirname
 const HARNESS = resolve(HERE, '..', '..')
@@ -45,7 +45,7 @@ if (!readFileSync(join(SRC_SDK, 'node_modules', '@larryagent', 'plugin-s4-memory
   process.exit(2)
 }
 
-// 素材取自唯一来源 harness/fixtures/memory-samples.mjs（K 单）
+// 素材取自语料库锚点（经本侧适配层 adapters/trae/memory-samples.mjs，T3 纯映射）
 const CASES = [
   { name: 'chain', threshold: 3, edited: 'B句', edit: true, waitStagingAfter: 2, prompts: [LLM_P1, LLM_P2, '继续。'] },
   { name: 'below', threshold: 6, edit: false, prompts: [LLM_P1, LLM_P2] },

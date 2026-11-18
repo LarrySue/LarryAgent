@@ -22,7 +22,7 @@ import { tmpdir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
 import { pathToFileURL, fileURLToPath } from 'node:url'
 import { DatabaseSync } from 'node:sqlite'
-import { TARGET, QUERY, UNRELATED } from '../../fixtures/memory-samples.mjs'
+import { TARGET, QUERY, UNRELATED } from '../../fixtures/corpus/adapters/trae/memory-samples.mjs'
 
 const HERE = import.meta.dirname
 const HARNESS = resolve(HERE, '..', '..')
@@ -315,7 +315,7 @@ async function phaseP3() {
 // P4 · 语义召回：时间最早、语义最相关的行进 top-3，且时间倒序 >20 位
 // ══════════════════════════════════════════════════════════════════════════
 async function phaseP4() {
-  // 素材一律取自唯一来源 harness/fixtures/memory-samples.mjs（K 单）
+  // 素材取自语料库锚点（经本侧适配层 adapters/trae/memory-samples.mjs，T3 纯映射）
   const target = TARGET
   const query = QUERY
   const unrelated = UNRELATED
