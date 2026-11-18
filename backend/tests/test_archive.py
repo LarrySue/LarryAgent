@@ -16,13 +16,31 @@
 """
 
 import asyncio
+import sys
+from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
 
+# 语义素材唯一来源：`harness/fixtures/corpus/`（经 Claude 侧适配层取用）。
+# ⛔ 不在本文件内联语义素材；本文件只按 id 取条级文本（docs/corpus-constraints.md §一·5）。
+_ADAPTER_DIR = (
+    Path(__file__).resolve().parents[2]
+    / "harness" / "fixtures" / "corpus" / "adapters" / "claude"
+)
+if str(_ADAPTER_DIR) not in sys.path:
+    sys.path.insert(0, str(_ADAPTER_DIR))
+
 # ---------------------------------------------------------------------------
 # Fixtures：TestClient + LLM/ChromaDB mock
 # ---------------------------------------------------------------------------
+
+def _corpus_sample(anchor_id: str) -> str:
+    """按 id 从语料库正本取一条素材文本（唯一来源；⛔ 本文件不内联素材）。"""
+    from corpus_loader import get_anchor_text, load_anchors
+
+    return get_anchor_text(load_anchors(), anchor_id)
+
 
 @pytest.fixture(scope="module")
 def client(session_db_path):
@@ -50,10 +68,13 @@ def mock_llm_and_vectors(monkeypatch):
     import memory.archiver as archiver
     from services import chat_service
 
+    # 模拟 LLM 摘要文本：从语料库正本按 id 取（⛔ 不内联、不留副本）。
+    _archive_sample = _corpus_sample("near-print-shop")
+
     async def _fake_chat_completion(**kwargs):
         from models.llm import LLMResponse
         return LLMResponse(
-            content="## 关键事实\n- 用户偏好咖啡",
+            content=_archive_sample,
             usage={"prompt_tokens": 10, "completion_tokens": 5, "total_tokens": 15},
         )
 
@@ -89,12 +110,14 @@ class TestArchiveDualPath:
         """
         # 1. 建会话 + 发一条消息（让摘要有内容可提取）
         cid = client.post("/api/conversations", json={"title": "双路径A"}).json()["id"]
-        client.post("/api/chat", json={"conversation_id": cid, "message": "我喜欢喝咖啡"})
+        client.post("/api/chat", json={"conversation_id": cid, "message": "测试消息"})
         # 提取（mock LLM）
         res = client.post("/api/memory/archive", json={"conversation_id": cid})
         assert res.status_code == 200
         summary = res.json()["summary"]
-        assert "咖啡" in summary
+        # 摘要内容来自语料库正本（mock 固定返回该条），断言取同一条比对，
+        # ⛔ 不把素材字面写进断言（否则换素材即红、且造第二份素材）。
+        assert summary == _corpus_sample("near-print-shop")
         # 确认存入
         res = client.post("/api/memory/archive/confirm", json={
             "conversation_id": cid, "summary": summary,
@@ -224,10 +247,10 @@ class TestGenerateSummaryRelaxed:
         client.post("/api/chat", json={"conversation_id": cid, "message": "测试消息"})
         # 先仅归档
         client.post(f"/api/conversations/{cid}/archive")
-        # 再提取（应成功，而非 raise）——mock 摘要固定含"咖啡"
+        # 再提取（应成功，而非 raise）——mock 摘要固定返回语料库正本素材
         res = client.post("/api/memory/archive", json={"conversation_id": cid})
         assert res.status_code == 200
-        assert "咖啡" in res.json()["summary"]
+        assert res.json()["summary"] == _corpus_sample("near-print-shop")
 
     def test_trash_conversation_rejected(self, client):
         """

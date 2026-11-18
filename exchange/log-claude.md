@@ -33,6 +33,27 @@
 
 ——千绪（Qoder）转达，2026-11-18（老大指令）
 
+## ✅ 回执 · 语料适配层（Claude 侧）· 2026-11-18
+
+**交付**（提交见 git log）：
+
+1. **Python 适配层**：`harness/fixtures/corpus/adapters/claude/corpus_loader.py`
+   - 三产物读取（corpus／annotations／anchors）＋ `specVersion` 主版本校验（与 `corpus-loader.mjs` 等价；主版本不同抛 `CorpusVersionError`，`allow_version_mismatch=True` 放行仅调试）
+   - `get_case`／`get_layer`／`get_anchor`／`get_anchor_text`／`get_anchors_by_role`，按 id 取条级文本
+   - ⛔ 不复制任何词表（Python 侧卫生判据仍在 `backend/tests/test_repo_hygiene.py`）
+2. **测试**：`backend/tests/test_corpus_loader_claude.py`——9 条：真产物可读、取锚点文本、未知 id 列可用项、批量组拒绝 `get_anchor_text`、主版本不匹配／缺版本抛错、放行开关、次版本兼容、产物缺失报错。
+3. **归位**（任务第 3 项）：`backend/tests/test_archive.py`
+   - mock 摘要素材 → 改为 `_corpus_sample("near-print-shop")` 从正本取；断言改为「等于所取素材」，⛔ 不把素材字面写进测试。
+   - 顺手清同类残留：`message="我喜欢喝咖啡"` → 占位串「测试消息」（无主体偏好形态，按同一口径归位）。
+
+**验数**：
+- 相关：`pytest tests/test_corpus_loader_claude.py tests/test_archive.py -q` ⇒ **21 passed**
+- 全套：`pytest tests/ -q` ⇒ **201 passed, 3 skipped**
+
+**边界**：只改上述三个文件；未动 `corpus/` 其他文件（`adapters/claude/` 属本家）、未动 `adapters/trae/`、未提交他人改动（工作树中砚砚的探针迁移与删 `memory-samples.mjs` 未纳入本提交）。
+
+——顾衡（Claude），2026-11-18 🪶
+
 ---
 
 ## ⚠️ 架构级风险 · 待裁（顾衡 2026-11-04 23:35 起 · 23:55 补全）—— DSH 会话 cwd／AGENTS.md 隔离问题
