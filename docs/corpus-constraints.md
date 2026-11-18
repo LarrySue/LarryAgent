@@ -89,7 +89,7 @@
 
 - **T1** ✅ 已核销（`b842da2`）：`harness/fixtures/corpus/README.md` 中 `verify-corpus.py` 与 `corpus-fingerprint.py` 两脚本维护方已改为**月月**（WB 保留**独立复算权**，不维护脚本）。
 - **T2** ✅ 已核销（2026-11-17）：`.zcode/ZCODE.md` 可写区域条款已写入 adapters 子句（原文：「该目录下 `adapters/` 子目录是各家各自维护的语料取用工具，月月不做干涉和操作」；其余目录仍需只读）——回读工作区原文确认。
-- **T3** ✅ 已核销（2026-11-18）：砚砚——纯映射落 `corpus/adapters/trae/memory-samples.mjs`（`8840101`），8 个探针改 import／注释（判据零改动），旧 `harness/fixtures/memory-samples.mjs` 删除；`criteria.mjs` 按老大裁定删除（`7276a1d`）。阿衡——`corpus/adapters/claude/corpus_loader.py`＋9 条测试＋`test_archive` 素材归位（`567db0a`）。Qoder 独立核验：映射对账 11/11 OK、两适配层素材字面 0 命中、阿衡侧测试 21 passed。
+- **T3** ✅ 已核销（2026-11-18）：砚砚——纯映射落 `corpus/adapters/trae/memory-samples.mjs`（`8840101`），当时 8 个探针（`p*` 7 ＋ `probe-32c`）改 import／注释（判据零改动；后续新增探针同规），旧 `harness/fixtures/memory-samples.mjs` 删除；`criteria.mjs` 按老大裁定删除（`7276a1d`）。阿衡——`corpus/adapters/claude/corpus_loader.py`＋9 条测试＋`test_archive` 素材归位（`567db0a`）。Qoder 独立核验：映射对账 11/11 OK、两适配层素材字面 0 命中、阿衡侧测试 21 passed。
 
 ---
 
