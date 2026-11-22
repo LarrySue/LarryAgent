@@ -9,7 +9,7 @@
 
 | 块 | 执行人 | 场地 | 状态 | 派发日 |
 |---|---|---|---|---|
-| **DSH-4 ③.4 · 读侧分流**（两条召回路只取 `kind='memory'`） | **Trae** | `plugin-s4-memory`＋新 p34 探针＋p31 判据适配 | 🔵 **2026-11-22 已派**，见下方〈📮 派发 · DSH-4 ③.4 读侧分流〉；本单优先，R 单继续顺延 | 2026-11-22 |
+| **DSH-4 ③.4 · 读侧分流**（两条召回路只取 `kind='memory'`） | **Trae** | `plugin-s4-memory`＋新 p34 探针＋p31 判据适配 | 🟡 **2026-11-22 已交付**，见下方〈📤 交付 · DSH-4 ③.4 读侧分流〉；**停在③.4 待 WB 独立复验**，不自行进入③.3／④.1 | 2026-11-22 |
 | **仓库根守卫 · JS 半**（`createRepoGuard`，盯仓根＋祖先链） | **Trae** | `harness/scripts/embed-probe/probe-guard.mjs` ＋ 一个现有探针接入 | 🔵 **在飞**：2026-11-05 00:30 派发，判据 R-1～R-5（见下方〈📮 派发 · 仓库根守卫 JS 半〉）。**⛔ 别新写守卫件，扩展同一个**；祖先链那层是重点（`git` 看不见但会被读） | 2026-11-05 |
 
 > ✅ **K 单 · 测试语料库 —— 已闭环**（2026-11-05 23:05 WB 复验：六条全绿成立；交付 `1ad7788`）。判据与读数已清退，回溯 `git log -p -- exchange/log-trae.md`；素材正本自 2026-11-18 T3 起＝`harness/fixtures/corpus/`（旧 `fixtures/memory-samples.mjs` 已删）。
@@ -119,6 +119,41 @@
 - 不改③.3 三字段，不做④.1 数据迁移，不动 R 单守卫，不改真实库，不打印任何凭据值。
 - 不通过删除 transcript、禁用降级路、放宽门／去重阈值来变绿。
 - 本单只证明「长期记忆召回不再混入流水」；不证明摘要质量、真人前端审批或角色机制已经可用。
+
+---
+
+## 📤 交付 · DSH-4 ③.4 读侧分流（Trae · 2026-11-22）
+
+**结论先行**：S-1～S-8 全绿（p34 11/11）；既有探针回归 p02-recall 21/21、p02-dsh 2/2、p08 12/12、p221 13/13、p222 12/12、p223 10/10、p31 16/16，全 0 FAIL；部署件已同步并命中新哨兵；真实场地零写入。**停在③.4，等 WB 独立复验**。
+
+### 一、改动（4 文件 ＋ 1 新探针）
+
+- `harness/packages/plugin-s4-memory/src/index.ts`：`selectRecentFiltered`／`selectVectorRows` 各加 `kind = 'memory'`；`selectRecent` 保持不过滤；新增 `P34_DEPLOY_SENTINEL`，并挂进 `reason=no-cross-session-vectors` gate 行（新增字段 `sentinel34=`，既有字段未改）。
+- 新增 `harness/scripts/embed-probe/p34-kind-recall-filter-probe.mjs`（覆盖 S-1～S-4、S-7～S-8；`P34_EVIDENCE_DIR`；退出码 0/1/2）。
+- `p31-kind-probe.mjs`：**仅** L-8 按 S-5 把「两条 SQL 未改」替换为「两条召回路只取 memory」的正向判据；其余 L-1～L-7 逐条保留。
+- **夹具适配（非放宽断言）**：`p02-recall-probe.mjs` 的 P5 老 schema 种子补声明 `kind='memory'`（降级路现在只取 memory，8 条时间倒序读数不变）；`p02-dsh-integration.mjs` 的 24 行种子补 `kind='memory'`（原表无 kind 会被迁移成 transcript，新口径下语义臂会空）。
+
+### 二、S-1～S-8 逐条读数
+
+> 本轮统一证据根：`D:/Code/_trae-evidence/p34-kind-recall/20261122-1500/`（各探针独立子目录，未覆盖旧证据）。
+> 主命令：`node harness/scripts/embed-probe/p34-kind-recall-filter-probe.mjs`（`P34_EVIDENCE_DIR=<根>/p34`）。
+
+- **S-1** ✅ PASS：`S1-semantic-mixed.json` —— M 向量来源=plugin-backfill；T 的 BLOB 与 M 逐字节相同（无 kind 过滤时本可进候选）；语义路最终正文**含 M、不含 T、不含 Q**。
+- **S-1 反证** ✅ PASS：同文件 —— 库内仍 3 行（memory=1／transcript=2），排除「删行冒充过滤」。
+- **S-2** ✅ PASS：`S2-fallback-mixed.json` —— 空 cache 触发降级；T 比 M 新；最终视图 1 行＝M，含 T=false／含 Q=false；格式仍 `- [时间] 正文`，无分数／来源前缀。
+- **S-3** ✅ PASS：`S3-transcript-only.json` —— 最终正文空；provider 占位 `\u200B`；`RECALL_EMPTY_MARK` 恰好 1；gate 行含 `reason=no-cross-session-vectors`；库内 memory=0／transcript=2（selectRecent 仍看得见流水）。
+- **S-4** ✅ PASS：`S4-vacuum.json` —— 真空库无注入条、`RECALL_EMPTY_MARK`=0、gate 行=0（与 S-3 不同形）。
+- **S-5** ✅ PASS：`p31/L8-recall-memory-only.json` —— 两条 SQL 均含 `kind = 'memory'`，无 kind 过滤旧 SQL 消失；p31 其余 15 条判据全绿。
+- **S-6** ✅ PASS：p02-recall 21/21（`p02-recall/findings.json`）、p02-dsh 2/2（`p02-dsh/P4-dsh-integration.json`，真实 dsh 装配面）、p08 12/12、p221 13/13、p222 12/12、p223 10/10、p31 16/16。出现 0 个既有失败。
+- **S-7** ✅ PASS：`S7-deploy.json`／`S7-sentinel.json` —— 5 个 `lib/*.js` 源与部署件同 SHA-256；哨兵 `p34-kind-recall-filter-v1` 部署件命中 ×1；p34 import 的是部署件。
+- **S-8** ✅ PASS：`S8-real-venue.json` —— 真 `.dsh-home/larry-memory.db`（present，sha `183eb946…`）、默认 home `larry-memory.db`／`sessions/archive-manifest.jsonl`（absent）四项前后一致；home 守卫 diffs=0；4 个测试库全在临时 home，跑后已删。
+
+### 三、未闭合项与自曝
+
+- **未闭合**：无（本单范围内）。③.3 三字段、④.1 迁移、R 单守卫均未触碰。
+- **自曝①**：`p222` 的改前件不在新证据目录，本轮用 `P222_OLD_LIB=D:/Code/_trae-evidence/p222-injection-visible/old-lib/index.js` 只读引用；未复制、未改旧证据。
+- **自曝②（既有隐患，非本单引入）**：`p08` 的 `waitForAllVectors(dbPath, 5)` 在 `emitUserMessage` 之后执行，此时库内是 5 条 memory ＋ 1 条 transcript（共 6 行），该等待条件恒不成立，会干等 180s。它不参与判定、不影响 12/12，但这是一条失效的等待；未在本单修改（避免动 S-6 基线），报给 WB 决定是否另开小单。
+- **自曝③**：p34 的 S-1 为抗「后台回填跑在种子之前」的 race，预留了探针侧补写向量的回退；本轮实际走的是 `plugin-backfill`，回退未被触发。
 
 ---
 
