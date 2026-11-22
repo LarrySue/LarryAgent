@@ -10,7 +10,8 @@
  *   L-5 负证：插件代码零 backend 路由引用；本探针全程未发生 /api/memory 调用
  *   L-6 流水不算向量：新 transcript 行 embedding 增量为 0；回填查询只挑 memory
  *   L-7 诚实边界：本探针不声称「长期记忆已可用」
- *   L-8 禁改召回：selectRecentFiltered / selectVectorRows 的 SQL 未被改动
+ *   L-8 读侧分流（③.4 接替）：两条召回 SQL 只取 kind='memory'（原「不许改 SQL」判据
+ *       已于 2026-11-22 由 WB 派发稿 S-5 明确授权替换，不是本探针自行放宽）
  *
  * 场地：全部在临时 home；⛔ 不碰真实 ~/.dsh。模型缓存指向空目录（不加载 317s 模型）。
  * 退出码：0 全绿 ／ 1 有红 ／ 2 前置缺失。
@@ -293,15 +294,28 @@ judge('L-5-no-backend-route', apiHits === 0 && confirmHits === 0,
 obs('L-5-scope', 'fake-ctx 臂不启动 backend；本判据的边界＝插件代码无调用点＋探针无网络模块，不等于「backend 服务端日志零调用」')
 
 // ══════════════════════════════════════════════════════════════════════════
-// L-8 · 禁改召回：两条召回 SQL 原样（不含 kind 过滤）
+// L-8 · 读侧分流：两条召回路只取 kind='memory'（③.4 接替 ③.1 边界）
+//   ⚠️ 历史：③.1 当期 L-8 断言「两条 SQL 未改」；③.4 派发稿 S-5 明确把该条
+//   替换为正向判据 —— 只换这一条，其余断言原样保留。
 // ══════════════════════════════════════════════════════════════════════════
-const recentSql = "FROM memories WHERE session_id <> ? ORDER BY id DESC LIMIT"
-const vectorSql = "WHERE embedding IS NOT NULL AND session_id <> ? ORDER BY id DESC"
-const recentUnchanged = pluginText.includes(recentSql)
-const vectorUnchanged = pluginText.includes(vectorSql)
-saveJson('L8-recall-untouched.json', { recentSqlPresent: recentUnchanged, vectorSqlPresent: vectorUnchanged })
-judge('L-8-recall-untouched', recentUnchanged && vectorUnchanged,
-  `selectRecentFiltered 原样=${recentUnchanged}；selectVectorRows 原样=${vectorUnchanged}（本单⛔ 禁改召回）`)
+const recentOld = "FROM memories WHERE session_id <> ? ORDER BY id DESC LIMIT"
+const vectorOld = "WHERE embedding IS NOT NULL AND session_id <> ? ORDER BY id DESC"
+const recentMemoryOnly = pluginText.includes(
+  "FROM memories WHERE kind = 'memory' AND session_id <> ? ORDER BY id DESC LIMIT",
+)
+const vectorMemoryOnly = pluginText.includes(
+  "WHERE kind = 'memory' AND embedding IS NOT NULL AND session_id <> ? ORDER BY id DESC",
+)
+const oldSqlGone = !pluginText.includes(recentOld) && !pluginText.includes(vectorOld)
+saveJson('L8-recall-memory-only.json', {
+  recentMemoryOnly,
+  vectorMemoryOnly,
+  oldSqlGone,
+  recentSqlExpected: "FROM memories WHERE kind = 'memory' AND session_id <> ? ORDER BY id DESC LIMIT",
+  vectorSqlExpected: "WHERE kind = 'memory' AND embedding IS NOT NULL AND session_id <> ? ORDER BY id DESC",
+})
+judge('L-8-recall-memory-only', recentMemoryOnly && vectorMemoryOnly && oldSqlGone,
+  `selectRecentFiltered 含 kind='memory'=${recentMemoryOnly}；selectVectorRows 含 kind='memory'=${vectorMemoryOnly}；无 kind 过滤旧 SQL 已消失=${oldSqlGone}`)
 
 // ══════════════════════════════════════════════════════════════════════════
 // L-7 · 诚实边界（不判绿，只登记）

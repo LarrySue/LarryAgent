@@ -72,10 +72,12 @@ try {
     source_event_seq INTEGER NOT NULL,
     content TEXT NOT NULL,
     created_at TEXT NOT NULL DEFAULT (datetime('now','localtime')),
-    embedding BLOB
+    embedding BLOB,
+    kind TEXT NOT NULL
   );
   CREATE UNIQUE INDEX IF NOT EXISTS idx_memories_session_seq ON memories(session_id, source_event_seq);`)
-  const insert = db.prepare('INSERT INTO memories(session_id, source_event_seq, content, embedding) VALUES(?,?,?,?)')
+  // ③.4 起召回只取 kind='memory' ⇒ 本臂种的 24 行是「长期记忆」夹具，不是流水。
+  const insert = db.prepare("INSERT INTO memories(session_id, source_event_seq, content, embedding, kind) VALUES(?,?,?,?,'memory')")
   contents.forEach((content, i) => insert.run('seed-session', i + 1, content, recall.encodeVector(vectors[i])))
 } finally {
   db.close()

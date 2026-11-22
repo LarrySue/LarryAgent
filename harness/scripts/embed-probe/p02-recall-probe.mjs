@@ -101,6 +101,17 @@ function seedOldSchema(path, contents) {
   }
 }
 
+/** ③.4 起降级路也只取 kind='memory' ⇒ P5 的时间倒序臂夹具须声明为长期记忆。
+ *  老 schema（无 embedding 列）上补 kind 列（常量默认 memory），插件随后只补 embedding。 */
+function declareLegacySeedsAsMemory(path) {
+  const db = openDb(path)
+  try {
+    db.exec("ALTER TABLE memories ADD COLUMN kind TEXT NOT NULL DEFAULT 'memory'")
+  } finally {
+    db.close()
+  }
+}
+
 function makeFakeCtx() {
   const listeners = new Map()
   const contexts = []
@@ -404,6 +415,7 @@ async function phaseP5(tag, pluginToUse, configOverrides, setup) {
   const dbPath = join(home, 'memory.db')
   const degradedLog = join(home, 'degraded.log')
   const seeded = seedOldSchema(dbPath, P5_SEEDS)
+  declareLegacySeedsAsMemory(dbPath)
   if (setup) setup(home)
   const ctx = applyPlugin(pluginToUse, {
     dbPath,

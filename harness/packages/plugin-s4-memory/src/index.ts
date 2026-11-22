@@ -65,6 +65,8 @@ export const P221_DEPLOY_SENTINEL = '[S36-MEMORY] p221-recall-gate-v1'
 export const RECALL_GATE_MARK = '[S36-MEMORY] recall gate:'
 /** ②.2.3 本单新增部署哨兵（部署件内必须命中） */
 export const P223_DEPLOY_SENTINEL = '[S36-MEMORY] p223-recall-dedup-v1'
+/** ③.4 本单新增部署哨兵（部署件内必须命中） */
+export const P34_DEPLOY_SENTINEL = '[S36-MEMORY] p34-kind-recall-filter-v1'
 /** ②.2.3 近似去重日志：正常操作日志，同 gate 口径（只看计数，⛔ 不写内容） */
 export const RECALL_DEDUP_MARK = '[S36-MEMORY] recall dedup:'
 /** 语义召回降级原因（与 DEGRADED_MARK 共用同一 stderr／degradedLogPath 通道） */
@@ -385,14 +387,15 @@ export function apply(ctx: Context, userConfig: Partial<Config> = {}): void {
   )
   // P8：两条召回路径的最终过滤都在 SQL 层（⛔ 别一边 SQL 一边 JS）。
   //   selectRecent 保留为「库非空」探针（不过滤），用于区分「过滤后为空」与「真空白库」。
+  // ③.4：两条召回路都只取 kind='memory'（transcript 流水不得混入长期记忆召回）。
   const selectRecent = db.prepare(
     'SELECT id, content, created_at FROM memories ORDER BY id DESC LIMIT ?'
   )
   const selectRecentFiltered = db.prepare(
-    'SELECT id, content, created_at FROM memories WHERE session_id <> ? ORDER BY id DESC LIMIT ?'
+    "SELECT id, content, created_at FROM memories WHERE kind = 'memory' AND session_id <> ? ORDER BY id DESC LIMIT ?"
   )
   const selectVectorRows = db.prepare(
-    'SELECT id, session_id, content, created_at, embedding FROM memories WHERE embedding IS NOT NULL AND session_id <> ? ORDER BY id DESC'
+    "SELECT id, session_id, content, created_at, embedding FROM memories WHERE kind = 'memory' AND embedding IS NOT NULL AND session_id <> ? ORDER BY id DESC"
   )
   // ③.1：向量只服务召回（召回只看 kind='memory'）⇒ 回填只挑摘要；流水老行不返工、不删。
   const selectMissingVectors = db.prepare(
@@ -891,7 +894,7 @@ export function apply(ctx: Context, userConfig: Partial<Config> = {}): void {
         const anyRows = selectRecent.all(1) as unknown as RecallRow[]
         if (anyRows.length > 0) {
           writeGate(
-            `${RECALL_GATE_MARK} candidates=0 kept=0 blocked=0 truncated=0 blocked_top=none top1=none delta=${delta} limit=${limit} reason=no-cross-session-vectors sentinel=${P221_DEPLOY_SENTINEL}`,
+            `${RECALL_GATE_MARK} candidates=0 kept=0 blocked=0 truncated=0 blocked_top=none top1=none delta=${delta} limit=${limit} reason=no-cross-session-vectors sentinel=${P221_DEPLOY_SENTINEL} sentinel34=${P34_DEPLOY_SENTINEL}`,
           )
         }
         return { text: '', emptyReason: 'no-cross-session-vectors' }
