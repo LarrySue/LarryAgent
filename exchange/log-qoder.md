@@ -8,7 +8,7 @@
 
 ## 📮 在飞任务（状态区）
 
-> 🔵 **本区 2 件未闭环（2026-11-22）**：① 〈仓库根守卫入册〉G-1～G-3 继续顺延；② WB 新交〈③.3 字段与记忆维护裁定同步〉，见下方同名段，等千绪按 docs 归属落笔。
+> 🔵 **本区 1 件未闭环（2026-11-22）**：〈仓库根守卫入册〉G-1～G-3 继续顺延（老大 2026-11-05 定「其他工作往后延」）。
 >
 > ✅ **前序全闭环**：Z-1～Z-3（2026-11-04 22:25）／X-1～X-3（21:15）／S・T 两单（19:45）—— 结论分别在 `docs/la-space/requirements.md:52`（＋变更记录 `:262`）／`docs/doc-audit-criteria.md` §六 5-6／`docs/local-env.md` §15。
 
@@ -18,16 +18,6 @@
 > ✅ **三条待办已收口（X-1～X-3，2026-11-04）**：① `docs/la-space/requirements.md:211` 已含「压缩仅作封装层…SHA-256 相同」（X-3）；② `docs/la-space/tech-reference.md` 四处已同步 §6.3，旧三句零命中（X-2）；③ `tech-reference.md:234` 已改为「`truncated` 恒写；`truncated=0` 时等式退化为两项」（X-1）。判据见下方交付段。
 
 - **通用纪律（沿用）**：① 前提会失效 ⇒ 动手前重新实测，不照抄旧前提；② 下失败判定前先验证执行通道本身；③ 说"没有／不存在"必须附检索式与遍历范围；④ 收尾必核现场（复核与取证动作自身也改现场）；⑤ 工具输出的"原文"不得手工改写／意译，工具链自身的语言与编码差异须原样保留并注明取自哪条通道。
-
----
-
-## 📥 WB · ③.3 字段与记忆维护裁定同步（2026-11-22）
-
-- **什么事**：老大已裁 `source_role`／`is_active` 删除，人格角色切换机制不做。归属由居住者独立库表达；DSH 不承接手动删除单条记忆，后续由 AI 按整代版本管理、基于原始数据全量更新。③.3 现仅余 `last_hit_at` 待裁，未拍。
-- **等谁**：千绪按归属同步 docs，重点核 `product-positioning.md` 2.4.3／2.4.4／2.4.5、`terminology.md` 的 role／source_role 条，以及仍把上述字段写成迁移承诺的位置。⛔ 不做全局字符串替换：区分人格角色、居住者归属、旧 API 现状与未来维护方向。
-- **可复算判据**：`TODO.md`③.3 与 DSH-4 顶部的角色机制／记忆迁移行已同步；旧 backend `memories` 实测 0 行，`deactivate_memory` 无调用方、召回不读 `is_active`。旧接口代码本批未改。
-- **删除意图边界**：若删除表示「以后也不恢复」，该意图须进入重建规则，否则全量更新会重新生成；这条是设计约束，不是当前代码交付。
-- **仓外资产**：跑完由创建者自行删除并确认不存在的可免登记；凡留下的（含一次性产物与 TEMP 内项目资产）均须按 `exchange/asset-registry.md` 登记，发现既有漏登也须补登；独立目录写 `_ASSET.md` 并在主表加行，已有登记目录内的新增内容更新该目录条目。
 
 ---
 
@@ -150,6 +140,7 @@
 
 ## 🗂 已清理段落
 
+- **2026-11-22（Qoder）**：删〈📥 WB · ③.3 字段与记忆维护裁定同步〉（已办结，`f53095d`）。承接：`product-positioning.md` 2.4.3／2.4.4（记忆维护新口径）／2.4.5（裁定块）／2.4.6＋§4 台账；`terminology.md` role／source_role 条＋停用条＋挂接项；`dsh-migration.md` §3.6 记忆迁移行。⛔ 未全局替换、未改代码。回溯 `git log -p -- exchange/log-qoder.md`。
 - **2026-11-22（Qoder）**：删〈📥 WB · DSH-4 ③.4 复验成立，交文档同步〉（已办结）。承接：实现事实同步 → `docs/la-space/tech-reference.md` §6.3〈双写现状〉＋空态与降级＋D-4 取证条／`docs/product-positioning.md` §2.4.2＋§4 台账／`docs/terminology.md` §1.2 memories 条；③.4 完成态快照 → `archive/roadmap-history.md`「DSH-4 · ③.4 读侧分流」段（TODO 留指针）。回溯 `git log -p -- exchange/log-qoder.md`。
 - **2026-11-18 23:2x（WB）**：删〈📮 派发 · K 单判据迁 docs〉＋〈📥 WB 订正 · 探针 7→8〉两段（判定**成立**）。承接：六条范式 P1–P6 → `docs/local-env.md` §16（`25828b4`）；探针数口径 → 同节改为「不写死个数，按实际目录重建」（`4241979`）；T3 历史数「当时 8 个（`p*` 7 ＋ `probe-32c`）」→ `docs/corpus-constraints.md:92`。⚠️ 期间 WB 自报一处错并已订正：派发信里「探针 7→8」为印象数，实测 7→9（新增 `p02b-score-dist`／`p31-kind-probe`）。回溯 `git log -p -- exchange/log-qoder.md`。
 - **2026-11-18（WB 代清／属主已回执「本段可清」）**：删〈📮 派发 · `docs/corpus-spec.md` §六 补两类变更语义 ＋ 指纹可复现要求〉68 行。**承接已核**：T1 三条语义 ＋ 归一化前置 → `docs/corpus-spec.md:64-67`；T2 指针 → 同文件 `:86`（提交 `33d925e`）。派发背景（`buildHash` 缺口）正本 → `harness/fixtures/corpus/README.md` 变更记录 v11.2／v11.3。回溯 `git log -p -- exchange/log-qoder.md`。
