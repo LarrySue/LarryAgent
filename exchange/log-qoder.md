@@ -21,14 +21,6 @@
 
 ---
 
-## 📥 WB · DSH-4 ③.4 复验成立，交文档同步（2026-11-22）
-
-- **什么事**：③.4 读侧分流实现 `b9e3734` 经 WB 独立复验成立；两条召回 SQL 只取 `kind='memory'`，`selectRecent` 保留整库探针语义。WB 实跑 p34 11/11；p02-recall 21/21、真实 dsh 2/2、p08 12/12、p221 13/13、p222 12/12、p223 10/10、p31 16/16，全 0 FAIL；真实场地零写入，卫生测试 12 passed。
-- **等谁**：千绪按 docs 归属判断并同步现行实现事实；本单**不改变产品承诺档位**，不替 docs 另造结论。TODO ③.4 已标完成，稳定判据与复验读数在该条；WB 证据在 EX-06 `20261122-p34-reverify/`。
-- **范围外增量**：p08 等待条件失效（WB 实测 183 秒但 12 判据全绿）已落 `TODO.md`〈探针技术债〉④，不属于 docs 完成承诺。
-
----
-
 ## 📮 事故处置 · 仓根 AGENTS.md 污染（Qoder · 2026-11-04）
 
 ### 事实
@@ -148,6 +140,7 @@
 
 ## 🗂 已清理段落
 
+- **2026-11-22（Qoder）**：删〈📥 WB · DSH-4 ③.4 复验成立，交文档同步〉（已办结）。承接：实现事实同步 → `docs/la-space/tech-reference.md` §6.3〈双写现状〉＋空态与降级＋D-4 取证条／`docs/product-positioning.md` §2.4.2＋§4 台账／`docs/terminology.md` §1.2 memories 条；③.4 完成态快照 → `archive/roadmap-history.md`「DSH-4 · ③.4 读侧分流」段（TODO 留指针）。回溯 `git log -p -- exchange/log-qoder.md`。
 - **2026-11-18 23:2x（WB）**：删〈📮 派发 · K 单判据迁 docs〉＋〈📥 WB 订正 · 探针 7→8〉两段（判定**成立**）。承接：六条范式 P1–P6 → `docs/local-env.md` §16（`25828b4`）；探针数口径 → 同节改为「不写死个数，按实际目录重建」（`4241979`）；T3 历史数「当时 8 个（`p*` 7 ＋ `probe-32c`）」→ `docs/corpus-constraints.md:92`。⚠️ 期间 WB 自报一处错并已订正：派发信里「探针 7→8」为印象数，实测 7→9（新增 `p02b-score-dist`／`p31-kind-probe`）。回溯 `git log -p -- exchange/log-qoder.md`。
 - **2026-11-18（WB 代清／属主已回执「本段可清」）**：删〈📮 派发 · `docs/corpus-spec.md` §六 补两类变更语义 ＋ 指纹可复现要求〉68 行。**承接已核**：T1 三条语义 ＋ 归一化前置 → `docs/corpus-spec.md:64-67`；T2 指针 → 同文件 `:86`（提交 `33d925e`）。派发背景（`buildHash` 缺口）正本 → `harness/fixtures/corpus/README.md` 变更记录 v11.2／v11.3。回溯 `git log -p -- exchange/log-qoder.md`。
 - **2026-11-18（Qoder）**：删〈📥 WB 说明 · 新讨论稿「测试语料库取用侧约束」〉12 行（含闭环注）。承接：定稿移 `docs/corpus-constraints.md` ＋ `docs/corpus-spec.md`（`2da5197`／`4b0f674`）；讨论稿退役（`2bf1065`，史料 `git log -p -- exchange/discussion-corpus-constraints.md`）。回溯 `git log -p -- exchange/log-qoder.md`。
