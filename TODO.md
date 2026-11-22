@@ -656,7 +656,7 @@
   - **为什么单列**：取用侧约束只管「人怎么读产物」，**产物往哪落是机制问题**，纪律兜不住（`conftest.py:249` 明写「验证行为而非动作…不依赖自觉」）。⛔ 别写进 `.trae/`／`.claude/` 的行为准则。
   - 🟢 **三层现状（2026-11-06 WB 只读核查）**：L1 backend pytest ＝ `backend/tests/conftest.py:246-269` 会话级 `LARRY_CONFIG`→临时 yaml ＋ **双断言** `database.path`／`cot_archive.path` 不指真实 ＋ 随 tmp 清理 ⇒ ✅ 已封；**L2 harness 探针／真链路 ＝ 本条要修**；L3 产物被回读 ＝ `exchange/asset-registry.md`〈四〉「取证可读，取料不可」＋ `_ASSET.md` ⇒ ✅ 制度已立。
   - 🔴 **缺口证据**：① `probe-guard.mjs:5-7` 自述 11-01、11-03 真实 home 各污染一轮，「A-2 改假 home 只治这一次」；② 它只做**事后 diff 变红**，不是**事前重定向**，且默认只盯 2 个文件（`larry-memory.db` ＋ `sessions/archive-manifest.jsonl`）；③ `conftest.py` 只管 pytest，harness 探针不走它；④ `docs/dsh/dsh-pysdk-probe-claude.md:133` 实测**跨进程 session resume 通过** ⇒ `sessions/` 下的帧**会被重新加载进上下文**，不是死档；⑤ 同文档 `:33` 实测 `profiles/ sessions/ storages/` 全落探针专属目录、隔离自检通过 ⇒ **隔离做法现成，只是没设成默认**。
-  - **判据（可复算，⛔ 不采信「跑通了」的自述）**：① 8 个探针**默认** `DSH_HOME` 指临时根；跑前跑后真实 `~/.dsh` 的 `larry-memory.db` 与 `sessions/` 指纹**零变化**（用 `fingerprintPath` 取，含 `absent` 三态）；② `DEFAULT_WATCHED` 盯防面扩到 `sessions/`（含 zstd 帧）／`profiles/`／`storages/`，`--negtest` 补「真实 home 被写必须变红」的负证；③ 8 探针各跑一遍全绿（沿用 K 单读数口径），⛔ 不改探针判据与素材来源。
+  - **判据（可复算，⛔ 不采信「跑通了」的自述）**：① **执行清单内的全部探针**默认 `DSH_HOME` 指临时根；跑前跑后真实 `~/.dsh` 的 `larry-memory.db` 与 `sessions/` 指纹**零变化**（用 `fingerprintPath` 取，含 `absent` 三态）。⚠️ 原写「8 个探针」只是 K 单时点快照，**不写死数量、不拿它当现行名单**；将来派单前须按当时真实运行入口重建并列出清单，新增探针同样受本条约束；② `DEFAULT_WATCHED` 盯防面扩到 `sessions/`（含 zstd 帧）／`profiles/`／`storages/`，`--negtest` 补「真实 home 被写必须变红」的负证；③ 清单内每个探针各跑一遍全绿（沿用 K 单读数口径），⛔ 不改探针判据与素材来源。
   - ⛔ **边界**：属**工程修复**，不代替 K 单已闭环的素材收口；`_ASSET.md` 存量补写与反向校验脚本见登记表〈五〉，**不并入本条**。
 
 - [ ] 🔧 **探针技术债（常驻）**（来源＝K 单执行方 2026-11-05 过程观察及③.4交付自曝，WB 复验确认成立）
