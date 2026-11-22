@@ -1421,7 +1421,7 @@ S4 实现位置（第 0 项终裁后确定）：**TS 插件挂 session 事件流
 | 能力（实现路径判定，非任务清单）| 原 Python 模块 | DSH 实现路径 |
 |---|---|---|
 | 长期记忆双写 + 人审 | `memory/archiver.py` 223 行 + `engine.py` 107 行 | 自做插件挂载 `session/` 事件流；保留 SQLite+ChromaDB 双写 |
-| **记忆迁移（活资产，非数据搬运）** | 全量 memories + 向量 | ✅ **无需全量重嵌**（DSH-2.5 ⑤ 实测：TS `bge-small-zh` 与 Python 侧向量漂移 `2.2e-7`、cosine ≥ 0.9999999999、top-1/3/5 全对）。⚠️ **硬前提：预处理须严格对齐**——`do_lower_case` / 统一 lowercase、CLS pooling、L2 normalize、max_length 512；**任一项不对齐会产生 0.77 级假漂移**，据此误判"必须重嵌"会白做。其余仍须：召回等价性抽样验收（迁移前后同组 query 的 top-k 一致性达阈值）+ 语义字段不降级（`is_active` / `last_hit_at` / `source_role` 一个不能丢，ChromaDB 只能重灌、机会只有一次）|
+| **记忆迁移（活资产，非数据搬运）** | 全量 memories + 向量 | ✅ **无需全量重嵌**（DSH-2.5 ⑤ 实测：TS `bge-small-zh` 与 Python 侧向量漂移 `2.2e-7`、cosine ≥ 0.9999999999、top-1/3/5 全对）。⚠️ **硬前提：预处理须严格对齐**——`do_lower_case` / 统一 lowercase、CLS pooling、L2 normalize、max_length 512；**任一项不对齐会产生 0.77 级假漂移**，据此误判"必须重嵌"会白做。其余仍须：召回等价性抽样验收（迁移前后同组 query 的 top-k 一致性达阈值）+ 语义字段按 ③.3 现行裁定处理（⚠️ 2026-11-22 老大裁：`source_role`／`is_active` 已删不迁、仅 `last_hit_at` 待裁，原「一个不能丢」作废；「ChromaDB 只能重灌、机会只有一次」旧约束已随本期不引 Chroma 解除，迁移可重跑）|
 | 用户画像 | 📐（TODO 长期项）| 自做插件；DSH 身份语义待核（见 §3.3）|
 | 知识库 | 📐（2.4.6 三层递进）| 自做插件；BM25/FTS+向量混合检索 |
 | 角色机制 | `config.yaml` + 5 角色 system_prompt | 用 `preset/`（agent-presets + persona）+ `cordis.yml` 配置 |

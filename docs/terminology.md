@@ -59,14 +59,14 @@
 |---|---|---|---|---|
 | **memories** | L2↔L3 | **L2＝长期记忆**：对话自动沉淀（`product-positioning.md:553`）；**L3 两张同名表**：backend＝**提炼后的摘要**（`schema.py:38-47`，`:7` 自述）；插件＝**单表双 `kind`**（`transcript`＝用户消息原文流水 ／ `memory`＝人审确认的摘要；B 案，`plugin-s4-memory/src/index.ts` `insertRow` ／ `write.ts` `insertMemoryRow`） | ⛔ （B 案前的历史坑，③.1 已解）③.1 执行方拿「记忆走新路径入库」往现有 `memories` 插摘要行：**第一跳撞 `source_event_seq INTEGER NOT NULL`** → 响亮报错；只有塞哨兵值才**第二跳撞** `UNIQUE(session_id, source_event_seq)`。真实危害不是写坏，是**不知道往哪张表、以什么形态落** | **B 案已定并已落**（老大 2026-11-03 拍：单表＋`kind` 列，⛔ 不拆表不改名；③.1 `d20e27f`／③.4 `b9e3734`，WB 复验成立）：`kind` NOT NULL 无 DEFAULT、`UNIQUE(session_id, source_event_seq)` 改部分索引 `WHERE kind='transcript'`、两条召回路只取 `kind='memory'`（`selectRecent` 保留整库探针语义）。⚠️ 装原文流水的 `transcript` ⛔ 不叫「记忆／长期记忆」；`CREATE TABLE IF NOT EXISTS` 对老库不生效（同族坑，迁移走表重建）；**已发生** |
 | **archive／归档** | L2↔L3 | **四义**：① 会话软标记（`backend/api/conversations.py:110`，`:112` 注释「不写记忆」）；② LLM 提炼摘要（`backend/api/memory.py:62`＋`backend/memory/archiver.py` 自述）；③ 会话流水全量落盘（`index.ts:173` `archive-manifest.jsonl`；`requirements.md:146`）；④ 项目文档冷存（同 §1.1 存档） | ⛔ ③ 写侧、④.1 迁移、⑪ 全量存档三处都写「归档／存档」，指的不是同一件事。⚠️ **代码实体名自己撞**：`/archive` 路由（①）／`archiver.py`（② 提炼器）／`archive-manifest.jsonl`（③ 全量落盘）共享一个词根 | ② 正名「**提炼**」；③ 用正名「**全量存档**」；① 中文写「收进归档列表」；`archiver.py` 中文自述 ⛔ 再写「归档」（它是 ④.1 迁移的幸存者，改名按迁移步走）；**推演** |
-| **role／source_role** | L2↔L3 | **三义**：① 消息发送方 `messages.role`（`schema.py:28`，`user`/`assistant`/`system`/`tool`）；② 人格角色（`product-positioning.md:551`；`backend/api/roles.py:33` 从 `config.yaml` 读，**无 roles 表**）；③ 源角色 `source_role`（`backend/api/memory.py:49`，值＝角色 key 字符串，指 ②） | ⛔ 把 `source_role` 按 ① 理解 ⇒ **字段有值、语义全错、且不报错**。⚠️ 改名 `source_role_id` 反撞产品约定（`product-positioning.md:551` 代码一律 `role`/`roles`），加 `_id` 还暗示整数外键 | **已定：不改名，只钉语义**。成本三层：API 契约（`memory.py:49`）＋测试（`test_chromadb_degradation.py:116` 直接传 `source_role="default"`）＋文档（`product-positioning.md:290`／`HUMAN_NOTE.md:114`，另 `exchange/discussion-time-context.md:65` **未定案**）。术语表收「源角色」词条。⚠️ `TODO.md:373`「建议直接改名 `source_role_id`」半句与结论相反，撤句归 WB／老大（TODO 正文不在 Qoder 可写区）；语义句「指人格角色，⛔ 非 `messages.role`」已在 `TODO:373`；**推演** |
+| **role／source_role** | L2↔L3 | **三义**：① 消息发送方 `messages.role`（`schema.py:28`，`user`/`assistant`/`system`/`tool`）——**仍有效**；② 人格角色（`backend/api/roles.py:33` 从 `config.yaml` 读，**无 roles 表**）／③ 源角色 `source_role`（`backend/api/memory.py:49`，值＝角色 key 字符串，指 ②）——**②③ 已随人格角色机制裁砍作废**（老大 2026-11-22） | ⛔ （历史坑）把 `source_role` 按 ① 理解 ⇒ **字段有值、语义全错、且不报错**；改名 `source_role_id` 反撞产品约定（代码一律 `role`/`roles`）、加 `_id` 暗示整数外键。⚠️ 这些坑随 `source_role` 裁删已消解；① 义（消息发送方）与 ②③ 义仍 ⛔ 混读 | **已裁删除（老大 2026-11-22）**：人格角色切换机制同砍，`source_role` 不迁、不换名 `resident_id`；归属由「当前会话 → 居住者独立库」绑定＋**物理隔离**表达，确认者库即记忆归属（正本 `la-space/requirements.md` §2；当前单 profile／单 `dbPath` 原型 ⛔ 不得误称分库已完成）。11-03「不改名只钉语义」是人格角色仍成立时的历史结论，**现已失效**。旧 backend `source_role`（`memory.py:49`）／`roles.py` 代码本批未改；`messages.role` 语义不受影响。**已发生** |
 | **session／conversation／会话／对话** | L2↔L3 | 同一实体两套名两套主键：插件 `session_id TEXT`（`index.ts:283`）／backend `conversations.id INTEGER AUTOINCREMENT`（`schema.py:15`）；中文全局「会话」314 处／「对话」37 处 | ⛔ ④.1 迁移的硬骨头不是搬数据，是**两套主键的映射**；判据写「一次会话」，两侧各理解各的 | 钉：**一段对话，产品层称「会话」（session）**；backend 旧称 `conversation`（迁移期并存）；**对外文档与新代码** ⛔ 新增 `conversation` 一词；**backend 旧件按原名，不做批量改名**；**推演** |
 
 ### 1.3 层内不一致（A 级，可不阻塞 ③.1）
 
 | 词 | 层 | 本层指什么 | ⛔ 容易混成／越界判据 | 承接现状（谁 · 实据；已发生/推演） |
 |---|---|---|---|---|
-| **停用** | L3 层内 | 记忆 `is_active`（`schema.py:44`，软删除）／会话 `is_archived`＋`deleted_at`（`schema.py:19-20`，**两个**字段）／插件侧**无此概念**（`index.ts:281-291` 无对应列） | ⛔ ③.3 要给 `is_active` 赋值——插件表里根本没这条列，得先加；三种对象三种表达 | 并入 S-1 **同批裁决**（`TODO.md:374` 已有「同批解决」口径），⛔ 不各做各的；**推演** |
+| **停用** | L3 层内 | 记忆 `is_active`（`schema.py:44`，软删除）——**已裁删不迁**（老大 2026-11-22）；会话 `is_archived`＋`deleted_at`（`schema.py:19-20`，**两个**字段，会话软删＋回收站，**仍有效**）／插件侧**无此概念** | ⛔ （历史坑）③.3 曾拟给 `is_active` 赋值——插件表无此列；现 `is_active` 裁删，该坑消解。⚠️ 记忆硬删／整代维护 与 会话软删＋回收站 是**不同对象**，⛔ 混读 | 记忆 `is_active` **已裁删**（旧表 0 行、`deactivate_memory` 无调用方、召回不读、DSH 表无此列 ⇒ 无迁移对象）；DSH 记忆维护按整代版本管理（`product-positioning.md` 2.4.4 新口径）。会话软删（2.3.1）不受影响。**已发生** |
 | **messages／session-event** | L3 层内 | backend＝**消息表**（`schema.py:24-35`，`role`/`content`/`tool_calls`）／DSH＝**事件流**（`index.ts:443`，`seq` ＋ 类型） | ⛔ 插件只把 event 里的**用户文本**抽进 `memories`，assistant 回复、工具调用、CoT 在记忆侧**没有落点**；全量存档要的是**事件流全量**，⛔ 不是 `messages` 表——别混着说「消息都在」 | 归 ③.1／⑪ 承接（写侧与存档侧各自对齐）；**推演** |
 | **tool** | L3 层内 | `messages.role='tool'`（`schema.py:28`，发送方）／`tools` 表（`schema.py:49-57`，自述「当前无读写方」） | 危害低；`role` 那组讨论时会绕进来，先登记 | 登记；**推演** |
 
@@ -115,22 +115,21 @@
 
 **① ③.1 裁决输出三件套**：
 
-- **命名段**：表名与结构（拆表／同表加 `kind`）同批出；插件侧（幸存者）叫什么一并定；
-- **字段落点表**：`is_active`／`last_hit_at`／`source_role` 各落哪张表、叫什么、类型、约束；
-- **约束迁移步**：`UNIQUE(session_id, source_event_seq)` 若改部分索引须 `DROP INDEX` 再建；`CREATE TABLE IF NOT EXISTS` 对老库不生效。
+- **命名段**：✅ 已定 B 案（单表＋`kind` 列，⛔ 不拆表不改名；老大 2026-11-03 拍，③.1 `d20e27f` 已落）；
+- **字段落点表**：仅 `last_hit_at`（**仍待裁**）须定落点；`is_active`／`source_role` **已裁删不迁**（老大 2026-11-22），不再列入；
+- **约束迁移步**：✅ 已落——`UNIQUE(session_id, source_event_seq)` 改部分索引 `WHERE kind='transcript'`（`DROP INDEX` 再建）；`CREATE TABLE IF NOT EXISTS` 对老库不生效 ⇒ 走表重建。
 
 ⚠️ **`last_hit_at` 是产品承诺，⛔ 不是可丢的实现细节**：`product-positioning.md:281` 把它列为产品侧**保鲜机制**（`last_hit_at`／`priority`）。没有落点表，③.3 判据「字段有值且语义不降级」写不出断言。
 
-**② ③.3 判据**：
+**② ③.3 判据（⚠️ 已随 2026-11-22 裁定大幅收窄）**：
 
-- `source_role` 语义句已在 `TODO.md:373`（「指人格角色，⛔ 非 `messages.role`」）；
-- ⚠️ 同处「建议直接改名 `source_role_id`；若改名，须同步 DSH-6」半句**与结论相反**，须撤（归 WB／老大，TODO 正文不在 Qoder 可写区）；
-- `is_active` 的落地前提（`TODO.md:374`）与 S-1 同批解决的口径已成立。
+- `source_role`／`is_active` **已裁删**（老大 2026-11-22）⇒ 原「钉语义／不改名／落地前提／S-1 同批」等判据**作废**（见 §1.2 role／source_role 条与停用条）；
+- 仅余 `last_hit_at` **待裁**：属 2.4.4 保鲜，当前无实现、无消费方、「什么算命中」未定义，⛔ 不擅自移期或删除；裁前判据「字段有值且语义不降级」无从写断言。
 
 **③ ④.1 迁移**：
 
 - 主键映射（`session_id TEXT` ↔ `conversations.id INTEGER`）——见 §1.2；
-- 语义字段在迁移中的保留（`TODO.md:377` 已限定范围：不重演 P8 已做的 54 行回填）。
+- 语义字段在迁移中的保留：按 ③.3 现行裁定——`source_role`／`is_active` 已删不迁，仅 `last_hit_at` 待裁；不重演 P8 已做的 54 行回填（「后续整代维护全量更新」与「一次性迁移无需重嵌」分属两事）。
 
 ---
 
