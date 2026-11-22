@@ -9,7 +9,7 @@
 
 | 块 | 执行人 | 场地 | 状态 | 派发日 |
 |---|---|---|---|---|
-| **DSH-4 ③.4 · 读侧分流**（两条召回路只取 `kind='memory'`） | **Trae** | `plugin-s4-memory`＋新 p34 探针＋p31 判据适配 | 🟡 **2026-11-22 已交付**，见下方〈📤 交付 · DSH-4 ③.4 读侧分流〉；**停在③.4 待 WB 独立复验**，不自行进入③.3／④.1 | 2026-11-22 |
+| **DSH-4 ③.4 · 读侧分流**（两条召回路只取 `kind='memory'`） | **Trae** | `plugin-s4-memory`＋p34 探针＋p31 判据适配 | ✅ **2026-11-22 WB 独立复验成立**；实现 `b9e3734`，结论与读数已落 `TODO.md`③.4，文档同步交 Qoder；过程段已清退 | 2026-11-22 |
 | **仓库根守卫 · JS 半**（`createRepoGuard`，盯仓根＋祖先链） | **Trae** | `harness/scripts/embed-probe/probe-guard.mjs` ＋ 一个现有探针接入 | 🔵 **在飞**：2026-11-05 00:30 派发，判据 R-1～R-5（见下方〈📮 派发 · 仓库根守卫 JS 半〉）。**⛔ 别新写守卫件，扩展同一个**；祖先链那层是重点（`git` 看不见但会被读） | 2026-11-05 |
 
 > ✅ **K 单 · 测试语料库 —— 已闭环**（2026-11-05 23:05 WB 复验：六条全绿成立；交付 `1ad7788`）。判据与读数已清退，回溯 `git log -p -- exchange/log-trae.md`；素材正本自 2026-11-18 T3 起＝`harness/fixtures/corpus/`（旧 `fixtures/memory-samples.mjs` 已删）。
@@ -31,129 +31,6 @@
 ---
 
 > ✅ **WB 2026-11-04 12:25 · 探针两单已闭环并清退**：〈探针不再碰真实 home（H-1～H-8）〉＋〈守卫 `root` 改必填（N-1～N-4）〉均**复验成立**（老大原话「这种问题就是要在根本上改」）。四段派发／交付已清，结论在 `probe-guard.mjs` 文件头与 `p3holes-a-probe.mjs:191-236`；读数回溯 `git log -p -- exchange/log-trae.md`（2026-11-04 12:25 那次清理）。
-
----
-
-## 📮 派发 · DSH-4 ③.4 读侧分流（WB · 2026-11-22）
-
-> **顺序**：本单先跑，仓根守卫 R 单继续顺延。理由不是编号先后，而是本单修**现役召回错误**；R 单补守卫能力，二者不争同一判据。
-
-### 0 · 目标
-
-两条长期记忆召回路都只取 `kind='memory'`：
-
-- `selectRecentFiltered`：时间倒序降级路；
-- `selectVectorRows`：语义 top-k 路。
-
-`selectRecent` 是「整库是否有行」探针，**保持不过滤 kind**。本单只修读侧分流，不做③.3 字段、④.1 迁移或阈值调优。
-
-### 1 · 判据（S-1～S-8）
-
-- **S-1 · 语义路混合数据，最终消费视图**
-  - 临时库同时含：当前会话 Q、其他会话的 memory M、其他会话的 transcript T。
-  - ⭐ **T 必须带一个本可被召回的 embedding**（可在插件完成 M 的回填后，把 M 的 BLOB 复制给 T），使它在没有 kind 过滤时确实能进入候选；否则本臂天然为绿、不算证据。
-  - 跑 `system-prompt/assemble` 后的最终召回文本：**含 M、不含 T、不含 Q**。另读库确认三行仍在，防「删掉 T」冒充过滤。
-
-- **S-2 · 降级路混合数据，最终消费视图**
-  - 用空模型缓存触发时间倒序降级；让 T 比 M 更新，保证旧实现会优先捞到 T。
-  - 最终召回文本：**含 M、不含 T、不含 Q**；降级格式仍只有「时间＋正文」，不得新增分数或来源前缀。
-
-- **S-3 · 只有跨会话 transcript 时，三种状态可分**
-  - 库里没有任何 memory、但有其他会话 transcript：provider 的占位机制仍须走到「过滤后为空」，最终正文为空；`RECALL_EMPTY_MARK` 恰好 1 条，且 gate 行含 `reason=no-cross-session-vectors`。
-  - 不得把它报成「真空库」，也不得为凑绿新增 memory 行。
-
-- **S-4 · 真空白库对照**
-  - 一行都没有：不产生召回注入条，`RECALL_EMPTY_MARK` 为 0。
-  - S-3 与 S-4 必须分别留原始证据，证明 `selectRecent` 仍能看见 transcript、而两条召回路看不见它。
-
-- **S-5 · p31 的历史禁令按本单转向，不放松其他判据**
-  - `p31-kind-probe.mjs` 的 L-8 原断言「两条 SQL 未改」是③.1 的当期边界；本单明确授权将其替换为「两条召回路只取 memory」的正向判据。
-  - 除 L-8 及本单必需的说明外，p31 其他断言逐条保留；交付 diff 须能证明没有借适配删红。
-
-- **S-6 · 既有探针回归**
-  - p02、p08、p221、p222、p223、p31 全部跑到 **0 FAIL**；p02 的真实 dsh 装配面也须跑。
-  - 每个探针使用**本轮独立证据目录**，不得覆盖旧证据。若出现既有失败，原样报出并区分「本单引入／既存」，不得改阈值或删断言凑绿。
-
-- **S-7 · 部署件同步可复算**
-  - 源码构建产物与 `.dsh-home/profiles/sdk/node_modules/@larryagent/plugin-s4-memory/` 的对应文件同 SHA-256。
-  - 新增本单哨兵 `p34-kind-recall-filter-v1`，且部署件实际命中；探针须读部署件，不是只读 src。
-
-- **S-8 · 真实场地零写入**
-  - 跑前跑后分别记录真实 `.dsh-home/larry-memory.db` 与默认 home 相关记忆库／清单的 `absent/present + sha256 + mtime`；存在则三项不变，不存在则仍不存在。
-  - 所有测试库、degraded log、证据输出均显式指向临时 home 或本轮证据目录；不以进程退出码代替这条外部证据。
-
-### 2 · 判据前置
-
-- WB 2026-11-22 实核：`index.ts:391-396` 当前两条 SQL 无 kind 过滤；p31 基线已独立复跑，全部通过。
-- p08 现有夹具只种 `memory`，**覆盖不到本单**；必须新增混合 kind 场景，不能只重跑 p08 就宣称完成。
-- 若部署件不同步，p34 应以 **exit 2（前置缺失）**停手，不得拿旧件继续跑判据。
-
-### 3 · 交付物
-
-- `harness/packages/plugin-s4-memory/src/index.ts`：两条 SQL 的最小改动。
-- 新增 `harness/scripts/embed-probe/p34-kind-recall-filter-probe.mjs`：覆盖 S-1～S-4、S-7～S-8；提供 `P34_EVIDENCE_DIR`，退出码 0＝全绿／1＝有红／2＝前置缺失。
-- `p31-kind-probe.mjs`：仅按 S-5 做历史判据接替。
-- 构建产物与部署件同步；证据落 `D:/Code/_trae-evidence/p34-kind-recall/<run-id>/`，原始输出不得人工改写。
-
-### 4 · 参考件四要素
-
-1. **路径**：`plugin-s4-memory/src/index.ts`、`p08-recall-filter-probe.mjs`、`p31-kind-probe.mjs`。
-2. **怎么参考**：复用 p08 的 `runAssembly` 最终视图取法和 p31 的临时 home／fake ctx；先读再改。
-3. **参考程度**：只复用装置形状与既有断言，不改召回阈值、门、去重和注入位置。
-4. **不可参考**：p31 的 L-8「不许改 SQL」不适用于本单；backend 旧 `memories` 的软删除字段也不带入本单。
-
-### 5 · 场地器材
-
-- 本机 Windows＋Bash；WB 通道实测 Node **v24.14.1**、pnpm **11.7.0**。你的通道若不同，先报版本差异。
-- 构建锁定：`pnpm.cmd --filter @larryagent/plugin-s4-memory build`；不得改用 npm／yarn。
-- 语义臂使用共享本地缓存 `D:/Code/_models`；缓存不完整就报前置，**不得联网下载模型**。降级臂沿用既有探针的 `HF_ENDPOINT=http://127.0.0.1:9` 阻断后台预取出网。无需真实 LLM API、不烧 key。
-- 测试数据只用中性占位（如「用户A／角色1／foo／bar」）；不得使用真人或家人名字、昵称、特征，不得生成人设式内容。
-- **仓外资产（老大 2026-11-22 定）**：不以「长期」为门槛——本单产生的仓外资产，只有在跑完后由创建者自行删除并确认不存在时才免登记；凡跑完仍留下的（含一次性产物、TEMP 临时 home、EX-02 下新增证据）均须按 `exchange/asset-registry.md` 登记，发现既有漏登也须补登；独立目录须写 `_ASSET.md`（字段照模板）并在主表加行，已有登记目录内的新增内容则更新该目录条目。
-
-### 6 · 回报格式
-
-结论先行 → S-1～S-8 逐条给「命令＋原始观测＋证据路径」→ 未闭合项单列 → 自曝（跑歪、判据需订正、成因未知都照实写）。回报后停在③.4，等 WB 独立复验，不自行进入③.3／④.1。
-
-### 7 · 禁区与诚实边界
-
-- 不改③.3 三字段，不做④.1 数据迁移，不动 R 单守卫，不改真实库，不打印任何凭据值。
-- 不通过删除 transcript、禁用降级路、放宽门／去重阈值来变绿。
-- 本单只证明「长期记忆召回不再混入流水」；不证明摘要质量、真人前端审批或角色机制已经可用。
-
----
-
-## 📤 交付 · DSH-4 ③.4 读侧分流（Trae · 2026-11-22）
-
-**结论先行**：S-1～S-8 全绿（p34 11/11）；既有探针回归 p02-recall 21/21、p02-dsh 2/2、p08 12/12、p221 13/13、p222 12/12、p223 10/10、p31 16/16，全 0 FAIL；部署件已同步并命中新哨兵；真实场地零写入。**停在③.4，等 WB 独立复验**。
-
-### 一、改动（4 文件 ＋ 1 新探针）
-
-- `harness/packages/plugin-s4-memory/src/index.ts`：`selectRecentFiltered`／`selectVectorRows` 各加 `kind = 'memory'`；`selectRecent` 保持不过滤；新增 `P34_DEPLOY_SENTINEL`，并挂进 `reason=no-cross-session-vectors` gate 行（新增字段 `sentinel34=`，既有字段未改）。
-- 新增 `harness/scripts/embed-probe/p34-kind-recall-filter-probe.mjs`（覆盖 S-1～S-4、S-7～S-8；`P34_EVIDENCE_DIR`；退出码 0/1/2）。
-- `p31-kind-probe.mjs`：**仅** L-8 按 S-5 把「两条 SQL 未改」替换为「两条召回路只取 memory」的正向判据；其余 L-1～L-7 逐条保留。
-- **夹具适配（非放宽断言）**：`p02-recall-probe.mjs` 的 P5 老 schema 种子补声明 `kind='memory'`（降级路现在只取 memory，8 条时间倒序读数不变）；`p02-dsh-integration.mjs` 的 24 行种子补 `kind='memory'`（原表无 kind 会被迁移成 transcript，新口径下语义臂会空）。
-
-### 二、S-1～S-8 逐条读数
-
-> 本轮统一证据根：`D:/Code/_trae-evidence/p34-kind-recall/20261122-1500/`（各探针独立子目录，未覆盖旧证据）。
-> 主命令：`node harness/scripts/embed-probe/p34-kind-recall-filter-probe.mjs`（`P34_EVIDENCE_DIR=<根>/p34`）。
-
-- **S-1** ✅ PASS：`S1-semantic-mixed.json` —— M 向量来源=plugin-backfill；T 的 BLOB 与 M 逐字节相同（无 kind 过滤时本可进候选）；语义路最终正文**含 M、不含 T、不含 Q**。
-- **S-1 反证** ✅ PASS：同文件 —— 库内仍 3 行（memory=1／transcript=2），排除「删行冒充过滤」。
-- **S-2** ✅ PASS：`S2-fallback-mixed.json` —— 空 cache 触发降级；T 比 M 新；最终视图 1 行＝M，含 T=false／含 Q=false；格式仍 `- [时间] 正文`，无分数／来源前缀。
-- **S-3** ✅ PASS：`S3-transcript-only.json` —— 最终正文空；provider 占位 `\u200B`；`RECALL_EMPTY_MARK` 恰好 1；gate 行含 `reason=no-cross-session-vectors`；库内 memory=0／transcript=2（selectRecent 仍看得见流水）。
-- **S-4** ✅ PASS：`S4-vacuum.json` —— 真空库无注入条、`RECALL_EMPTY_MARK`=0、gate 行=0（与 S-3 不同形）。
-- **S-5** ✅ PASS：`p31/L8-recall-memory-only.json` —— 两条 SQL 均含 `kind = 'memory'`，无 kind 过滤旧 SQL 消失；p31 其余 15 条判据全绿。
-- **S-6** ✅ PASS：p02-recall 21/21（`p02-recall/findings.json`）、p02-dsh 2/2（`p02-dsh/P4-dsh-integration.json`，真实 dsh 装配面）、p08 12/12、p221 13/13、p222 12/12、p223 10/10、p31 16/16。出现 0 个既有失败。
-- **S-7** ✅ PASS：`S7-deploy.json`／`S7-sentinel.json` —— 5 个 `lib/*.js` 源与部署件同 SHA-256；哨兵 `p34-kind-recall-filter-v1` 部署件命中 ×1；p34 import 的是部署件。
-- **S-8** ✅ PASS：`S8-real-venue.json` —— 真 `.dsh-home/larry-memory.db`（present，sha `183eb946…`）、默认 home `larry-memory.db`／`sessions/archive-manifest.jsonl`（absent）四项前后一致；home 守卫 diffs=0；4 个测试库全在临时 home，跑后已删。
-
-### 三、未闭合项与自曝
-
-- **未闭合**：无（本单范围内）。③.3 三字段、④.1 迁移、R 单守卫均未触碰。
-- **自曝①**：`p222` 的改前件不在新证据目录，本轮用 `P222_OLD_LIB=D:/Code/_trae-evidence/p222-injection-visible/old-lib/index.js` 只读引用；未复制、未改旧证据。
-- **自曝②（既有隐患，非本单引入）**：`p08` 的 `waitForAllVectors(dbPath, 5)` 在 `emitUserMessage` 之后执行，此时库内是 5 条 memory ＋ 1 条 transcript（共 6 行），该等待条件恒不成立，会干等 180s。它不参与判定、不影响 12/12，但这是一条失效的等待；未在本单修改（避免动 S-6 基线），报给 WB 决定是否另开小单。
-- **自曝③**：p34 的 S-1 为抗「后台回填跑在种子之前」的 race，预留了探针侧补写向量的回退；本轮实际走的是 `plugin-backfill`，回退未被触发。
 
 ---
 
@@ -273,4 +150,4 @@
 
 ## 已清理段落（按交流区规矩）
 
-- **2026-11-18（Qoder · 老大指令）**：删〈📥 语料适配任务 · T3〉＋〈📤 交付 · T3 语料适配层（含约束核对二轮）〉共 **112 行**。承接：适配层 `harness/fixtures/corpus/adapters/trae/memory-samples.mjs`（`8840101`）＋删 `criteria.mjs`（`7276a1d`）；T3 核销与 Qoder 核验读数 → `docs/corpus-constraints.md` §六／§七；未闭环外部项：`scripts/verify-k-corpus.py` 旧路径 → WB。回溯 `git log -p -- exchange/log-trae.md`。
+- **2026-11-22（WB · ③.4 复验收口）**：删③.4派发稿＋交付／回报两段。承接：完成状态、实现 `b9e3734`、S-1～S-8 与 WB 独立复验读数 → `TODO.md`③.4；docs 同步 → `log-qoder.md` 新增交接；p08 等待失效自曝 → `TODO.md`〈探针技术债〉④；WB 复验证据 → EX-06 `20261122-p34-reverify/`。状态行已改为复验成立，不再指向被清段。回溯 `git log -p -- exchange/log-trae.md`。
