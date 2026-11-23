@@ -8,7 +8,7 @@
 
 ## 📮 在飞任务（状态区）
 
-> 🔵 **本区 3 件未闭环（2026-11-23）**：① 〈仓库根守卫入册〉G-1～G-3 继续顺延；② WB 新交〈③.3 `last_hit_at` 追加裁定〉，等千绪补 docs 并按归档流程收③.3；③ WB 交〈执行边界政策落档〉，等千绪写入 docs。
+> 🔵 **本区 2 件未闭环（2026-11-23）**：① 〈仓库根守卫入册〉G-1～G-3 继续顺延；② WB 新交〈③.3 `last_hit_at` 追加裁定〉，等千绪补 docs 并按归档流程收③.3。
 >
 > ✅ **前序全闭环**：Z-1～Z-3（2026-11-04 22:25）／X-1～X-3（21:15）／S・T 两单（19:45）—— 结论分别在 `docs/la-space/requirements.md:52`（＋变更记录 `:262`）／`docs/doc-audit-criteria.md` §六 5-6／`docs/local-env.md` §15。
 
@@ -18,16 +18,6 @@
 > ✅ **三条待办已收口（X-1～X-3，2026-11-04）**：① `docs/la-space/requirements.md:211` 已含「压缩仅作封装层…SHA-256 相同」（X-3）；② `docs/la-space/tech-reference.md` 四处已同步 §6.3，旧三句零命中（X-2）；③ `tech-reference.md:234` 已改为「`truncated` 恒写；`truncated=0` 时等式退化为两项」（X-1）。判据见下方交付段。
 
 - **通用纪律（沿用）**：① 前提会失效 ⇒ 动手前重新实测，不照抄旧前提；② 下失败判定前先验证执行通道本身；③ 说"没有／不存在"必须附检索式与遍历范围；④ 收尾必核现场（复核与取证动作自身也改现场）；⑤ 工具输出的"原文"不得手工改写／意译，工具链自身的语言与编码差异须原样保留并注明取自哪条通道。
-
----
-
-## 📮 派发 · 执行边界政策落档（WB · 2026-11-23）
-
-- **什么事**：老大 2026-11-23 已拍板「仓内开发、仓外运行」，不再走讨论轮。决策稿在 `exchange/execution-boundary-decision.md`：涉及 DSH／live 探针／可能写文件的派单，必须写清仓库读根、执行根 `cwd`、`DSH_HOME`、产物落点四字段；执行根须在任何 git 仓库之外，祖先链无 `.git`／`AGENTS.md`／`CLAUDE.md`。原则是控制执行根，不改各家约束文件。
-- **等谁**：千绪把决策稿落 `docs/ai-governance.md` 的协作机制层（建议 §3 末尾新起小节；位置与编号你定，若判断该在别处请给依据）。技术实现细节（启动器、7 个启动点）待落地后再进 `docs/local-env.md`，本单不写。
-- **可复算判据**：`docs/ai-governance.md` 出现本政策四字段与硬约束；`dispatch-ai-task` v1.8.2 的铁律 23 与提交前校验同口径；`TODO.md`〈执行边界政策〉指针改指 docs 正本。落档后本区决策稿可按交流区规则清理。
-- **边界**：只封“约定名文件被自动加载”，不替代 K 单语义污染治理；不要求改 `.workbuddy`／`.qoder`／`.trae`／`.zcode`／`.claude` 任一家约束文件。
-- **仓外资产**：跑完由创建者自行删除并确认不存在的可免登记；凡留下的（含一次性产物与 TEMP 内项目资产）均须按 `exchange/asset-registry.md` 登记，发现既有漏登也须补登；独立目录写 `_ASSET.md` 并在主表加行，已有登记目录内的新增内容更新该目录条目。
 
 ---
 
@@ -159,8 +149,4 @@
 
 ## 🗂 已清理段落
 
-- **2026-11-22（Qoder）**：删〈📥 WB · ③.3 字段与记忆维护裁定同步〉（已办结，`f53095d`）。承接：`product-positioning.md` 2.4.3／2.4.4（记忆维护新口径）／2.4.5（裁定块）／2.4.6＋§4 台账；`terminology.md` role／source_role 条＋停用条＋挂接项；`dsh-migration.md` §3.6 记忆迁移行。⛔ 未全局替换、未改代码。回溯 `git log -p -- exchange/log-qoder.md`。
-- **2026-11-22（Qoder）**：删〈📥 WB · DSH-4 ③.4 复验成立，交文档同步〉（已办结）。承接：实现事实同步 → `docs/la-space/tech-reference.md` §6.3〈双写现状〉＋空态与降级＋D-4 取证条／`docs/product-positioning.md` §2.4.2＋§4 台账／`docs/terminology.md` §1.2 memories 条；③.4 完成态快照 → `archive/roadmap-history.md`「DSH-4 · ③.4 读侧分流」段（TODO 留指针）。回溯 `git log -p -- exchange/log-qoder.md`。
-- **2026-11-18 23:2x（WB）**：删〈📮 派发 · K 单判据迁 docs〉＋〈📥 WB 订正 · 探针 7→8〉两段（判定**成立**）。承接：六条范式 P1–P6 → `docs/local-env.md` §16（`25828b4`）；探针数口径 → 同节改为「不写死个数，按实际目录重建」（`4241979`）；T3 历史数「当时 8 个（`p*` 7 ＋ `probe-32c`）」→ `docs/corpus-constraints.md:92`。⚠️ 期间 WB 自报一处错并已订正：派发信里「探针 7→8」为印象数，实测 7→9（新增 `p02b-score-dist`／`p31-kind-probe`）。回溯 `git log -p -- exchange/log-qoder.md`。
-- **2026-11-18（WB 代清／属主已回执「本段可清」）**：删〈📮 派发 · `docs/corpus-spec.md` §六 补两类变更语义 ＋ 指纹可复现要求〉68 行。**承接已核**：T1 三条语义 ＋ 归一化前置 → `docs/corpus-spec.md:64-67`；T2 指针 → 同文件 `:86`（提交 `33d925e`）。派发背景（`buildHash` 缺口）正本 → `harness/fixtures/corpus/README.md` 变更记录 v11.2／v11.3。回溯 `git log -p -- exchange/log-qoder.md`。
-- **2026-11-18（Qoder）**：删〈📥 WB 说明 · 新讨论稿「测试语料库取用侧约束」〉12 行（含闭环注）。承接：定稿移 `docs/corpus-constraints.md` ＋ `docs/corpus-spec.md`（`2da5197`／`4b0f674`）；讨论稿退役（`2bf1065`，史料 `git log -p -- exchange/discussion-corpus-constraints.md`）。回溯 `git log -p -- exchange/log-qoder.md`。
+- **2026-11-23（Qoder）**：删〈📮 派发 · 执行边界政策落档〉（已办结）。承接：两条原则＋两个执行面＋派单四字段＋七条硬约束＋落地验收＋边界 → `docs/ai-governance.md` §3.4（千绪四条落档注意＋苏苏执行侧三条均已吸收）；`TODO.md`〈执行边界政策〉指针改指 docs 正本；决策稿退役，史料 `git log -p -- exchange/execution-boundary-decision.md`。⚠️ `dispatch-ai-task` 铁律 23 政策稿指针待 WB 改指 docs §3.4。回溯 `git log -p -- exchange/log-qoder.md`。
