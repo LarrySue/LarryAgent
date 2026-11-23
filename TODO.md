@@ -759,6 +759,12 @@
 
 ---
 
+- [ ] 🔵 **执行边界政策：仓内开发、仓外运行**（老大 2026-11-23 拍板；部分已落）
+  - **决策稿**：`exchange/execution-boundary-decision.md`（落 docs 前即执行口径）。
+  - **已落**：`dispatch-ai-task` v1.8.2 新增铁律 23 与提交前校验 —— 涉及 DSH／写文件的派单必须写四字段：仓库读根／执行根 `cwd`／`DSH_HOME`／产物落点；四字段不全不得发出。
+  - **待落**：Qoder 将政策落到 `docs/ai-governance.md` 协作机制层；技术实现细节待统一仓外启动器落地后进 `docs/local-env.md`。
+  - **实施**：统一仓外启动器、原 7 个启动点迁移、`createRepoGuard`。下方 R/G 两项与 7 个启动点不再各自为政，归入本政策的执行面。
+
 - [ ] 🔵 **仓库根守卫 · JS 侧（探针内 setup/teardown）**（来源 WB 2026-11-05；与上条 DSH-6 的 pytest 半**配套**）
   - **为什么还要这一半**：`backend/tests/test_repo_hygiene.py` 只在 **pytest 跑的那一刻**看静态现状，抓不到「探针生成后自己删了」；而污染发生在**探针跑的当时** ⇒ 必须在探针**入口／出口各断言一次**。
   - **做法**：⛔ **别新写一个守卫件** —— 扩展 `harness/scripts/embed-probe/probe-guard.mjs`（它已有 snapshot／diff 机制，只是当前盯 `~/.dsh`），加 `createRepoGuard({ repoRoot })`：入口快照「仓根 ＋ 祖先链的约定名 ＋ 未跟踪 .md」→ 出口比对 → 有差异非零退出。⇒ **一个守卫件盯两个面，不是两个守卫件。**
