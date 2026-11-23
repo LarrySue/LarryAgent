@@ -760,7 +760,7 @@
 ---
 
 - [ ] 🔵 **执行边界政策：仓内开发、仓外运行**（老大 2026-11-23 拍板；政策已落档，实施在飞）
-  - **正本**：`docs/ai-governance.md` §3.4（2026-11-23 Qoder 落档，协作机制层）；决策稿已退役，史料 `git log -p -- exchange/execution-boundary-decision.md`。
+  - **正本**：`docs/ai-governance.md` §3.4（2026-11-23 Qoder 落档，协作机制层）；讨论稿 `exchange/execution-boundary-decision.md` 留交流区作讨论留痕（老大／苏苏／千绪发言），退役待讨论收口。
   - **已落**：`dispatch-ai-task` v1.8.2 铁律 23 与提交前校验（四字段：仓库读根／执行根 `cwd`／`DSH_HOME`／产物落点，缺一不发）。⚠️ 铁律 23 的政策稿指针待 WB 改指 docs §3.4。
   - **待落**：技术实现细节待统一仓外启动器落地后进 `docs/local-env.md`。
   - **实施**：统一仓外启动器、原 7 个启动点迁移、`createRepoGuard`。下方 R/G 两项与 7 个启动点不再各自为政，归入本政策的执行面。

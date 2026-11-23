@@ -149,4 +149,4 @@
 
 ## 🗂 已清理段落
 
-- **2026-11-23（Qoder）**：删〈📮 派发 · 执行边界政策落档〉（已办结）。承接：两条原则＋两个执行面＋派单四字段＋七条硬约束＋落地验收＋边界 → `docs/ai-governance.md` §3.4（千绪四条落档注意＋苏苏执行侧三条均已吸收）；`TODO.md`〈执行边界政策〉指针改指 docs 正本；决策稿退役，史料 `git log -p -- exchange/execution-boundary-decision.md`。⚠️ `dispatch-ai-task` 铁律 23 政策稿指针待 WB 改指 docs §3.4。回溯 `git log -p -- exchange/log-qoder.md`。
+- **2026-11-23（Qoder）**：删〈📮 派发 · 执行边界政策落档〉（落档已办结）。承接：两条原则＋两个执行面＋派单四字段＋七条硬约束＋落地验收＋边界 → `docs/ai-governance.md` §3.4（千绪四条落档注意＋苏苏执行侧三条均已吸收）；`TODO.md`〈执行边界政策〉指针改指 docs 正本。⚠️ 决策稿退役暂缓——老大正往讨论区补背景（工作区有未提交改动），讨论稿留交流区，退役待讨论收口。⚠️ `dispatch-ai-task` 铁律 23 政策稿指针待 WB 改指 docs §3.4。回溯 `git log -p -- exchange/log-qoder.md`。

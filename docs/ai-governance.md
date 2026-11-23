@@ -191,7 +191,7 @@
 
 **🔴 待实现（⛔ 别读成「已闭环」）**：统一仓外启动器、原 7 个启动点迁移、`createRepoGuard`（JS 守卫半）另立执行项（见 `TODO.md`〈执行边界政策〉）。**主覆盖面（WB 派单）不覆盖事故原形**——probe-32c 那次是临手跑；那条路的强守卫 `createRepoGuard` 仍在顺延，pytest 半是静态的、抓不到「生成后自己删」。真正堵住事故原形的是这批实现项：政策是规则，守卫是牙，临手那条路的牙还没长出来。技术实现细节待启动器落地后进 `docs/local-env.md`；仓根守卫的机制描述见 G 单（`local-env.md` 待落节）——本节是政策权威，G 单那节是机制描述，互相指、不重复。
 
-> **史料**：决策稿与讨论区全文（千绪四条落档注意 ＋ 苏苏执行侧三条，均已吸收进本节）见 `git log -p -- exchange/execution-boundary-decision.md`（已退役）；本节为现行权威。
+> **史料**：讨论留痕（老大背景 ＋ 千绪四条落档注意 ＋ 苏苏执行侧三条，政策内容均已吸收进本节）见 `exchange/execution-boundary-decision.md`（讨论稿，留交流区）与 `git log -p -- exchange/execution-boundary-decision.md`；本节为政策现行权威。
 
 ---
 
