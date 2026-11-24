@@ -774,6 +774,7 @@
   - **依赖**：B1 全部等 docs §3.4 的 A1–A6 吸收完成；B1-b 另等 A2／A3；B1-c 等 B1-a＋gate `PASS`；B1-d 等 B1-a。
 
 - [ ] 🔵 **仓库根守卫 · JS 侧（探针内 setup/teardown）**（来源 WB 2026-11-05；与上条 DSH-6 的 pytest 半**配套**）
+  > ⚠️ **2026-11-24 起不再单独派**：R-1～R-5 已被上方 **B1-b** 吸收并扩展（补黄灯／私有目录／`DSH_HOME` 第四面／`realpath`）。本项只留历史判据与 `probe-guard.mjs` 归属，执行入口以 B1-b 为准。
   - **为什么还要这一半**：`backend/tests/test_repo_hygiene.py` 只在 **pytest 跑的那一刻**看静态现状，抓不到「探针生成后自己删了」；而污染发生在**探针跑的当时** ⇒ 必须在探针**入口／出口各断言一次**。
   - **做法**：⛔ **别新写一个守卫件** —— 扩展 `harness/scripts/embed-probe/probe-guard.mjs`（它已有 snapshot／diff 机制，只是当前盯 `~/.dsh`），加 `createRepoGuard({ repoRoot })`：入口快照「仓根 ＋ 祖先链的约定名 ＋ 未跟踪 .md」→ 出口比对 → 有差异非零退出。⇒ **一个守卫件盯两个面，不是两个守卫件。**
   - **判据**：① 现有 `--negtest` 照旧通过；② 新加的仓根臂**必须能红**（在临时 repo 里造，⛔ **绝不动真仓根**）；③ 现有探针接入后读数不退化。
