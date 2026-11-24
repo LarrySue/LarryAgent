@@ -760,22 +760,18 @@
 ---
 
 - [ ] 🔵 **执行边界政策：仓内开发、仓外运行**（老大 2026-11-23 拍板；政策已落 docs（A1–A6 吸收）；§8.2 全部已裁，#7 条件执行；实施未开派）
-  - **正本**：`docs/ai-governance.md` §3.4（2026-11-23 Qoder 落档，协作机制层）；讨论稿 `exchange/execution-boundary-decision.md` 留交流区作讨论留痕（老大／苏苏／千绪发言），退役待讨论收口。
-  - **裁定进度**：§8.2 第 1–8 条已全部裁定（见讨论稿 §9）；docs §3.4 已吸收 A1–A6，`dispatch-ai-task` v1.8.3 已同步五字段，实施未开派。
+  - **正本**：`docs/ai-governance.md` §3.4（2026-11-23 Qoder 落档，协作机制层）；讨论稿已退役，回溯 `git log -p -- exchange/execution-boundary-decision.md`。
+  - **裁定进度**：§8.2 第 1–8 条已全部裁定；docs §3.4 已吸收 A1–A6，`dispatch-ai-task` v1.8.3 已同步五字段，实施未开派。
   - **复验**：A1–A6 已回源核过（2026-11-24 WB）：五字段／目标机／`LA_REPO_ROOT`／junction 三层／守卫黄灯／作废留痕均在 §3.4；旧「四字段」「`D:\Temp\LA-runs`」在 docs 与 skill 均零命中。提交 `055b845`（Qoder A）；WB skill 五字段提交 `8c8b3e9`；两面一致复验成立。
-  - **条件单已派**：启动器试跑 gate 审计 → `exchange/log-zcode.md`〈条件派单 · 启动器试跑 gate 审计〉。条件未满足不动作；满足后 ZCode 只读审计，`PASS` 前不得迁移 7 点。
-  - **条件待办**：ZCode gate 给 `PASS`（代表初步完成）后，由**老大**在 `.trae/rules/TRAE.md` 加一行纯指针（文本见讨论稿 §9 #7）；未 PASS 不写，WB 不代改。
   - **已落**：`dispatch-ai-task` v1.8.3 铁律 23 与提交前校验（五字段：仓库读根／执行根 `cwd`／`DSH_HOME`／产物落点／目标机，缺一不发）；政策指针已改指 `docs/ai-governance.md` §3.4。
   - **待落**：B1 实施；启动器落地后技术细节进 `docs/local-env.md`。
-  - **B1 · §8.3 实现细节（五块，owner 待派；⛔ 不按 14 条碎建）**
-    - **B1-a 启动器（la-run）**：一次建仓外根→入口守卫→注入 `LA_REPO_ROOT`／`PYTHONPATH=<仓根>/backend`→以 `<根>\workspace` 为 `cwd` 起命令→出口守卫→证据转存→打印五字段＋`pwd -P`；直跑打 `UNGUARDED`；入口 ≤1s；Windows `.sh`／`.cmd` 共用一份实现；⛔ 不做全树 hash、不自动修红、不替代沙箱／权限。承接阿衡 #2/#4/#9/#10/#11/#13＋砚砚启动器默认能力。**验收**：真实试跑输出五项实际值；直跑出现 `UNGUARDED`，且不得成为默认路径。
-    - **B1-b 守卫（createRepoGuard）**：四面包——仓根／祖先链、仓根未跟踪 `.md`（非约定名黄灯＋快照）、执行根／`DSH_HOME` 内部约定名、私有目录（`.claude` 等）；JS 复用 Python 半清单、两面不同豁免；按 `realpath`＋大小写归一。守卫变红→作废会话；kill 按执行根路径、根改名 `<根>.ABORT-<ts>` 不删、证据当次转存。承接阿衡 #3/#5/#8/#9＋砚砚 #2。**验收**：干净绿／约定名红／黄灯不阻断／`DSH_HOME` 写入红／`realpath` 绕过被拦。
-    - **B1-c 迁移与临手清单**：先把 `dsh-runtime-probe` 等临手跑改为手动 checklist（建根→断言→跑→扫→转存→回报），再按“上次事故走哪条路”优先迁 7 个启动点（含 dsh boot、探针、s0 常用路径）；gate `PASS` 前⛔ 不迁移。承接阿衡 #12/#14＋砚砚 #5。**验收**：7 点清单逐项可勾；迁移后每点走启动器；未走启动器的直跑有 `UNGUARDED`。
+  - **B1 · 实现细节（五块，owner 待派；⛔ 不按 14 条碎建）**
+    - **B1-a 启动器（la-run）**：一次建仓外根→入口守卫→注入 `LA_REPO_ROOT`／`PYTHONPATH=<仓根>/backend`→以 `<根>\workspace` 为 `cwd` 起命令→出口守卫→证据转存→打印五字段＋`pwd -P`；直跑打 `UNGUARDED`；入口 ≤1s；Windows `.sh`／`.cmd` 共用一份实现；⛔ 不做全树 hash、不自动修红、不替代沙箱／权限。**验收**：真实试跑输出五项实际值；直跑出现 `UNGUARDED`，且不得成为默认路径。
+    - **B1-b 守卫（createRepoGuard）**：四面包——仓根／祖先链、仓根未跟踪 `.md`（非约定名黄灯＋快照）、执行根／`DSH_HOME` 内部约定名、私有目录（`.claude` 等）；JS 复用 Python 半清单、两面不同豁免；按 `realpath`＋大小写归一。守卫变红→作废会话；kill 按执行根路径、根改名 `<根>.ABORT-<ts>` 不删、证据当次转存。**验收**：干净绿／约定名红／黄灯不阻断／`DSH_HOME` 写入红／`realpath` 绕过被拦。
+    - **B1-c 迁移与临手清单**：先把 `dsh-runtime-probe` 等临手跑改为手动 checklist（建根→断言→跑→扫→转存→回报），再按“上次事故走哪条路”优先迁 7 个启动点（含 dsh boot、探针、s0 常用路径）；gate `PASS` 前⛔ 不迁移。**验收**：7 点清单逐项可勾；迁移后每点走启动器；未走启动器的直跑有 `UNGUARDED`。
     - **B1-d 文档落点**：启动器落地后写 `docs/local-env.md` 实现节（路径布局／守卫四面／证据转存／ABORT／本机／WSL／CVM）；政策正文仍只在 §3.4，⛔ 不复制整段。
-    - **B1-e gate 复查**：接上方条件单（B3）；ZCode `PASS` 是迁移前置，不是迁移后验收。
+    - **B1-e gate 复查**：ZCode 只读审计；`PASS` 是迁移前置，不是迁移后验收。条件由老大与 ZCode 掌握，不在 TODO 单列任务。
   - **依赖**：B1 全部等 docs §3.4 的 A1–A6 吸收完成；B1-b 另等 A2／A3；B1-c 等 B1-a＋gate `PASS`；B1-d 等 B1-a。
-  - **B2 · TRAE.md 条件指针**：见上方条件待办，gate `PASS` 后由老大写，WB 不代改。
-  - **B3 · 启动器 gate**：见上方条件单；条件满足再跑。
 
 - [ ] 🔵 **仓库根守卫 · JS 侧（探针内 setup/teardown）**（来源 WB 2026-11-05；与上条 DSH-6 的 pytest 半**配套**）
   - **为什么还要这一半**：`backend/tests/test_repo_hygiene.py` 只在 **pytest 跑的那一刻**看静态现状，抓不到「探针生成后自己删了」；而污染发生在**探针跑的当时** ⇒ 必须在探针**入口／出口各断言一次**。
