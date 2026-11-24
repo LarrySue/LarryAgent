@@ -10,6 +10,8 @@
 
 > 🔵 **本区 2 件未闭环（2026-11-23）**：① 〈仓库根守卫入册〉G-1～G-3 继续顺延；② WB 新交〈③.3 `last_hit_at` 追加裁定〉，等千绪补 docs 并按归档流程收③.3。
 >
+> 📌 **2026-11-24 WB 注**：G-1～G-3 已并入 TODO B1-d，不再单独开跑；下方 G 单保留作验收细目。
+>
 > ✅ **前序全闭环**：Z-1～Z-3（2026-11-04 22:25）／X-1～X-3（21:15）／S・T 两单（19:45）—— 结论分别在 `docs/la-space/requirements.md:52`（＋变更记录 `:262`）／`docs/doc-audit-criteria.md` §六 5-6／`docs/local-env.md` §15。
 
 > 📌 已闭环块（R-1～R-8 底账定稿 `c175eb4`／Q-1～Q-4 术语表承接列／J-1～J-3 docs 升格 及更早各块）结论均在 `docs/` 与 `TODO.md`，回溯 `git log -p -- exchange/log-qoder.md`。
@@ -86,6 +88,8 @@
 ---
 
 ## 📮 派发 · 仓库根守卫入册（WB · 2026-11-05 00:32）—— 单件 G-1～G-3
+
+> 📌 **2026-11-24 WB 注**：本单已并入 TODO B1-d（`local-env` 启动器＋仓库守卫两节），不再单独开跑；docs 落点仍归 Qoder。
 
 > **来路**：`TODO.md`〈待派发〉。WB 已于 2026-11-05 落成 pytest 半（`backend/tests/test_repo_hygiene.py`，7 条，`706aeb4`），**但那是实物，不是文档** —— 写新探针的人不一定会去读 `backend/tests/`。
 > **一句话目标**：`docs/local-env.md` 加一条，**与 §15〈探针的真实 home 守卫〉并列**，让"写新探针的人"读得到。

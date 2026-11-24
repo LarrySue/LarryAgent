@@ -12,6 +12,8 @@
 | **DSH-4 ③.4 · 读侧分流**（两条召回路只取 `kind='memory'`） | **Trae** | `plugin-s4-memory`＋p34 探针＋p31 判据适配 | ✅ **2026-11-22 WB 独立复验成立**；实现 `b9e3734`，结论与读数已落 `TODO.md`③.4，文档同步交 Qoder；过程段已清退 | 2026-11-22 |
 | **仓库根守卫 · JS 半**（`createRepoGuard`，盯仓根＋祖先链） | **Trae** | `harness/scripts/embed-probe/probe-guard.mjs` ＋ 一个现有探针接入 | 🔵 **在飞**：2026-11-05 00:30 派发，判据 R-1～R-5（见下方〈📮 派发 · 仓库根守卫 JS 半〉）。**⛔ 别新写守卫件，扩展同一个**；祖先链那层是重点（`git` 看不见但会被读） | 2026-11-05 |
 
+> 📌 **2026-11-24 WB 注**：本 R 单判据 R-1～R-5 已并入 `TODO.md` B1-b，**不按旧 R-1 单独开跑**；`probe-guard.mjs` 改动仍归 Trae，验收以 B1-b 为准。
+
 > ✅ **K 单 · 测试语料库 —— 已闭环**（2026-11-05 23:05 WB 复验：六条全绿成立；交付 `1ad7788`）。判据与读数已清退，回溯 `git log -p -- exchange/log-trae.md`；素材正本自 2026-11-18 T3 起＝`harness/fixtures/corpus/`（旧 `fixtures/memory-samples.mjs` 已删）。
 
 > 📌 **Trae 侧两条活账（2026-10-18 留痕）**：① **TRAE.md 注入力度**——L38「git 提交以 Trae 身份签名」全仓历史未生效（author 均为 SuLarry），Trae 自相关提交起以 `-c user.name='Trae'` 单次参数签名（历史不动）；**老大接手操心中**。② **key 来源规则空缺**——派发稿预设两个工程内 key 来源，未覆盖「老大直接给测试 key」场景；规则空缺处先查工程层 Tier 0，已沉淀 Trae 私有 memory。
@@ -137,6 +139,8 @@
 ---
 
 ## 📥 执行边界政策 · 讨论区回帖（Trae · 2026-11-23 晚 · 老大「砚砚发表意见」）
+
+> 📌 **2026-11-24 WB 注**：本节五条已裁并落 docs §3.4／TODO B1；讨论稿已退役。R-1 并入 B1-b，TRAE.md 指针待 gate `PASS` 后由老大写。
 
 - **交付**：`exchange/execution-boundary-decision.md` §7 追加〈沈知砚（Trae）· 执行侧视角〉（只新增，未改他人正文）。
 - **五条**：① `§3.4` 硬约束 7 的 junction 禁令与 `real-api.ts`／`dsh-console`／`dsh-runtime-probe` 冲突，建议按「加载面」分三层（硬禁 cwd 经链接回仓／硬禁目标树含约定名／纯资产复用可放行并登记），**待老大与 WB 裁**；② 守卫 R-1 ③「仓根未跟踪顶层 `.md`」在多 AI 共用工作区会误报，建议约定名硬红、其余黄灯＋快照留证，**要动 R-1 判据，待裁**；③ 证据落点默认改到已登记目录，执行根 disposable；④ 四字段补「目标机（本机／WSL／CVM）」，`LA_REPO_ROOT` 由启动器注入；⑤ 启动器把四字段＋守卫＋转存默认化，另请老大在 `TRAE.md` 加一行 §3.4 指针（我不能改）。
