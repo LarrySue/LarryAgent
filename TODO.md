@@ -762,7 +762,7 @@
 - [ ] 🔵 **执行边界政策：仓内开发、仓外运行**（老大 2026-11-23 拍板；政策已落 docs（A1–A6 吸收）；§8.2 全部已裁，#7 条件执行；实施未开派）
   - **正本**：`docs/ai-governance.md` §3.4（2026-11-23 Qoder 落档，协作机制层）；讨论稿 `exchange/execution-boundary-decision.md` 留交流区作讨论留痕（老大／苏苏／千绪发言），退役待讨论收口。
   - **裁定进度**：§8.2 第 1–8 条已全部裁定（见讨论稿 §9）；docs §3.4 已吸收 A1–A6，`dispatch-ai-task` v1.8.3 已同步五字段，实施未开派。
-  - **复验**：A1–A6 已回源核过（2026-11-24 WB）：五字段／目标机／`LA_REPO_ROOT`／junction 三层／守卫黄灯／作废留痕均在 §3.4；旧「四字段」「`D:\Temp\LA-runs`」在 docs 与 skill 均零命中。提交 `055b845`（Qoder A）；WB skill 五字段同批提交。
+  - **复验**：A1–A6 已回源核过（2026-11-24 WB）：五字段／目标机／`LA_REPO_ROOT`／junction 三层／守卫黄灯／作废留痕均在 §3.4；旧「四字段」「`D:\Temp\LA-runs`」在 docs 与 skill 均零命中。提交 `055b845`（Qoder A）；WB skill 五字段提交 `8c8b3e9`；两面一致复验成立。
   - **条件单已派**：启动器试跑 gate 审计 → `exchange/log-zcode.md`〈条件派单 · 启动器试跑 gate 审计〉。条件未满足不动作；满足后 ZCode 只读审计，`PASS` 前不得迁移 7 点。
   - **条件待办**：ZCode gate 给 `PASS`（代表初步完成）后，由**老大**在 `.trae/rules/TRAE.md` 加一行纯指针（文本见讨论稿 §9 #7）；未 PASS 不写，WB 不代改。
   - **已落**：`dispatch-ai-task` v1.8.3 铁律 23 与提交前校验（五字段：仓库读根／执行根 `cwd`／`DSH_HOME`／产物落点／目标机，缺一不发）；政策指针已改指 `docs/ai-governance.md` §3.4。
