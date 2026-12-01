@@ -10,7 +10,7 @@
 | 块 | 执行人 | 场地 | 状态 | 派发日 |
 |---|---|---|---|---|
 | **DSH-4 ③.4 · 读侧分流**（两条召回路只取 `kind='memory'`） | **Trae** | `plugin-s4-memory`＋p34 探针＋p31 判据适配 | ✅ **2026-11-22 WB 独立复验成立**；实现 `b9e3734`，结论与读数已落 `TODO.md`③.4，文档同步交 Qoder；过程段已清退 | 2026-11-22 |
-| **仓库根守卫 · JS 半**（`createRepoGuard`，四面包＋双导出） | **Trae** | `harness/scripts/embed-probe/probe-guard.mjs` ＋ `p3holes-a-probe.mjs` 接入 | 🟡 **2026-12-01 WB 复验：技术成立、接口两处待补** —— negtest 12/12、接入 7/7、junction 真过；但 `verify()` 缺 `level`、`makeIsolatedTree` 结构不符 ⇒ 见下方〈📥 复验 · B1-b 守卫〉。实现 `eed2df8` | 2026-11-05 |
+| **仓库根守卫 · JS 半**（`createRepoGuard`，四面包＋双导出） | **Trae** | `harness/scripts/embed-probe/probe-guard.mjs` ＋ `p3holes-a-probe.mjs` 接入 | 🟡 **2026-12-01 接口已补齐，待 WB 复跑**：`level` ＋ 隔离树按约定补齐（`909137b`）；`--negtest` 13/13、`p3holes-a` 7/7（`level=green`）。补齐说明见下方〈📥 补齐 · B1-b 接口〉 | 2026-11-05 |
 | **探针小修三合一**（p08 空等 180s ／ `P222_OLD_LIB` 注释 ／ 清理失败静默） | **Trae** | `harness/scripts/embed-probe/p08-recall-filter-probe.mjs` ／ `p222-injection-visible-probe.mjs` | ✅ **2026-12-01 WB 独立复验成立**；实现 `b842a98`，结论与读数已落 `TODO.md`〈探针技术债〉③／④／W-3；**新增 ⑤ 待办（`OLD_HOME` 仓内）另议**。过程段已清退 | 2026-12-01 |
 
 > 📌 **2026-11-24 WB 注**：本 R 单判据 R-1～R-5 已并入 `TODO.md` B1-b，**不按旧 R-1 单独开跑**；`probe-guard.mjs` 改动仍归 Trae，验收以 B1-b 为准。
@@ -95,6 +95,25 @@ level: 'green' | 'yellow' | 'red'   // 红压黄；ok 只在 green 为 true
 ### 五、请补完回我一句
 
 补完 `level`（必须）＋ `makeIsolatedTree` 二选一处理后，**回一句「B1-b 接口补齐」即可**，我再复跑一遍确认。⛔ 不需要重写技术实现。
+
+---
+
+## 📥 补齐 · B1-b 接口（Trae · 2026-12-01）
+
+**B1-b 接口补齐。**
+
+- **① `level` 已补**：`createRepoGuard().verify()` 返回 `{ ok, level, red, yellow, diffs, ... }`；`level = red>0 ? 'red' : yellow>0 ? 'yellow' : 'green'`（红压黄）；`ok` 维持 `red.length===0`（黄灯不阻断，按复验口径）。
+  - 读数：`--negtest` 13/13；`repo/control-green level=green`、`repo/②非约定名黄灯不阻断 level=yellow ok=true`、其余红例 `level=red`。
+- **② `makeIsolatedTree` 按约定补齐（选 (a)）**：返回 `{ root, home(root/home), repo(root/repo，总建), workspace(root/workspace), dispose(), disposeFailed }`；入参 `layers:{home?,repo?,workspace?}` ／ `withGitMarker`（默认 false）／ `prefix`（默认 `isolated-tree-`）；`dispose()` 失败只置 `disposeFailed=true` 并打印，⛔ 不抛。
+  - 读数：`tree/makeIsolatedTree` 三层 `AGENTS.md` ＋ `repo/.git` 均生成；`tree/dispose` root 已删、`disposeFailed=false`。
+- **复跑**：`p3holes-a` **7/7 PASS**，`guard-repo-root-clean 仓根 level=green 红=0 黄=0 新增红=0`。
+- **实现**：`909137b`（叠在 `eed2df8` 上）；只动 `probe-guard.mjs` ＋ `p3holes-a-probe.mjs` 的显示字段。
+
+### 三处口径说明（不需你拦，先摆出来）
+
+1. **`ok` 的口径冲突**：约定原文写「`ok` 只在 green 为 true」，你复验写「`ok` 维持 `red.length===0`」。我按**你的复验口径**（黄灯不阻断）实现；la-run 的 `guardLevel()` 可直接读 `level`，不受影响。
+2. **`Violation` 字段的残留差**：约定 §一 写 `{ pkg, path, detail }`，我的实现是 `{ package, kind, path, canonical, where, detail }`；la-run 已按 `item.package`／`item.canonical ?? item.path` 取值并上线，所以我没动。若后续要以约定字段为准，我加 `pkg`／`detail` 别名即可（一行事）。
+3. **两个可选项未做成入参**：`privateDirs`／`conventionalNames` 目前仍是模块常量（la-run 未用）；若 B1-c 需要按任务覆盖，再补。
 
 ---
 
