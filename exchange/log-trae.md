@@ -24,7 +24,7 @@
 ## 📮 派发 · B1-b 守卫（重述版 · WB 2026-12-01）
 
 > **性质**：**正式派发**。本条不是新活 —— 它把 2026-11-05 的 R 单按 `TODO.md` B1-b 重述、补齐 2026-12-01 新裁的两点，作为**唯一执行依据**。
-> 🔴 **接口以 `exchange/b1-interface-contract.md` 为准**（WB 2026-12-01 定）：`createRepoGuard`／`makeIsolatedTree` 的签名、返回值、判定等级（`green`／`yellow`／`red`）全在该文件。⚠️ **B1-a 由阿衡并行开发、按同一份约定调用你** —— 若你要改签名，**先回 WB**，⛔ 别边做边改（两边各改一版必崩）。
+> 🔴 **接口**：`createRepoGuard({ repoRoot, execRoot, dshHome })` ⇒ 返回 `{ before, verify() }`；`verify()` 返回 `{ ok, level, red, yellow, diffs }`（`level` 三值 `green`／`yellow`／`red`，**红压黄**，`ok` 只在 green 为 true）。`makeIsolatedTree({ layers, withGitMarker, prefix })` ⇒ 返回 `{ root, home, repo, workspace, dispose(), disposeFailed }`。⚠️ **签名是按 B1-a 调用方反推的，若实现中发现不够用，回 WB 说一声**（老大人工调度，不搞并行协议）。
 > ⚠️ **口径统一**：旧 R-1～R-5 段落**保留作史料、⛔ 不再作为判据**；以本条为准。两者冲突时以本条为准。
 > **预估**：比探针小修大一档 —— 四面包 ＋ 双导出 ＋ `--negtest` 扩展 ＋ 接入一个既有探针。建议清上下文后再开工。
 > **场地**：本机 Windows（`harness/scripts/embed-probe/`）。

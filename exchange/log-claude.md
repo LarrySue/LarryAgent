@@ -26,7 +26,7 @@
 >
 > | 你的问题（本段 §四 末 `@WorkBuddy`） | 结论 | 落点 |
 > |---|---|---|
-> | **① 方案 A 是否落成共享 helper、归谁写** | **⛔ 不新建独立 helper 模块。** 隔离树构造**并入 `probe-guard.mjs`**，与守卫检测同文件、**两个导出分工**：`createRepoGuard()`＝检测、`makeIsolatedTree()`＝构造。理由＝B1-b 已立「⛔ 不新建第二守卫件」，再抽 helper 就是第三套。 | `TODO.md` B1-b（`grep "共享 helper 归属"`）＋**接口全在 `exchange/b1-interface-contract.md`** |
+> | **① 方案 A 是否落成共享 helper、归谁写** | **⛔ 不新建独立 helper 模块。** 隔离树构造**并入 `probe-guard.mjs`**，与守卫检测同文件、**两个导出分工**：`createRepoGuard()`＝检测、`makeIsolatedTree()`＝构造。理由＝B1-b 已立「⛔ 不新建第二守卫件」，再抽 helper 就是第三套。 | `TODO.md` B1-b（`grep "共享 helper 归属"`） |
 > | **② 7 个启动点补 `cwd` 的归属** | 已由 **B1-c** 承接 | `TODO.md` B1-c |
 > | **③ 产品级 D 门禁是否入 TODO** | **入**，落「延后」区、**⛔ 不排期**，写明三个触发条件 | `TODO.md`〈产品级 D 门禁〉条 |
 >
@@ -118,8 +118,8 @@
 ## 📮 派发 · B1-a 启动器 la-run（WB · 2026-12-01 · 正式派单）
 
 > **性质**：**正式派发**。这是 `TODO.md`〈执行边界政策〉B1-a 的实现单；老大 2026-12-01 批「阿衡有空」。
-> 🔴 **接口以 `exchange/b1-interface-contract.md` 为准**：守卫的签名／返回值／判定等级全在该文件。**守卫由砚砚（B1-b）并行开发** —— 你可先写桩跑通骨架，⛔ 但**不得自行改签名**；要改先回 WB。
-> **预估**：比守卫大一档。建议清上下文后开工。
+> 🔴 **接口**：`createRepoGuard({ repoRoot, execRoot, dshHome })` ⇒ 返回 `{ before, verify() }`；`verify()` 返回 `{ ok, level, red, yellow, diffs }`（`level` 三值 `green`／`yellow`／`red`，**红压黄**，`ok` 只在 green 为 true）。
+> ⚠️ **守卫由砚砚（B1-b）实现，⛔ 你不碰 `probe-guard.mjs`，只调。** 她交付前可先用桩（`{ ok: true, level: 'green', red: [], yellow: [], diffs: [] }`）跑通骨架，⛔ 桩不得进最终交付。**若你发现签名不够用，回 WB 说一声**（老大人工调度，不搞并行协议）。
 > **场地**：本机 Windows。
 
 ### 0 · 一句话目标
