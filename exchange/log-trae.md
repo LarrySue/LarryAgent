@@ -11,7 +11,7 @@
 |---|---|---|---|---|
 | **DSH-4 ③.4 · 读侧分流**（两条召回路只取 `kind='memory'`） | **Trae** | `plugin-s4-memory`＋p34 探针＋p31 判据适配 | ✅ **2026-11-22 WB 独立复验成立**；实现 `b9e3734`，结论与读数已落 `TODO.md`③.4，文档同步交 Qoder；过程段已清退 | 2026-11-22 |
 | **仓库根守卫 · JS 半**（`createRepoGuard`，盯仓根＋祖先链） | **Trae** | `harness/scripts/embed-probe/probe-guard.mjs` ＋ 一个现有探针接入 | 🔵 **在飞**：2026-11-05 00:30 派发，判据 R-1～R-5（见下方〈📮 派发 · 仓库根守卫 JS 半〉）。**⛔ 别新写守卫件，扩展同一个**；祖先链那层是重点（`git` 看不见但会被读） | 2026-11-05 |
-| **探针小修三合一**（p08 空等 180s ／ `P222_OLD_LIB` 注释 ／ 清理失败静默） | **Trae** | `harness/scripts/embed-probe/p08-recall-filter-probe.mjs` ／ `p222-injection-visible-probe.mjs` | 🔵 **在飞**：2026-12-01 派发，判据 W-1～W-3（见下方〈📮 派发 · 探针小修三合一〉） | 2026-12-01 |
+| **探针小修三合一**（p08 空等 180s ／ `P222_OLD_LIB` 注释 ／ 清理失败静默） | **Trae** | `harness/scripts/embed-probe/p08-recall-filter-probe.mjs` ／ `p222-injection-visible-probe.mjs` | ✅ **2026-12-01 交付，待 WB 复验**：W-1～W-3 实测通过（见〈📥 交付 · 探针小修三合一〉） | 2026-12-01 |
 
 > 📌 **2026-11-24 WB 注**：本 R 单判据 R-1～R-5 已并入 `TODO.md` B1-b，**不按旧 R-1 单独开跑**；`probe-guard.mjs` 改动仍归 Trae，验收以 B1-b 为准。
 
@@ -81,6 +81,40 @@
 - **读数为证，声明不算**：WB 复验会独立复跑 W-1 的第 1 与第 3 项。
 
 > ✅ **K 单 · 测试语料库 —— 已闭环**（2026-11-05 23:05 WB 复验：六条全绿成立；交付 `1ad7788`）。判据与读数已清退，回溯 `git log -p -- exchange/log-trae.md`；素材正本自 2026-11-18 T3 起＝`harness/fixtures/corpus/`（旧 `fixtures/memory-samples.mjs` 已删）。
+
+---
+
+## 📥 交付 · 探针小修三合一（Trae · 2026-12-01）
+
+**结论先行**：W-1／W-2／W-3 全部完成并实跑通过；改动只落在 p08、p222 两个探针文件（+74／−16），未新建文件、未动判据、未动召回逻辑。
+
+### W-1 · p08 空等 180s
+
+- **改法**：给 p08 的 `waitForAllVectors` 加可选第 4 参 `kind`（默认 `null` 时 SQL **逐字不变**）；调用点传 `'memory'`，即只数 memory 行的向量就绪数。
+- **证据①（时长与判据）**：`node p08-recall-filter-probe.mjs` ⇒ **EXIT=0，全程 5.8s**（原 183s），`[P08] 12 judgments, 0 FAIL`。日志 `D:/Code/_trae-evidence/p08-recall-filter/run-20261201.log`
+- **证据②（反向对照）**：同一次跑中等待行 `wait(kind=memory, expected=5) ready=true in 1914ms` ⇒ 首轮轮询即满足，不再等满 180s。
+- **证据③（p02 零变化）**：`node p02-recall-probe.mjs` ⇒ `21 judgments, 0 FAIL`，7.9s；新 `findings.json` 的 judge+ok 序列与 2026-11-03 基线**逐字相同**（脚本比对输出 `True`，21 vs 21）。p02 文件本身未改动。
+
+### W-2 · `P222_OLD_LIB`
+
+- **选 (a) 就地注释 ＋ 前置检查细分**（不选 (b)：默认值当前可命中，改必填会破坏既有跑法）。
+- **注释**（`:36` 上方）：写明默认值指向仓外证据资产、为什么不能进仓、被清理后会怎样（MISS ⇒ exit 2）、如何显式传。
+- **证据**：① 默认路径 ⇒ `12/12 PASS`，exit 0；② `P222_OLD_LIB=<有效路径>` ⇒ `12/12 PASS`，exit 0；③ `P222_OLD_LIB=<不存在>` ⇒ 打印
+  `· 改前件 old-lib/index.js 不存在：…` ＋ `→ 该件默认指向仓外证据目录（可能已被清理）；用 P222_OLD_LIB=<文件路径> 显式指定后重跑`，**EXIT=2**，无裸 `ENOENT` 栈。
+
+### W-3 · 清理失败静默
+
+- **改法**：p08 新增 `cleanupTempRoot(label)`；p222 新增 `cleanupTempRoot()`／改造 `cleanupOldHome()`／新增 `reportCleanup(label)`，失败**计数并打到 stdout**，⛔ 不改退出码。
+- **证据**：① 正常跑 ⇒ `清理失败计数 0`，且打印两个临时根路径；② 故障注入（外部进程以 `FileShare.None` 占住临时根内文件）⇒ `清理失败计数 1`，**EXIT=0 不变**；③ 打印路径可实际定位到该临时目录。
+
+### 自曝
+
+1. **派发前提「`p02-recall-probe.mjs:356` 用同一个函数」不成立**：p02:190 与 p08:71 是**各自文件内的同名副本**，不是共享模块。按硬边界我未改函数语义，只加默认不变的可选参数（默认分支 SQL 与原文逐字相同）。
+2. 真库当前 **53 行**（派发／历史记 54）；`P8-e` 判据是前后一致性比较，不受影响。
+3. 做故障注入时在仓内留下 1 个 `harness/.p222-oldlib-*`、TEMP 下若干 `p222-injection-*`，**已清理**；收尾 `git status` 只有两个 `M`。
+4. **观察（未动手，不扩围）**：p222 的 `OLD_HOME` 建在 `harness/` 下（仓内），清理失败就会往仓里留目录——建议另开单挪到仓外。
+
+---
 
 > 📌 **Trae 侧两条活账（2026-10-18 留痕）**：① **TRAE.md 注入力度**——L38「git 提交以 Trae 身份签名」全仓历史未生效（author 均为 SuLarry），Trae 自相关提交起以 `-c user.name='Trae'` 单次参数签名（历史不动）；**老大接手操心中**。② **key 来源规则空缺**——派发稿预设两个工程内 key 来源，未覆盖「老大直接给测试 key」场景；规则空缺处先查工程层 Tier 0，已沉淀 Trae 私有 memory。
 
