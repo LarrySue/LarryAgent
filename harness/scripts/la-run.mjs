@@ -34,7 +34,17 @@
  * 退出码：子命令退出码（守卫绿时）｜2 用法错｜3 守卫变红已作废｜4 启动或守卫自身失败。
  */
 
-import { appendFileSync, existsSync, mkdirSync, realpathSync, renameSync, statSync, writeFileSync } from 'node:fs'
+import {
+  appendFileSync,
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  realpathSync,
+  renameSync,
+  rmSync,
+  statSync,
+  writeFileSync,
+} from 'node:fs'
 import { spawn, spawnSync } from 'node:child_process'
 import { dirname, join, resolve } from 'node:path'
 import { performance } from 'node:perf_hooks'
@@ -162,6 +172,46 @@ function renameWithRetry(from, to, attempts = 20) {
     }
   }
   return false
+}
+
+/**
+ * 普通失败（子命令 exit≠0、守卫未红）时清执行根。
+ * ⛔ 守卫变红走 `.ABORT-<ts>` 归档、永不调用本函数（现场必须保留）；
+ * 清理失败只报数、⛔ 不改退出码（沿用 W-3 口径）。
+ */
+function cleanupExecRoot(root) {
+  if (!existsSync(root)) return { ok: true, removed: 0, failed: 0, errors: [] }
+  let entries = 0
+  try {
+    entries = readdirSync(root).length
+  } catch (error) {
+    return {
+      ok: false,
+      removed: 0,
+      failed: 1,
+      errors: [error instanceof Error ? error.message : String(error)],
+    }
+  }
+  let lastError = null
+  for (let attempt = 0; attempt < 20; attempt += 1) {
+    try {
+      rmSync(root, { recursive: true, force: true })
+      lastError = null
+      break
+    } catch (error) {
+      lastError = error
+      sleepSync(100)
+    }
+  }
+  if (lastError) {
+    return {
+      ok: false,
+      removed: 0,
+      failed: 1,
+      errors: [lastError instanceof Error ? lastError.message : String(lastError)],
+    }
+  }
+  return { ok: true, removed: entries + 1, failed: 0, errors: [] }
 }
 
 // ── 启动器自身参数 ──────────────────────────────────────────────────────────
@@ -420,7 +470,14 @@ async function mainGuarded(opts) {
       yellowLog: join(canonicalEvidence, 'repo-guard-yellow.jsonl'),
     })
   } catch (error) {
-    throw new UsageError(`入口守卫创建失败：${error instanceof Error ? error.message : String(error)}`)
+    // 前置错误发生在建根之后 ⇒ 清掉空根（还不算一次运行，更不是安全事件）。
+    const cleanup = cleanupExecRoot(root)
+    const cleanupNote = cleanup.ok
+      ? `已清理执行根（removed=${cleanup.removed}）`
+      : `清理执行根失败（failed=${cleanup.failed}：${cleanup.errors.join('；')}）`
+    throw new UsageError(
+      `入口守卫创建失败：${error instanceof Error ? error.message : String(error)}；${cleanupNote}`,
+    )
   }
   const entryMs = Math.round((performance.now() - entryStart) * 1000) / 1000
 
@@ -566,7 +623,22 @@ async function mainGuarded(opts) {
     return
   }
 
-  // 绿/黄：保留执行根（一次性容器；由创建者随后处置）。
+  // 普通失败（guard 未红、子命令 exit≠0）⇒ 清执行根；成功（exit 0）才留容器。
+  // ⛔ 守卫变红已在上面走 .ABORT 归档，绝不进这里。
+  const childFailed = Boolean(closed.error) || childExit === null || childExit !== 0
+  let cleanup = null
+  if (childFailed) {
+    cleanup = cleanupExecRoot(root)
+    if (cleanup.ok) {
+      process.stdout.write(
+        `[la-run] 普通失败（exit=${childExit ?? 'spawn-error'}，守卫 ${level}）⇒ 执行根已清理：${root}（removed=${cleanup.removed}）${NL}`,
+      )
+    } else {
+      process.stderr.write(
+        `[la-run] ⚠️ 普通失败但执行根清理失败（退出码不变）：${root}（failed=${cleanup.failed}：${cleanup.errors.join('；')}）${NL}`,
+      )
+    }
+  }
   process.stdout.write(`[la-run] 证据：${canonicalEvidence}${NL}`)
   if (opts.json) {
     process.stdout.write(
@@ -579,6 +651,7 @@ async function mainGuarded(opts) {
           elapsedMs,
           childExit,
           root,
+          rootCleaned: cleanup ? cleanup.ok : null,
           workspace: canonicalWorkspace,
           home: canonicalHome,
           evidence: canonicalEvidence,

@@ -12,6 +12,7 @@
 |---|---|---|---|---|
 | — | — | — | ✅ **本区当前无在飞任务**（U／V 两单已于 2026-11-04 17:52 全部复验成立）。结论落在实物：`backend/tests/test_llm_effective_model.py`（`pytest -q` = 179 passed／3 skipped，可复跑自证）。已闭环块见〈🗂 已清理段落〉，原文回溯 `git log -p -- exchange/log-claude.md`。 | 2026-11-04 |
 | **B1-a · 启动器 la-run**（仓内开发、仓外运行） | **Claude** | `harness/scripts/` 新增启动器 ＋ 一次真实试跑 | ✅ **2026-12-01 WB 复验成立**：五条验收全过（entry_ms=116、五字段实际值、cwd/DSH_HOME 仓外、UNGUARDED、双壳共用）；作废路径以磁盘为证（`.ABORT-<ts>` 真在、原根真不在、现场保留）。实现 `da6c077`＋`7d7f1ca`。详见〈📥 复验 · B1-a 启动器〉 | 2026-12-01 |
+| **B1-a 补丁 · 失败清理执行根** | **Claude** | `la-run.mjs` 普通失败清根（守卫红仍归档） | 🟡 **已交付待复验**（2026-12-01）：四条验收过；读数见〈📥 交付 · B1-a 补丁〉 | 2026-12-01 |
 
 > ⚠️ **不要把本区当承接目标**（活日志会被随时清理 ⇒ 引用必成断链）；**回溯一律 `git log -p -- exchange/log-claude.md`**。
 > 📝 **过程留痕（2026-10-16 晚 · 与 WB 并发撞车 · 双向已互核，零丢失）**：F1 销账提交与 WB 侧提交撞车 —— ① **我 → WB**：首版 `7abca33` 误带 WB 已 `git add` 未提交的 `.workbuddy/memory/2026-10-16.md`（共享工作树＋暂存区）⇒ 我 `git reset --soft` 拆出、路径限定重提；② **WB → 我**：reset 后暂存区里**我的 log 改动反被 WB 的提交 `effa8a1` 一并带入**（`git log -- exchange/log-claude.md` 可见该笔 32 行改动＝本文件 F1 销账）⇒ 我这笔 `fcb326f` 只剩本行留痕。**结果：双方内容均完整入库、零丢失** —— WB 已在其提交信息留痕「本段被 Claude 7abca33 代提入库、内容已核完整」并复验我的 F1 落点（§3.6:1154 三核过）。仅**归属错位**，⛔ 不追改（旧提交不回改；reflog 链 `7abca33 → a1f5b04 → effa8a1 → fcb326f` 可溯）。教训：**共享工作树下提交前先核暂存区，一律路径限定提交**。
@@ -348,6 +349,35 @@ node harness/scripts/la-run.mjs --task gate3-32c --evidence … -- node …/prob
 
 ---
 
+## 📥 交付 · B1-a 补丁：失败清理执行根（顾衡 · 2026-12-01）
+
+> **状态**：🟡 已交付，待 WB 复验。**实现**：`harness/scripts/la-run.mjs`（＋约 40 行；只动失败清理，七步顺序／五字段／kill／守卫均未动）。
+
+### 结论先行
+
+按派单判据落地：**只有守卫变红留现场**（`.ABORT-<ts>` 归档、⛔ 不删）；**普通失败清执行根**；前置错误不建根／清空根；**清理失败只报数、⛔ 不改退出码**。四条验收全过，作废路径未退化。
+
+### 逐条验收（命令＋读数）
+
+| # | 判据 | 实测 |
+|---|---|---|
+| 1 | 普通失败后**同名重跑**能成功 | `--task aheng-b1a-patch-fail` ＋ 子命令 `process.exit(1)` ⇒ `普通失败（exit=1，守卫 green）⇒ 执行根已清理：…（removed=3）`、根不存在；**同 task 重跑 exit 0**（子命令 `rerun-ok`），不再报「已存在」 |
+| 2 | 作废仍**不删**（回归） | 合成红（`workspace/AGENTS.md`）⇒ exit 3；`patch-red.ABORT-2026-12-01T15-35-46-841Z` **在**、原根 **gone**；证据落 `patch-red/` |
+| 3 | 真实试跑仍 green | 同上重跑：exit 0、守卫 green；入口 194.99／316.27 ms（与苏苏 gate 并发，仍 ≪1s） |
+| 4 | 清理失败 ⇒ 报数、退出码不变（已造出） | 子命令先 spawn 一个 **cwd＝workspace** 的 detached 孙进程再 exit 1 ⇒ 清理 **EPERM**：打出 `failed=1`、**exit 仍 1**、根保留；随后 kill 孙进程并手工清根 |
+
+### 实现口径（复验要知道的三点）
+
+1. **判据分离**：`!result.ok || verifyError` ⇒ 作废（归档不删）；守卫绿但 `childFailed`（spawn 错／exit≠0／被信号）⇒ `cleanupExecRoot()`。两路互斥，⛔ 不走同一分支。
+2. **前置错误**：缺 `--evidence`／根已存在 ⇒ 在**建根之前** fail，不建更不动别人的根；入口守卫创建失败 ⇒ 清掉**刚建的空根**（新增）。
+3. **成功仍保留执行根**：exit 0 时容器不自动删（派单未要求改；一次性容器由后续处置）。清理失败时同 task 重跑仍会撞「已存在」——这是 Windows 占用下的诚实上限，已在输出里提示。
+
+### 现场
+
+- 合成试验根（`aheng-b1a-patch-fail`／`patch-lock`／`_selftest`）已清；`D:\LA-runs` 里现存的是**月月的 gate 产物**（`gate3-zcode-232442`、`zcode-red-…ABORT-…`），**未动**。
+- 证据：`D:/Code/_claude-evidence/b1a-la-run/{patch-fail,patch-rerun,patch-red,patch-lock}`。
+
+---
 
 ## 🗂 已清理段落（按交流区规矩 · 只留最新一条）
 
