@@ -33,6 +33,13 @@ const MODEL_DIR = 'D:/Code/_models'
 const RECALL_NAME = 'larry-memory-recall'
 const RECALL_TITLE_PREFIX = '## LarryAgent 记忆召回'
 const EVIDENCE = process.env.P222_EVIDENCE_DIR ?? 'D:/Code/_trae-evidence/p222-injection-visible'
+// ⚠️ P222_OLD_LIB 的默认值指向**仓外资产**（证据目录里的「改前件」副本）：
+//    · 为什么在仓外：它是旧版实现的取证物；⛔ 复制进仓会变成第二份代码源，
+//      与「源码产物＝部署件」的 sha 对照混淆。
+//    · 风险：该目录可能被整体清理（EX-13/14 正在清 D:/Temp 那批）。一旦被清，
+//      这里会 MISS ⇒ 前置检查 exit 2 —— 看起来像「探针坏了」，其实是改前件没了。
+//    · 显式指定：P222_OLD_LIB=D:\path\to\old-lib\index.js node p222-injection-visible-probe.mjs
+//      （验收要求：路径不存在时必须明确报「文件不存在」并给出用法，⛔ 不是裸 ENOENT。）
 const OLD_SRC = process.env.P222_OLD_LIB ?? join(EVIDENCE, 'old-lib', 'index.js')
 const TEMP_ROOT = mkdtempSync(join(tmpdir(), 'p222-injection-'))
 const KEEP_TEMP = (process.env.P222_KEEP_TEMP ?? '0') === '1'
@@ -41,14 +48,38 @@ const NL = String.fromCharCode(10)
 // 直接把证据目录里的副本 import 进来会“import 失败”而不是“模型未就绪”，
 // 会让 W-4 对照臂走错路径 ⇒ 复制到 harness 下的临时目录再 import，跑完删除。
 const OLD_HOME = mkdtempSync(join(HARNESS, '.p222-oldlib-'))
+let cleanupFailures = 0
 mkdirSync(join(OLD_HOME, 'lib'), { recursive: true })
 if (existsSync(dirname(OLD_SRC))) {
   for (const file of readdirSync(dirname(OLD_SRC))) {
     copyFileSync(join(dirname(OLD_SRC), file), join(OLD_HOME, 'lib', file))
   }
 }
+/** W-3：清理失败不判红（环境问题≠测试失败），但必须打到 stdout 且数得出来。 */
 function cleanupOldHome() {
-  try { rmSync(OLD_HOME, { recursive: true, force: true }) } catch { /* 清理失败不判红 */ }
+  try {
+    rmSync(OLD_HOME, { recursive: true, force: true })
+    return true
+  } catch (err) {
+    cleanupFailures++
+    console.log(`[P222] 清理失败 ${OLD_HOME}（${err?.code ?? err}）`)
+    return false
+  }
+}
+function cleanupTempRoot() {
+  if (KEEP_TEMP) {
+    console.log(`[P222] KEEP_TEMP=1 ⇒ 保留 ${TEMP_ROOT}`)
+    return
+  }
+  try {
+    rmSync(TEMP_ROOT, { recursive: true, force: true })
+  } catch (err) {
+    cleanupFailures++
+    console.log(`[P222] 清理失败 ${TEMP_ROOT}（${err?.code ?? err}）`)
+  }
+}
+function reportCleanup(label) {
+  console.log(`[P222] ${label} 临时根 ${TEMP_ROOT}；改前件临时根 ${OLD_HOME}；清理失败计数 ${cleanupFailures}`)
 }
 
 const SESSION_QUERY = 'session-p222-current'
@@ -227,10 +258,20 @@ const deployedIndex = join(DEPLOYED, 'lib', 'index.js')
 const deployedRecall = join(DEPLOYED, 'lib', 'recall.js')
 const sourceIndex = join(PLUGIN, 'lib', 'index.js')
 const sourceRecall = join(PLUGIN, 'lib', 'recall.js')
-if (!existsSync(deployedIndex) || !existsSync(deployedRecall) || !existsSync(sourceIndex) || !existsSync(OLD_SRC)) {
-  console.error('[P222] ❌ 前置缺失：部署件／源码产物／改前件（old-lib）不存在')
+const missingInputs = []
+if (!existsSync(deployedIndex)) missingInputs.push(`部署件 index.js 不存在：${deployedIndex}`)
+if (!existsSync(deployedRecall)) missingInputs.push(`部署件 recall.js 不存在：${deployedRecall}`)
+if (!existsSync(sourceIndex)) missingInputs.push(`源码产物 index.js 不存在：${sourceIndex}`)
+if (!existsSync(OLD_SRC)) {
+  missingInputs.push(`改前件 old-lib/index.js 不存在：${OLD_SRC}`)
+  missingInputs.push('  → 该件默认指向仓外证据目录（可能已被清理）；用 P222_OLD_LIB=<文件路径> 显式指定后重跑')
+}
+if (missingInputs.length > 0) {
+  console.error('[P222] ❌ 前置缺失：')
+  for (const line of missingInputs) console.error(`  · ${line}`)
   cleanupOldHome()
   saveJson('findings.json', findings)
+  reportCleanup('exit-2')
   process.exit(2)
 }
 const plugin = await import(pathToFileURL(deployedIndex).href)
@@ -253,6 +294,7 @@ if (!indexSame || !recallSame) {
   console.error('[P222] ❌ 部署件未同步：停手')
   cleanupOldHome()
   saveJson('findings.json', findings)
+  reportCleanup('exit-2')
   process.exit(2)
 }
 
@@ -494,6 +536,7 @@ if (modelReadyInEmptyCache) {
   console.error('[P222] ❌ 前置失效：空 cache 下模型仍被判 ready，W-4 降级臂无法构造')
   cleanupOldHome()
   saveJson('findings.json', findings)
+  reportCleanup('exit-2')
   process.exit(2)
 }
 const oldEndpoint = process.env.HF_ENDPOINT
@@ -516,9 +559,9 @@ judge('W-4-degraded-unchanged',
 
 saveJson('findings.json', findings)
 console.log(`${NL}summary: ${findings.filter((f) => f.ok).length}/${findings.length} PASS；证据目录 ${EVIDENCE}`)
-if (KEEP_TEMP) console.log(`P222_KEEP_TEMP=1 ⇒ 保留 ${TEMP_ROOT}`)
-else rmSync(TEMP_ROOT, { recursive: true, force: true })
+cleanupTempRoot()
 
 const failed = findings.filter((item) => !item.ok)
 cleanupOldHome()
+reportCleanup('exit')
 process.exit(failed.length === 0 ? 0 : 1)

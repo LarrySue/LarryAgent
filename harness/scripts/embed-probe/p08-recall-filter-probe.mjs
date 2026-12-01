@@ -49,6 +49,17 @@ const saveJson = (name, value) => save(name, `${JSON.stringify(value, null, 2)}$
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
 const sha256File = (path) => createHash('sha256').update(readFileSync(path)).digest('hex')
 const rowHash = (row) => createHash('sha256').update(`${row.id}|${row.content}`).digest('hex')
+/** W-3：清理失败不判红（环境问题≠测试失败），但必须打到 stdout 且数得出来。 */
+function cleanupTempRoot(label) {
+  if (KEEP_TEMP) {
+    console.log(`[P08] ${label} KEEP_TEMP=1 ⇒ 保留 ${TEMP_ROOT}`)
+    return 0
+  }
+  let failed = 0
+  try { rmSync(TEMP_ROOT, { recursive: true, force: true }) } catch { failed = 1 }
+  console.log(`[P08] ${label} 临时根 ${TEMP_ROOT}；清理失败计数 ${failed}`)
+  return failed
+}
 
 function makeArmHome(tag) {
   return mkdtempSync(join(TEMP_ROOT, `${tag}-`))
@@ -68,11 +79,17 @@ function logLines(path) {
   if (!existsSync(path)) return []
   return readFileSync(path, 'utf8').split(NL).filter((line) => line.length > 0)
 }
-async function waitForAllVectors(path, expected, timeoutMs = 180_000) {
+/** 等向量回填就绪。kind 省略时保持原口径（全表计数）；本探针传 kind='memory'——
+ *  库里还有 emitUserMessage 写入的流水行（transcript，不回填向量），全表计数会恒等于 6
+ *  而期望是 5，导致白等满 180s 且返回值被丢弃（WB W-1）。 */
+async function waitForAllVectors(path, expected, timeoutMs = 180_000, kind = null) {
+  const sql = kind === null
+    ? 'SELECT COUNT(*) AS n, SUM(embedding IS NOT NULL) AS m FROM memories'
+    : 'SELECT COUNT(*) AS n, SUM(embedding IS NOT NULL) AS m FROM memories WHERE kind = ?'
   const t0 = Date.now()
   while (Date.now() - t0 < timeoutMs) {
     try {
-      const row = dbGet(path, 'SELECT COUNT(*) AS n, SUM(embedding IS NOT NULL) AS m FROM memories')
+      const row = kind === null ? dbGet(path, sql) : dbGet(path, sql, kind)
       if (Number(row.n) === expected && Number(row.m) === expected) return true
     } catch { /* 表/列暂不可读：继续轮询 */ }
     await sleep(200)
@@ -249,7 +266,11 @@ async function phaseP8AB(tag, ready) {
       { sessionId: 'C', seq: 1, content: C1 },
     ])
     emitUserMessage(ctx, 'A', 2, A2) // 本会话 query（流水行，不参与召回）
-    if (ready) await waitForAllVectors(dbPath, 5)
+    if (ready) {
+      const wt0 = Date.now()
+      const vectorsReady = await waitForAllVectors(dbPath, 5, 180_000, 'memory')
+      console.log(`[P08] ${tag} wait(kind=memory, expected=5) ready=${vectorsReady} in ${Date.now() - wt0}ms`)
+    }
     const assembly = await runAssembly(ctx, 'A')
     const rows = dbAll(dbPath, 'SELECT id, content, session_id FROM memories ORDER BY id')
     const ids = recallIds(assembly.text, rows)
@@ -425,17 +446,11 @@ try {
   saveJson('findings.json', findings)
   const failed = findings.filter((f) => !f.ok).length
   console.log(`${NL}[P08] ${findings.length} judgments, ${failed} FAIL; evidence: ${EVIDENCE}`)
-  if (!KEEP_TEMP) {
-    try { rmSync(TEMP_ROOT, { recursive: true, force: true }) } catch { /* 临时目录清理失败不判红 */ }
-  } else {
-    console.log(`[P08] KEEP_TEMP=1 ⇒ ${TEMP_ROOT}`)
-  }
+  cleanupTempRoot('exit')
   process.exit(failed ? 1 : 0)
 } catch (err) {
   console.error(`[P08] ❌ 探针异常：${err?.stack ?? err}`)
   saveJson('findings.json', findings)
-  if (!KEEP_TEMP) {
-    try { rmSync(TEMP_ROOT, { recursive: true, force: true }) } catch { /* ignore */ }
-  }
+  cleanupTempRoot('error-exit')
   process.exit(1)
 }
