@@ -304,7 +304,7 @@ judge('guard-real-home-untouched', guardResult.ok,
 const repoGuardResult = repoGuard.verify()
 saveJson('guard-repo-root.json', repoGuardResult)
 judge('guard-repo-root-clean', repoGuardResult.ok,
-  `仓根红=${repoGuardResult.red.length} 黄=${repoGuardResult.yellow.length} 新增红=${repoGuardResult.diffs.length}${repoGuardResult.red.length > 0 ? `；${repoGuardResult.red.map((item) => `${item.package}${item.kind}@${item.canonical}`).join(' | ')}` : ''}`)
+  `仓根 level=${repoGuardResult.level} 红=${repoGuardResult.red.length} 黄=${repoGuardResult.yellow.length} 新增红=${repoGuardResult.diffs.length}${repoGuardResult.red.length > 0 ? `；${repoGuardResult.red.map((item) => `${item.package}${item.kind}@${item.canonical}`).join(' | ')}` : ''}`)
 
 saveJson('A-findings.json', findings)
 const failed = findings.filter((item) => !item.ok)

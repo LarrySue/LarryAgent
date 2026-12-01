@@ -6,7 +6,7 @@
  * |---|---|
  * | `createHomeGuard()` | **检测**：真实 home 的入口快照 / 出口比对（只读，不写不删） |
  * | `createRepoGuard()` | **检测**：仓库根四面包（仓根/祖先链、未跟踪 .md、执行根/DSH_HOME、私有目录） |
- * | `makeIsolatedTree()` | **构造**：造隔离树（临时 home ＋ 可选空 `.git` marker ＋ 各层 `AGENTS.md`） |
+ * | `makeIsolatedTree()` | **构造**：造隔离树（`root`／`home`／`repo`／`workspace` ＋ 各层 `AGENTS.md` ＋ 可选 `.git` marker） |
  *
  * ⛔ 构造不代表合规、检测不代造树 —— 两条互不替代；也⛔ 不另起第二套 snapshot/diff。
  *
@@ -32,7 +32,10 @@
  *   const guard = createRepoGuard({ repoRoot: REPO, execRoot: process.cwd(), dshHome })
  *   ...探针主体（⚠️ 出口 verify 必须在清理临时目录之前）...
  *   const r = guard.verify()
- *   if (!r.ok) { 打印 r.red; 作废会话（kill 执行根、改名 <根>.ABORT-<ts>、证据转存） }
+ *   if (r.level === 'red') { 打印 r.red; 作废会话（kill 执行根、改名 <根>.ABORT-<ts>、证据转存） }
+ *
+ * `verify()` 返回 `{ ok, level, red, yellow, diffs, ... }`：`level` 三值 `green`/`yellow`/`red`，
+ * **红压黄**；`ok` 只在无红时为 true（黄灯只快照、不阻断，与派发验收 #3 一致）。
  *
  * 四面包：
  *   ① 仓根 ＋ 祖先链上的约定名文件/相对路径 ⇒ 红
@@ -535,11 +538,13 @@ export function createRepoGuard({
       const newRed = after.red.filter((item) => !beforeKeys.has(redKey(item)))
       const diffs = newRed.map((item) => `${item.package} ${item.kind}（新增）：${item.canonical}`)
       if (yellowLog && after.yellow.length > 0) appendYellowLog(yellowLog, label, after.yellow)
+      const level = after.red.length > 0 ? 'red' : after.yellow.length > 0 ? 'yellow' : 'green'
       return {
         label,
         repoRoot: opts.repoRoot,
         canonicalRoot,
         ok: after.red.length === 0,
+        level,
         red: after.red,
         newRed,
         preexistingRed,
@@ -556,63 +561,79 @@ export function createRepoGuard({
 // ── 隔离树构造器（只造环境，不判合规） ─────────────────────────────────────
 
 /**
- * 造一棵仓库外隔离树，供探针测 `AGENTS.md` 加载链。
+ * 造一棵仓库外隔离树（接口见 B1-a／B1-b 约定 §四）。
  * @param {object} opts
- * @param {string} [opts.baseDir] 父目录（默认 os.tmpdir()；⛔ 不要传仓库内路径）
- * @param {string} [opts.prefix] 目录名前缀
- * @param {boolean} [opts.gitMarker] 造一个空 `.git` 目录作 marker（默认 true）
- * @param {string[]} [opts.agentsLayers] 相对 root 的目录列表，每层写一个 `AGENTS.md`
- * @param {string[]} [opts.dshHomeLayers] 相对 dshHome 的目录列表，每层写一个 `AGENTS.md`
- * @param {string[]} [opts.homeLayers] 相对 home 的目录列表，每层写一个 `AGENTS.md`
- * @returns {{root:string, home:string, dshHome:string, cleanup:()=>void}}
+ * @param {{home?:string, repo?:string, workspace?:string}} [opts.layers]
+ *   各层 `AGENTS.md` 的内容；缺省则不建该层文件
+ * @param {boolean} [opts.withGitMarker] 是否在 `repo/` 下建空 `.git` 作 marker（默认 false）
+ * @param {string} [opts.prefix] 临时目录前缀（默认 `'isolated-tree-'`）
+ * @returns {{root:string, home:string, repo:string, workspace:string, dispose:()=>void, disposeFailed:boolean}}
  */
-export function makeIsolatedTree({
-  baseDir = tmpdir(),
-  prefix = 'probe-tree-',
-  gitMarker = true,
-  agentsLayers = [],
-  dshHomeLayers = [],
-  homeLayers = [],
-} = {}) {
-  const root = mkdtempSync(join(baseDir, prefix))
-  if (gitMarker) mkdirSync(join(root, '.git'), { recursive: true })
-  const home = join(root, 'home')
-  const dshHome = join(root, 'dsh-home')
-  mkdirSync(home, { recursive: true })
-  mkdirSync(dshHome, { recursive: true })
-  const writeAgents = (base, layers, tag) => {
-    for (const rel of layers) {
-      const dir = rel === '.' || rel === '' ? base : join(base, rel)
-      mkdirSync(dir, { recursive: true })
-      writeFileSync(join(dir, 'AGENTS.md'), `# synthetic ${tag} fixture${NL}`, 'utf8')
+export function makeIsolatedTree({ layers = {}, withGitMarker = false, prefix = 'isolated-tree-' } = {}) {
+  const tmpRoot = tmpdir()
+  // 隔离前提：root 必须落在 os.tmpdir() 下，且祖先链上没有 .git（否则会向上锚到真仓）
+  let cur = resolve(tmpRoot)
+  for (;;) {
+    if (existsSync(join(cur, '.git'))) {
+      throw new Error(`[probe-guard] makeIsolatedTree: os.tmpdir() 的祖先链上有 .git（${cur}）—— 隔离前提不成立`)
     }
+    const parent = dirname(cur)
+    if (parent === cur) break
+    cur = parent
   }
-  writeAgents(root, agentsLayers, 'repo')
-  writeAgents(dshHome, dshHomeLayers, 'dsh-home')
-  writeAgents(home, homeLayers, 'home')
-  return {
+
+  const root = mkdtempSync(join(tmpRoot, prefix))
+  const home = join(root, 'home')
+  const repo = join(root, 'repo')
+  const workspace = join(root, 'workspace')
+  mkdirSync(home, { recursive: true })
+  mkdirSync(repo, { recursive: true })
+  mkdirSync(workspace, { recursive: true })
+  if (withGitMarker) mkdirSync(join(repo, '.git'), { recursive: true })
+
+  for (const [layer, dir] of [['home', home], ['repo', repo], ['workspace', workspace]]) {
+    const content = layers[layer]
+    if (typeof content === 'string') writeFileSync(join(dir, 'AGENTS.md'), content, 'utf8')
+  }
+
+  const tree = {
     root,
     home,
-    dshHome,
-    cleanup() {
-      rmSync(root, { recursive: true, force: true })
+    repo,
+    workspace,
+    disposeFailed: false,
+    /** 删 root；失败只置 disposeFailed=true 并打印，⛔ 不抛、⛔ 不判红 */
+    dispose() {
+      try {
+        rmSync(root, { recursive: true, force: true })
+      } catch (err) {
+        tree.disposeFailed = true
+        console.error(`[probe-guard] makeIsolatedTree.dispose 失败（环境问题，不判红）：${err instanceof Error ? err.message : String(err)}`)
+      }
     },
   }
+  return tree
 }
 
 // ── 负证 CLI：全部在临时目录，⛔ 不碰真实 ~/.dsh、⛔ 不碰真仓根 ─────────────
 function negtest() {
   const base = mkdtempSync(join(tmpdir(), 'probe-guard-negtest-'))
+  const trees = []
   const results = []
   const check = (name, pass, detail) => {
     results.push({ name, pass })
     console.log(`${pass ? 'OK  ' : 'FAIL'} ${name}  ${detail}`)
   }
+  const newTree = (prefix) => {
+    const tree = makeIsolatedTree({ prefix })
+    trees.push(tree)
+    return tree
+  }
   const makeGitRepo = (tag) => {
-    // 借 makeIsolatedTree 造树（同时自测该导出）；gitMarker=false 是为了下面能真 `git init`
-    const tree = makeIsolatedTree({ baseDir: base, prefix: `${tag}-`, gitMarker: false })
-    execFileSync('git', ['init', '-q', tree.root], { stdio: 'ignore' })
-    return tree.root
+    // 借 makeIsolatedTree 造树（同时自测该导出）；git 仓建在 repo/，home/ 与 workspace/ 作陪层
+    const tree = newTree(`${tag}-`)
+    execFileSync('git', ['init', '-q', tree.repo], { stdio: 'ignore' })
+    return tree
   }
 
   try {
@@ -639,41 +660,47 @@ function negtest() {
 
     // ══ makeIsolatedTree 自测（构造器单独一条，⛔ 不参与合规判定） ══
     const treeDemo = makeIsolatedTree({
-      baseDir: base,
       prefix: 'tree-demo-',
-      agentsLayers: ['.', 'sub/deep'],
-      dshHomeLayers: ['.'],
+      withGitMarker: true,
+      layers: { home: '# home fixture\n', repo: '# repo fixture\n', workspace: '# workspace fixture\n' },
     })
     check(
       'tree/makeIsolatedTree',
-      existsSync(join(treeDemo.root, '.git')) &&
-        existsSync(join(treeDemo.root, 'AGENTS.md')) &&
-        existsSync(join(treeDemo.root, 'sub', 'deep', 'AGENTS.md')) &&
-        existsSync(join(treeDemo.dshHome, 'AGENTS.md')),
-      `root=${treeDemo.root} home=${existsSync(treeDemo.home)} dshHome=${existsSync(treeDemo.dshHome)}`,
+      !existsSync(join(treeDemo.root, '.git')) &&
+        existsSync(join(treeDemo.repo, '.git')) &&
+        existsSync(join(treeDemo.home, 'AGENTS.md')) &&
+        existsSync(join(treeDemo.repo, 'AGENTS.md')) &&
+        existsSync(join(treeDemo.workspace, 'AGENTS.md')) &&
+        treeDemo.disposeFailed === false,
+      `root=${treeDemo.root} repo=${treeDemo.repo} workspace=${treeDemo.workspace}`,
     )
-    treeDemo.cleanup()
+    treeDemo.dispose()
+    check(
+      'tree/dispose',
+      !existsSync(treeDemo.root) && treeDemo.disposeFailed === false,
+      `rootGone=${!existsSync(treeDemo.root)} disposeFailed=${treeDemo.disposeFailed}`,
+    )
 
     // ══ repo 守卫 ══
     // 对照：干净临时仓 ⇒ 四面包全绿
-    const controlRepo = makeGitRepo('repo-control')
-    const gc = createRepoGuard({ repoRoot: controlRepo, execRoot: controlRepo, label: 'repo/control' })
+    const control = makeGitRepo('repo-control')
+    const gc = createRepoGuard({ repoRoot: control.repo, execRoot: control.workspace, label: 'repo/control' })
     const rc = gc.verify()
     check(
       'repo/control-green',
-      rc.ok && rc.red.length === 0 && rc.yellow.length === 0,
-      `green=${rc.ok} red=${rc.red.length} yellow=${rc.yellow.length}`,
+      rc.ok && rc.level === 'green' && rc.red.length === 0 && rc.yellow.length === 0,
+      `level=${rc.level} red=${rc.red.length} yellow=${rc.yellow.length}`,
     )
 
     // ① 仓根约定名：入口后造 ⇒ 红
     const pkg1 = makeGitRepo('repo-pkg1')
-    const g1r = createRepoGuard({ repoRoot: pkg1, execRoot: pkg1, label: 'repo/pkg1' })
-    writeFileSync(join(pkg1, 'AGENTS.md'), `# synthetic fixture${NL}`, 'utf8')
+    const g1r = createRepoGuard({ repoRoot: pkg1.repo, execRoot: pkg1.workspace, label: 'repo/pkg1' })
+    writeFileSync(join(pkg1.repo, 'AGENTS.md'), `# synthetic fixture${NL}`, 'utf8')
     const r1r = g1r.verify()
     check(
       'repo/①仓根约定名红',
-      !r1r.ok && r1r.red.some((item) => item.package === '①'),
-      `red=${r1r.red.length} pkgs=${r1r.red.map((item) => item.package).join(',')}`,
+      r1r.ok === false && r1r.level === 'red' && r1r.red.some((item) => item.package === '①'),
+      `level=${r1r.level} red=${r1r.red.length} pkgs=${r1r.red.map((item) => item.package).join(',')}`,
     )
 
     // ① 祖先链约定名：仓库外一层 ⇒ 红
@@ -690,67 +717,70 @@ function negtest() {
 
     // ② 仓根非约定名 .md ⇒ 黄灯、不阻断
     const pkg2y = makeGitRepo('repo-pkg2-yellow')
-    const g2y = createRepoGuard({ repoRoot: pkg2y, execRoot: pkg2y, label: 'repo/pkg2-yellow' })
-    writeFileSync(join(pkg2y, 'NOTES.md'), `# synthetic fixture${NL}`, 'utf8')
+    const g2y = createRepoGuard({ repoRoot: pkg2y.repo, execRoot: pkg2y.workspace, label: 'repo/pkg2-yellow' })
+    writeFileSync(join(pkg2y.repo, 'NOTES.md'), `# synthetic fixture${NL}`, 'utf8')
     const r2y = g2y.verify()
     check(
       'repo/②非约定名黄灯不阻断',
-      r2y.ok && r2y.yellow.length === 1 && r2y.yellow[0].path.endsWith('NOTES.md'),
-      `green=${r2y.ok} yellow=${r2y.yellow.length}`,
+      r2y.ok === true && r2y.level === 'yellow' && r2y.yellow.length === 1 && r2y.yellow[0].path.endsWith('NOTES.md'),
+      `level=${r2y.level} ok=${r2y.ok} yellow=${r2y.yellow.length}`,
     )
 
     // ② 仓根约定名 .md（未跟踪）⇒ 红
     const pkg2r = makeGitRepo('repo-pkg2-red')
-    const g2r = createRepoGuard({ repoRoot: pkg2r, execRoot: pkg2r, label: 'repo/pkg2-red' })
-    writeFileSync(join(pkg2r, 'CLAUDE.md'), `# synthetic fixture${NL}`, 'utf8')
+    const g2r = createRepoGuard({ repoRoot: pkg2r.repo, execRoot: pkg2r.workspace, label: 'repo/pkg2-red' })
+    writeFileSync(join(pkg2r.repo, 'CLAUDE.md'), `# synthetic fixture${NL}`, 'utf8')
     const r2r = g2r.verify()
     check(
       'repo/②约定名红',
-      !r2r.ok && r2r.red.some((item) => item.package === '②'),
-      `red=${r2r.red.length} pkgs=${r2r.red.map((item) => item.package).join(',')}`,
+      r2r.ok === false && r2r.level === 'red' && r2r.red.some((item) => item.package === '②'),
+      `level=${r2r.level} red=${r2r.red.length} pkgs=${r2r.red.map((item) => item.package).join(',')}`,
     )
 
     // ③ DSH_HOME 内部约定名 ⇒ 红
     const pkg3 = makeGitRepo('repo-pkg3')
-    const dshHome = join(pkg3, 'dsh-home')
-    mkdirSync(dshHome, { recursive: true })
-    const g3 = createRepoGuard({ repoRoot: pkg3, execRoot: pkg3, dshHome, label: 'repo/pkg3' })
-    writeFileSync(join(dshHome, 'AGENTS.md'), `# synthetic fixture${NL}`, 'utf8')
+    const g3 = createRepoGuard({ repoRoot: pkg3.repo, execRoot: pkg3.workspace, dshHome: pkg3.home, label: 'repo/pkg3' })
+    writeFileSync(join(pkg3.home, 'AGENTS.md'), `# synthetic fixture${NL}`, 'utf8')
     const r3 = g3.verify()
-    // ⚠️ dshHome 在仓内且 execRoot=仓根时，深层扫描会先经 exec-root 命中同一路径（按 canonical 去重），
-    //    所以这里只断言「③ 抓到」，不钉死 where。
     check(
       'repo/③DSH_HOME约定名红',
-      !r3.ok && r3.red.some((item) => item.package === '③'),
-      `red=${r3.red.length} pkgs=${r3.red.map((item) => item.package).join(',')}`,
+      r3.ok === false && r3.level === 'red' && r3.red.some((item) => item.package === '③' && item.where === 'dsh-home'),
+      `level=${r3.level} red=${r3.red.length} pkgs=${r3.red.map((item) => item.package).join(',')}`,
     )
 
     // ④ 仓外执行根顶层私有目录 ⇒ 红
     const pkg4 = makeGitRepo('repo-pkg4')
     const exec4 = join(base, 'exec-pkg4')
     mkdirSync(exec4, { recursive: true })
-    const g4 = createRepoGuard({ repoRoot: pkg4, execRoot: exec4, label: 'repo/pkg4' })
+    const g4 = createRepoGuard({ repoRoot: pkg4.repo, execRoot: exec4, label: 'repo/pkg4' })
     mkdirSync(join(exec4, '.claude'), { recursive: true })
     const r4 = g4.verify()
     check(
       'repo/④私有目录红',
-      !r4.ok && r4.red.some((item) => item.package === '④'),
-      `red=${r4.red.length} pkgs=${r4.red.map((item) => item.package).join(',')}`,
+      r4.ok === false && r4.level === 'red' && r4.red.some((item) => item.package === '④'),
+      `level=${r4.level} red=${r4.red.length} pkgs=${r4.red.map((item) => item.package).join(',')}`,
     )
 
     // ⑤ junction 绕进仓 ⇒ 仍红（realpath 归一）
     const pkg5 = makeGitRepo('repo-pkg5')
     const junction = join(base, 'repo-pkg5-link')
-    symlinkSync(pkg5, junction, 'junction')
-    const g5 = createRepoGuard({ repoRoot: pkg5, execRoot: junction, label: 'repo/pkg5' })
+    symlinkSync(pkg5.repo, junction, 'junction')
+    const g5 = createRepoGuard({ repoRoot: pkg5.repo, execRoot: junction, label: 'repo/pkg5' })
     writeFileSync(join(junction, 'AGENTS.md'), `# synthetic fixture${NL}`, 'utf8')
     const r5 = g5.verify()
     check(
       'repo/⑤junction绕过仍红',
-      !r5.ok && r5.red.some((item) => item.package === '①') && r5.red.some((item) => item.canonical?.startsWith(g5.canonicalRoot)),
-      `red=${r5.red.length} pkgs=${r5.red.map((item) => item.package).join(',')}`,
+      r5.ok === false && r5.level === 'red' && r5.red.some((item) => item.package === '①') && r5.red.some((item) => item.canonical?.startsWith(g5.canonicalRoot)),
+      `level=${r5.level} red=${r5.red.length} pkgs=${r5.red.map((item) => item.package).join(',')}`,
     )
   } finally {
+    for (const tree of trees) {
+      try {
+        tree.dispose()
+      } catch {
+        /* dispose 自己不抛；这里只兜意外 */
+      }
+    }
     rmSync(base, { recursive: true, force: true })
   }
 
