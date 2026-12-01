@@ -20,7 +20,7 @@ import { homedir, tmpdir } from 'node:os'
 import { join, resolve, sep } from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
 import { pathToFileURL } from 'node:url'
-import { createHomeGuard } from './probe-guard.mjs'
+import { createHomeGuard, createRepoGuard } from './probe-guard.mjs'
 import { TARGET, FAR_B2, GATE_QUERY } from '../../fixtures/corpus/adapters/trae/memory-samples.mjs'
 
 const HERE = import.meta.dirname
@@ -39,6 +39,15 @@ const TEMP_ROOT = mkdtempSync(join(tmpdir(), 'p3holes-a-'))
 const NL = String.fromCharCode(10)
 // H-4 入口快照：此时 env 尚未改动，homedir() 指向真实 home
 const homeGuard = createHomeGuard({ root: USER_HOME_ROOT })
+// B1-b 仓根守卫（入口快照）：四面包在 probe-guard 内；execRoot=当前 cwd，
+// dshHome 盯本次全部临时 home 的公共根（探针会切换多个 DSH_HOME）。
+const repoGuard = createRepoGuard({
+  repoRoot: REPO,
+  execRoot: process.cwd(),
+  dshHome: TEMP_ROOT,
+  label: 'p3holes-a',
+  yellowLog: join(EVIDENCE, 'repo-guard-yellow.jsonl'),
+})
 
 const SESSION_ROWS = 'session-391-0a898fc33f8e'
 const SESSION_QUERY = 'session-p3holes-a'
@@ -290,6 +299,12 @@ const guardResult = homeGuard.verify()
 saveJson('guard-real-home.json', guardResult)
 judge('guard-real-home-untouched', guardResult.ok,
   `真实 home 根=${guardResult.root}；跑前跑后指纹一致=${guardResult.ok}；差异数=${guardResult.diffs.length}${guardResult.diffs.length > 0 ? `；${guardResult.diffs.join(' | ')}` : ''}`)
+
+// B1-b 仓根守卫出口比对：四面包（⚠️ 同样必须在清理临时根之前）
+const repoGuardResult = repoGuard.verify()
+saveJson('guard-repo-root.json', repoGuardResult)
+judge('guard-repo-root-clean', repoGuardResult.ok,
+  `仓根红=${repoGuardResult.red.length} 黄=${repoGuardResult.yellow.length} 新增红=${repoGuardResult.diffs.length}${repoGuardResult.red.length > 0 ? `；${repoGuardResult.red.map((item) => `${item.package}${item.kind}@${item.canonical}`).join(' | ')}` : ''}`)
 
 saveJson('A-findings.json', findings)
 const failed = findings.filter((item) => !item.ok)
