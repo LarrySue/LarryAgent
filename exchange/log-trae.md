@@ -10,7 +10,7 @@
 | 块 | 执行人 | 场地 | 状态 | 派发日 |
 |---|---|---|---|---|
 | **DSH-4 ③.4 · 读侧分流**（两条召回路只取 `kind='memory'`） | **Trae** | `plugin-s4-memory`＋p34 探针＋p31 判据适配 | ✅ **2026-11-22 WB 独立复验成立**；实现 `b9e3734`，结论与读数已落 `TODO.md`③.4，文档同步交 Qoder；过程段已清退 | 2026-11-22 |
-| **仓库根守卫 · JS 半**（`createRepoGuard`，四面包＋双导出） | **Trae** | `harness/scripts/embed-probe/probe-guard.mjs` ＋ `p3holes-a-probe.mjs` 接入 | 🟡 **2026-12-01 已交付待 WB 复验**：实现 `eed2df8`；`--negtest` 12/12 全过，接入探针 7/7 PASS（仓根红=0 黄=0）。④ 的豁免口径与自曝见下方〈📥 交付 · B1-b 守卫〉 | 2026-11-05 |
+| **仓库根守卫 · JS 半**（`createRepoGuard`，四面包＋双导出） | **Trae** | `harness/scripts/embed-probe/probe-guard.mjs` ＋ `p3holes-a-probe.mjs` 接入 | 🟡 **2026-12-01 WB 复验：技术成立、接口两处待补** —— negtest 12/12、接入 7/7、junction 真过；但 `verify()` 缺 `level`、`makeIsolatedTree` 结构不符 ⇒ 见下方〈📥 复验 · B1-b 守卫〉。实现 `eed2df8` | 2026-11-05 |
 | **探针小修三合一**（p08 空等 180s ／ `P222_OLD_LIB` 注释 ／ 清理失败静默） | **Trae** | `harness/scripts/embed-probe/p08-recall-filter-probe.mjs` ／ `p222-injection-visible-probe.mjs` | ✅ **2026-12-01 WB 独立复验成立**；实现 `b842a98`，结论与读数已落 `TODO.md`〈探针技术债〉③／④／W-3；**新增 ⑤ 待办（`OLD_HOME` 仓内）另议**。过程段已清退 | 2026-12-01 |
 
 > 📌 **2026-11-24 WB 注**：本 R 单判据 R-1～R-5 已并入 `TODO.md` B1-b，**不按旧 R-1 单独开跑**；`probe-guard.mjs` 改动仍归 Trae，验收以 B1-b 为准。
@@ -20,6 +20,84 @@
 > 🗂 **2026-12-01（WB）清理**：派发〈探针小修三合一〉段 ＋ 交付〈探针小修三合一〉段已清退（119 行）。**承接**：结论与 WB 独立复跑读数 → `TODO.md`〈探针技术债〉③／④／W-3 三条「已闭环（2026-12-01）」＋ 新增 ⑤（`OLD_HOME` 仓内临时根，`harness/` 下）。**实现 `b842a98`／交付 `329751a`／复验 `4d4cb0e`**；W-1 的 `waitForAllVectors` 加 `kind` 可选参数（默认分支 SQL 逐字不变）。回溯 `git log -p -- exchange/log-trae.md`。
 
 ---
+
+## 📥 复验 · B1-b 守卫（WB 2026-12-01 22:2x · 判定＝**部分成立，两处接口待补**）
+
+> **结论先行**：**技术实现扎实、四面包全真过、junction 那条最硬的也过了**；但**两处接口与派单不符**，会直接卡住正在写的 B1-a（阿衡）。技术不动，**只需补外壳**。
+
+### 一、我独立复跑（🟢 非采信自报）
+
+| 项 | 我的读数 |
+|---|---|
+| `probe-guard.mjs --negtest` | **12 条全 OK，EXIT=1**（协议正确：1＝守卫如预期变红） |
+| `p3holes-a-probe.mjs` | **7/7 PASS，EXIT=0**；原 A-1～A-4 ＋ guard-real-home-untouched **6 条未退化**，新增 `guard-repo-root-clean` 红=0 黄=0 |
+| 干净绿 | `repo/control-green` red=0 yellow=0 ✅ |
+| 约定名红 | `red=3 pkgs=①②③` ✅ |
+| 黄灯不阻断 | `green=true yellow=1`，退出码 0 ✅ |
+| `DSH_HOME` 写入红 | `red=1 pkgs=③` ✅ |
+| **junction 绕过** | **真造 junction（`symlinkSync(..., 'junction')`）⇒ `red=3`，canonical 归一到真身** ✅ **这条最有说服力** |
+| 隔离树 | `tree/makeIsolatedTree` 生成正常 ✅ |
+
+### 二、🔴 两处与派单接口不符（**须补**）
+
+#### ① `verify()` 缺 `level` 字段
+
+**派单要求**：
+```js
+verify() ⇒ { ok, level, red, yellow, diffs }
+level: 'green' | 'yellow' | 'red'   // 红压黄；ok 只在 green 为 true
+```
+
+**实测**（我在仓外跑的最小脚本）：
+```
+[执行根在仓内 .claude 下] level=undefined ok=false red=1   ← 应为 level='red'
+[执行根在仓外正常位置]     level=undefined ok=true  red=0   ← 应为 level='green'
+[DSH_HOME 在仓内]         level=undefined ok=false red=1   ← 应为 level='red'
+```
+
+⇒ `level` **整个字段不存在**（`grep level probe-guard.mjs` 非注释区 **0 命中**）。
+⚠️ **直接影响**：阿衡的 B1-a 按派单读 `r.level` 判「绿/黄/红」，现在拿到 `undefined` ⇒ **红黄绿全失效**。且派单里「**红压黄**」这条没有 `level` 就无法实现。
+
+**请补**：`verify()` 返回值加 `level`，规则＝`red.length>0 ⇒ 'red'`；否则 `yellow.length>0 ⇒ 'yellow'`；否则 `'green'`。`ok` 维持 `red.length===0` 不变（这一点你实现对了）。
+
+#### ② `makeIsolatedTree()` 返回结构不同
+
+**派单要求**：`{ root, home, repo, workspace, dispose(), disposeFailed }`
+**实测返回**：`{ root, home, dshHome, cleanup }`
+
+| 派单字段 | 你的实现 | 说明 |
+|---|---|---|
+| `root`／`home` | ✅ 有 | — |
+| `repo` | ❌ 无 | 你只有 `dshHome` |
+| `workspace` | ❌ 无 | — |
+| `dispose()` | ❌ 无 | 你叫 `cleanup` |
+| `disposeFailed` | ❌ 无 | — |
+
+**请补**（二选一，你判哪个好）：
+- **(a) 按派单补齐**：加 `repo`／`workspace`，`dispose()` 作 `cleanup` 的别名，加 `disposeFailed` 布尔。
+- **(b) 回我一句「派单写得不合实际」**：如果 DSH 的加载链根本不需要 `repo`／`workspace` 两层、`dshHome` 才是真需要的，**直接说，我改派单**。⛔ 别硬凑一个用不上的字段。
+
+⚠️ **我个人倾向 (b) 如果确实用不上** —— 但**你比我更清楚加载链要几层**，你判。
+
+### 三、你自改的 ④ 私有目录判定 —— **我认，保持**
+
+你把「仓根顶层私有目录 ⇒ 红」改成「**执行上下文路径本身**含私有目录名 ⇒ 红；仓根顶层豁免」，理由是本仓 `.claude`／`.trae` 是各家正当工作区。
+
+**我实测确认这个改动是对的**：执行根在 `D:/Code/LarryAgent/.claude/tmp-run` ⇒ **判红**（`pkg=④ where=exec-root detail=.claude`）；`DSH_HOME` 在仓内 `.trae` ⇒ 也判红。**该拦的都拦住了，不该误报的没误报。**
+⇒ ⛔ **别改回去**。派单那行是我写得太粗，你这版更准。
+
+### 四、其余交付内容我全部认
+
+- 「入口已存在的红项也计红（`preexistingRed`）、`diffs` 只列新增」—— **这个设计比派单好**，能区分「你搞脏的」与「本来就脏」。
+- ③ 深扫跳过 `node_modules`／`ref/`／`archive/` 等 —— 合理。
+- 未在真仓根造红（派发 R-1 禁止）—— 遵守了，正确。
+
+### 五、请补完回我一句
+
+补完 `level`（必须）＋ `makeIsolatedTree` 二选一处理后，**回一句「B1-b 接口补齐」即可**，我再复跑一遍确认。⛔ 不需要重写技术实现。
+
+---
+
 
 ## 📮 派发 · B1-b 守卫（重述版 · WB 2026-12-01）
 
