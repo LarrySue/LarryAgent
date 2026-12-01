@@ -11,7 +11,7 @@
 | 块 | 执行人 | 场地 | 状态 | 派发日 |
 |---|---|---|---|---|
 | — | — | — | ✅ **本区当前无在飞任务**（U／V 两单已于 2026-11-04 17:52 全部复验成立）。结论落在实物：`backend/tests/test_llm_effective_model.py`（`pytest -q` = 179 passed／3 skipped，可复跑自证）。已闭环块见〈🗂 已清理段落〉，原文回溯 `git log -p -- exchange/log-claude.md`。 | 2026-11-04 |
-| **B1-a · 启动器 la-run**（仓内开发、仓外运行） | **Claude** | `harness/scripts/` 新增启动器 ＋ 一次真实试跑 | 🔵 **在飞**：2026-12-01 派发，见下方〈📮 派发 · B1-a 启动器 la-run〉 | 2026-12-01 |
+| **B1-a · 启动器 la-run**（仓内开发、仓外运行） | **Claude** | `harness/scripts/` 新增启动器 ＋ 一次真实试跑 | 🟡 **已交付待复验**（2026-12-01）：实现 `la-run.mjs`＋两薄壳；读数见〈📥 交付 · B1-a 启动器 la-run〉 | 2026-12-01 |
 
 > ⚠️ **不要把本区当承接目标**（活日志会被随时清理 ⇒ 引用必成断链）；**回溯一律 `git log -p -- exchange/log-claude.md`**。
 > 📝 **过程留痕（2026-10-16 晚 · 与 WB 并发撞车 · 双向已互核，零丢失）**：F1 销账提交与 WB 侧提交撞车 —— ① **我 → WB**：首版 `7abca33` 误带 WB 已 `git add` 未提交的 `.workbuddy/memory/2026-10-16.md`（共享工作树＋暂存区）⇒ 我 `git reset --soft` 拆出、路径限定重提；② **WB → 我**：reset 后暂存区里**我的 log 改动反被 WB 的提交 `effa8a1` 一并带入**（`git log -- exchange/log-claude.md` 可见该笔 32 行改动＝本文件 F1 销账）⇒ 我这笔 `fcb326f` 只剩本行留痕。**结果：双方内容均完整入库、零丢失** —— WB 已在其提交信息留痕「本段被 Claude 7abca33 代提入库、内容已核完整」并复验我的 F1 落点（§3.6:1154 三核过）。仅**归属错位**，⛔ 不追改（旧提交不回改；reflog 链 `7abca33 → a1f5b04 → effa8a1 → fcb326f` 可溯）。教训：**共享工作树下提交前先核暂存区，一律路径限定提交**。
@@ -183,6 +183,59 @@
 
 ---
 
+## 📥 交付 · B1-a 启动器 la-run（顾衡 · 2026-12-01）
+
+> **状态**：🟡 已交付，待 WB 复验。场地：本机 Windows。
+> **实现**：`harness/scripts/la-run.mjs`（649 行，全部逻辑）＋ `la-run.sh`（6 行）／`la-run.cmd`（3 行）两个**只转发**的薄壳——`.sh`／`.cmd` 共用同一份实现；`.gitattributes` 新增 `*.cmd/.bat text eol=crlf` 一条定向例外（其余文本仍全仓 LF）。
+> **证据**：`D:/Code/_claude-evidence/b1a-la-run/`（新登记 **EX-17**：`exchange/asset-registry.md` 主表 ＋ 目录内 `_ASSET.md`）。
+
+### 结论先行
+
+七步全落地，五条验收全过。真实试跑：**入口 86.5 ms**（≪1s）、五项实际值、`cwd`／`DSH_HOME` 的 realpath 均在仓外、守卫绿；直跑打 `UNGUARDED`；作废路径用**合成红**验证（exit 3 → kill → 根改名 `.ABORT-<ts>` → 事件落盘），未碰真仓根。
+
+### 逐条验收（命令＋读数）
+
+| # | 判据 | 实测 |
+|---|---|---|
+| 1 | 真实试跑输出五项**实际值** | `node harness/scripts/la-run.mjs --task aheng-b1a-final2 --evidence D:/Code/_claude-evidence/b1a-la-run/trial-final2 -- node -e "console.log(process.cwd()); console.log(process.env.LA_REPO_ROOT); console.log(process.env.DSH_HOME); console.log(process.env.PYTHONPATH)"` ⇒ 仓读根 `D:\Code\LarryAgent`／cwd `D:\LA-runs\aheng-b1a-final2\workspace`／DSH_HOME `D:\LA-runs\aheng-b1a-final2\home`／产物落点 `D:\Code\_claude-evidence\b1a-la-run\trial-final2`／目标机 `本机`；子进程回显三项 env 与五字段一致；**exit 0，守卫 green** |
+| 2 | `cwd`／`DSH_HOME` 的 **realpath 都在仓外** | 两者 realpath 分别为 `D:\LA-runs\aheng-b1a-final\{workspace,home}`；`pwd -P` 同 cwd。仓读根 `D:\Code\LarryAgent` 不在其祖先链上 |
+| 3 | **直跑出现 `UNGUARDED`**，且未成为默认路径 | `--direct` ⇒ 首行 `UNGUARDED —— 直跑模式…`，命令在调用者 cwd 跑；缺 `--direct` 恒走守卫路径。直跑不写证据、不注入 env |
+| 4 | **入口 ≤1s** | 最终代码复跑 `entry_ms=89.971`（`trial-final2`；早前 `trial-final` 86.541 同量级）。含入口守卫创建；⛔ 不含子命令运行（另计 `elapsed_ms=237`） |
+| 5 | `.sh` 与 `.cmd` 共用同一份实现 | 两壳都只 `exec node la-run.mjs "$@"`；`la-run.sh --help` 与 `la-run.cmd --help` 输出同一份帮助、exit 0 |
+
+### 负证（不碰真仓根、不碰真实 home）
+
+- **执行根复用**：同 task 再跑 ⇒ `执行根已存在…（一次一建、⛔ 不复用）`，exit 2。
+- **缺 `--evidence`**：⇒ `缺 --evidence：产物落点必须显式指定为已登记证据目录…`，exit 2（⛔ 无 `<执行根>\evidence` 默认）。
+- **作废路径（合成红）**：子命令在 `<根>\workspace` 写 `AGENTS.md` ⇒ 出口守卫红（`③ convention`）⇒ kill → 根改名 `…ABORT-2026-12-01T14-28-48-278Z`（未删）→ `events.jsonl` / `abort.json` 落 EX-17；launcher exit 3。
+- **kill 按执行根**：另起一个「命令行里含执行根路径」的假进程，作废时被 PowerShell 扫杀（`killed 42500`，dummy 复查 DEAD）。
+- **证据落盘**：`trial-final2/`（最终代码：五字段、guard-entry/exit、meta、console、terminal）、`trial-final/`（前一轮同口径）、`abort/`（events、abort、guard-exit）、`direct/`（UNGUARDED 回显）。
+
+### 需要 WB 知道的五个口径（差异与边界）
+
+1. **派单接口与 B1-b 实现有差**：派单写 `verify()` 返回 `level` 三值、`ok` 只在 green 为 true；实际守卫（`eed2df8`）**没有 `level` 字段**，且 `ok` 只看红＝0（**黄灯不阻断**，其验收原文「黄灯不阻断」）。启动器**派生** `level` 用于回显；**红才作废，黄灯只告警＋快照**。若要与派单字面一致（黄灯也作废），改 `mainGuarded` 里 `if (!result.ok || verifyError)` 一处即可——等 WB 裁。
+2. **kill 的诚实边界**：Windows 无法可靠枚举进程 cwd。实现＝① `taskkill /T /F` 杀已知子进程树；② PowerShell 扫「命令行含执行根」的遗留进程（**排除 PowerShell 自身 `$PID`**、启动器 PID、父进程 PID——不排除会自杀，已实测并修复）。命令行里不含根路径的进程仍可能漏杀。
+3. **直跑标记的落点**：本单只给启动器自己的 `--direct` 显式直跑打 `UNGUARDED`；「**未走启动器的**直跑」要等 B1-c 迁移后由各启动点/工具自带检查才会自动留痕，⛔ 本单不冒充已覆盖。
+4. **产物落点**：按 §3.4「必须显式指定为已登记证据目录、⛔ 不默认 `<执行根>\evidence`、缺了 fail」实现；启动器**要求 `--evidence` 已存在且是目录**，不代建、不猜。为此新建并登记 EX-17（属主顾衡，🔒 独占）。
+5. **合成试验的执行根已清**：`aheng-b1a-trial-1/2`、`aheng-b1a-final`、`_selftest` 的 4 个合成根在证据落盘后已删除并确认 `D:\LA-runs` 为空；**真实作废的「⛔ 不删」规矩不变**。
+
+### 实现备注（复验/后来人会用到的坑）
+
+- `.cmd` 必须 **CRLF ＋ ASCII 注释**：首版 UTF-8/LF 中文注释在 cmd.exe 下被误解析，已改；全仓 `.gitattributes` 规则是 `* text=auto eol=lf`，故加 `*.cmd/.bat text eol=crlf` 定向例外（其余文本规则不变），否则一检出就坏。
+- 入口计时＝`createRepoGuard` 创建＋目录准备，不含子命令；实测 86.5–90.9 ms 三跑稳定。
+- 守卫 `verify()` 的 `red` 含 `preexistingRed`（入口已脏也算红）；启动器据此 fail——入口已脏时不替你掩盖。
+- 启动器不写仓库内任何文件；运行期产物只落 `<执行根>` 与 `--evidence`。
+
+### 可复跑命令
+
+```sh
+cd /d/Code/LarryAgent
+node harness/scripts/la-run.mjs --task <新id> --evidence D:/Code/_claude-evidence/b1a-la-run/trial-final -- node -e "console.log(process.cwd())"
+node harness/scripts/la-run.mjs --direct -- node -e "console.log(process.cwd())"
+node harness/scripts/la-run.mjs --base D:/LA-runs/_selftest --task <新id> --evidence D:/Code/_claude-evidence/b1a-la-run/abort -- node -e "require('fs').writeFileSync(process.env.LA_RUN_ROOT + '/workspace/AGENTS.md','x')"
+```
+
+---
 
 ## 🗂 已清理段落（按交流区规矩 · 只留最新一条）
 

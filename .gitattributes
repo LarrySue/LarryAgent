@@ -6,3 +6,8 @@
 # 显式二进制类型（防自动探测误判）
 *.png binary
 *.ico binary
+
+# Windows 批处理必须 CRLF：cmd.exe 对 LF-only 的 .cmd/.bat 会误解析（B1-a 实测，
+# 2026-12-01：UTF-8/LF 注释在 cmd.exe 下被当成命令）。其余文本仍按上面的全仓 LF。
+*.cmd text eol=crlf
+*.bat text eol=crlf
