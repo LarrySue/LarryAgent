@@ -674,6 +674,15 @@
     - 🔴 **原方向「挪到仓外／`tmpdir()`」已实测推翻（WB 2026-12-01）**：把旧件复制到仓外 `/tmp` 后 import ⇒ **`ERR_MODULE_NOT_FOUND` 直接崩在模块加载期**，连函数都进不去。（`index.js` 顶层 `import … from '@huggingface/transformers'`；`embedding.js:34` 的 `createRequire(import.meta.url)` 从文件位置向上找 `node_modules` ⇒ 只有 `harness/` 下解析得到。）⇒ **它必须留在 `harness/` 内，这不是选择、是运行前提。**
     - ⇒ **改判：不是「换位置」，是「保证不残留」**。方向：① 保留建在 `harness/` 下；② 收尾加断言「`harness/.p222-oldlib-*` 计数为 0」；③ 失败路径须有明确的强制清理（W-3 的计数只负责「报得出来」，本条要「清得掉」）。**判据**：正常跑 + 故障注入两种情形下，跑完 `harness/.p222-oldlib-*` 均为 0；且 W-4 对照臂读数不变（12 judgments 语义不动）。
     - ⚠️ **须独立复核**：本条的方向改判由 WB 单独实测得出，属「一人结论」，交独立方复算后再定稿（老大 2026-12-01 批）。
+    - 🟢 **WB 补充实测（2026-12-01 20:1x，⚠️ 含一次自我纠错）**：
+      - **先纠正我自己一个错测**：初次用 `/tmp/...` 测 import ⇒ `ERR_MODULE_NOT_FOUND`，我据此判「模块加载必崩」。**错** —— MSYS 把 `/tmp` 映射成 `D:\tmp`，该路径**并不存在**，崩的是路径不是解析。改用真实路径 `D:/Temp/Sys/` 重测 ⇒ **`index.js` 在仓外 `INDEX_IMPORT_OK`，正常加载**。（同类坑见 MEMORY「Windows 原生 Python 不认 MSYS 路径」，**Node 亦同**。）
+      - ⇒ **「硬失败」不成立**（模块能加载），**真形态是软失败**：
+        | 位置 | `defaultModelCacheDir()` | `isModelReady()` |
+        |---|---|---|
+        | 仓内 `harness/` | `D:\Code\LarryAgent\.dsh-home\profiles\sdk\node_modules\@huggingface\transformers\.cache` ✅ | 正常 |
+        | 仓外 `D:/Temp/Sys/` | **`null`** ❌ | **`false`** ⇒ **W-4 降级臂假通过** |
+      - **机制**：`embedding.js` 的 `createRequire(import.meta.url)` 抛 `MODULE_NOT_FOUND`，被 `defaultModelCacheDir()` 内整体 `catch` 吞掉 ⇒ 返回 `null` ⇒ `isModelReady` 首行 `if (!base) return false`。**全程无任何报错**。
+      - ⭐ **新发现（比原议题更麻烦）**：仓内解析到的是 **`.dsh-home/profiles/sdk/node_modules/`**（不是 `harness/node_modules/`）⇒ **依赖「DSH home 里那份活运行时」**。换 `DSH_HOME` 或该 profile 重装 ⇒ `OLD_HOME` 同样跑不动。⇒ 这给 B1「仓外运行」政策提了个真问题：**`OLD_HOME` 绑死在仓内运行时依赖上，不是搬得动的。** ⚠️ 归 B1 讨论时须考虑。
   - ✅ **W-3 清理失败静默吞掉 —— 已闭环（2026-12-01 · Trae `b842a98` ／ WB 独立复验成立）**：p08 新增 `cleanupTempRoot(label)`，p222 新增 `cleanupTempRoot()`／改造 `cleanupOldHome()`／新增 `reportCleanup(label)`；**失败计数并打到 stdout、⛔ 不改退出码**。**WB 独立复跑读数**：p08 正常跑 `清理失败计数 0` 且打印临时根；p222 正常跑 `12/12 PASS`／exit 0／`清理失败计数 0` 且打印两个临时根。⚠️ 砚砚自报的**故障注入**（外部进程占住文件 ⇒ 计数 1／exit 0 不变）**WB 未独立复跑**（🟡 仅读其记录），将来若要验收该臂需重做。
 
 - [ ] 🧹 **测试临时目录清理（EX-13／EX-14）** —— 来源＝老大 2026-11-05 17:36 补充盘点；正本 **`exchange/asset-registry.md`** 的 EX-13／EX-14（⛔ 判据与读数以该表为准，此处只留动作）
