@@ -702,7 +702,18 @@
         | 仓内 `harness/` | `D:\Code\LarryAgent\.dsh-home\profiles\sdk\node_modules\@huggingface\transformers\.cache` ✅ | 正常 |
         | 仓外 `D:/Temp/Sys/` | **`null`** ❌ | **`false`** ⇒ **W-4 降级臂假通过** |
       - **机制**：`embedding.js` 的 `createRequire(import.meta.url)` 抛 `MODULE_NOT_FOUND`，被 `defaultModelCacheDir()` 内整体 `catch` 吞掉 ⇒ 返回 `null` ⇒ `isModelReady` 首行 `if (!base) return false`。**全程无任何报错**。
-      - ⭐ **新发现（比原议题更麻烦）**：仓内解析到的是 **`.dsh-home/profiles/sdk/node_modules/`**（不是 `harness/node_modules/`）⇒ **依赖「DSH home 里那份活运行时」**。换 `DSH_HOME` 或该 profile 重装 ⇒ `OLD_HOME` 同样跑不动。⇒ 这给 B1「仓外运行」政策提了个真问题：**`OLD_HOME` 绑死在仓内运行时依赖上，不是搬得动的。** ⚠️ 归 B1 讨论时须考虑。
+      - 🔴 **WB 上一条「新发现」有误 —— 已由月月独立复核纠正（2026-12-01 23:3x，`81649f8`）**：
+        - **WB 错在哪儿**：WB 当时跑的「仓内对照」用的路径是 **`.dsh-home/profiles/sdk/node_modules/@larryagent/plugin-s4-memory/lib/embedding.js`** —— **那是部署件，不是 `OLD_HOME` 里那份旧件**。⇒ WB 把**部署件的读数当成了旧件的读数**。
+        - **旧件真实读数（月月三基准实测，🟢 仓外临时脚本、跑完已删）**：
+          | 基准 | `req.resolve()` | `defaultModelCacheDir()` |
+          |---|---|---|
+          | **A 旧件在 `harness/.zcode-oldlib-*/lib/`**（p222 真实结构） | `…\harness\node_modules\.pnpm\…\transformers\dist\transformers.node.cjs` | `…\.pnpm\…\transformers\.cache`（**存在**，模型缓存在这） |
+          | B 旧件在仓外 `D:/Temp/Sys/` | `MODULE_NOT_FOUND` | `null` |
+          | C **部署件**（`.dsh-home/…/plugin-s4-memory/lib/`） | `…\.dsh-home\profiles\sdk\node_modules\@huggingface\transformers\dist\…` | `…\.dsh-home\…\transformers\.cache`（**不存在**） |
+        - **性质**：`harness/node_modules/@huggingface/transformers` ＝ **symlink → `harness/node_modules/.pnpm/…`**（realpath 在仓内）。⇒ 候选 (a)「指向 `.dsh-home`」**否**；(b)「exports／顺序异常」**否**；**(c)「WB 读数有误」是**。
+        - ✅ **结论方向不变、对象订正**：「`OLD_HOME` 绑死在仓内依赖」**成立**，但绑的是 **`harness/node_modules/.pnpm`**（⛔ 不是 `.dsh-home/profiles/sdk`）。⇒ **换 `DSH_HOME` 不救它**（旧件走 harness 树，与 `DSH_HOME` 无关）；要动就得动 **harness 树**。⚠️ 另：换 `DSH_HOME` 影响的是**部署件**（C 依赖 `.dsh-home/profiles/sdk/node_modules`），两件事别混。
+        - 🔴 **再纠一条**：上文「`index.js` 顶层 import `@huggingface/transformers`」**不成立** —— 旧件 `index.js` **无该顶层 import**；唯一运行时 import 是 **`embedding.js:71` 的动态 `await import()`**。（与 WB 后来「`INDEX_IMPORT_OK`」的自我订正同向，但旧表述未清干净，此处一并作废。）
+        - ⚠️ **教训（值得留）**：本条的错**正是「⚠️ 须独立复核 · 属一人结论」那句话救回来的** —— 若当时不让第二个人看，这个错误会永久钉进文档。
   - ✅ **W-3 清理失败静默吞掉 —— 已闭环（2026-12-01 · Trae `b842a98` ／ WB 独立复验成立）**：p08 新增 `cleanupTempRoot(label)`，p222 新增 `cleanupTempRoot()`／改造 `cleanupOldHome()`／新增 `reportCleanup(label)`；**失败计数并打到 stdout、⛔ 不改退出码**。**WB 独立复跑读数**：p08 正常跑 `清理失败计数 0` 且打印临时根；p222 正常跑 `12/12 PASS`／exit 0／`清理失败计数 0` 且打印两个临时根。⚠️ 砚砚自报的**故障注入**（外部进程占住文件 ⇒ 计数 1／exit 0 不变）**WB 未独立复跑**（🟡 仅读其记录），将来若要验收该臂需重做。
 
 - [ ] 🧹 **测试临时目录清理（EX-13／EX-14）** —— 来源＝老大 2026-11-05 17:36 补充盘点；正本 **`exchange/asset-registry.md`** 的 EX-13／EX-14（⛔ 判据与读数以该表为准，此处只留动作）
@@ -808,6 +819,10 @@
         - `makeIsolatedTree()` —— **构造**（造隔离树：临时 home ＋ 可选 `.git` marker ＋ 各层 `AGENTS.md`）
         - ⚠️ **两者职责不混**：构造不代表合规，检测不代造树。理由＝B1-b 已立「⛔ 不新建第二守卫件」，再抽 helper 就是第三套；而隔离树本就是守卫体系的一部分（顾衡 2026-11-04 方案 A 的本意）。⛔ 不建 `harness/scripts/lib/` 之类新目录。
     - **B1-c 迁移与临手清单**：先把 `dsh-runtime-probe` 等临手跑改为手动 checklist（建根→断言→跑→扫→转存→回报），再按“上次事故走哪条路”优先迁 7 个启动点（含 dsh boot、探针、s0 常用路径）；**前置：ZCode gate `PASS`，gate 不单列任务**。**验收**：7 点清单逐项可勾；迁移后每点走启动器；未走启动器的直跑有 `UNGUARDED`。
+      - 🟢 **前置 gate 已 `PASS`（月月 `81649f8`，2026-12-01 23:3x）⇒ 「启动器试跑 gate 通过，允许迁移 7 点」。B1-c 可开派。**
+        - 她的独立读数（⛔ 非采信 WB）：条件 3-② 自跑 4/4 PASS ＋ **负证 `exit=1`**；五字段 `realpath` 全在仓外；守卫四态（干净绿／约定名红／ABORT 红／仓根祖先链零污染）成立；证据落 EX-17、作废事件 `events.jsonl` 字段齐。
+        - 🔴 **她挑出一条操作层缺口（B1-c checklist 须吸收）**：**`.ABORT-<ts>` 归档现场被后续人工清理** —— 4 个 abortedRoot（`D:\LA-runs\_selftest\*.ABORT-2026-12-01T14-2x`）**磁盘零命中**，`_selftest/` 整目录不存在，回收站仅 2 件残迹。⇒ **归档件是被人清的，不是启动器删的**（启动器行为正确：她构造的现场 `zcode-red-232455.ABORT-…15-24-58` 在，复现「改名不删」）。**建议 checklist 补一条：作废现场的保留期限与位置。**
+        - ⚠️ **观察（非缺陷，记录）**：`--evidence` 只校验「存在＋仓外」，**不核对 asset-registry 登记**（“已登记”靠人工）。
       - 🔴 **gate 判据正本（WB 2026-12-01 从 `log-zcode` 原文迁入 · ⛔ 原条件单已被月月按「可清」通报清退）**：**只读审计，不修不催；四条件全满足才开跑，缺一即等。**
         | # | 条件 | 现状（WB 2026-12-01 23:1x 核） |
         |---|---|---|
