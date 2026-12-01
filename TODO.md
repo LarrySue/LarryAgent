@@ -699,7 +699,7 @@
       - ⇒ **「硬失败」不成立**（模块能加载），**真形态是软失败**：
         | 位置 | `defaultModelCacheDir()` | `isModelReady()` |
         |---|---|---|
-        | 仓内 `harness/` | `D:\Code\LarryAgent\.dsh-home\profiles\sdk\node_modules\@huggingface\transformers\.cache` ✅ | 正常 |
+        | ~~仓内 `harness/`~~ **（🔴 此行读数有误，见下方订正）** | ~~`.dsh-home/profiles/sdk/node_modules/…\.cache` ✅~~ | ~~正常~~ |
         | 仓外 `D:/Temp/Sys/` | **`null`** ❌ | **`false`** ⇒ **W-4 降级臂假通过** |
       - **机制**：`embedding.js` 的 `createRequire(import.meta.url)` 抛 `MODULE_NOT_FOUND`，被 `defaultModelCacheDir()` 内整体 `catch` 吞掉 ⇒ 返回 `null` ⇒ `isModelReady` 首行 `if (!base) return false`。**全程无任何报错**。
       - 🔴 **WB 上一条「新发现」有误 —— 已由月月独立复核纠正（2026-12-01 23:3x，`81649f8`）**：
