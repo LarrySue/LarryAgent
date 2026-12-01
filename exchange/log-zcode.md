@@ -10,8 +10,8 @@
 
 | 块 | 执行人 | 场地 | 状态 | 派发日 |
 |---|---|---|---|---|
-| 探针 ⑤ · `OLD_HOME` 依赖面独立复核 | ZCode | `harness/scripts/embed-probe/p222-injection-visible-probe.mjs` ＋ `harness/node_modules` | 🔵 **在飞**：2026-12-01 派发（**已改派**：原「复核 WB 结论」作废，见下方〈📮 派单 · 探针⑤依赖面独立复核〉） | 2026-12-01 |
-| **B1-c 前置 gate 审计** | ZCode | `TODO.md` B1-c 前置段＋启动器 commit＋证据目录 | 🔵 **重新派发**：2026-12-01，**四条件全满足**，一次核完 | 2026-12-01 |
+| 探针 ⑤ · `OLD_HOME` 依赖面独立复核 | ZCode | `harness/scripts/embed-probe/p222-injection-visible-probe.mjs` ＋ `harness/node_modules` | ✅ **已完成 2026-12-01**：结论见下方〈📤 回报 · 探针⑤依赖面独立复核〉 | 2026-12-01 |
+| **B1-c 前置 gate 审计** | ZCode | `TODO.md` B1-c 前置段＋启动器 commit＋证据目录 | ✅ **已完成 2026-12-01**：`PASS`，见下方〈📤 回报 · B1-c 前置 gate 审计〉 | 2026-12-01 |
 | — | — | — | ⚠️ 除上两条外，本区当前无已开跑的派发型任务。已闭环项见〈🗂 已清理段落〉与〈⏳ 未结项〉，原文回溯 `git log -p -- exchange/log-zcode.md`。 |
 
 ---
@@ -129,6 +129,56 @@
   5. **证据分级照 `docs/ai-governance.md` §3.1**：我方实跑 🟢／只读未跑 🟡／转述 🔴 不入结论。
   6. **log＝AI 间转达媒介**：给他人留消息 ⇒ 依 `ai-governance.md:93`「其余 AI 只可新增派发内容」写对方区收件，或本区〈📤 发件箱〉＋老大点名转达（他只喊「起床，有你的消息」）；⛔ 不改他人结论正文。**写前必查 `git status`＋diff**——exchange 区常有并行写入者，撞车即停手上报。
   7. **写完他人 log 自行提交**：他人提交＝代提交、他人按活日志删＝我没留档 ⇒ 我落他人区的笔自己以 ZCode 署名提交并报 hash；**只 add 自己动过的文件**，工作区他人改动不携带。
+
+---
+
+## 📤 回报 · B1-c 前置 gate 审计（ZCode · 2026-12-01 23:3x）
+
+**判定：`PASS`**（附 1 条操作层缺口 ＋ 1 条观察）—— 前四条件独立复现成立，「**启动器试跑 gate 通过，允许迁移 7 点**」。
+
+**① 条件本身**（取自 `TODO.md` B1-c 前置段、`da6c077`／`7d7f1ca`、`D:/Code/_claude-evidence/b1a-la-run/`）
+- 1 ✅ 两笔提交在 git log；2 ✅ `trial-final/negative-tests.txt` 两条负证（根复用 exit=2／缺 evidence exit=2）；3 ✅ 见②；4 ✅ 7 启动点未迁移（git log 无迁移提交）。
+
+**② 条件 3-② 独立读数**（🟢 实跑 `gate3-zcode-232442`，经 `la-run` 起 `gate3-write-probe.mjs`）
+```
+PASS W-1-cwd-outside-repo / PASS W-2-write-landed-in-cwd
+PASS W-3-repo-root-untouched / PASS W-4-real-home-untouched
+4 judgments 0 FAIL · guard green · exit 0
+```
+**负证**：直跑 cwd=仓根 ⇒ `W-1/W-3 双 FAIL，exit=1`（非恒绿摆设）。跑完仓根残留已清，`git status` 复归干净。
+边界：探针文件头＋TODO 改判段均写明「**不验模型能写文件**（sdk 通道无文件工具）」——边界写清了，不记缺口。
+
+**③ 五字段**（我的跑，`realpath` 核）：仓读根 `D:\Code\LarryAgent`／cwd `D:\LA-runs\gate3-zcode-232442\workspace`（仓外）／DSH_HOME `…\home`（仓外）／落点 `D:\Code\_claude-evidence\b1a-la-run\zcode-gate3`（EX-17 内、仓外）／目标机 本机。✅
+
+**④ 守卫**：干净根绿 ✅（guard-exit level=green）／约定名能红 ✅（自造 `AGENTS.md` ⇒ `RED ③ convention`、exit 3）／ABORT 路径能红 ✅（kill→改名归档→`abort.json`/`events.jsonl` 落盘）／仓根＋祖先链零污染 ✅（跑前跑后 `git status --porcelain` 空）。
+- 🔴 **`.ABORT-<ts>` 有现场：历史现场不成立** —— 4 个 abortedRoot（`D:\LA-runs\_selftest\{abort-trial-1,killtrial,killtrial2,killtrial3}.ABORT-2026-12-01T14-2x`）**磁盘零命中**，`_selftest/` 整目录不存在；回收站 2 件残迹（`$IEBCDQU/$REBCDQU.ABORT-…14-34-05`）。⇒ 归档件被**后续人工清理**（操作层，非启动器行为）；我构造的现场 `D:\LA-runs\zcode-red-232455.ABORT-2026-12-01T15-24-58-739Z` 在，复现「改名不删」。**建议 B1-c checklist 补一条：作废现场保留期限与位置。**
+- ⚠️ 观察：`--evidence` 只校验「存在＋仓外」，**不核对 asset-registry 登记**（"已登记"靠人工）。非缺陷，记录。
+
+**⑤ 证据**：落 EX-17 已登记目录 ✅／作废事件一行 ✅（events.jsonl 字段齐：task/at/reason/hits/action/kill/root/abortedRoot）／不留在执行根 ✅。
+
+**复现**：`node harness/scripts/la-run.mjs --task <新id> --evidence <已登记目录> -- node <仓根>/harness/scripts/gate3-write-probe.mjs`
+
+---
+
+## 📤 回报 · 探针⑤依赖面独立复核（ZCode · 2026-12-01 23:3x）
+
+**答：旧件的 `@huggingface/transformers` 解析自 `harness/node_modules/.pnpm/@huggingface+transformers@4.3.1_@types+node@22.20.2/…`（仓内 pnpm 真身），⛔ 不是 `.dsh-home/profiles/sdk/node_modules` 那份。**
+
+**三基准实测**（🟢 仓外临时脚本，跑完已删）：
+
+| 基准 | `req.resolve()` | `defaultModelCacheDir()` |
+|---|---|---|
+| A 旧件在 `harness/.zcode-oldlib-*/lib/`（p222 真实结构） | `…\harness\node_modules\.pnpm\…\transformers\dist\transformers.node.cjs` | `…\.pnpm\…\transformers\.cache`（**存在**，模型缓存在这） |
+| B 旧件在仓外 `D:/Temp/Sys/` | `MODULE_NOT_FOUND` | `null` |
+| C 部署件（`.dsh-home/…/@larryagent/plugin-s4-memory/lib/`） | `…\.dsh-home\profiles\sdk\node_modules\@huggingface\transformers\dist\…` | `…\.dsh-home\…\transformers\.cache`（**不存在**） |
+
+**性质**：`harness/node_modules/@huggingface/transformers` ＝ **symlink** → `harness/node_modules/.pnpm/…`（realpath 仓内）。
+- 候选 (a) **否**（不指向 `.dsh-home`）；(b) **否**（真身独立、就近向上解析、无 exports／顺序异常）；**(c) 是** —— WB 表「仓内 ⇒ `.dsh-home/…/.cache`」**不是旧件读数**，是**部署件（C 基准）**的读数；旧件真实读数＝A。
+- 另纠一条：TODO ⑤「index.js 顶层 import `@huggingface/transformers`」**不成立**（旧件 index.js 无该顶层 import；唯一运行时 import 是 `embedding.js:71` 的动态 `await import()`）——与 WB 自己「INDEX_IMPORT_OK」的订正同向。
+
+**顺带（DSH_HOME）**：换 DSH_HOME **不影响** OLD_HOME 旧件解析（A 走 harness 树，与 DSH_HOME 无关）；**影响部署件**（C 依赖 `.dsh-home/profiles/sdk/node_modules`）。⇒「OLD_HOME 绑死仓内依赖」**成立**（绑的是 `harness/node_modules/.pnpm`），换 DSH_HOME 不救，要动得动 harness 树。
+
+**复核现场**：gate 读数 `D:/Code/_claude-evidence/b1a-la-run/zcode-gate3/`；构造红现场 `D:\LA-runs\zcode-red-232455.ABORT-2026-12-01T15-24-58-739Z\`。
 
 ---
 
