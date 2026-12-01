@@ -10,7 +10,7 @@
 | 块 | 执行人 | 场地 | 状态 | 派发日 |
 |---|---|---|---|---|
 | **DSH-4 ③.4 · 读侧分流**（两条召回路只取 `kind='memory'`） | **Trae** | `plugin-s4-memory`＋p34 探针＋p31 判据适配 | ✅ **2026-11-22 WB 独立复验成立**；实现 `b9e3734`，结论与读数已落 `TODO.md`③.4，文档同步交 Qoder；过程段已清退 | 2026-11-22 |
-| **仓库根守卫 · JS 半**（`createRepoGuard`，盯仓根＋祖先链） | **Trae** | `harness/scripts/embed-probe/probe-guard.mjs` ＋ 一个现有探针接入 | 🔵 **在飞**：2026-11-05 00:30 派发，判据 R-1～R-5（见下方〈📮 派发 · 仓库根守卫 JS 半〉）。**⛔ 别新写守卫件，扩展同一个**；祖先链那层是重点（`git` 看不见但会被读）。**⚠️ 2026-12-01 已按 B1-b 重述，见下方〈📮 派发 · B1-b 守卫（重述版）〉——以该版为准** | 2026-11-05 |
+| **仓库根守卫 · JS 半**（`createRepoGuard`，四面包＋双导出） | **Trae** | `harness/scripts/embed-probe/probe-guard.mjs` ＋ `p3holes-a-probe.mjs` 接入 | 🟡 **2026-12-01 已交付待 WB 复验**：实现 `eed2df8`；`--negtest` 12/12 全过，接入探针 7/7 PASS（仓根红=0 黄=0）。④ 的豁免口径与自曝见下方〈📥 交付 · B1-b 守卫〉 | 2026-11-05 |
 | **探针小修三合一**（p08 空等 180s ／ `P222_OLD_LIB` 注释 ／ 清理失败静默） | **Trae** | `harness/scripts/embed-probe/p08-recall-filter-probe.mjs` ／ `p222-injection-visible-probe.mjs` | ✅ **2026-12-01 WB 独立复验成立**；实现 `b842a98`，结论与读数已落 `TODO.md`〈探针技术债〉③／④／W-3；**新增 ⑤ 待办（`OLD_HOME` 仓内）另议**。过程段已清退 | 2026-12-01 |
 
 > 📌 **2026-11-24 WB 注**：本 R 单判据 R-1～R-5 已并入 `TODO.md` B1-b，**不按旧 R-1 单独开跑**；`probe-guard.mjs` 改动仍归 Trae，验收以 B1-b 为准。
@@ -92,6 +92,44 @@
 ### 8 · 诚实边界
 
 - 守卫是**事后比对 ＋ 隔离**，**⛔ 不是运行时门禁** —— 它拦不住「跑之前树里就已经脏了」，也拦不住用户级加载面（`~/.claude/`、`~/.dsh/`）。产品级门禁另立（`TODO.md`〈产品级 D 门禁〉），**两回事，⛔ 不可互相顶账**。
+
+---
+
+## 📥 交付 · B1-b 守卫（Trae · 2026-12-01）
+
+> **状态**：🟡 已交付，待 WB 复验。**实现 `eed2df8`**（仅 `probe-guard.mjs` ＋ `p3holes-a-probe.mjs` 两文件）。
+> 场地：本机 Windows。⛔ 未动真仓根、⛔ 未动真实 `~/.dsh`。
+
+### 结论先行
+
+四面包 ＋ 双导出（`createRepoGuard` 检测 / `makeIsolatedTree` 构造）已并入同一个 `probe-guard.mjs`；`--negtest` 12 条全过；`p3holes-a` 接入后干净跑 **7/7 PASS**（仓根红=0 黄=0）。
+
+### 逐条证据（命令＋观测）
+
+1. `node harness/scripts/embed-probe/probe-guard.mjs --negtest` ⇒ **12 条 OK，EXIT=1**（沿用既有协议：退出 1＝守卫如预期变红）：
+   - `home/control-no-change` 绿；`home/absent-to-present`／`home/byte-mutated` 红（原两臂不退化）
+   - `repo/control-green`：`red=0 yellow=0`
+   - `repo/①仓根约定名红`：`red=3`（①,②,③ 同时命中）
+   - `repo/①祖先链约定名红`：`where=ancestor`
+   - `repo/②非约定名黄灯不阻断`：`green=true yellow=1`
+   - `repo/②约定名红`／`repo/③DSH_HOME约定名红`／`repo/④私有目录红`
+   - `repo/⑤junction绕过仍红`：`red=3`（经 junction 写入，canonical 仍归一到真身）
+   - `tree/makeIsolatedTree`：root／home／dshHome／各层 `AGENTS.md` 均生成
+2. 验收 #3 退出码（仓外临时脚本，跑完即删）：造 `NOTES.md` ⇒ `ok=true red=0 yellow=1`，**EXIT=0**（黄灯不阻断）。
+3. 接入探针：`node harness/scripts/embed-probe/p3holes-a-probe.mjs` ⇒ `summary: 7/7 PASS`，`EXIT=0`；新增 `PASS guard-repo-root-clean 仓根红=0 黄=0 新增红=0`。原 A-1～A-4 判据与素材未改；证据落 `D:/Code/_trae-evidence/patch-3holes`。
+4. 收尾 `git status`：仅上述两文件（已提交），未带他人改动。
+
+### 实现口径（三个需要复验时知道的判断）
+
+1. **④ 私有目录**：仓根顶层的 `.claude/.trae/.zcode/.qoder/...` **豁免** —— 本仓各家正当工作区都在此，硬红会让「干净绿」不可达。判红的是：执行上下文（repoRoot/execRoot/dshHome）**路径本身落在私有目录内**，或**仓外执行根/DSH_HOME 顶层**出现私有目录。用户级 `~/.claude` 不覆盖（派发 §8 诚实边界）。
+2. **③ 深扫**跳过点目录、`node_modules`、`ref/`、`archive/`、`_trae-evidence/` 与构建产物 —— 所以仓内 `.claude/CLAUDE.md` 不会被 ③ 误报，第三方包里的同名文件也不会。
+3. **入口已存在的红项也计红**（标 `preexistingRed`）；`diffs` 只列入口→出口**新增**项。守卫不替人掩盖既有脏，也不假装能阻止它。
+
+### 未闭合 / 自曝
+
+- 未在**真仓根**造红：派发 R-1 明令禁止（WB 2026-11-05 已压过一次）。「造命中⇒红」由 `--negtest` 的临时仓证明，**没有**用真探针演红。
+- ⛔ 未做 B1-a 启动器、⛔ 未做 B1-c 迁移清单、⛔ 未改 `docs/`、⛔ 未扩围接入其它探针（派发 §7）。
+- 守卫仍是**事后比对＋隔离**，不是运行时门禁；跑前已脏的树与用户级加载面拦不住。
 
 ---
 
