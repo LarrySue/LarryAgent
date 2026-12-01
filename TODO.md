@@ -824,6 +824,8 @@
         - `makeIsolatedTree()` —— **构造**（造隔离树：临时 home ＋ 可选 `.git` marker ＋ 各层 `AGENTS.md`）
         - ⚠️ **两者职责不混**：构造不代表合规，检测不代造树。理由＝B1-b 已立「⛔ 不新建第二守卫件」，再抽 helper 就是第三套；而隔离树本就是守卫体系的一部分（顾衡 2026-11-04 方案 A 的本意）。⛔ 不建 `harness/scripts/lib/` 之类新目录。
     - **B1-c 迁移与临手清单**：先把 `dsh-runtime-probe` 等临手跑改为手动 checklist（建根→断言→跑→扫→转存→回报），再按“上次事故走哪条路”优先迁 7 个启动点（含 dsh boot、探针、s0 常用路径）；**前置：ZCode gate `PASS`，gate 不单列任务**。**验收**：7 点清单逐项可勾；迁移后每点走启动器；未走启动器的直跑有 `UNGUARDED`。
+      - 🔴 **「7 个启动点」是旧快照，已作废（WB 2026-12-01 23:5x 实核）**：原文只写「含 dsh boot、探针、s0」，**从未列出 7 个具体是谁**。现场实测：`harness/scripts/` 下 `*.mjs`＋`*.sh` 共 **23 个**，其中 import `DeepSeekHarness`／`dsh-sdk-client`（**会起真 dsh、必须隔离**）的 **10 个**：`33b-thin-client`／`dsh-probe-capability`／`dsh-prompt`／`run-33a-answerer-e2e`／`run-33b-remote-approval`／`run-36-memory`／`run-s0-resume`／`s0-kill-child`／`embed-probe/p02-dsh-integration`／`probe-32c/run-probe`。⇒ **⛔ 不写死数量、不拿旧数当名单**（与 L2 判据同口径）；**派单要求第一步现场重建清单并回传**，真实数量与名单以执行方重建结果为准。
+      - **派发（2026-12-01 23:5x）**：砚砚，见 `exchange/log-trae.md`〈📮 派单 · B1-c 迁移与临手清单〉。**该单已写明与 L2 的三条边界**（同一份清单／`DSH_HOME` 由 `la-run` 给／⛔ 不顺手做掉 L2 的盯防面扩展）。
       - 🟢 **前置 gate 已 `PASS`（月月 `81649f8`，2026-12-01 23:3x）⇒ 「启动器试跑 gate 通过，允许迁移 7 点」。B1-c 可开派。**
         - 她的独立读数（⛔ 非采信 WB）：条件 3-② 自跑 4/4 PASS ＋ **负证 `exit=1`**；五字段 `realpath` 全在仓外；守卫四态（干净绿／约定名红／ABORT 红／仓根祖先链零污染）成立；证据落 EX-17、作废事件 `events.jsonl` 字段齐。
         - 🔴 **她挑出一条操作层缺口（B1-c checklist 须吸收）**：**`.ABORT-<ts>` 归档现场被后续人工清理** —— 4 个 abortedRoot（`D:\LA-runs\_selftest\*.ABORT-2026-12-01T14-2x`）**磁盘零命中**，`_selftest/` 整目录不存在，回收站仅 2 件残迹。⇒ **归档件是被人清的，不是启动器删的**（启动器行为正确：她构造的现场 `zcode-red-232455.ABORT-…15-24-58` 在，复现「改名不删」）。**建议 checklist 补一条：作废现场的保留期限与位置。**
