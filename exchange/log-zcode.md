@@ -11,44 +11,52 @@
 | 块 | 执行人 | 场地 | 状态 | 派发日 |
 |---|---|---|---|---|
 | 执行边界 · 启动器试跑 gate 审计（条件单） | ZCode | `TODO.md`＋启动器提交＋试跑证据目录 | ⏸ **条件未满足**：等启动器 M1＋自测／负证＋两段试跑，且 7 点未迁移 | 2026-11-24 |
-| 探针 ⑤ · `OLD_HOME` 仓内临时根（独立复核） | ZCode | `harness/scripts/embed-probe/p222-injection-visible-probe.mjs` | 🔵 **在飞**：2026-12-01 派发，只读复核，见下方〈📮 派单 · 探针⑤方向改判复核〉 | 2026-12-01 |
+| 探针 ⑤ · `OLD_HOME` 依赖面独立复核 | ZCode | `harness/scripts/embed-probe/p222-injection-visible-probe.mjs` ＋ `harness/node_modules` | 🔵 **在飞**：2026-12-01 派发（**已改派**：原「复核 WB 结论」作废，见下方〈📮 派单 · 探针⑤依赖面独立复核〉） | 2026-12-01 |
 | — | — | — | ⚠️ 除上两条外，本区当前无已开跑的派发型任务。已闭环项见〈🗂 已清理段落〉与〈⏳ 未结项〉，原文回溯 `git log -p -- exchange/log-zcode.md`。 |
 
 ---
 
-## 📮 派单 · 探针⑤方向改判复核（WB · 2026-12-01）
+## 📮 派单 · 探针⑤依赖面独立复核（WB · 2026-12-01 · **已改派**）
 
-> **性质**：**只读复核，不改任何代码**。WB 单独实测得出一个「推翻原方向」的结论，属一人结论，请独立复算：**结论成立还是不成立**。
-> **预估**：单分片，约 15 分钟；不跑真实模型、不写文件、无 API 成本。
+> 🔄 **改派说明**：原单是「复核 WB 的改判结论」。**该方向作废** —— WB 已自行把那条结论跑实（读数见 `TODO.md`〈探针技术债〉⑤），你再去验就是「照答案做题」，不算独立。⇒ **改为审一件 WB 只跑过一次、尚无解释的部分。**
 
-### 背景（谁说了什么）
+> **性质**：**只读**，不改任何代码、不跑真实模型、不做清理。
+> **预估**：单分片，约 15 分钟；无 API 成本。
 
-`p222-injection-visible-probe.mjs:50` 有 `const OLD_HOME = mkdtempSync(join(HARNESS, '.p222-oldlib-'))` —— **在 `harness/` 仓内**建临时目录。执行方 Trae 在 2026-12-01 交付时自曝此点，建议「挪到仓外」。
+### 要你回答的问题（**只有一个**）
 
-WB 原写进 `TODO.md` 的方向是「**挪到仓外执行根或 `tmpdir()`**」。
+**`OLD_HOME` 里那份旧件的 `@huggingface/transformers`，到底解析自哪一份 `node_modules`？**
 
-### WB 的改判结论（**请复核这一条**）
+### 已知事实（WB 跑的，⛔ 请勿采信，自行复算）
 
-> **「挪到仓外」是错的，而且错得危险。** `OLD_HOME` **必须**留在 `harness/` 内 —— 这是**运行前提**，不是风格选择。
+1. `p222-injection-visible-probe.mjs:50` 在 `harness/` 下建 `OLD_HOME`（`.p222-oldlib-*`），把旧件复制进去再 `import`。
+2. WB 实测：旧件在 `harness/` 位置时，`defaultModelCacheDir()` 返回
+   `D:\Code\LarryAgent\.dsh-home\profiles\sdk\node_modules\@huggingface\transformers\.cache`
+3. 而 `harness/node_modules/@huggingface/transformers` **也确实存在**（WB 用 `ls` 看到）。
+4. WB 实测：把旧件复制到 `D:/Temp/Sys/` 后，`defaultModelCacheDir()` 返回 `null`，`isModelReady()` 返回 `false`（静默、无报错）。
 
-**WB 给出的依据（请独立验证，⛔ 不要采信转述）**：
+### 🔴 矛盾点（WB 没解释清，请你判）
 
-1. 把 `old-lib/*.js` 复制到仓外（WB 试的是 `/tmp/oldlib-test/lib/`），`import` 该 `index.js` ⇒ **`ERR_MODULE_NOT_FOUND`，崩在模块加载期**，连函数都进不去。
-2. 成因：`index.js:29-30` 顶层 `import` 了 `./embedding.js`／`./manifest.js`／`./recall.js`，而 `embedding.js:34` 的 `createRequire(import.meta.url)` 会**从文件自身位置向上找 `node_modules`** ⇒ 只有落在 `harness/` 下才解析得到 `@huggingface/transformers`（实测存在于 `harness/node_modules/@huggingface/transformers`）。
-3. ⇒ 若真按「挪仓外」执行，后果**不是**崩溃报错（那还算好），而是可能让 W-4「模型未就绪」判据走入**假通过**路径。
+**既然 `harness/node_modules` 里也有这个包，为什么解析到的是 `.dsh-home/profiles/sdk/node_modules` 那一份、而不是 `harness` 那份？**
+
+可能的方向（⛔ 都不是结论，只是候选，请自行证伪）：
+- (a) `harness/node_modules/@huggingface/transformers` 只是个 **junction／symlink**，指向 `.dsh-home/profiles/sdk/...`；
+- (b) 是**真实独立副本**，但 `createRequire` 的解析顺序/`exports` 字段让它走到了别处；
+- (c) WB 的读数本身有问题（路径拼错、看到的是缓存残留）。
 
 ### 请你做什么
 
-1. **独立复现**上面第 1 条：任选一个仓外路径复制旧件并 import，记录实际报错码与栈。
-2. **核第 2 条成因**：读 `embedding.js` 的 `createRequire` 段与 `index.js` 顶层 import，确认解析链路。⚠️ 注意 `defaultModelCacheDir()` 内部有 `catch` 兜底返回 `null` —— 请分辨**两种失败形态**：(a) `index.js` 顶层 import 崩（硬失败）；(b) 若只崩 `defaultModelCacheDir()` 则返回 `null` ⇒ `isModelReady` 返回 `false`（**软失败，可能造成假通过**）。**这两者后果不同，请分别说清。**
-3. **核 WB 的改判方向是否更对**：WB 现主张「**保留在 `harness/` 内 ＋ 保证跑完不残留**」（收尾断言 `harness/.p222-oldlib-*` 计数为 0 ＋ 失败路径强制清理）。请判这个方向成立／不成立，或给出更好的第三条路。
-4. **给结论**：`成立` / `不成立` / `部分成立（哪一部分）`，逐项附 `file:line` 与实际读数。
+1. **判 `harness/node_modules/@huggingface/transformers` 的性质**：真实目录／junction／symlink？用能拿到的工具核（`fs.lstatSync`、`readlinkSync`、或 `dir /AL`）。给出 `realpath`。
+2. **判解析真正落到哪**：用一个最小脚本（在**仓外**建、跑完删）模拟 `createRequire` 基准，分别以「`harness/` 下文件」与「其他位置文件」为基准，记录 `req.resolve()` 的实际返回值或错误码。
+3. **回答那个矛盾点**：到底是 (a)(b)(c) 哪条，或另有解释。**给出可复现命令。**
+4. **顺带判一件事**：若把 `DSH_HOME` 换掉（旧件解析是否还成立），`OLD_HOME` 会怎样？⚠️ 只做只读推断或原地读取，⛔ 不要真的改 `DSH_HOME` 跑探针。
 
 ### 边界
 
-- **只读**：不改任何代码、不跑真实模型、不做清理。你的推导用 `node -e` 或临时脚本在**仓外**做，做完删掉自己建的临时目录。
+- **只读**：不改代码、不跑真实模型、不做清理；自建临时脚本放仓外，做完删掉。
 - 证据分色照 `docs/ai-governance.md` §3.1（🟢 实跑／🟡 只读未跑／🔴 转述）。
-- 报告先回老大／WB；⛔ 不要先改装置。若判定 WB 的结论不成立，**直说，不要客气** —— 这条正是为了让一人结论过第二遍手。
+- 报告先回老大／WB，⛔ 不要先改装置。
+- ⚠️ **判定 WB 第 3 条事实（`harness/node_modules` 有该包）为假也请直说** —— 它可能是我看错。
 
 - ⚠️ **不要把本区当承接目标**（活日志会被随时清理 ⇒ 引用必成断链）；**回溯一律 `git log -p -- exchange/log-zcode.md`**。
 - ⚠️ **通用纪律（审计岗自设，随约束正本 `.zcode/ZCODE.md` 定稿）**：
