@@ -814,6 +814,11 @@
   - **B1 · 实现细节（四块，owner 待派；⛔ 不按 14 条碎建）**
     - **B1-a 启动器（la-run）**：一次建仓外根→入口守卫→注入 `LA_REPO_ROOT`／`PYTHONPATH=<仓根>/backend`→以 `<根>\workspace` 为 `cwd` 起命令→出口守卫→证据转存→打印五字段＋`pwd -P`；直跑打 `UNGUARDED`；入口 ≤1s；Windows `.sh`／`.cmd` 共用一份实现；⛔ 不做全树 hash、不自动修红、不替代沙箱／权限。**验收**：真实试跑输出五项实际值；直跑出现 `UNGUARDED`，且不得成为默认路径。
     - **B1-b 守卫（createRepoGuard）**：四面包——仓根／祖先链、仓根未跟踪 `.md`（非约定名黄灯＋快照）、执行根／`DSH_HOME` 内部约定名、私有目录（`.claude` 等）；JS 复用 Python 半清单、两面不同豁免；按 `realpath`＋大小写归一；⛔ 不新建第二守卫件，扩展 `probe-guard.mjs`。守卫变红→作废会话；kill 按执行根路径、根改名 `<根>.ABORT-<ts>` 不删、证据当次转存。**吸收旧 R-1～R-5 与 Python 半；旧 JS 守卫项不再单列。** `probe-guard.mjs` 是砚砚产物，改动须重新复验。**验收**：干净绿／约定名红／黄灯不阻断／`DSH_HOME` 写入红／`realpath` 绕过被拦。
+      - ✅ **B1-b 已闭环（2026-12-01）**：实现 `eed2df8`（四面包＋双导出＋negtest＋接入 `p3holes-a`）→ WB 复验「技术成立、接口两处待补」（`90d2094`）→ 砚砚补齐 `909137b`（`level` 三值 ＋ `makeIsolatedTree` 六字段）→ **WB 独立复验成立（2026-12-01 23:1x）**：`level=green`／`red` 正确、`ok` 与 `level` 一致、`makeIsolatedTree` 返回 `{root,home,repo,workspace,dispose,disposeFailed}` 齐全且 `dispose()` 可调、`--negtest` **13/13** 无回退。
+        - **验收五条实测读数**：干净绿 ✅（`control-green` red=0 yellow=0）／约定名红 ✅（`red=3 pkgs=①②③`）／黄灯不阻断 ✅（`green=true yellow=1`，退出码 0）／`DSH_HOME` 写入红 ✅（`red=1 pkgs=③`）／**`realpath` 绕过被拦 ✅（真造 junction，`red=3`，canonical 归一到真身）**。
+        - ⭐ **④ 私有目录判定经 WB 实测认可，⛔ 勿改回**：砚砚把派单原写的「仓根顶层私有目录 ⇒ 红」改为「**执行上下文路径本身**含私有目录名 ⇒ 红；**仓根顶层豁免**」。WB 实测：执行根在 `D:/Code/LarryAgent/.claude/tmp-run` ⇒ 判红；`DSH_HOME` 在仓内 `.trae` ⇒ 判红；仓根顶层 `.claude` 不误报。**该拦的都拦住、不该误报的没误报** —— 派单原句写粗了，她的版本更准。
+        - **红灯压黄灯、`ok` 只在 green 为 true** —— 已实测一致，B1-a 调用方据此判作废。
+        - ⚠️ **诚实边界（守卫能力上限，⛔ 勿当作已验证）**：守卫是**事后比对＋隔离**，⛔ 不是运行时门禁：拦不住「跑前树里就脏了」，也拦不住用户级加载面（`~/.claude/`、`~/.dsh/`）。产品级门禁另立（见〈产品级 D 门禁〉），**两回事、⛔ 不可互相顶账**。
       - ✅ **共享 helper 归属 —— 已裁（WB 2026-12-01，老大同日批；回应顾衡 2026-11-04 三问之①）**：**⛔ 不新建独立 helper 模块**。`makeIsolatedInstructionTree()`／隔离树构造**并入 `probe-guard.mjs`**，与守卫检测同文件、**两个导出分工**：
         - `createRepoGuard()` —— **检测**（跑前跑后比对，判红黄绿）
         - `makeIsolatedTree()` —— **构造**（造隔离树：临时 home ＋ 可选 `.git` marker ＋ 各层 `AGENTS.md`）
