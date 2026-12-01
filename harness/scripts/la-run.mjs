@@ -334,6 +334,10 @@ function printFiveFields(fields, pwdPath) {
 // ── 守卫绿/黄/红的展示口径 ──────────────────────────────────────────────────
 
 function guardLevel(result) {
+  // 前瞻兼容：WB 复验已要求守卫补 level；有合规值就直接用，没有就按 ok/yellow 派生。
+  if (result && typeof result.level === 'string' && ['green', 'yellow', 'red'].includes(result.level)) {
+    return result.level
+  }
   if (!result || result.ok !== true) return 'red'
   if (Array.isArray(result.yellow) && result.yellow.length > 0) return 'yellow'
   return 'green'
