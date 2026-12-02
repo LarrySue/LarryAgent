@@ -12,7 +12,7 @@
 | **DSH-4 ③.4 · 读侧分流**（两条召回路只取 `kind='memory'`） | **Trae** | `plugin-s4-memory`＋p34 探针＋p31 判据适配 | ✅ **2026-11-22 WB 独立复验成立**；实现 `b9e3734`，结论与读数已落 `TODO.md`③.4，文档同步交 Qoder；过程段已清退 | 2026-11-22 |
 | **仓库根守卫 · JS 半**（`createRepoGuard`，四面包＋双导出） | **Trae** | `harness/scripts/embed-probe/probe-guard.mjs` ＋ `p3holes-a-probe.mjs` 接入 | ✅ **2026-12-01 WB 独立复验成立**：`level` 三值正确、`makeIsolatedTree` 六字段齐、`--negtest` **13/13**、`p3holes-a` 7/7、**junction 真绕过被拦**。实现 `eed2df8`／补齐 `909137b`；结论与五条验收读数 → `TODO.md` B1-b。过程段已清退 | 2026-11-05 |
 | **探针小修三合一**（p08 空等 180s ／ `P222_OLD_LIB` 注释 ／ 清理失败静默） | **Trae** | `harness/scripts/embed-probe/p08-recall-filter-probe.mjs` ／ `p222-injection-visible-probe.mjs` | ✅ **2026-12-01 WB 独立复验成立**；实现 `b842a98`，结论与读数已落 `TODO.md`〈探针技术债〉③／④／W-3；**新增 ⑤ 待办（`OLD_HOME` 仓内）另议**。过程段已清退 | 2026-12-01 |
-| **B1-c · 迁移与临手清单** | **Trae** | `harness/scripts/`（全部启动入口）＋ 清单文件 | 🔵 **在飞**：2026-12-01 派发。**前置 gate 已 PASS**。⚠️ **「7 个启动点」是旧快照，⛔ 别照抄** —— 第一步是现场重建清单（见派单 §1／§2），交我看过再动手 | 2026-12-01 |
+| **B1-c · 迁移与临手清单** | **Trae** | `harness/scripts/`（全部启动入口）＋ 清单文件 | 🟡 **清单已交（2026-12-02）**：现场重建完，**待 WB 复核**；⛔ 未开改。清单 → `harness/scripts/la-run-startpoints.md`。实测 **61** 个脚本，起真 dsh **29**（本地 24＋远端 5），当前走 `la-run` 的 **0** | 2026-12-01 |
 
 > 📌 **本区当前无在飞任务。** 三条均已 WB 独立复验成立。R 单判据已并入 `TODO.md` B1-b（旧段已清退）；`probe-guard.mjs` 改动仍归 Trae，验收以 B1-b 为准。
 
@@ -175,6 +175,40 @@ harness/scripts/probe-32c/run-probe.mjs
 
 ---
 
+
+## 📥 交付 · B1-c 第一步：启动点清单现场重建（Trae · 2026-12-02）
+
+**结论先行**：清单已落 `harness/scripts/la-run-startpoints.md`，**按派单要求在动代码前停手，等你复核**。
+
+### 一、实测数字（现场重建，非照抄）
+
+| 口径 | 数 | 复算 |
+|---|---|---|
+| `harness/scripts/` 下脚本（mjs/sh/cjs/cmd） | **61** | `Get-ChildItem -Recurse -File harness/scripts -Include *.mjs,*.sh,*.cjs,*.cmd` |
+| 会起真 dsh 的入口（直接＋间接） | **29** | 本地 24 ＋ CVM 远端 5；逐个读入口判 |
+| 当前走 `la-run` 的 | **0** | `grep -rn "la-run\|UNGUARDED" harness/scripts` 仅命中 la-run 本体与 gate3 头注释 |
+| 派单旧口径「7 点」／WB 实核「10 个 SDK 导入」 | **均不完整** | 10 只覆盖 SDK 直起；漏了 CLI spawn（15 个文件）与间接包装 |
+
+> 补充：WB 给的 10 个名单里漏了 CLI spawn 面（`33b-thin-client`、`workspace-probe`、`verify-a-landing-profile`、`run-34`、`run-372`、`015-preset-probe` 等）；我未沿用名单，按入口重判。
+
+### 二、分层（详见清单 §1）
+
+- **P0（事故过）**：`probe-32c/run-probe.mjs`（2026-11-04 仓根 `AGENTS.md`，已修 cwd）。
+- **P1（12 个）**：真实 home 或 cwd=调用者 cwd —— `dsh-prompt`、`dsh-probe-capability`、`015-preset-probe`、`probe-32a/32b`、`run-33a`、`run-33b`＋`33b-thin-client`、`run-36`、`p02-dsh-integration`、`archive-manifest/live-smoke`、`s0-kill-child`。
+- **P2（5 个）**：home 已隔离但 cwd=仓根 —— `run-34`、`verify-a-landing-profile`、`run-381`＋`381-driver-host`、`workspace-probe`。
+- **P3（2 个）**：cwd/home 已相对安全 —— `dsh-console/bridge`、`run-372`。
+- **P4（4 个）**：间接入口 —— `run-s0-e2e`、`run-s0-resume`、`s0-run-with-file-key`、`run-real-api`。
+- **远端 5 个**：`cvm-probes/`（本轮场地＝本机，只登记不迁）。
+
+### 三、🔴 三处要先裁的语义冲突（不是 L2 冲突，是 B1-c 内部）
+
+1. **`run-372` 的 `DSH_HOME` 是靶子**：它验「工程 `.dsh-home` 落盘件生效」，被 `la-run` 强制改成临时 home 就测不到。我倾向：此点例外，保留显式 home。
+2. **`workspace-probe` 的 `cwd=REPO` 可能是判据一部分**：迁前须确认 J1–J6 是否依赖仓根内容；若是，应复制样本仓树到临时区，而不是直接改 cwd。
+3. **`dsh-prompt` 是产品路径（Tauri 也跑）**：迁移只能约束「人手工跑」的调用方式，⛔ 不能把「必须经 la-run」写死进脚本；`33b-thin-client`／`381-driver-host` 这类组件同理，只在调用方迁。
+
+**等你三句话**：上面三条按我的倾向走，还是另有裁法？定了我再开 P0／P1 的迁移。
+
+---
 
 ## 📥 过程观察 · 仓根 `AGENTS.md` 事故：我的操作与判断（Trae · 2026-11-05）
 
