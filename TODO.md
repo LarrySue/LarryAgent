@@ -79,6 +79,12 @@
 - ⏸ **上游漂移 —— 老大自研，WB 不介入**（老大 2026-10-18 17:26 明示：「版本漂移我一直在研究，你不必再管，先不管锚的事情」）⇒ **本项不再是 DSH-3 闭环的阻塞条件**，锚点维持 `0.1.5-rc.2` 不动，⛔ WB 不再跟踪、不再推进升锚／情探。**情报留档供老大查**（2026-10-18 实测）：本地全链钉 `0.1.5-rc.2`（`harness/package.json` 精确版本 ＋ `.dsh-home/profiles/sdk` 三包同版）；npm dist-tags = latest `0.2.0-rc.2` ／ next `0.2.1-rc.2` ／ alpha `0.2.1-alpha.5`；`ref/dsh-bare` 最后 fetch = 09-15（tag 到 `0.1.6-alpha.1`，与 rc.2 差 800 提交）；`0.2.0-rc.2` 已含官方 `dsh-compaction-basic` ／ `dsh-compaction-tool-result-pruner` ／ `dsh-token-meter`（与〈延后〉段两项重叠）。⚠️ 以上**仅记录、不作判定**，结论归老大。
 
 ### DSH-4 · 差异化能力迁移
+- [ ] ⚠️ **术语稿三处悬而未决（砚砚 2026-11-03 提出 · WB 2026-12-03 复核实证仍悬）**：原载 `exchange/log-trae.md`〈术语稿审读〉，**该段已按 WB 裁定保留**（非「已过时」，是「未落点」）。
+  - **① `source_role_id` 改名建议**：砚砚**不建议**改（该字段已是既有 API 字段，`backend/api/memory.py:49`；值域是角色 key 字符串，roles 无表、从 `config.yaml` 读 `backend/api/roles.py:33`）。⚠️ **WB 2026-12-03 复核实证：至今未改名**（`grep source_role_id backend/ --include=*.py` ⇒ 零命中）。⇒ **裁定待落：要么正式作废改名建议，要么改名并同步 DSH-6 勾对口径。**
+  - **② ③.3 三字段无现成落点**：`is_active` 仅 backend `memories`（`schema.py:44`）；**`last_hit_at` 代码零命中**（WB 2026-12-03 复核：**仍零命中**）；`source_role` 仅存在 Chroma metadata（`archiver.py:200`）⇒ 叠加 ②.1「本期不引 Chroma」后**无处落**。
+  - **③ S-1 裁决顺序**：砚砚建议**先由 ③.1 定表结构、再定术语**，依据是 backend 那张 `memories` 是待退役旧表、插件侧才是幸存者。
+  - ⚠️ **另记一类会重犯的错（过程观察，他处零承接）**：同一提交 `a4b9c1c` 内，讨论稿标**未定案**，而 `TODO.md:373` 已写下「**建议**直接改名 `source_role_id`；若改名，须同步 DSH-6 勾对口径」——**讨论中的建议以「默认可执行」的形态进了 TODO，后读的人容易把建议读成裁定。**
+
 
 - 📍 **长期记忆写入 + 人审 → 展开见下方〈P1 · 搬家〉③（③.1／③.2a／③.2b／③.3／③.4）**。⚠️ **本行 ⛔ 不设勾选框**（2026-11-04 WB 改）：原为 `[ ]`，与 ③.1／③.2a 各自的勾选框构成**两个可独立勾选的状态** ⇒ 必然有一天两处不一致，而读的人不知该信哪个。**状态一律以 ③ 块内各子项为准。**
   - **口径订正（2026-11-02）**：原写「保 SQLite+ChromaDB 双写」**已过时** —— ②.1 定**本期不引 Chroma**（向量存 SQLite 同表、召回路内存算余弦）⇒ 现为 **SQLite 单源 ＋ 向量同表**。
@@ -843,6 +849,20 @@
         - 🔴 **条件 3-② 的关键改判（老大 2026-12-01 23:18 批 B 案）**：原文「证明模型真的能写文件」**在 sdk 通道下不可达** —— 实测 `sdk` profile 的 bundle 只有 `dsh-base` + `dsh-sdk-app`，后者只装 `system-prompt`／`session-title-llm`／`sdk-app-startup`／`sdk-jsonrpc-server`，**零文件工具** ⇒ 模型不可能写文件。⚠️ **这与「模型会不会写」无关，是通道没给工具**；`probe-32c` 那 4 条 FAIL（草稿长度 0）根因同此，**不是凭据问题**（WB 最初判“凭据”，实核后订正）。
           - **改判后判据**：条件 3-② 验的是**启动器**、不是模型能力 ⇒ 改为「**在 cwd 写文件，落点必须在 cwd、不在仓根、不碰真实 home**」。写入由探针自己执行（确定性），cwd 由启动器给，两者合起来才验得准。
           - ⚠️ **诚实边界**：`gate3-write-probe.mjs` **不证明「模型能写文件」**，只证明「写文件这件事被隔离在 cwd 里」。若日后要验模型写文件能力，须用**带文件工具的 profile**，另立件。
+      - 🔵 **B1-c 执行实况（WB 2026-12-03 00:2x 复核 · 承接正本）**：截至本时刻，B1-c **尚未闭环**，卡在一步。
+        - **清单已定稿**：`harness/scripts/la-run-startpoints.md`（砚砚现场重建）。**真实口径：`harness/scripts/` 下 `*.mjs`/`*.sh`/`*.cjs`/`*.cmd` 共 61 个脚本，会起真 dsh 的入口 29 个（本地 24 ＋ 远端 CVM 5）。计划内本地 23 迁、例外 1（`run-372`）、远端 5 未迁（本轮场地＝本机）。** ⚠️ **WB 早先的「23／10」与原文「7」均已作废**（前者口径漏了 `*.cjs`/`*.cmd`、递归、CLI spawn 三类）。
+        - **断言与标记已接入（成立）**：`probe-guard.mjs` 新增两个导出，砚砚按 WB 定死的签名实现——
+          - `assertDshHomeIsolated({dshHome,cwd,repoRoot}) → void`，不满足即 **throw**：① `dshHome` 不在仓根下 ② 不在真实用户目录下（⚠️ **取启动前原始 `USERPROFILE`/`HOME`，⛔ 不用 `homedir()`**，11-04 事故老坑）③ `cwd` 在仓外。**WB 实测五情形全对，含大小写变体绕过仍判红。**
+          - `markUnguarded({label,guarded}) → {unguarded,line}`，未走启动器时打 `UNGUARDED`，**⛔ 不判红/不改退出码/不抛错**；`LA_RUN_GUARDED='1'` 视为已走。
+          - 覆盖：**20 个文件调 assert、24 个调 markUnguarded**。`run-s0-resume` 未调 assert **属正确**（只起 vitest，真 dsh 启动点在 `tests/`，断言归测试侧）。
+        - **🔴 当前唯一的阻断：播种方案未定稿**。详见下条。
+      - 🔴 **播种方案（`DSH_HOME` 从哪来）—— a-1′ → a-1″，未定稿**（WB 2026-12-03）
+        - **问题**：`la-run` 只 `mkdir` 空 home，不播种 profile ⇒ dsh 起不来。
+        - **a-1′（已证成立，仅适用纯读入口）**：拷顶层小文件（约 235 K）＋ `node_modules` 做 **junction 指源**，实测播种 **91 ms**（对比整拷 628 M/827 M 耗时 **148 s**）。⚠️ **坑**：整目录 junction 会让 `cordis.yml` 被 dump 幂等写（文档 `docs/dsh/dsh-migration.md:885` 载明）。
+        - **🔴 a-1′ 不能铺给「会写插件」的入口**：12 个待改入口里 **11 个要往 `profiles/sdk/node_modules/@larryagent` 写插件**，而 a-1′ 的 `node_modules` 是 junction ⇒ **插件会写进源 profile，正好反向造污染**。（⚠️ 源 profile 里已有 **4 个 `plugin-s4-memory.bak-*`** —— 往源写插件这事历史上发生过。）
+        - **裁定：a-1″（= 只 junction 确定只读项，`@larryagent` 实拷本地）**，附三条硬约束：① **逐项白名单**，⛔ 不用黑名单（否则漏新写入点）；`.modules.yaml` 必须实拷（junction 会在 `rmSync` 时删到源）② `.pnpm` junction 前**先证 dsh 不写它**（文件数＋hash 为主、mtime 为辅）③ 原型须交**四条零写入证据**（源 node_modules 条目数 99／`@larryagent` 目录列表**且不得多出新 `.bak-*`**／`.pnpm` 文件数＋mtime／`sdk/` 顶层 mtime，`cordis.yml` 除外）。
+        - **进度**：`p02-dsh-integration`（唯一纯读）已改 a-1′（`1d188e1`，报 2/2 PASS、9.9 s，🟡 **WB 未独立复跑**）；**其余 11 个待 a-1″ 原型**。⚠️ `33b-remote-approval` 的 `dsh plugin add` 会重写整个 `node_modules`，**保留整拷**，清单须注明「唯一保留整拷的本地入口」。
+      - 🟡 **B1-c 未独立复跑项（⛔ 勿读成已验证）**：砚砚报的 5 条实跑读数（`32c 7/7`／`dsh-prompt probe ok`／`015 boot`／`34 j1 3/3`／`workspace-probe` 迁前后 J1–J6 均 PASS）**WB 仅采信记录**；`verify-a`／`run-381`／`bridge` 三个长跑入口**未跑**；`p02` 的 a-1′ 改法**未复跑**。
     - **B1-d 文档落点（owner Qoder）**：启动器落地后写 `docs/local-env.md` 实现节：启动器路径布局 ＋ 仓库根守卫（与 §15 并列，六要素：性质／本体路径／判据三级／为什么／新探针要求／相关层次；**吸收旧 G-1～G-3**）；政策正文仍只在 §3.4，⛔ 不复制整段。
   - **依赖**：B1 全部等 docs §3.4 的 A1–A6 吸收完成；B1-b 另等 A2／A3；B1-c 等 B1-a＋gate `PASS`；B1-d 等 B1-a。
 
