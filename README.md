@@ -83,11 +83,11 @@ LarryAgent/
 └───────────────────────────────────────────────────┘
 ```
 
-> ⚠️ 上图为**当前形态**；后端底座正在按下方〈DSH 迁移〉被替换（前端形态不变）。
+> ⚠️ 上图为**当前形态**；后端底座正在按下方〈DSH 迁移〉被替换（**前端形态不变 —— 但客户端外壳另有变更，见下**）。
 
 ## DSH 迁移（进行中）
 
-后端从**自建 FastAPI 底座**换到 **DeepSeek Harness（dsh）** 作 agent 底座：底座能力（compaction / sandbox / 审批 / trajectory / 多模型 / MCP / ACP）开箱获得，省的是「造底座」而非「写代码总量」——**产品语义层全部自做**（能力树 31 子项对照：🟢 可承接 12 ／ 🟡 可降级 15 ／ 🔴 仍须自做 4；长期记忆 / 知识库 / 多端接入等走「借鉴社区设计后自实现，不直装」）。**前端形态不变**（保留 Vue / Tauri）。
+后端从**自建 FastAPI 底座**换到 **DeepSeek Harness（dsh）** 作 agent 底座：底座能力（compaction / sandbox / 审批 / trajectory / 多模型 / MCP / ACP）开箱获得，省的是「造底座」而非「写代码总量」——**产品语义层全部自做**（能力树 31 子项对照：🟢 可承接 12 ／ 🟡 可降级 15 ／ 🔴 仍须自做 4；长期记忆 / 知识库 / 多端接入等走「借鉴社区设计后自实现，不直装」）。**前端业务形态不变（Vue 保留）；客户端外壳变更：弃 Tauri，改用 DSH 官方客户端 ＋ 插件式定制**（见下方〈客户端形态〉）。
 
 | 项 | 内容 |
 |---|---|
@@ -96,6 +96,21 @@ LarryAgent/
 | 阶段 | DSH-1 事实校准 ✅ → DSH-2 代码形态 + 环境 ✅ → **DSH-3 核心能力 prototype ✅（2026-10-18 整段闭环 · 核心链路达 P4 等价；⚠️ 3.8 A 段协议依延后令移至 DSH-5 前）** → **DSH-4 差异化能力迁移**（待启动）→ DSH-5 形态适配 → DSH-6 测试 + 验收 |
 | 工程落位 | `harness/`（pnpm workspace：Cordis 插件 / 探针 / 测试）；参考件在 `ref/` |
 | 权威文档 | 决策稿 `docs/dsh/dsh-migration.md`（已定稿）；逐条承接依据 `docs/dsh/dsh-015-capability-mapping.md`；**进度一律以 `TODO.md` 为准** |
+
+### 客户端形态（决定 2026-12-02 · 老大定）
+
+**弃 Tauri，改用 DSH 官方客户端 ＋ 插件式定制。**
+
+| | 内容 |
+|---|---|
+| **现状** | `client/`＝Vue 前端（业务形态保留）＋ `client/src-tauri/` 薄壳（352 行 Rust，**停止投入，暂不删**）。前端主干经 `api.ts` 走 `/api`（Python backend），**不经 Tauri**；Tauri 唯一被用到处＝`DshProbe.vue` 调 `dsh_prompt` |
+| **去向** | 用 **DSH 官方客户端**（Windows x64 / macOS 安装包，或 `npx @deepseek-ai/dsh web`）；界面定制走**插件（档 2）** |
+| **定制方式** | DSH「**创造模式**」＝对话让 Agent 写插件（TS ＋ React ＋ Cordis）。社区做法一致：**零侵入，不改 DSH 源码** |
+| **为什么不用档 3（fork 客户端）** | 官方 `apps/desktop` 可 fork（MIT），但官方仍在 rc 快速迭代，fork 需持续跟随上游；**先用插件，够不上再改版**（老大 2026-12-02：直觉不够用，但"大不了后面改版"） |
+| **插件能力边界（实核）** | ✅ 可加页面/面板/卡片、替换部分原生组件（如模型选择器）、`shell.overlay` 整页浮层、`onDomSettled` 自扫 DOM；❌ **不可改 Agent 内核**、不可换 app root、**不可用 iframe 嵌自有页面**（官方明令，会丢主题/语言） |
+| **铁律沿照** | 社区插件**只借鉴不直装**（见〈设计原则〉）——定制插件由我们自己写，⛔ 不直接装第三方件 |
+
+⚠️ **未定项**：Vue 那 17 个文件是重写成 React 插件、还是仅作设计参考，**尚未决定**（不阻塞当前工作）。
 
 ## 快速开始
 
@@ -121,14 +136,18 @@ make clean       # 清理 __pycache__ / *.pyc
 
 ### PC 客户端
 
+> ⚠️ **Tauri 相关命令已停止投入**（客户端形态已于 2026-12-02 改为 DSH 官方客户端 ＋ 插件定制，见〈客户端形态〉）。`dev:tauri`／`build:tauri` **仍可跑但不再维护**，⛔ 不要在其上加新功能。
+
 ```bash
 cd client
 npm install
-npm run dev          # Vite 开发服务器
-npm run dev:tauri    # Tauri 桌面窗口（需 Rust 工具链）
+npm run dev          # Vite 开发服务器（业务前端，仍有效）
 npm run build        # 类型检查 + 构建
-npm run build:tauri  # 打包桌面端
 npm run test:unit    # Vitest 单元测试
+
+# ↓ 以下两条属已停投的 Tauri 壳，仅供回溯
+npm run dev:tauri    # Tauri 桌面窗口（需 Rust 工具链）
+npm run build:tauri  # 打包桌面端
 ```
 
 ### 手机端
