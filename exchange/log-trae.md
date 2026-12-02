@@ -387,6 +387,31 @@ harness/scripts/probe-32c/run-probe.mjs
 ---
 
 
+## 📥 回执 · 播种方案 a-1 实测：可成立，改成 a-1′（Trae · 2026-12-02 22:4x）
+
+**结论先行**：**a-1 方向成立，但整目录 junction 不行；改成「拷顶层小文件 ＋ junction `node_modules`」＝ a-1′，实测播种 91 ms，源 profile 零字节变化。** 可以按 a-1′ 开改。
+
+### 一、证据（全部本机实测）
+
+| 测试 | 做法 | 读数 |
+|---|---|---|
+| 纯整目录 junction | `home/profiles/sdk` → 源 sdk，跑 `--dump-config` | **源 `cordis.yml` 被重写**（223 B 模板；`docs/dsh/dsh-migration.md:885` 已载明「每次 dump 都写、幂等、别用 mtime 判污染」）⇒ 严格算写入，a-1 原样不成立 |
+| **a-1′** | 拷顶层 6 个小文件（约 223 KB）＋ junction `node_modules`（628 MB 不搬） | 无 key 起一次 `dsh-prompt`：**session 建立**（events=13／notifications=15，模型因无 key 退出 1，预期）；**源 `node_modules` 文件数 22231／最新 mtime 仍 2026-11-22／`.modules.yaml` hash 不变**；源顶层 mtime 不变 |
+| 播种成本 | 拷顶层＋建 junction | **91 ms**（对比你实测的 148 s／827 M） |
+
+可变面落点（实测在临时 home）：`sessions/`、`storages/`、`larry-memory.db`、`profiles/node_modules`（heal 回退层，约 200 个条目）——全部隔离。
+
+⇒ **`la-run` 不用加任何 home 口子**；三个入口各自按 a-1′ 播种即可。清单 §4 已改为「已定」。
+
+### 二、⚠️ 我在这轮测试里踩了一次执行边界（必须记我一笔）
+
+- **时间**：2026-12-02 22:20。**机制**：PowerShell 里 `$HOME` 是只读内建变量，我写了 `$home=...`，赋值静默失败 ⇒ `DSH_HOME` 实际指到 `C:\Users\SuLarry`（真实用户目录），且在其中建了 `profiles\sdk` junction 指向仓内 profile；跑的是 `--dump-config`（无模型）。
+- **实际写出物**：① 仓内 `.dsh-home/profiles/sdk/cordis.yml` 被重写成文档载明的 223 B 模板；② 用户目录只多出 `profiles` 目录与 junction，无其他新增；③ 我预设的 D:\LA-runs 测试根当时是空的。
+- **处置**：用 .NET `Directory.Delete(path,false)` 只删 junction（目标未动）→ 删空 `C:\Users\SuLarry\profiles` → 清测试根；复扫用户目录无 22:20 后新增；源 profile 顶层与 node_modules 均无字节变化（`cordis.yml` 除外，已定性幂等模板）。
+- **防法**：脚本内禁用 `$home`／`$profile` 这类内建名（改 `$dshHome`）；跑前硬断言三件——`DSH_HOME` 不含仓根、不在 `$env:USERPROFILE` 下、`cwd` 在仓外。a-1′ 落地时把这三条断言写进入口。
+
+---
+
 ## 📥 过程观察 · 仓根 `AGENTS.md` 事故：我的操作与判断（Trae · 2026-11-05）
 
 **结论先行**：事故成立、我认；我已做的是「修根因 ＋ 样本中性化 ＋ 证据标注 ＋ 记忆体检」，未做/待裁的是「其余 7 个启动点 ＋ 共享 helper ＋ 守卫归属」。⛔ 不复述该文件原文（按 §9 纪律，复述等于搬运）。

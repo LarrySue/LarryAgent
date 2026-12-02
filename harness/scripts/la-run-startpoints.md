@@ -106,14 +106,14 @@ Get-ChildItem -Recurse -File harness/scripts -Include *.mjs,*.sh,*.cjs,*.cmd | M
 2. **`workspace-probe/run-wksp-probe.mjs`：可迁**（WB 读完 J1–J6：只判插件数据模型行为，不读仓根内容）。⚠️ 验证条件：**先跑原状态取 J1–J6 → 迁到 `<根>\workspace` → 再跑一次对比**；不一致即停手回 WB。
 3. **`dsh-prompt.mjs`：可迁**（WB 实核：GUI 验证入口，非主干产品链路；`client/src/api.ts` 连的是 `/api`）。脚本保持可独立运行；⛔ 不碰 `client/`（老大 2026-12-02 已定弃 Tauri、改走 DSH 客户端）。
 
-### 🔴 仍待裁（我自己发现的机械阻断，2026-12-02 提出）
+### 已定：播种方案 a-1′（2026-12-02 实测，详见 `exchange/log-trae.md`）
 
-4. **`dsh-prompt`／`dsh-probe-capability`／`015-preset-probe` 不自带 home 播种**：`la-run` 给的是**空** `<根>\home`，而 dsh 要从 `DSH_HOME/profiles/sdk`（015 还要 `DSH_HOME/profiles/node_modules/...`）启动 ⇒ 直接迁会**起不来**，与「可迁」裁定撞墙。三个选项：
-   - **a（我倾向）**：迁移时让入口自己把 profile `cpSync` 进 `DSH_HOME`（沿用 `probe-32a/32b/32c` 的既有范式）——只改「怎么起来」，不改测什么，也不给 `la-run` 开口子；
-   - b：给 `la-run` 加「从源 profile 播种临时 home」能力——WB 已明确反对任何 home 口子，且属新功能；
-   - c：这三点列入例外——与 WB「可迁」裁定冲突，且会把真实 home 暴露面留着。
-
-   **其余入口（#5–#8、#10–#13、#19）已自带 `mkdtemp + cpSync` 播种，不受此阻断。**
+4. **`dsh-prompt`／`dsh-probe-capability`／`015-preset-probe` 不自带 home 播种** → 采用 **a-1′**：
+   - **拷**顶层 6 个小文件（`cordis.yml`／`cordis.patch.yml`／`package.json`／`pnpm-lock.yaml`／`pnpm-workspace.yaml`／`.dsh-module-fallback`，共约 223 KB）；
+   - **junction** `profiles/sdk/node_modules` → 源 profile 的 `node_modules`（628 MB 不搬）。
+   - 实测：播种 **91 ms**；无 key 起一次 `dsh-prompt`（session 建立、events=13）后，源 `node_modules` 文件数 22231／最新 mtime 仍 2026-11-22／`.modules.yaml` hash 不变；源顶层 mtime 不变。可变面（`sessions/`／`storages/`／`larry-memory.db`／`profiles/node_modules` fallback）全落临时 home。
+   - ⚠️ 纯整目录 junction **不成立**：`--dump-config` 会重写 `profiles/sdk/cordis.yml`（223 B 模板，`docs/dsh/dsh-migration.md:885` 已载明幂等）⇒ a-1′ 把它拷成本地副本即可接住。
+   - 其余入口（#5–#8、#10–#13、#19）已自带 `mkdtemp + cpSync` 播种，不受此影响。
 
 ## 5 · 迁移后 DSH_HOME 口径（预留栏）
 
