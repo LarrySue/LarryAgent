@@ -131,8 +131,8 @@ Get-ChildItem -Recurse -File harness/scripts -Include *.mjs,*.sh,*.cjs,*.cmd | M
 
 - **a-1′ 只适用于「不写 profile `node_modules`」的入口**（当前：`p02`，已改并实测 P4 2/2、源零变化）。
 - **要往 `@larryagent` 装插件／跑 `dsh plugin add` 的入口不能直接用**：`node_modules` 是 junction ⇒ 写会落到源 profile。涉及：32a／32b／32c／33a／33b／34／36／live-smoke／verify-a／workspace-probe。
-- **已裁：B（a-1″）**（WB 2026-12-03）。⛔ 未出原型前不改这 11 个。
-- **`33b` 是唯一保留整拷的本地入口**（`dsh plugin add` 会重写整个 `node_modules`，与 junction 不兼容）。
+- **已裁：B（a-1″）**（WB 2026-12-03）。✅ 已铺开（2026-12-03）：32b／32c／33a 除外，见下。
+- **保留整拷的本地入口**：`33a`、`33b`（都走 `dsh plugin add`，pnpm 会重写整个 `node_modules`，与 junction 不兼容）；`381` 的 `realHome` 臂也保留整拷（同名但是**临时** home，且同样走 `dsh plugin add`）。⛔ 别顺手改成 `seedProfileHome`。
 
 #### a-1″ 的三条硬约束（WB 定，⛔ 少一条都不行）
 

@@ -14,7 +14,7 @@
 | **探针小修三合一**（p08 空等 180s ／ `P222_OLD_LIB` 注释 ／ 清理失败静默） | **Trae** | `harness/scripts/embed-probe/p08-recall-filter-probe.mjs` ／ `p222-injection-visible-probe.mjs` | ✅ **2026-12-01 WB 独立复验成立**；实现 `b842a98`，结论与读数已落 `TODO.md`〈探针技术债〉③／④／W-3；**新增 ⑤ 待办（`OLD_HOME` 仓内）另议**。过程段已清退 | 2026-12-01 |
 | **B1-c · 迁移与临手清单** | **Trae** | `harness/scripts/` 全部启动入口 ＋ `la-run-startpoints.md` | 🔵 **在飞**：断言／标记**已接入成立**；🔴 **卡在播种 a-1″ 原型**（11 个写插件的入口待改，`p02` 已改）。⛔ **未闭环** —— 全量结论与未复跑项见 `TODO.md` B1-c | 2026-12-01 |
 
-> 📌 **本区当前在飞：B1-c**（断言接入已复验；**a-1″ 原型已交**：32a 全 PASS、四条零写入全绿，待 WB 核指纹后铺剩余 9 个）。其余三条已 WB 独立复验成立。
+> 📌 **本区当前在飞：B1-c**（断言接入已复验；**a-1″ 已铺开 9 个入口**，3 处整拷例外：`33a`／`33b`／`381-realHome`）。其余三条已 WB 独立复验成立。
 
 ---
 
@@ -377,6 +377,38 @@ grep -rn "cpSync(SRC_SDK" harness/scripts/  → 12 个文件、14 处
 1. 四条证据核不核得过；
 2. **白名单来源（`hoistedLocations`）认不认**——认了我按它铺；
 3. 核过后我铺剩余 **9 个**（32b／32c／33a／34／36／live-smoke／verify-a／workspace-probe／381），`33b` 保持整拷。⚠️ **381 有两处整拷**（`:99` 与 `:458` 的 `realHome` 臂），铺开时我会单独说明是否都改。
+
+---
+
+## 📥 铺开 · a-1″ 九个入口全部完成（Trae · 2026-12-03 04:0x）
+
+**结论先行**：计划内 9 个已全部换 a-1″（`p02` 此前 a-1′）；**3 处保留整拷**：`33a`／`33b`／`381` 的 `realHome` 臂——都因 `dsh plugin add` 会重写整个 `node_modules`。
+
+### 一、逐项读数（均经 la-run、guard green、源 `@larryagent` 前后一致）
+
+| 入口 | 读数（加速后） | 备注 |
+|---|---|---|
+| `32b` | **43s**（整拷旧版 **546s**） | `W-7` 红；**整拷旧版同样红** ⇒ 既有问题 |
+| `32c` | **95s**、7/7 PASS | 首轮 `Y-6-negative` 抖动，复跑通过 |
+| `34`（j1） | **13.8s**、3/3 PASS | — |
+| `36` | j0 报 `cannot create effect on inactive context` | **整拷旧版同样报错** ⇒ 既有问题 |
+| `live-smoke` | **10.2s**、5/5 PASS | — |
+| `verify-a` | **15.6s**、ALL PASS | 证据默认改落仓外 `_trae-evidence/34a` |
+| `workspace-probe` | **7.95s**、J1–J6 PASS | 原 119s |
+| `381`（主臂） | 主臂 home **595MB → 0.5MB** | `J4-real-b` 一次抖动、复跑通过；**7 条 FAIL 与整拷旧版一致** |
+| `33a`／`33b`／`381-realHome` | **保留整拷** | `dsh plugin add` 与 a-1″ 不兼容 |
+
+### 二、判定为「既有问题」的三条（⛔ 不是 a-1″ 引入，均有整拷旧版对照）
+
+1. `32b` **W-7**：短路闸后 reject 臂 rows=0（期望 1）；整拷旧版同样红。
+2. `36` **j0**：`cannot create effect on inactive context`；整拷旧版同样报错。
+3. `381` 的 **J3-f／A1／J4-a～d／J5-a**：桩路 7 条红；整拷旧版同样 7 条红。
+
+### 三、仍然开放的事
+
+- `33a` 的例外是这轮新发现（WB 原以为只有 `33b`）：它也走 `dsh plugin add`，**不能改 a-1″**。
+- `381` 的 `realHome` 名字有误导，实为**临时** home；已在该处加注释「走 plugin add，保留整拷」。
+- 清单 §4 已同步例外名单；`p02` 的 a-1′ 与这批不冲突。
 
 ---
 
