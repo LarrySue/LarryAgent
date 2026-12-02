@@ -12,6 +12,7 @@
 | 判定会起真 dsh 的入口（直接＋间接） | **29**（本地 24 ＋ 远端 CVM 5） |
 | 当前走 `la-run` 的 | **0** |
 | 本轮计划迁移（本地） | **23**（24 − 例外 1） |
+| P0 实跑状态 | **未实跑**（无 key；实跑留到给 key 那轮，⛔ 别读成已验证） |
 | 例外（不迁） | **1**：`run-372-dialect-e2e.mjs`（`DSH_HOME` 是靶子本身） |
 | 远端（只登记，本轮不迁） | **5** |
 | 旧口径「7 个启动点」 | **作废**，与现场不符 |
@@ -113,7 +114,16 @@ Get-ChildItem -Recurse -File harness/scripts -Include *.mjs,*.sh,*.cjs,*.cmd | M
    - **junction** `profiles/sdk/node_modules` → 源 profile 的 `node_modules`（628 MB 不搬）。
    - 实测：播种 **91 ms**；无 key 起一次 `dsh-prompt`（session 建立、events=13）后，源 `node_modules` 文件数 22231／最新 mtime 仍 2026-11-22／`.modules.yaml` hash 不变；源顶层 mtime 不变。可变面（`sessions/`／`storages/`／`larry-memory.db`／`profiles/node_modules` fallback）全落临时 home。
    - ⚠️ 纯整目录 junction **不成立**：`--dump-config` 会重写 `profiles/sdk/cordis.yml`（223 B 模板，`docs/dsh/dsh-migration.md:885` 已载明幂等）⇒ a-1′ 把它拷成本地副本即可接住。
+   - ⚠️ **配置取舍（WB 2026-12-02 指定写入）**：`cordis.patch.yml`（真配置，1649 B）随播种**拷进临时 home**，运行期改动随 home 一起消失。⇒ **要改配置请改源 `.dsh-home/profiles/sdk/cordis.patch.yml`，⛔ 不要在运行中的执行根里改**（正常用法没问题：下次播种自动带上）。
    - 其余入口（#5–#8、#10–#13、#19）已自带 `mkdtemp + cpSync` 播种，不受此影响。
+
+### 🔴 所有迁移入口的共同硬约束（WB 2026-12-02 定，写进入口而非脚本开头）
+
+1. **跑前断言三件，失败即 exit**：① `DSH_HOME` 不在仓根之下；② `DSH_HOME` 不在 `$env:USERPROFILE`（真实 home）之下；③ `cwd` 在仓外。
+2. **断言打在「真正起 dsh 的那一刻」**，⛔ 不是脚本开头（开头通过、中途被覆盖也不行）。
+3. **直跑标记**：未经 `la-run`（无 `LA_RUN_GUARDED=1`）时，打 `UNGUARDED`。
+
+> ⚠️ 禁 `$home`／`$profile` 只是第 1 条的一个实例，⛔ 别把「改名」当成解。
 
 ## 5 · 迁移后 DSH_HOME 口径（预留栏）
 
