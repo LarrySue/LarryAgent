@@ -7,6 +7,8 @@
  * | `createHomeGuard()` | **检测**：真实 home 的入口快照 / 出口比对（只读，不写不删） |
  * | `createRepoGuard()` | **检测**：仓库根四面包（仓根/祖先链、未跟踪 .md、执行根/DSH_HOME、私有目录） |
  * | `makeIsolatedTree()` | **构造**：造隔离树（`root`／`home`／`repo`／`workspace` ＋ 各层 `AGENTS.md` ＋ 可选 `.git` marker） |
+ * | `assertDshHomeIsolated()` | **断言**：起 dsh 前的三条硬断言，不满足即 throw（B1-c） |
+ * | `markUnguarded()` | **标记**：未走 `la-run` 时返回 `UNGUARDED` 行（不阻断，B1-c） |
  *
  * ⛔ 构造不代表合规、检测不代造树 —— 两条互不替代；也⛔ 不另起第二套 snapshot/diff。
  *
@@ -615,6 +617,75 @@ export function makeIsolatedTree({ layers = {}, withGitMarker = false, prefix = 
   return tree
 }
 
+// ── 运行面硬断言 / 直跑标记（B1-c；WB 2026-12-02 定死签名） ──────────────
+
+/**
+ * 起 dsh 前的硬断言。⚠️ 任一不满足即 throw，⛔ 返回布尔。
+ *
+ * ⭐ 调用点必须在「真正起 dsh 的那一刻」，⛔ 不是脚本开头 ——
+ *    开头通过、中途被覆盖（如探针改 `process.env.DSH_HOME`）就失去意义。
+ *
+ * ⚠️ 「真实用户目录」取调用时 `process.env.USERPROFILE ?? process.env.HOME`
+ *    （原始值先快照；⛔ 不用 `os.homedir()`，它会受假 home 环境影响 —— 11-04 老坑）。
+ *    两变量都缺失 ⇒ 无法证明合规 ⇒ 同样 throw（fail closed）。
+ *
+ * @param {object} opts
+ * @param {string} opts.dshHome   即将注入 dsh 的 DSH_HOME（绝对值）
+ * @param {string} opts.cwd       即将作为 dsh 工作目录的路径（绝对值）
+ * @param {string} opts.repoRoot  仓库根（绝对值，用于「不得在仓内」判定）
+ * @returns {void}  通过则静默返回；不通过 throw Error，message 含【哪一条不满足】
+ */
+export function assertDshHomeIsolated({ dshHome, cwd, repoRoot } = {}) {
+  const realHomeRaw = process.env.USERPROFILE ?? process.env.HOME ?? ''
+  for (const [name, value] of [['dshHome', dshHome], ['cwd', cwd], ['repoRoot', repoRoot]]) {
+    if (typeof value !== 'string' || value.trim() === '') {
+      throw new Error(`【参数】assertDshHomeIsolated: ${name} 必填（绝对值）`)
+    }
+  }
+  const canonicalRepo = canonicalPath(repoRoot)
+  const canonicalDshHome = canonicalPath(dshHome)
+  const canonicalCwd = canonicalPath(cwd)
+  if (!canonicalRepo || !canonicalDshHome || !canonicalCwd) {
+    throw new Error(`【参数】assertDshHomeIsolated: 路径无法归一（repoRoot=${repoRoot} dshHome=${dshHome} cwd=${cwd}）`)
+  }
+
+  // ① DSH_HOME 不在仓库根之下
+  if (isWithin(canonicalRepo, canonicalDshHome)) {
+    throw new Error(`【第1条】dshHome 落在仓库根之下：${canonicalDshHome}（repoRoot=${canonicalRepo}）`)
+  }
+
+  // ② DSH_HOME 不在真实用户目录之下
+  if (realHomeRaw === '') {
+    throw new Error('【第2条】无法确定真实用户目录（USERPROFILE／HOME 均未设置）——不能证明 DSH_HOME 合规')
+  }
+  const canonicalRealHome = canonicalPath(realHomeRaw)
+  if (!canonicalRealHome) {
+    throw new Error(`【第2条】真实用户目录无法归一：${realHomeRaw}`)
+  }
+  if (isWithin(canonicalRealHome, canonicalDshHome)) {
+    throw new Error(`【第2条】dshHome 落在真实用户目录之下：${canonicalDshHome}（realHome=${canonicalRealHome}）`)
+  }
+
+  // ③ cwd 在仓库根之外
+  if (isWithin(canonicalRepo, canonicalCwd)) {
+    throw new Error(`【第3条】cwd 落在仓库根之下：${canonicalCwd}（repoRoot=${canonicalRepo}）`)
+  }
+}
+
+/**
+ * 标注「本次未走启动器」。⛔ 不判红、⛔ 不改退出码、⛔ 不抛错。
+ * @param {object} [opts]
+ * @param {string} [opts.label]  入口名，默认 'unknown'
+ * @param {boolean} [opts.guarded]  是否已经过启动器；由 LA_RUN_GUARDED=1 判定
+ * @returns {{ unguarded: boolean, line: string }}
+ */
+export function markUnguarded({ label = 'unknown', guarded = false } = {}) {
+  const effective = guarded === true || process.env.LA_RUN_GUARDED === '1'
+  if (effective) return { unguarded: false, line: '' }
+  const line = `[UNGUARDED] ${label}：未经 la-run（LA_RUN_GUARDED≠1），执行边界未启用`
+  return { unguarded: true, line }
+}
+
 // ── 负证 CLI：全部在临时目录，⛔ 不碰真实 ~/.dsh、⛔ 不碰真仓根 ─────────────
 function negtest() {
   const base = mkdtempSync(join(tmpdir(), 'probe-guard-negtest-'))
@@ -773,6 +844,67 @@ function negtest() {
       r5.ok === false && r5.level === 'red' && r5.red.some((item) => item.package === '①') && r5.red.some((item) => item.canonical?.startsWith(g5.canonicalRoot)),
       `level=${r5.level} red=${r5.red.length} pkgs=${r5.red.map((item) => item.package).join(',')}`,
     )
+
+    // ══ B1-c 运行面断言 / 直跑标记（WB 2026-12-02 定死签名） ══
+    const assertTree = newTree('assert-')
+    let assertControl = true
+    try {
+      assertDshHomeIsolated({ dshHome: assertTree.home, cwd: assertTree.workspace, repoRoot: assertTree.repo })
+    } catch {
+      assertControl = false
+    }
+    check(
+      'assert/对照通过',
+      assertControl,
+      `home=${assertTree.home} cwd=${assertTree.workspace} repo=${assertTree.repo}`,
+    )
+
+    const expectThrow = (name, fn, needle) => {
+      let err = null
+      try {
+        fn()
+      } catch (error) {
+        err = error
+      }
+      check(name, Boolean(err) && String(err.message).includes(needle), err ? err.message : '未抛错')
+    }
+    expectThrow(
+      'assert/①dshHome在仓内',
+      () => assertDshHomeIsolated({ dshHome: join(assertTree.repo, '.tmp-home'), cwd: assertTree.workspace, repoRoot: assertTree.repo }),
+      '第1条',
+    )
+    const realHomeRaw = process.env.USERPROFILE ?? process.env.HOME ?? ''
+    expectThrow(
+      'assert/②dshHome在真实home',
+      () => assertDshHomeIsolated({ dshHome: join(realHomeRaw, '.dsh-boundary-negtest'), cwd: assertTree.workspace, repoRoot: assertTree.repo }),
+      '第2条',
+    )
+    expectThrow(
+      'assert/③cwd在仓内',
+      () => assertDshHomeIsolated({ dshHome: assertTree.home, cwd: assertTree.repo, repoRoot: assertTree.repo }),
+      '第3条',
+    )
+    expectThrow(
+      'assert/参数缺失',
+      () => assertDshHomeIsolated({ dshHome: '', cwd: assertTree.workspace, repoRoot: assertTree.repo }),
+      '参数',
+    )
+
+    const savedFlag = process.env.LA_RUN_GUARDED
+    delete process.env.LA_RUN_GUARDED
+    const mUnguarded = markUnguarded({ label: 'negtest' })
+    if (savedFlag !== undefined) process.env.LA_RUN_GUARDED = savedFlag
+    const mGuarded = markUnguarded({ label: 'negtest', guarded: true })
+    check(
+      'mark/直跑有UNGUARDED',
+      mUnguarded.unguarded === true && mUnguarded.line.includes('UNGUARDED'),
+      mUnguarded.line,
+    )
+    check(
+      'mark/已走启动器不标记',
+      mGuarded.unguarded === false && mGuarded.line === '',
+      `line=${JSON.stringify(mGuarded.line)}`,
+    )
   } finally {
     for (const tree of trees) {
       try {
@@ -789,7 +921,7 @@ function negtest() {
     console.log(`${NL}negtest: FAIL ${failed.length}/${results.length} —— ${JSON.stringify(failed.map((item) => item.name))}`)
     process.exit(2)
   }
-  console.log(`${NL}negtest: 负证全部成立（${results.length} 条；对照绿 ＋ 四面包各红 ＋ 黄灯不阻断 ＋ junction 仍红）；退出码 1＝守卫如预期变红`)
+  console.log(`${NL}negtest: 负证全部成立（${results.length} 条；对照绿 ＋ 四面包各红 ＋ 黄灯不阻断 ＋ junction 仍红 ＋ 运行面断言三条＋参数缺失 ＋ 直跑标记）；退出码 1＝守卫如预期变红`)
   process.exit(1)
 }
 
