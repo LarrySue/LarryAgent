@@ -63,6 +63,7 @@
 
 import {
   appendFileSync,
+  cpSync,
   existsSync,
   mkdirSync,
   mkdtempSync,
@@ -615,6 +616,80 @@ export function makeIsolatedTree({ layers = {}, withGitMarker = false, prefix = 
     },
   }
   return tree
+}
+
+// ── a-1″ 播种（B1-c；WB 2026-12-03 核验通过） ──────────────────────────────
+
+/**
+ * a-1″：把源 profile 播进目标 home（`<dshHome>/profiles/sdk`）。
+ *
+ * - 顶层小文件实拷（`node_modules` 除外）；
+ * - `node_modules`：**白名单 junction**——白名单来自源 profile 自带安装清单
+ *   `.modules.yaml` 的 `hoistedLocations`（显式列出的包路径）；**清单外条目默认实拷**
+ *   （未知 ⇒ 保守，⛔ 不是「除 X 外全 junction」的黑名单）；
+ * - `@larryagent` **永远实拷**（唯一已知写点，插件装这里）；
+ * - `.modules.yaml` 不同步（与既有探针行为一致：副本不保留，避免 pnpm 绝对路径不匹配）；
+ * - `.bin`／`.pnpm` 固定 junction（profile 自带、只读）。
+ *
+ * @param {object} opts
+ * @param {string} opts.dshHome        目标 home（启动器给的执行根 home，或临时 home）
+ * @param {string} opts.sourceProfile  源 profile 绝对路径（缺 `.modules.yaml` 即 throw）
+ * @returns {void}
+ */
+export function seedProfileHome({ dshHome, sourceProfile } = {}) {
+  if (typeof dshHome !== 'string' || dshHome.trim() === '') {
+    throw new Error('【参数】seedProfileHome: dshHome 必填（绝对值）')
+  }
+  if (typeof sourceProfile !== 'string' || sourceProfile.trim() === '') {
+    throw new Error('【参数】seedProfileHome: sourceProfile 必填（绝对值）')
+  }
+  const srcModules = join(sourceProfile, 'node_modules')
+  const manifestPath = join(srcModules, '.modules.yaml')
+  if (!existsSync(manifestPath)) {
+    throw new Error(`【前置】seedProfileHome: 源 profile 缺 ${manifestPath}`)
+  }
+
+  const profileDir = join(dshHome, 'profiles', 'sdk')
+  mkdirSync(profileDir, { recursive: true })
+  for (const entry of readdirSync(sourceProfile, { withFileTypes: true })) {
+    if (entry.name === 'node_modules') continue
+    cpSync(join(sourceProfile, entry.name), join(profileDir, entry.name), { recursive: true })
+  }
+
+  const dstModules = join(profileDir, 'node_modules')
+  mkdirSync(dstModules, { recursive: true })
+  const manifest = JSON.parse(readFileSync(manifestPath, 'utf8'))
+  const hoisted = new Set()
+  for (const locations of Object.values(manifest.hoistedLocations ?? {})) {
+    for (const loc of locations) {
+      const parts = String(loc).replace(/\\/g, '/').split('/').filter(Boolean)
+      if (parts[0] !== 'node_modules' || parts.length < 2) continue
+      hoisted.add(parts.length >= 3 ? `${parts[1]}/${parts[2]}` : parts[1])
+    }
+  }
+  const junctionDir = (src, dst) => symlinkSync(src, dst, process.platform === 'win32' ? 'junction' : 'dir')
+  for (const entry of readdirSync(srcModules, { withFileTypes: true })) {
+    const name = entry.name
+    // 与旧行为一致：副本不保留 .modules.yaml；⛔ 不 junction 它（junction 会在 rmSync 时删到源）
+    if (name === '.modules.yaml') continue
+    const src = join(srcModules, name)
+    const dst = join(dstModules, name)
+    if (name === '@larryagent') {
+      cpSync(src, dst, { recursive: true })
+      continue
+    }
+    if (name.startsWith('@') && entry.isDirectory()) {
+      const children = readdirSync(src, { withFileTypes: true })
+      if (children.every((child) => hoisted.has(`${name}/${child.name}`))) junctionDir(src, dst)
+      else cpSync(src, dst, { recursive: true })
+      continue
+    }
+    if (entry.isDirectory() && (name === '.bin' || name === '.pnpm' || hoisted.has(name))) {
+      junctionDir(src, dst)
+      continue
+    }
+    cpSync(src, dst, { recursive: entry.isDirectory() })
+  }
 }
 
 // ── 运行面硬断言 / 直跑标记（B1-c；WB 2026-12-02 定死签名） ──────────────

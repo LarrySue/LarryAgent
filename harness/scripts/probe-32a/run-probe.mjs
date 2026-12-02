@@ -15,11 +15,11 @@
  *
  * 退出码：0 结论达成（a 或 b 均可）／1 判据不成立／2 前置缺失
  */
-import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, symlinkSync, writeFileSync } from 'node:fs'
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
 import { homedir, tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { DeepSeekHarness } from '@deepseek-ai/dsh-sdk-client'
-import { assertDshHomeIsolated, createHomeGuard, markUnguarded } from '../embed-probe/probe-guard.mjs'
+import { assertDshHomeIsolated, createHomeGuard, markUnguarded, seedProfileHome } from '../embed-probe/probe-guard.mjs'
 
 const HERE = import.meta.dirname
 const HARNESS = resolve(HERE, '..', '..')
@@ -53,50 +53,8 @@ if (!existsSync(SRC_SDK) || !existsSync(PROBE_SRC)) {
 
 // ── 临时 home ＋ 探针实体（a-1″：只读项 junction，写点 @larryagent 实拷）──
 const home = mkdtempSync(join(TEMP_ROOT, 'home-'))
-const profileDir = join(home, 'profiles', 'sdk')
-mkdirSync(profileDir, { recursive: true })
-for (const entry of readdirSync(SRC_SDK, { withFileTypes: true })) {
-  if (entry.name === 'node_modules') continue
-  cpSync(join(SRC_SDK, entry.name), join(profileDir, entry.name), { recursive: true })
-}
-
-// 白名单来自 profile 自带安装清单（.modules.yaml 的 hoistedLocations）；清单外条目默认实拷
-const srcModules = join(SRC_SDK, 'node_modules')
-const dstModules = join(profileDir, 'node_modules')
-mkdirSync(dstModules, { recursive: true })
-const modulesManifest = JSON.parse(readFileSync(join(srcModules, '.modules.yaml'), 'utf8'))
-const hoisted = new Set()
-for (const locations of Object.values(modulesManifest.hoistedLocations ?? {})) {
-  for (const loc of locations) {
-    const parts = String(loc).replace(/\\/g, '/').split('/').filter(Boolean)
-    if (parts[0] !== 'node_modules' || parts.length < 2) continue
-    hoisted.add(parts.length >= 3 ? `${parts[1]}/${parts[2]}` : parts[1])
-  }
-}
-const junctionDir = (src, dst) => symlinkSync(src, dst, process.platform === 'win32' ? 'junction' : 'dir')
-for (const entry of readdirSync(srcModules, { withFileTypes: true })) {
-  const name = entry.name
-  // 与旧行为一致：副本不保留 .modules.yaml（避免 pnpm 记录的绝对路径不匹配）；⛔ 不 junction 它
-  if (name === '.modules.yaml') continue
-  const src = join(srcModules, name)
-  const dst = join(dstModules, name)
-  // 唯一已知写点：插件目录实拷本地
-  if (name === '@larryagent') {
-    cpSync(src, dst, { recursive: true })
-    continue
-  }
-  if (name.startsWith('@') && entry.isDirectory()) {
-    const children = readdirSync(src, { withFileTypes: true })
-    if (children.every((child) => hoisted.has(`${name}/${child.name}`))) junctionDir(src, dst)
-    else cpSync(src, dst, { recursive: true })
-    continue
-  }
-  if (entry.isDirectory() && (name === '.bin' || name === '.pnpm' || hoisted.has(name))) {
-    junctionDir(src, dst)
-    continue
-  }
-  cpSync(src, dst, { recursive: entry.isDirectory() })
-}
+seedProfileHome({ dshHome: home, sourceProfile: SRC_SDK })
+const dstModules = join(home, 'profiles', 'sdk', 'node_modules')
 const probeDst = join(dstModules, '@larryagent', 'plugin-32a-probe')
 mkdirSync(join(dstModules, '@larryagent'), { recursive: true })
 cpSync(PROBE_SRC, probeDst, { recursive: true })
