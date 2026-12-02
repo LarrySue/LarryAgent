@@ -11,6 +11,9 @@
 | `harness/scripts/` 下脚本文件（`*.mjs`/`*.sh`/`*.cjs`/`*.cmd`） | **61** |
 | 判定会起真 dsh 的入口（直接＋间接） | **29**（本地 24 ＋ 远端 CVM 5） |
 | 当前走 `la-run` 的 | **0** |
+| 本轮计划迁移（本地） | **23**（24 − 例外 1） |
+| 例外（不迁） | **1**：`run-372-dialect-e2e.mjs`（`DSH_HOME` 是靶子本身） |
+| 远端（只登记，本轮不迁） | **5** |
 | 旧口径「7 个启动点」 | **作废**，与现场不符 |
 
 复算命令（本机 Windows，仓根执行）：
@@ -95,11 +98,22 @@ Get-ChildItem -Recurse -File harness/scripts -Include *.mjs,*.sh,*.cjs,*.cmd | M
 | CVM 安装/配置 | `cvm-setup-profile2.sh`、`cvm-task1-setup.sh`、`cvm-acp-setup.sh`、`cvm-sqlite-probe.cjs`、`cvm-landlock-verify.mjs` | 只装插件/验锁，不起模型 |
 | 桩／界面 | `381-stub-dsh.mjs`、`dsh-console/index.html` | 桩 dsh／页面 |
 
-## 4 · 🔴 迁移前必须裁的三处语义冲突（不是 L2 冲突，是 B1-c 内部）
+## 4 · 🔴 语义冲突与裁定（WB 复核 2026-12-02）
 
-1. **`run-372-dialect-e2e.mjs` 的 `DSH_HOME` 是靶子本身**：它要验证「禁用行已落到工程 `.dsh-home` 后本体是否生效」。`la-run` 强制 `DSH_HOME=<根>\home` 会把被测对象挪走。**我倾向**：此点保留显式 home，例外于迁移，清单里注明；若 WB 要统一，需给 `la-run` 加显式 `--dsh-home` 覆盖口（但那是新功能，不在本单验收里）。
-2. **`workspace-probe/run-wksp-probe.mjs` 的 `cwd=REPO` 可能是判据的一部分**（它测 workspace 插件对仓库树的行为）。迁到 `<根>\workspace` 前必须先确认 J1–J6 是否依赖仓根内容；若是，正确做法是**把样本仓树复制进临时区**，不是直接改 cwd。**我倾向**：先读完判据再定，不在本单擅自搬。
-3. **`dsh-prompt.mjs` 是产品路径（Tauri 也跑它）**：它不只是临手跑。若把「必须经 la-run」写死进脚本内部，会打断产品链路。**我倾向**：迁移只约束「人手工跑」的调用方式，脚本保持可独立运行；`33b-thin-client`、`381-driver-host` 这类组件同理，只在调用方迁移。
+### 已裁（WB）
+
+1. **`run-372-dialect-e2e.mjs`：例外，保留工程 home** ✅ 采纳。`DSH_HOME` 就是靶子本身，迁走＝挪靶。⛔ 不给 `la-run` 加 `--dsh-home` 覆盖口（新功能另立单）。
+2. **`workspace-probe/run-wksp-probe.mjs`：可迁**（WB 读完 J1–J6：只判插件数据模型行为，不读仓根内容）。⚠️ 验证条件：**先跑原状态取 J1–J6 → 迁到 `<根>\workspace` → 再跑一次对比**；不一致即停手回 WB。
+3. **`dsh-prompt.mjs`：可迁**（WB 实核：GUI 验证入口，非主干产品链路；`client/src/api.ts` 连的是 `/api`）。脚本保持可独立运行；⛔ 不碰 `client/`（老大 2026-12-02 已定弃 Tauri、改走 DSH 客户端）。
+
+### 🔴 仍待裁（我自己发现的机械阻断，2026-12-02 提出）
+
+4. **`dsh-prompt`／`dsh-probe-capability`／`015-preset-probe` 不自带 home 播种**：`la-run` 给的是**空** `<根>\home`，而 dsh 要从 `DSH_HOME/profiles/sdk`（015 还要 `DSH_HOME/profiles/node_modules/...`）启动 ⇒ 直接迁会**起不来**，与「可迁」裁定撞墙。三个选项：
+   - **a（我倾向）**：迁移时让入口自己把 profile `cpSync` 进 `DSH_HOME`（沿用 `probe-32a/32b/32c` 的既有范式）——只改「怎么起来」，不改测什么，也不给 `la-run` 开口子；
+   - b：给 `la-run` 加「从源 profile 播种临时 home」能力——WB 已明确反对任何 home 口子，且属新功能；
+   - c：这三点列入例外——与 WB「可迁」裁定冲突，且会把真实 home 暴露面留着。
+
+   **其余入口（#5–#8、#10–#13、#19）已自带 `mkdtemp + cpSync` 播种，不受此阻断。**
 
 ## 5 · 迁移后 DSH_HOME 口径（预留栏）
 
