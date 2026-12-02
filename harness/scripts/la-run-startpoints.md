@@ -127,6 +127,13 @@ Get-ChildItem -Recurse -File harness/scripts -Include *.mjs,*.sh,*.cjs,*.cmd | M
 
 > ⚠️ 禁 `$home`／`$profile` 只是第 1 条的一个实例，⛔ 别把「改名」当成解。
 
+### ⚠️ 播种方案适用边界（2026-12-03 实测）
+
+- **a-1′ 只适用于「不写 profile `node_modules`」的入口**（当前：`p02`，已改并实测 P4 2/2、源零变化）。
+- **要往 `@larryagent` 装插件／跑 `dsh plugin add` 的入口不能直接用**：`node_modules` 是 junction ⇒ 写会落到源 profile。涉及：32a／32b／32c／33a／33b／34／36／live-smoke／verify-a／workspace-probe。
+- 可选方案（待 WB 裁）：A 保留整拷；B 造 a-1″（顶层逐项 junction ＋ `@larryagent` 实拷）；C 缓存池。
+- ⛔ 未定前不改这 11 个的播种方式。
+
 ## 5 · 迁移后 DSH_HOME 口径（预留栏）
 
 除 §4 的例外（#20 保留工程 home；#4/#2/#3 需先定 profile 副本方案），其余本地入口迁移后统一：

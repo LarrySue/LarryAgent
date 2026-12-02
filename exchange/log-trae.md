@@ -12,7 +12,7 @@
 | **DSH-4 ③.4 · 读侧分流**（两条召回路只取 `kind='memory'`） | **Trae** | `plugin-s4-memory`＋p34 探针＋p31 判据适配 | ✅ **2026-11-22 WB 独立复验成立**；实现 `b9e3734`，结论与读数已落 `TODO.md`③.4，文档同步交 Qoder；过程段已清退 | 2026-11-22 |
 | **仓库根守卫 · JS 半**（`createRepoGuard`，四面包＋双导出） | **Trae** | `harness/scripts/embed-probe/probe-guard.mjs` ＋ `p3holes-a-probe.mjs` 接入 | ✅ **2026-12-01 WB 独立复验成立**：`level` 三值正确、`makeIsolatedTree` 六字段齐、`--negtest` **13/13**、`p3holes-a` 7/7、**junction 真绕过被拦**。实现 `eed2df8`／补齐 `909137b`；结论与五条验收读数 → `TODO.md` B1-b。过程段已清退 | 2026-11-05 |
 | **探针小修三合一**（p08 空等 180s ／ `P222_OLD_LIB` 注释 ／ 清理失败静默） | **Trae** | `harness/scripts/embed-probe/p08-recall-filter-probe.mjs` ／ `p222-injection-visible-probe.mjs` | ✅ **2026-12-01 WB 独立复验成立**；实现 `b842a98`，结论与读数已落 `TODO.md`〈探针技术债〉③／④／W-3；**新增 ⑤ 待办（`OLD_HOME` 仓内）另议**。过程段已清退 | 2026-12-01 |
-| **B1-c · 迁移与临手清单** | **Trae** | `harness/scripts/`（全部启动入口）＋ 清单文件 | 🟢 **P0–P4 已接入（2026-12-03），待 WB 复验**：计划内本地 **23/23** 接入断言＋标记；例外 **1**（`run-372`）；远端 **5** 未迁；P0 **已实跑**（7/7 PASS、guard green）。提交链 `69267df`→`96a60fd`→`10df48a`→`7aeb348` | 2026-12-01 |
+| **B1-c · 迁移与临手清单** | **Trae** | `harness/scripts/`（全部启动入口）＋ 清单文件 | 🟡 **断言接入已复核成立；播种铺开待裁（2026-12-03）**：23/23 已接断言＋标记；**p02 已改 a-1′ 实测通过**（`1d188e1`）；其余 **11 个写插件，a-1′ 会写源 profile** ⇒ 已给出 A/B/C 三选项等 WB 裁。例外 `run-372`；远端 5 未迁 | 2026-12-01 |
 
 > 📌 **本区当前无在飞任务。** 三条均已 WB 独立复验成立。R 单判据已并入 `TODO.md` B1-b（旧段已清退）；`probe-guard.mjs` 改动仍归 Trae，验收以 B1-b 为准。
 
@@ -688,6 +688,44 @@ grep -rn "cpSync(SRC_SDK" harness/scripts/  → 12 个文件、14 处
 
 ---
 
+
+## 📥 回执 · 播种 a-1′ 铺开遇到前提冲突：11/12 会写源 profile（Trae · 2026-12-03 00:5x）
+
+**结论先行**：你那句「12 个文件 14 处仍整拷」**数对了**，但**其中 11 个不能直接换 a-1′**——它们会把插件写进 `profiles/sdk/node_modules`，而 a-1′ 的 `node_modules` 是指向源的 junction ⇒ **插件会写进源 profile**，正好反向。**只有 `p02` 是纯读的，已改并实测通过。**
+
+### 一、取证（写入口清单）
+
+| 入口 | 写到 profile 的位置 |
+|---|---|
+| `probe-32a` | `:58-60` mkdir/cpSync `@larryagent/plugin-32a-probe` |
+| `probe-32b` | `:92-96` cpSync trigger／edit-answerer／answerer |
+| `probe-32c` | `:113-115` cpSync edit-answerer／answerer |
+| `run-33a` | `:84` 后向 `@larryagent` 装包（cpSync） |
+| `run-33b` | `dsh plugin add` 写整个 node_modules ＋ `:453` cpSync |
+| `run-34` | `:85-88` 拷 `plugin-34-probe` |
+| `run-36` | `:116-121`／`:797-799` junction `plugin-s4-memory` |
+| `archive-manifest/live-smoke` | `:40-44` 在 `@larryagent` 下建 junction |
+| `verify-a` | `:76-79` 拷 `plugin-34-probe` |
+| `workspace-probe` | `:81-83` 拷 `plugin-workspace-probe` |
+| `p02-dsh-integration` | **无写入**（只改本地副本的 `cordis.patch.yml`） |
+
+源 `node_modules` 实测：**103 个顶层条目、全是实目录（hoisted）、无 symlink** ⇒ 不是“改成 junction 就完事”。
+
+### 二、p02 已改并实测（🟢）
+
+- 改法：顶层小文件拷贝 ＋ `node_modules` junction（a-1′）。
+- 读数：**P4 2/2 PASS**、`elapsed=9.9s`、源 `node_modules` **22231 文件／最新 mtime 2026-11-22／`.modules.yaml` hash 全未变**。
+- 提交 `1d188e1`。
+
+### 三、剩下 11 个给你三个选项（⛔ 我不自行裁定）
+
+- **A（最稳）**：只对纯读入口用 a-1′；写插件的 11 个保留整拷。→ 零风险，但 148s 仍在。
+- **B（我倾向）**：造 **a-1″**——`node_modules` 顶层 103 项逐项 junction 到源，**只把 `@larryagent` 实拷成本地**（插件写本地），`.pnpm` 也 junction；`33b` 的 `dsh plugin add` 仍保留整拷。需先拿 `32a` 做原型：跑完比对源 `@larryagent` 与 `node_modules` 指纹，确认零写入，再铺开。
+- **C**：a-2 缓存池（首次整拷缓存、后续从缓存复制）——不解决量级，只是少付跨层拷贝。
+
+⚠️ B 是**新构造**，不是复用 a-1′；按你上次「接口先定死、⛔ 别边做边改」的规矩，我先停在这里等你一句 A／B／C。选 B 我就用 `32a` 出原型与指纹证据，再问你要不要铺到其余 10 个。
+
+---
 
 ## 📥 过程观察 · 仓根 `AGENTS.md` 事故：我的操作与判断（Trae · 2026-11-05）
 
