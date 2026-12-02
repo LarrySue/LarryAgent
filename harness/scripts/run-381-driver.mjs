@@ -19,7 +19,7 @@ import { spawn, spawnSync } from 'node:child_process'
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
-import { assertDshHomeIsolated, markUnguarded } from './embed-probe/probe-guard.mjs'
+import { assertDshHomeIsolated, markUnguarded, seedProfileHome } from './embed-probe/probe-guard.mjs'
 
 const HARNESS = resolve(import.meta.dirname, '..')
 const REPO = resolve(HARNESS, '..')
@@ -95,10 +95,8 @@ if (!existsSync(SRC_SDK)) {
 
 // ── 场地：临时 home（源 profile 只读） ─────────────────────────────────────
 const home = mkdtempSync(join(tmpdir(), 'larry-381-'))
-mkdirSync(join(home, 'profiles'), { recursive: true })
-cpSync(SRC_SDK, join(home, 'profiles', 'sdk'), { recursive: true })
-// DSH-3.7.4：副本不得沿用**源** profile 的 pnpm 元数据（绝对路径）⇒ 否则会 ERR_PNPM_UNEXPECTED_*
-rmSync(join(home, 'profiles', 'sdk', 'node_modules', '.modules.yaml'), { force: true })
+// 主臂用 a-1″：只读项 junction、@larryagent 实拷（主臂不跑 plugin add）
+seedProfileHome({ dshHome: home, sourceProfile: SRC_SDK })
 saveJson('J0-home.json', { home, srcSdk: SRC_SDK, keepHome: (process.env.S381_KEEP_HOME ?? '1') !== '0' })
 
 // ── 器件：三级 overlay（真改动 ／ 空改动 ／ 必不中）⇒ 让「有没有追记」这件事有判别力 ──
@@ -453,6 +451,8 @@ if (!doRealApproval) {
     rmSync(lock, { force: true })
     return 'removed-dead-orphan'
   }
+  // ⚠️ 本臂**保留整拷**：下面用 `dsh plugin add` 装 4 个包，pnpm 会重写整个 node_modules，
+  //    与 a-1″ 的 junction 结构不兼容（同 33a／33b）。⛔ 别顺手改成 seedProfileHome。
   const realHome = mkdtempSync(join(tmpdir(), 'larry-381-real-'))
   mkdirSync(join(realHome, 'profiles'), { recursive: true })
   cpSync(SRC_SDK, join(realHome, 'profiles', 'sdk'), { recursive: true })
