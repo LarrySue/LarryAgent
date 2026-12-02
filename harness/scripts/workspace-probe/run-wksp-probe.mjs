@@ -24,7 +24,7 @@ import { spawn, spawnSync } from 'node:child_process'
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
-import { assertDshHomeIsolated, markUnguarded } from '../embed-probe/probe-guard.mjs'
+import { assertDshHomeIsolated, markUnguarded, seedProfileHome } from '../embed-probe/probe-guard.mjs'
 
 const HARNESS = resolve(import.meta.dirname, '..', '..')
 const REPO = resolve(HARNESS, '..')
@@ -72,9 +72,7 @@ function runRound(name, patches) {
   return new Promise((resolvePromise) => {
     // ── 临时 home ──
     const home = mkdtempSync(join(tmpdir(), `larry-wksp-${name}-`))
-    mkdirSync(join(home, 'profiles'), { recursive: true })
-    cpSync(SRC_SDK, join(home, 'profiles', 'sdk'), { recursive: true })
-    rmSync(join(home, 'profiles', 'sdk', 'node_modules', '.modules.yaml'), { force: true })
+    seedProfileHome({ dshHome: home, sourceProfile: SRC_SDK })
     mkdirSync(join(home, 'profiles', 'node_modules', '@deepseek-ai'), { recursive: true })
     symlinkSync(SRC_SHARED_WS, join(home, 'profiles', 'node_modules', '@deepseek-ai', 'dsh-workspace'), 'junction')
     // ── 探针实体复制（勿 link：先例教训）──

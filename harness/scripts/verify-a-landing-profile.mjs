@@ -24,14 +24,15 @@ import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, 
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { DshDriver } from '../packages/dsh-driver/lib/index.js'
-import { assertDshHomeIsolated, markUnguarded } from './embed-probe/probe-guard.mjs'
+import { assertDshHomeIsolated, markUnguarded, seedProfileHome } from './embed-probe/probe-guard.mjs'
 
 const HARNESS = resolve(import.meta.dirname, '..')
 const REPO = resolve(HARNESS, '..')
 const SRC_SDK = join(REPO, '.dsh-home', 'profiles', 'sdk')
 const DSH_BIN = join(HARNESS, 'node_modules', '@deepseek-ai', 'dsh', 'lib', 'bin.js')
 const PROBE_SRC = join(HARNESS, 'packages', 'plugin-34-probe')
-const EVIDENCE = process.env.S34A_EVIDENCE_DIR ?? join(REPO, '.s34a-evidence')
+// 产物落点必须在仓外已登记目录（B1-c 验收）
+const EVIDENCE = process.env.S34A_EVIDENCE_DIR ?? join(resolve(REPO, '..'), '_trae-evidence', '34a')
 
 /** a-1′（B1-c）：OBS 用的隔离 home —— 顶层小文件拷贝 ＋ `node_modules` junction，⛔ 不碰源 profile */
 function seedIsolatedHome() {
@@ -68,9 +69,7 @@ mkdirSync(DIR, { recursive: true })
  */
 function makeHome({ label, stripDisable = false }) {
   const home = mkdtempSync(join(tmpdir(), 'larry-34a-'))
-  mkdirSync(join(home, 'profiles'), { recursive: true })
-  cpSync(SRC_SDK, join(home, 'profiles', 'sdk'), { recursive: true })
-  rmSync(join(home, 'profiles', 'sdk', 'node_modules', '.modules.yaml'), { force: true })
+  seedProfileHome({ dshHome: home, sourceProfile: SRC_SDK })
   rmSync(join(home, 'profiles', 'sdk', 'cordis.patch.yml.bak-wb-20260930-100255'), { force: true })
   // 探针实体复制
   const dst = join(home, 'profiles', 'sdk', 'node_modules', '@larryagent', 'plugin-34-probe')

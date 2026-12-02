@@ -11,7 +11,7 @@ import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symli
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { DeepSeekHarness } from '@deepseek-ai/dsh-sdk-client'
-import { assertDshHomeIsolated, markUnguarded } from '../embed-probe/probe-guard.mjs'
+import { assertDshHomeIsolated, markUnguarded, seedProfileHome } from '../embed-probe/probe-guard.mjs'
 
 const HERE = import.meta.dirname
 const HARNESS = resolve(HERE, '..', '..')
@@ -30,9 +30,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
 
 function makeHome() {
   const home = mkdtempSync(join(tmpdir(), 'am-live-'))
-  mkdirSync(join(home, 'profiles'), { recursive: true })
-  cpSync(SRC_SDK, join(home, 'profiles', 'sdk'), { recursive: true })
-  rmSync(join(home, 'profiles', 'sdk', 'node_modules', '.modules.yaml'), { force: true })
+  seedProfileHome({ dshHome: home, sourceProfile: SRC_SDK })
   return home
 }
 
