@@ -140,7 +140,7 @@ Get-ChildItem -Recurse -File harness/scripts -Include *.mjs,*.sh,*.cjs,*.cmd | M
 2. **`.pnpm` junction 前先证 dsh 不写它**：跑前跑后比文件数＋hash（mtime 为辅）。
 3. **原型交四条零写入证据**：源 `node_modules` 顶层条目数（WB 数 99）／源 `@larryagent` 目录列表（**不得多出新 `.bak-*`**）／源 `.pnpm` 文件数＋最新 mtime／源 `sdk/` 顶层 mtime（`cordis.yml` 除外）。
 
-**顺序**：先用 `32a` 出原型 → WB 核指纹 → 再铺其余 10 个；⛔ 不一次铺 11 个。
+**顺序**：先用 `32a` 出原型 → WB 核指纹 → 再铺其余。✅ **原型已交（`f111252`）**：32a 全 PASS、entry 135.5 ms、elapsed 5.38 s、四条零写入全绿；白名单取自 `.modules.yaml` 的 `hoistedLocations`（清单外默认实拷）。待 WB 核后铺剩余 9 个。
 
 ## 5 · 迁移后 DSH_HOME 口径（预留栏）
 
