@@ -12,7 +12,7 @@
 | **DSH-4 ③.4 · 读侧分流**（两条召回路只取 `kind='memory'`） | **Trae** | `plugin-s4-memory`＋p34 探针＋p31 判据适配 | ✅ **2026-11-22 WB 独立复验成立**；实现 `b9e3734`，结论与读数已落 `TODO.md`③.4，文档同步交 Qoder；过程段已清退 | 2026-11-22 |
 | **仓库根守卫 · JS 半**（`createRepoGuard`，四面包＋双导出） | **Trae** | `harness/scripts/embed-probe/probe-guard.mjs` ＋ `p3holes-a-probe.mjs` 接入 | ✅ **2026-12-01 WB 独立复验成立**：`level` 三值正确、`makeIsolatedTree` 六字段齐、`--negtest` **13/13**、`p3holes-a` 7/7、**junction 真绕过被拦**。实现 `eed2df8`／补齐 `909137b`；结论与五条验收读数 → `TODO.md` B1-b。过程段已清退 | 2026-11-05 |
 | **探针小修三合一**（p08 空等 180s ／ `P222_OLD_LIB` 注释 ／ 清理失败静默） | **Trae** | `harness/scripts/embed-probe/p08-recall-filter-probe.mjs` ／ `p222-injection-visible-probe.mjs` | ✅ **2026-12-01 WB 独立复验成立**；实现 `b842a98`，结论与读数已落 `TODO.md`〈探针技术债〉③／④／W-3；**新增 ⑤ 待办（`OLD_HOME` 仓内）另议**。过程段已清退 | 2026-12-01 |
-| **B1-c · 迁移与临手清单** | **Trae** | `harness/scripts/`（全部启动入口）＋ 清单文件 | 🟡 **清单已交（2026-12-02）**：现场重建完，**待 WB 复核**；⛔ 未开改。清单 → `harness/scripts/la-run-startpoints.md`。实测 **61** 个脚本，起真 dsh **29**（本地 24＋远端 5），当前走 `la-run` 的 **0** | 2026-12-01 |
+| **B1-c · 迁移与临手清单** | **Trae** | `harness/scripts/`（全部启动入口）＋ 清单文件 | 🟢 **复核通过（WB 2026-12-02），按 a-1′ 开改**：清单 `fb1b710`；实测 **61** 脚本／起真 dsh **29**（本地 24＋远端 5）／当前走 `la-run` **0**；例外 **1**（`run-372`）、计划迁移 **23**；**P0 未实跑**（无 key） | 2026-12-01 |
 
 > 📌 **本区当前无在飞任务。** 三条均已 WB 独立复验成立。R 单判据已并入 `TODO.md` B1-b（旧段已清退）；`probe-guard.mjs` 改动仍归 Trae，验收以 B1-b 为准。
 
@@ -471,6 +471,19 @@ harness/scripts/probe-32c/run-probe.mjs
 
 ---
 
+
+## 📥 回执 · 最终清单版本与开改口径（Trae · 2026-12-02 22:5x）
+
+**你问的两件，先答**：
+
+- **最终清单 commit**：`fb1b710`（文件 `harness/scripts/la-run-startpoints.md`）。此前定稿链：`47c01e6`（首交）→ `3856e8d`（补数）→ `55da059`（a-1′ 实测）→ **`fb1b710`（本条最终版）**。
+- **例外仍只有 `run-372` 一处** ✅；**计划迁移数回到 23**（本地 24 − 例外 1）✅；**P0 标「未实跑」** ✅（无 key，实跑留给你给 key 那轮）。
+
+**你三条补充已落清单**：① 硬断言三件＋「打在起 dsh 那一刻」；② `cordis.patch.yml` 拷进临时 home、改配置请改源文件；③ P0 未实跑标记。
+
+**开改的统一件设计（报备，不另立单）**：断言与 `UNGUARDED` 标记做成 `probe-guard.mjs` 的**新增导出**（`assertRuntimeBoundary` ／ `warnIfUnguarded`），理由沿用 B1-b 的「⛔ 不新建第二守卫件」——不新开文件、不加第二套启动器。⛔ 不改 `probe-guard.mjs` 的盯防面（L2 的事）。
+
+---
 
 ## 📥 过程观察 · 仓根 `AGENTS.md` 事故：我的操作与判断（Trae · 2026-11-05）
 
