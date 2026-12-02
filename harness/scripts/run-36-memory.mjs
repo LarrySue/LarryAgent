@@ -28,7 +28,7 @@ import { tmpdir } from 'node:os'
 import { join, resolve, isAbsolute, relative } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { DeepSeekHarness } from '@deepseek-ai/dsh-sdk-client'
-import { assertDshHomeIsolated, markUnguarded } from './embed-probe/probe-guard.mjs'
+import { assertDshHomeIsolated, markUnguarded, seedProfileHome } from './embed-probe/probe-guard.mjs'
 
 const HARNESS = resolve(import.meta.dirname, '..')
 const REPO = resolve(HARNESS, '..')
@@ -60,9 +60,7 @@ const saveJson = (name, value) => save(name, `${JSON.stringify(value, null, 2)}\
 /** 临时 home（381 形态） */
 function makeHome() {
   const home = mkdtempSync(join(tmpdir(), 'larry-36-'))
-  mkdirSync(join(home, 'profiles'), { recursive: true })
-  cpSync(SRC_SDK, join(home, 'profiles', 'sdk'), { recursive: true })
-  rmSync(join(home, 'profiles', 'sdk', 'node_modules', '.modules.yaml'), { force: true })
+  seedProfileHome({ dshHome: home, sourceProfile: SRC_SDK })
   return home
 }
 
@@ -340,8 +338,7 @@ async function phaseJ1J2() {
   const home2 = mkdtempSync(join(tmpdir(), 'larry-36-'))
   try {
     mkdirSync(join(home2, 'sessions'), { recursive: true }) // DSH 默认后端区（哨兵位置父目录预建）
-    cpSync(SRC_SDK, join(home2, 'profiles', 'sdk'), { recursive: true })
-    rmSync(join(home2, 'profiles', 'sdk', 'node_modules', '.modules.yaml'), { force: true })
+    seedProfileHome({ dshHome: home2, sourceProfile: SRC_SDK })
     const sentinelDb = join(home2, 'sessions', 'larry-memory-sentinel.db')
     const overlay2 = mountPlugin(home2, 'j2-sentinel', { dbPath: sentinelDb })
     assertDshBoundary('run-36/J2', home2)

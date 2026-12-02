@@ -24,7 +24,7 @@ import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, write
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { DshDriver } from '../packages/dsh-driver/lib/index.js'
-import { assertDshHomeIsolated, markUnguarded } from './embed-probe/probe-guard.mjs'
+import { assertDshHomeIsolated, markUnguarded, seedProfileHome } from './embed-probe/probe-guard.mjs'
 
 const HARNESS = resolve(import.meta.dirname, '..')
 const REPO = resolve(HARNESS, '..')
@@ -73,10 +73,8 @@ const ARM = process.argv[2] ?? 'help'
 // ── 工具：建临时 home（含 A 落地 ／ 探针实体复制） ──────────────────────────
 function makeHome({ arm, disableCompact = false, probe = true }) {
   const home = mkdtempSync(join(tmpdir(), 'larry-34-'))
-  mkdirSync(join(home, 'profiles'), { recursive: true })
-  cpSync(SRC_SDK, join(home, 'profiles', 'sdk'), { recursive: true })
-  // 副本不得沿用源 profile 的 pnpm 元数据（绝对路径 ⇒ ERR_PNPM_UNEXPECTED_*，3.7.4 教训）
-  rmSync(join(home, 'profiles', 'sdk', 'node_modules', '.modules.yaml'), { force: true })
+  // a-1″：只读项 junction、@larryagent 实拷（.modules.yaml 不同步，避免 pnpm 绝对路径不匹配）
+  seedProfileHome({ dshHome: home, sourceProfile: SRC_SDK })
   const patchFile = join(home, 'profiles', 'sdk', 'cordis.patch.yml')
   const before = existsSync(patchFile) ? readFileSync(patchFile, 'utf8') : ''
   let appended = ''
