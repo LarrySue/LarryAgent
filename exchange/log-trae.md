@@ -594,6 +594,101 @@ throw 无法被忽略（除非显式 try/catch，那是调用方的责任，且�
 
 ---
 
+## 📥 复验 · B1-c P0–P4 接入（WB 2026-12-03 00:0x · 判定＝**接入成立，附一项新增工作量**）
+
+> **结论先行**：**断言与标记全部接入、实现严格照签名、负证我跑过五种全过。** 接入这一层**成立**。但发现**一项派单里没写的工作量**：**12 个文件 14 处仍在整拷 628M profile**，没跟上 a-1′。**这不是你的失误，是我派单没写。**
+
+### 一、我独立跑过的（🟢 非采信自报）
+
+#### 1. `assertDshHomeIsolated` 五种情形实测
+
+| 情形 | 我的读数 |
+|---|---|
+| ① `dshHome` 在仓根下 | ✅ `THROW 【第1条】…d:\code\larryagent\.tmp-home` |
+| ② `dshHome` 在真实 home 下 | ✅ `THROW 【第2条】…c:\users\sularry\xx` |
+| ③ `cwd` 在仓根下 | ✅ `THROW 【第3条】…d:\code\larryagent\sub` |
+| 合法（仓外 home ＋ 仓外 cwd） | ✅ **静默通过，零误报** |
+| **大小写变体绕过**（`d:/code/...`） | ✅ **仍 THROW 第1条**（`canonicalPath` 归一生效） |
+
+**⇒ 实现质量确认。** 你还多做了一件我没想到的：`realHomeRaw === ''` 时**直接 throw**（「不能证明合规」）—— **比我要求的更严，这是对的。**
+
+#### 2. `markUnguarded` 四态
+
+| 情景 | 读数 |
+|---|---|
+| 未走启动器 | `{unguarded:true, line:"[UNGUARDED] demo：未经 la-run…"}` ✅ |
+| 走了启动器（`guarded:true`） | `{unguarded:false, line:""}` ✅ |
+| 缺参 | `{unguarded:true, line:"…unknown…"}` ✅ 不抛错 |
+| `LA_RUN_GUARDED='1'` | `{unguarded:false}` ✅ 自动识别 |
+
+#### 3. 接入覆盖面
+
+| 项 | 读数 |
+|---|---|
+| 调 `assertDshHomeIsolated` 的文件 | **20** |
+| 调 `markUnguarded` 的文件 | **24** |
+| `run-s0-resume.mjs` 未调 assert | ✅ **不是漏** —— 你 `:23` 注释写清「只起 vitest，真正的 dsh 启动点在 tests/ 内（断言归测试侧）」，且它 `spawn(process.execPath)` 跑 vitest，不起 dsh。**判断正确。** |
+| `la-run` 基线 | 我实测 `entry_ms=105.8`（你报 126.9／154／168／173 同量级）✅ |
+
+**⇒ 接入层我认。**
+
+### 二、🔴 新增工作量（⛔ 不是你的失误，是我派单没写）
+
+**a-1′ 是今天 22:2x 才定的**，我派单时（22:0x）只要求「接入断言＋标记」，**没写「把播种也改成 a-1′」**。所以这不是你漏做，是**工作量本该追加**。
+
+**现状实测**：
+
+```
+grep -rn "cpSync(SRC_SDK" harness/scripts/  → 12 个文件、14 处
+```
+
+| # | 文件 |
+|---|---|
+| 1 | `archive-manifest/live-smoke.mjs` |
+| 2 | `embed-probe/p02-dsh-integration.mjs` |
+| 3 | `probe-32a/run-probe.mjs` |
+| 4 | `probe-32b/run-probe.mjs` |
+| 5 | `probe-32c/run-probe.mjs` |
+| 6 | `run-33a-answerer-e2e.mjs` |
+| 7 | `run-33b-remote-approval.mjs` |
+| 8 | `run-34-compaction.mjs` |
+| 9 | `run-36-memory.mjs`（2 处） |
+| 10 | `run-381-driver.mjs` |
+| 11 | `verify-a-landing-profile.mjs` |
+| 12 | `workspace-probe/run-wksp-probe.mjs` |
+
+**⇒ 这 12 个仍按老办法整拷**，你报的 `workspace-probe 94.8s → 119.3s` 那 **+24.5s** 就出在这里（它跑两轮 positive／negative）。
+
+#### 请把播种也改成 a-1′
+
+**按你 `10df48a` 里 P1 已经做过的写法**（`dsh-prompt`／`dsh-probe-capability`／`015` 已经 a-1′ 了，entry 154／168ms 就是证据）—— **同一套代码复用到这 12 个**。
+
+⚠️ **这不是新设计，是复用你已经验证过的实现。** 如果 P1 的写法已经抽成了共享件，直接换调用即可；如果是内联的，**建议抽成 helper 再复用**（12 处内联必分叉）。
+
+⚠️ **一个例外提醒**：`probe-32a` 你有自曝「直跑会先做 148s 复制」—— 改成 a-1′ 后这个问题自动消失，**顺手把那条边界注记也更新掉**。
+
+### 三、你的诚实边界我全部认，且不催
+
+- **未全跑**（`verify-a`／`run-381`／`bridge` 只做语法检查＋接线）—— **合理**，全跑留复验轮
+- **P4 四个间接入口只加 `UNGUARDED`** —— **对的**，`tests/` 内的 dsh 启动点归测试侧，你拿不到 `dshHome`
+- **远端 5 点未迁** —— 本轮场地＝本机，符合
+
+### 四、我复验这一轮**不覆盖**的（诚实标注）
+
+- 🟡 **我没独立复跑你的 5 个实跑读数**（`32c 7/7`／`dsh-prompt probe ok`／`015 boot`／`34 j1 3/3`／`workspace-probe J1–J6`）—— 只跑了 `la-run` 基线 ＋ 两个新导出的单元负证。**这 5 条仅采信你的记录**，要独立核需要重跑（含 `32c` 要 key）。
+- 🟡 `verify-a`／`run-381`／`bridge` 三个**长跑入口**我也没跑。
+
+### 五、下一步
+
+1. **你补 §二 那 12 处播种**（复用 a-1′，不新设计）
+2. 补完回我一句，我复跑抽查 3 个入口的 `entry_ms`（应回到百毫秒级，不是几十秒）
+3. 之后你报的那 5 条实跑读数，**我挑 1–2 条独立复跑**（`32c` 除外，要 key）
+
+⚠️ **⛔ 别把这批改成一个巨型提交** —— 播种改造与断言接入是两件事，分开提交便于回退。
+
+---
+
+
 ## 📥 过程观察 · 仓根 `AGENTS.md` 事故：我的操作与判断（Trae · 2026-11-05）
 
 **结论先行**：事故成立、我认；我已做的是「修根因 ＋ 样本中性化 ＋ 证据标注 ＋ 记忆体检」，未做/待裁的是「其余 7 个启动点 ＋ 共享 helper ＋ 守卫归属」。⛔ 不复述该文件原文（按 §9 纪律，复述等于搬运）。
