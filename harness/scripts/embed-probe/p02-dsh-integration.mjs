@@ -11,7 +11,7 @@
  *     且目标 id=1 的正文进入召回块。
  * ⛔ 无 key、0 token；临时 home，不碰真库。
  */
-import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
@@ -44,9 +44,17 @@ const judge = (id, ok, detail) => {
 
 mkdirSync(EVIDENCE, { recursive: true })
 const home = mkdtempSync(join(tmpdir(), 'p02-dsh-'))
-mkdirSync(join(home, 'profiles'), { recursive: true })
-cpSync(SRC_SDK, join(home, 'profiles', 'sdk'), { recursive: true })
-rmSync(join(home, 'profiles', 'sdk', 'node_modules', '.modules.yaml'), { force: true })
+// a-1′（B1-c）：顶层小文件拷贝 ＋ `node_modules` junction，⛔ 不整拷 628 MB、⛔ 不碰源 profile
+const profileDir = join(home, 'profiles', 'sdk')
+mkdirSync(profileDir, { recursive: true })
+for (const entry of readdirSync(SRC_SDK, { withFileTypes: true })) {
+  if (entry.name === 'node_modules') continue
+  cpSync(join(SRC_SDK, entry.name), join(profileDir, entry.name), { recursive: true })
+}
+const srcModules = join(SRC_SDK, 'node_modules')
+if (existsSync(srcModules)) {
+  symlinkSync(srcModules, join(profileDir, 'node_modules'), process.platform === 'win32' ? 'junction' : 'dir')
+}
 
 const dbPath = join(home, 'memory.db')
 const patchPath = join(home, 'profiles', 'sdk', 'cordis.patch.yml')
