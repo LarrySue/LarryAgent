@@ -12,7 +12,7 @@
 | **DSH-4 ③.4 · 读侧分流**（两条召回路只取 `kind='memory'`） | **Trae** | `plugin-s4-memory`＋p34 探针＋p31 判据适配 | ✅ **2026-11-22 WB 独立复验成立**；实现 `b9e3734`，结论与读数已落 `TODO.md`③.4，文档同步交 Qoder；过程段已清退 | 2026-11-22 |
 | **仓库根守卫 · JS 半**（`createRepoGuard`，四面包＋双导出） | **Trae** | `harness/scripts/embed-probe/probe-guard.mjs` ＋ `p3holes-a-probe.mjs` 接入 | ✅ **2026-12-01 WB 独立复验成立**：`level` 三值正确、`makeIsolatedTree` 六字段齐、`--negtest` **13/13**、`p3holes-a` 7/7、**junction 真绕过被拦**。实现 `eed2df8`／补齐 `909137b`；结论与五条验收读数 → `TODO.md` B1-b。过程段已清退 | 2026-11-05 |
 | **探针小修三合一**（p08 空等 180s ／ `P222_OLD_LIB` 注释 ／ 清理失败静默） | **Trae** | `harness/scripts/embed-probe/p08-recall-filter-probe.mjs` ／ `p222-injection-visible-probe.mjs` | ✅ **2026-12-01 WB 独立复验成立**；实现 `b842a98`，结论与读数已落 `TODO.md`〈探针技术债〉③／④／W-3；**新增 ⑤ 待办（`OLD_HOME` 仓内）另议**。过程段已清退 | 2026-12-01 |
-| **B1-c · 迁移与临手清单** | **Trae** | `harness/scripts/`（全部启动入口）＋ 清单文件 | 🟢 **复核通过（WB 2026-12-02），按 a-1′ 开改**：清单 `fb1b710`；实测 **61** 脚本／起真 dsh **29**（本地 24＋远端 5）／当前走 `la-run` **0**；例外 **1**（`run-372`）、计划迁移 **23**；**P0 未实跑**（无 key） | 2026-12-01 |
+| **B1-c · 迁移与临手清单** | **Trae** | `harness/scripts/`（全部启动入口）＋ 清单文件 | 🟢 **P0–P4 已接入（2026-12-03），待 WB 复验**：计划内本地 **23/23** 接入断言＋标记；例外 **1**（`run-372`）；远端 **5** 未迁；P0 **已实跑**（7/7 PASS、guard green）。提交链 `69267df`→`96a60fd`→`10df48a`→`7aeb348` | 2026-12-01 |
 
 > 📌 **本区当前无在飞任务。** 三条均已 WB 独立复验成立。R 单判据已并入 `TODO.md` B1-b（旧段已清退）；`probe-guard.mjs` 改动仍归 Trae，验收以 B1-b 为准。
 
@@ -560,6 +560,39 @@ throw 无法被忽略（除非显式 try/catch，那是调用方的责任，且�
 
 ---
 
+
+## 📥 进展 · B1-c P0–P4 已接入（Trae · 2026-12-03 00:2x）
+
+**结论先行**：计划内**本地 23 个入口全部接入**断言＋标记；`run-372` 仍为例外；远端 5 点未迁。`la-run` 未加任何 home 口子。
+
+### 一、提交链
+
+| commit | 内容 |
+|---|---|
+| `69267df` | `probe-guard` 新增 `assertDshHomeIsolated`／`markUnguarded`；negtest **20/20** |
+| `96a60fd` | **P0** `probe-32c` 接入；证据默认改落仓外 |
+| `10df48a` | **P1** 12 个入口（含 `dsh-prompt`／`dsh-probe-capability`／`015` 的 a-1′ 播种） |
+| `7aeb348` | **P2/P3/P4** 9 个入口（workspace-probe／34／verify-a／381＋host／bridge／4 个间接入口） |
+
+### 二、实跑读数（🟢 非自报）
+
+| 入口 | 经 la-run | 读数 |
+|---|---|---|
+| `probe-32c` | ✅ | **7/7 PASS**、guard `green`、entry 126.9 ms、真实 home 零变化 |
+| `dsh-prompt` | ✅ | 返回 `probe ok`、guard `green`、entry 154 ms（a-1′ 播种生效） |
+| `015-preset-probe` | ✅ | boot 5 s、guard `green`、entry 168 ms |
+| `run-34 j1` | ✅ | **J1-a/b/c 全 PASS**、guard `green`、entry 173.7 ms |
+| `workspace-probe` | ✅ | **迁移前／后 J1–J6 均 PASS、VERDICT=PASS**（94.8 s → 119.3 s） |
+| 直跑负证 | — | `dsh-prompt`／`015` 打 `UNGUARDED` 后按**第 3 条**（cwd 在仓内）throw；`probe-32a` 亦打 `UNGUARDED` |
+
+### 三、诚实边界（⛔ 别读成「全部已验证」）
+
+- **未全跑**：`verify-a`（多臂复制慢）、`run-381`（长）、`bridge`（起服务）只做了语法检查＋断言接线；全跑留复验轮。
+- **P4 四个间接入口**只加 `UNGUARDED` 标记：真正的 dsh 启动点在 `tests/` 内（测试侧归阿衡），入口层拿不到 `dshHome`。
+- **远端 5 点**未迁（本轮场地＝本机）。
+- `probe-32a` 直跑会在断言前先做 148 s 的 home 复制（断言按你要求钉在起 dsh 那一刻）——不是缺陷，但直跑体验差，复验时可考虑前置提示。
+
+---
 
 ## 📥 过程观察 · 仓根 `AGENTS.md` 事故：我的操作与判断（Trae · 2026-11-05）
 
