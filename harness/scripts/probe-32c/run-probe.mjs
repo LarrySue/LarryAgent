@@ -15,7 +15,7 @@ import { join, resolve } from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
 import { zstdDecompressSync } from 'node:zlib'
 import { DeepSeekHarness } from '@deepseek-ai/dsh-sdk-client'
-import { assertDshHomeIsolated, createHomeGuard, markUnguarded } from '../embed-probe/probe-guard.mjs'
+import { assertDshHomeIsolated, createHomeGuard, markUnguarded, seedProfileHome } from '../embed-probe/probe-guard.mjs'
 import { buildDraftPrompt } from '../../packages/plugin-s4-memory/lib/index.js'
 import { LLM_P1, LLM_P2 } from '../../fixtures/corpus/adapters/trae/memory-samples.mjs'
 
@@ -107,9 +107,7 @@ async function runCase(c) {
   const out = join(EVIDENCE, c.name)
   mkdirSync(out, { recursive: true })
   const home = mkdtempSync(join(TEMP_ROOT, `${c.name}-`))
-  mkdirSync(join(home, 'profiles'), { recursive: true })
-  cpSync(SRC_SDK, join(home, 'profiles', 'sdk'), { recursive: true })
-  rmSync(join(home, 'profiles', 'sdk', 'node_modules', '.modules.yaml'), { force: true })
+  seedProfileHome({ dshHome: home, sourceProfile: SRC_SDK })
   const modulesDir = join(home, 'profiles', 'sdk', 'node_modules', '@larryagent')
   if (c.edit) cpSync(EDIT_ANSWERER_SRC, join(modulesDir, 'plugin-32b-edit-answerer'), { recursive: true })
   else cpSync(ANSWERER_SRC, join(modulesDir, 'plugin-approval-answerer'), { recursive: true })

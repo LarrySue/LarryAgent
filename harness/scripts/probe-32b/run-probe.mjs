@@ -19,7 +19,7 @@ import { homedir, tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
 import { DeepSeekHarness } from '@deepseek-ai/dsh-sdk-client'
-import { assertDshHomeIsolated, createHomeGuard, markUnguarded } from '../embed-probe/probe-guard.mjs'
+import { assertDshHomeIsolated, createHomeGuard, markUnguarded, seedProfileHome } from '../embed-probe/probe-guard.mjs'
 
 const HERE = import.meta.dirname
 const HARNESS = resolve(HERE, '..', '..')
@@ -30,7 +30,8 @@ const TRIGGER_SRC = join(HERE, 'plugin')
 const EDIT_ANSWERER_SRC = join(HERE, 'edit-answerer')
 const ANSWERER_SRC = join(HARNESS, 'packages', 'plugin-approval-answerer')
 const STAMP = new Date().toISOString().replace(/[:.]/g, '-')
-const EVIDENCE = process.env.P32B_EVIDENCE ?? join(REPO, '_trae-evidence', 'probe-32b', STAMP)
+// 产物落点必须在仓外已登记目录（B1-c 验收）
+const EVIDENCE = process.env.P32B_EVIDENCE ?? join(resolve(REPO, '..'), '_trae-evidence', 'probe-32b', STAMP)
 const TEMP_ROOT = mkdtempSync(join(tmpdir(), 'probe-32b-'))
 
 const REAL_HOME = join(homedir(), '.dsh')
@@ -86,9 +87,7 @@ async function runCase(c) {
   const out = join(EVIDENCE, c.name)
   mkdirSync(out, { recursive: true })
   const home = mkdtempSync(join(TEMP_ROOT, `${c.name}-`))
-  mkdirSync(join(home, 'profiles'), { recursive: true })
-  cpSync(SRC_SDK, join(home, 'profiles', 'sdk'), { recursive: true })
-  rmSync(join(home, 'profiles', 'sdk', 'node_modules', '.modules.yaml'), { force: true })
+  seedProfileHome({ dshHome: home, sourceProfile: SRC_SDK })
   const modulesDir = join(home, 'profiles', 'sdk', 'node_modules', '@larryagent')
   mkdirSync(modulesDir, { recursive: true })
   cpSync(TRIGGER_SRC, join(modulesDir, 'plugin-32b-trigger'), { recursive: true })
