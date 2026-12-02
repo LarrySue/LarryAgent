@@ -11,6 +11,7 @@ import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symli
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { DeepSeekHarness } from '@deepseek-ai/dsh-sdk-client'
+import { assertDshHomeIsolated, markUnguarded } from '../embed-probe/probe-guard.mjs'
 
 const HERE = import.meta.dirname
 const HARNESS = resolve(HERE, '..', '..')
@@ -67,6 +68,11 @@ async function main() {
   const env = { ...process.env, DSH_HOME: home }
   delete env.DEEPSEEK_API_KEY
   env.CI = '1'
+
+  // B1-c：断言打在真正起 dsh 的那一刻
+  const unguarded = markUnguarded({ label: 'archive-manifest/live-smoke' })
+  if (unguarded.unguarded) console.error(unguarded.line)
+  assertDshHomeIsolated({ dshHome: home, cwd: process.cwd(), repoRoot: REPO })
 
   const harness = new DeepSeekHarness({
     profile: 'sdk',

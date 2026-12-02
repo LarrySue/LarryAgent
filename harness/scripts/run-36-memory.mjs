@@ -28,9 +28,17 @@ import { tmpdir } from 'node:os'
 import { join, resolve, isAbsolute, relative } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { DeepSeekHarness } from '@deepseek-ai/dsh-sdk-client'
+import { assertDshHomeIsolated, markUnguarded } from './embed-probe/probe-guard.mjs'
 
 const HARNESS = resolve(import.meta.dirname, '..')
 const REPO = resolve(HARNESS, '..')
+
+/** B1-c：起 dsh 前的断言＋直跑标记（⛔ 不是脚本开头，必须紧贴真正起 dsh 的那一刻） */
+function assertDshBoundary(label, dshHome) {
+  const unguarded = markUnguarded({ label })
+  if (unguarded.unguarded) console.error(unguarded.line)
+  assertDshHomeIsolated({ dshHome, cwd: process.cwd(), repoRoot: REPO })
+}
 const SRC_SDK = join(REPO, '.dsh-home', 'profiles', 'sdk')
 const PLUGIN_DIR = join(HARNESS, 'packages', 'plugin-s4-memory')
 const EVIDENCE = process.env.S36_EVIDENCE_DIR ?? join(resolve(HARNESS, '..', '..'), '_trae-evidence', '36')
@@ -132,6 +140,7 @@ async function runOnce(tag, config, prompt, opts = {}) {
   const overlay = mountPlugin(home, tag, config)
   const env = childEnvOf(home)
   if (opts.key) env.DEEPSEEK_API_KEY = opts.key
+  assertDshBoundary(`run-36/${tag}`, home)
   const harness = new DeepSeekHarness({
     profile: 'sdk',
     dshHome: home,
@@ -231,6 +240,7 @@ function finish() {
 async function phaseJ0() {
   const home = makeHome()
   const overlay = mountPlugin(home, 'j0', {}) // 无 config（J0 只验基线，不注入记忆配置）
+  assertDshBoundary('run-36/J0', home)
   const harness = new DeepSeekHarness({
     profile: 'sdk', dshHome: home, env: childEnvOf(home), patches: [overlay],
     provider: 'deepseek-official', model: 'deepseek-flash',
@@ -334,6 +344,7 @@ async function phaseJ1J2() {
     rmSync(join(home2, 'profiles', 'sdk', 'node_modules', '.modules.yaml'), { force: true })
     const sentinelDb = join(home2, 'sessions', 'larry-memory-sentinel.db')
     const overlay2 = mountPlugin(home2, 'j2-sentinel', { dbPath: sentinelDb })
+    assertDshBoundary('run-36/J2', home2)
     const harness2 = new DeepSeekHarness({
       profile: 'sdk', dshHome: home2, env: childEnvOf(home2), patches: [overlay2],
       provider: 'deepseek-official', model: 'deepseek-flash',
@@ -824,6 +835,7 @@ function spawnDshRaw(home, patches, timeoutMs = 90_000) {
 
 /** 跑一轮 SDK 会话（保留 home，供跑后磁盘取证；调用方负责清理） */
 async function runSdkOnHome(home, patches, prompt) {
+  assertDshBoundary('run-36/session', home)
   const harness = new DeepSeekHarness({
     profile: 'sdk', dshHome: home, env: childEnvOf(home), patches,
     provider: 'deepseek-official', model: 'deepseek-flash',

@@ -14,9 +14,10 @@
  *   PROBE_MS      存活毫秒数，默认 20000
  */
 import { spawn } from 'node:child_process'
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
-import { homedir } from 'node:os'
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, symlinkSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
+import { assertDshHomeIsolated, markUnguarded } from '../embed-probe/probe-guard.mjs'
 
 const [label, patchArg] = process.argv.slice(2)
 if (!label) {
@@ -24,18 +25,51 @@ if (!label) {
   process.exit(2)
 }
 
-const DSH_HOME = process.env.DSH_HOME ?? join(homedir(), '.dsh')
+const REPO = resolve(import.meta.dirname, '..', '..', '..')
+const HARNESS = resolve(REPO, 'harness')
+const SRC_SDK = join(REPO, '.dsh-home', 'profiles', 'sdk')
+
+/**
+ * a-1′（B1-c）：隔离 home = 顶层小文件拷贝 ＋ `node_modules` junction；⛔ 不碰真实 `~/.dsh`。
+ * 未给 DSH_HOME 时自建临时 home（脚本仍可独立运行）。
+ */
+function ensureIsolatedHome() {
+  const provided = process.env.DSH_HOME
+  const dshHome = provided && provided.trim() !== '' ? provided : mkdtempSync(join(tmpdir(), '015-probe-'))
+  const profileDir = join(dshHome, 'profiles', 'sdk')
+  if (!existsSync(join(profileDir, 'package.json'))) {
+    mkdirSync(profileDir, { recursive: true })
+    for (const entry of readdirSync(SRC_SDK, { withFileTypes: true })) {
+      if (entry.name === 'node_modules') continue
+      cpSync(join(SRC_SDK, entry.name), join(profileDir, entry.name), { recursive: true })
+    }
+    const srcModules = join(SRC_SDK, 'node_modules')
+    if (existsSync(srcModules)) {
+      symlinkSync(srcModules, join(profileDir, 'node_modules'), process.platform === 'win32' ? 'junction' : 'dir')
+    }
+  }
+  return dshHome
+}
+
+const DSH_HOME = ensureIsolatedHome()
 const OUT_ROOT = process.env.TRAE_015_OUT ?? 'D:\\Code\\_trae-015'
 const RUNS = join(OUT_ROOT, 'runs')
 const ALIVE_MS = Number(process.env.PROBE_MS ?? 20_000)
-const BIN = join(DSH_HOME, 'profiles', 'node_modules', '@deepseek-ai', 'dsh', 'lib', 'bin.js')
+// 隔离 home 不自带 `profiles/node_modules`（那层由 dsh 启动时自建）；dsh 入口改用 harness 安装树
+const BIN = process.env.D15_DSH_BIN ?? join(HARNESS, 'node_modules', '@deepseek-ai', 'dsh', 'lib', 'bin.js')
 
 mkdirSync(RUNS, { recursive: true })
 
 const args = [BIN, '--profile', 'sdk']
 if (patchArg !== undefined) args.push('--patch', resolve(patchArg))
 
+// B1-c：断言打在真正起 dsh 的那一刻
+const unguarded = markUnguarded({ label: '015-preset-probe' })
+if (unguarded.unguarded) console.error(unguarded.line)
+assertDshHomeIsolated({ dshHome: DSH_HOME, cwd: process.cwd(), repoRoot: REPO })
+
 const child = spawn(process.execPath, args, {
+  cwd: process.cwd(),
   env: { ...process.env, DSH_HOME, CI: '1', TRAE_015_OUT: OUT_ROOT },
   stdio: ['pipe', 'pipe', 'pipe'],
 })

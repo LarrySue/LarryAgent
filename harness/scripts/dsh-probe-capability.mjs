@@ -7,9 +7,42 @@
  * Usage:
  *   node scripts/dsh-probe-capability.mjs "<message>"
  */
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, symlinkSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join, resolve } from 'node:path'
 import { DeepSeekHarness } from '@deepseek-ai/dsh-sdk-client'
+import { assertDshHomeIsolated, markUnguarded } from './embed-probe/probe-guard.mjs'
+
+const REPO = resolve(import.meta.dirname, '..', '..')
+const SRC_SDK = join(REPO, '.dsh-home', 'profiles', 'sdk')
+
+/** a-1′（B1-c）：隔离 home = 顶层小文件拷贝 ＋ `node_modules` junction；⛔ 不碰真实 `~/.dsh` */
+function ensureIsolatedHome() {
+  const provided = process.env.DSH_HOME
+  const dshHome = provided && provided.trim() !== '' ? provided : mkdtempSync(join(tmpdir(), 'dsh-capability-'))
+  const profileDir = join(dshHome, 'profiles', 'sdk')
+  if (!existsSync(join(profileDir, 'package.json'))) {
+    mkdirSync(profileDir, { recursive: true })
+    for (const entry of readdirSync(SRC_SDK, { withFileTypes: true })) {
+      if (entry.name === 'node_modules') continue
+      cpSync(join(SRC_SDK, entry.name), join(profileDir, entry.name), { recursive: true })
+    }
+    const srcModules = join(SRC_SDK, 'node_modules')
+    if (existsSync(srcModules)) {
+      symlinkSync(srcModules, join(profileDir, 'node_modules'), process.platform === 'win32' ? 'junction' : 'dir')
+    }
+  }
+  return dshHome
+}
 
 const message = process.argv[2] ?? 'Reply with exactly: probe ok'
+
+// B1-c：断言打在真正起 dsh 的那一刻
+const dshHome = ensureIsolatedHome()
+process.env.DSH_HOME = dshHome
+const unguarded = markUnguarded({ label: 'dsh-probe-capability' })
+if (unguarded.unguarded) console.error(unguarded.line)
+assertDshHomeIsolated({ dshHome, cwd: process.cwd(), repoRoot: REPO })
 
 const harness = new DeepSeekHarness({
   profile: 'sdk',

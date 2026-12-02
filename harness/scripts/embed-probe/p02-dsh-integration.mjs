@@ -17,6 +17,7 @@ import { dirname, join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { DatabaseSync } from 'node:sqlite'
 import { DeepSeekHarness } from '@deepseek-ai/dsh-sdk-client'
+import { assertDshHomeIsolated, markUnguarded } from './probe-guard.mjs'
 import { TARGET, QUERY, UNRELATED } from '../../fixtures/corpus/adapters/trae/memory-samples.mjs'
 
 const HERE = import.meta.dirname
@@ -86,6 +87,11 @@ try {
 const env = { ...process.env }
 delete env.DEEPSEEK_API_KEY
 env.CI = '1'
+
+// B1-c：断言打在真正起 dsh 的那一刻
+const unguarded = markUnguarded({ label: 'embed-probe/p02-dsh-integration' })
+if (unguarded.unguarded) console.error(unguarded.line)
+assertDshHomeIsolated({ dshHome: home, cwd: process.cwd(), repoRoot: REPO })
 
 const harness = new DeepSeekHarness({
   profile: 'sdk',

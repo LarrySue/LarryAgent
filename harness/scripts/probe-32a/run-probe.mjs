@@ -19,7 +19,7 @@ import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, write
 import { homedir, tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { DeepSeekHarness } from '@deepseek-ai/dsh-sdk-client'
-import { createHomeGuard } from '../embed-probe/probe-guard.mjs'
+import { assertDshHomeIsolated, createHomeGuard, markUnguarded } from '../embed-probe/probe-guard.mjs'
 
 const HERE = import.meta.dirname
 const HARNESS = resolve(HERE, '..', '..')
@@ -88,6 +88,10 @@ process.env.DSH_TELEMETRY_DISABLED = '1'
 const runInfo = { prompt: '只回复一个词：OK', model: 'deepseek-flash', provider: 'deepseek-official', startedAt: null, finishedAt: null, error: null, finalResponse: null, sessionId: null }
 let harness = null
 try {
+  // B1-c：断言打在真正起 dsh 的那一刻
+  const unguarded = markUnguarded({ label: 'probe-32a/run-probe' })
+  if (unguarded.unguarded) console.error(unguarded.line)
+  assertDshHomeIsolated({ dshHome: process.env.DSH_HOME, cwd: process.cwd(), repoRoot: REPO })
   harness = new DeepSeekHarness({
     profile: 'sdk',
     patches: [patchPath],

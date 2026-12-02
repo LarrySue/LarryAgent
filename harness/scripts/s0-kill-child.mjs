@@ -8,12 +8,21 @@
  * 用法：node scripts/s0-kill-child.mjs <home> <nonceFilePath> <model>
  */
 import { DeepSeekHarness } from '@deepseek-ai/dsh-sdk-client'
+import { resolve } from 'node:path'
+import { assertDshHomeIsolated, markUnguarded } from './embed-probe/probe-guard.mjs'
+
+const REPO = resolve(import.meta.dirname, '..', '..')
 
 const [home, noncePath, model] = process.argv.slice(2)
 if (!home || !noncePath) {
   console.error('usage: node scripts/s0-kill-child.mjs <home> <nonceFilePath> <model>')
   process.exit(2)
 }
+
+// B1-c：断言打在真正起 dsh 的那一刻
+const unguarded = markUnguarded({ label: 's0-kill-child' })
+if (unguarded.unguarded) console.error(unguarded.line)
+assertDshHomeIsolated({ dshHome: home, cwd: process.cwd(), repoRoot: REPO })
 
 const harness = new DeepSeekHarness({
   profile: 'sdk',

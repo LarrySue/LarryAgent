@@ -31,8 +31,10 @@ import { appendFileSync, mkdirSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { StringDecoder } from 'node:string_decoder'
 import { JsonRpcLineTransport } from '@deepseek-ai/dsh-sdk-protocol'
+import { assertDshHomeIsolated, markUnguarded } from './embed-probe/probe-guard.mjs'
 
 const HARNESS = resolve(import.meta.dirname, '..')
+const REPO = resolve(HARNESS, '..')
 const DSH_BIN = join(HARNESS, 'node_modules', '@deepseek-ai', 'dsh', 'lib', 'bin.js')
 
 const home = process.env.S33B_HOME
@@ -67,6 +69,12 @@ log({ event: 'peer-start', node: process.version, execPath: process.execPath, ho
 let childExited = false
 
 // ── 自己 spawn dsh ─────────────────────────────────────────────────────────
+// B1-c：断言打在真正起 dsh 的那一刻
+{
+  const unguarded = markUnguarded({ label: '33b-thin-client' })
+  if (unguarded.unguarded) console.error(unguarded.line)
+}
+assertDshHomeIsolated({ dshHome: home, cwd, repoRoot: REPO })
 const child = spawn(process.execPath, [DSH_BIN, '--profile', 'sdk'], {
   cwd,
   env: { ...process.env, DSH_HOME: home },

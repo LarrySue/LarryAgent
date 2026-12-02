@@ -27,6 +27,7 @@ import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, 
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { zstdDecompressSync } from 'node:zlib'
+import { assertDshHomeIsolated, markUnguarded } from './embed-probe/probe-guard.mjs'
 
 const HARNESS = resolve(import.meta.dirname, '..')
 const REPO = resolve(HARNESS, '..')
@@ -154,6 +155,13 @@ if (!process.env.DEEPSEEK_API_KEY) {
 const home = mkdtempSync(join(tmpdir(), 'larry-33b-'))
 mkdirSync(join(home, 'profiles'), { recursive: true })
 cpSync(SRC_SDK, join(home, 'profiles', 'sdk'), { recursive: true })
+
+/** B1-c：起 dsh 前的断言＋直跑标记（紧贴每个真正起 dsh 的调用） */
+function assertDshBoundary(label) {
+  const unguarded = markUnguarded({ label })
+  if (unguarded.unguarded) console.error(unguarded.line)
+  assertDshHomeIsolated({ dshHome: home, cwd: process.cwd(), repoRoot: REPO })
+}
 // DSH-3.7.4：副本不得沿用**源** profile 的 pnpm 元数据（绝对路径）⇒ 否则 plugin add 1 s 即
 // `ERR_PNPM_UNEXPECTED_VIRTUAL_STORE`（本机 Windows 必现）
 rmSync(join(home, 'profiles', 'sdk', 'node_modules', '.modules.yaml'), { force: true })
@@ -203,8 +211,9 @@ console.log(`[33b] arm=${arm} home=${home} aLock=${pre.aLockPre.action}`)
 const installs = []
 function installPkg(key) {
   const p = PKG[key]
+  assertDshBoundary(`run-33b/plugin-add-${key}`)
   const r = spawnSync(process.execPath, [DSH_BIN, 'plugin', '--profile', 'sdk', 'add', p.dir], {
-    cwd: HARNESS,
+    cwd: process.cwd(),
     encoding: 'utf8',
     timeout: 600_000,
     env: { ...process.env, DSH_HOME: home, CI: '1' },
@@ -284,8 +293,9 @@ save('cordis.patch.yml.after.txt', readFileSync(patchFile, 'utf8'))
 
 // ── J1 证据：合并后的配置树（官方行是否真被禁用 / 中继行是否真在）────────────
 {
+  assertDshBoundary('run-33b/dump-config')
   const r = spawnSync(process.execPath, [DSH_BIN, '--profile', 'sdk', '--dump-config'], {
-    cwd: HARNESS,
+    cwd: process.cwd(),
     encoding: 'utf8',
     timeout: 120_000,
     env: { ...process.env, DSH_HOME: home, CI: '1' },
@@ -319,7 +329,7 @@ const peerEnv = {
   S33B_MODEL: 'deepseek-flash',
 }
 const peerStarted = Date.now()
-const peer = spawn(process.execPath, [PEER], { cwd: HARNESS, env: peerEnv, stdio: ['ignore', 'pipe', 'pipe'] })
+const peer = spawn(process.execPath, [PEER], { cwd: process.cwd(), env: peerEnv, stdio: ['ignore', 'pipe', 'pipe'] })
 let peerStdout = ''
 let peerStderr = ''
 peer.stdout.setEncoding('utf8')

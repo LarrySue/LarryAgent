@@ -28,6 +28,7 @@ import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { zstdDecompressSync } from 'node:zlib'
 import { DeepSeekHarness } from '@deepseek-ai/dsh-sdk-client'
+import { assertDshHomeIsolated, markUnguarded } from './embed-probe/probe-guard.mjs'
 
 const HARNESS = resolve(import.meta.dirname, '..')
 const REPO = resolve(HARNESS, '..')
@@ -186,6 +187,11 @@ const promptB = [
 
 // ── 跑（一个 runtime，两个 agent）──────────────────────────────────────────
 const runs = []
+// B1-c：断言打在真正起 dsh 的那一刻
+const unguarded = markUnguarded({ label: 'run-33a-answerer-e2e' })
+if (unguarded.unguarded) console.error(unguarded.line)
+assertDshHomeIsolated({ dshHome: home, cwd: process.cwd(), repoRoot: REPO })
+
 const harness = new DeepSeekHarness({
   profile: 'sdk',
   provider: 'deepseek-official',

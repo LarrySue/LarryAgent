@@ -19,7 +19,7 @@ import { homedir, tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
 import { DeepSeekHarness } from '@deepseek-ai/dsh-sdk-client'
-import { createHomeGuard } from '../embed-probe/probe-guard.mjs'
+import { assertDshHomeIsolated, createHomeGuard, markUnguarded } from '../embed-probe/probe-guard.mjs'
 
 const HERE = import.meta.dirname
 const HARNESS = resolve(HERE, '..', '..')
@@ -124,6 +124,10 @@ async function runCase(c) {
   const runInfo = { case: c.name, home, dbPath, patch, prompt: c.prompt, error: null, finalResponse: null }
   let harness = null
   try {
+    // B1-c：断言打在真正起 dsh 的那一刻
+    const unguarded = markUnguarded({ label: `probe-32b/${c.name}` })
+    if (unguarded.unguarded) console.error(unguarded.line)
+    assertDshHomeIsolated({ dshHome: process.env.DSH_HOME, cwd: process.cwd(), repoRoot: REPO })
     harness = new DeepSeekHarness({ profile: 'sdk', patches: [patch], provider: 'deepseek-official', model: 'deepseek-flash', initializeTimeoutMs: 20_000 })
     const result = await harness.run(c.prompt)
     runInfo.finalResponse = result.finalResponse ?? null
