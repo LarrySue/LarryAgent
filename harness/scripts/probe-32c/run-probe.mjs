@@ -15,7 +15,7 @@ import { join, resolve } from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
 import { zstdDecompressSync } from 'node:zlib'
 import { DeepSeekHarness } from '@deepseek-ai/dsh-sdk-client'
-import { createHomeGuard } from '../embed-probe/probe-guard.mjs'
+import { assertDshHomeIsolated, createHomeGuard, markUnguarded } from '../embed-probe/probe-guard.mjs'
 import { buildDraftPrompt } from '../../packages/plugin-s4-memory/lib/index.js'
 import { LLM_P1, LLM_P2 } from '../../fixtures/corpus/adapters/trae/memory-samples.mjs'
 
@@ -26,7 +26,8 @@ const SRC_SDK = join(REPO, '.dsh-home', 'profiles', 'sdk')
 const EDIT_ANSWERER_SRC = join(HARNESS, 'scripts', 'probe-32b', 'edit-answerer')
 const ANSWERER_SRC = join(HARNESS, 'packages', 'plugin-approval-answerer')
 const STAMP = new Date().toISOString().replace(/[:.]/g, '-')
-const EVIDENCE = process.env.P32C_EVIDENCE ?? join(REPO, '_trae-evidence', 'probe-32c', STAMP)
+// 产物落点必须在仓外已登记目录（B1-c 验收）：仓父目录下的 _trae-evidence（EX-02）
+const EVIDENCE = process.env.P32C_EVIDENCE ?? join(resolve(REPO, '..'), '_trae-evidence', 'probe-32c', STAMP)
 const TEMP_ROOT = mkdtempSync(join(tmpdir(), 'probe-32c-'))
 const guard = createHomeGuard({ root: join(homedir(), '.dsh') })
 
@@ -142,6 +143,10 @@ async function runCase(c) {
   const runInfo = { case: c.name, home, dbPath, patch, prompts: c.prompts, errors: [], rootSessions: [], workspace }
   let harness = null
   try {
+    // B1-c：断言打在「真正起 dsh 的那一刻」（此刻 DSH_HOME/cwd 已定），直跑另打 UNGUARDED
+    const unguarded = markUnguarded({ label: `probe-32c/${c.name}` })
+    if (unguarded.unguarded) console.error(unguarded.line)
+    assertDshHomeIsolated({ dshHome: process.env.DSH_HOME, cwd: workspace, repoRoot: REPO })
     harness = new DeepSeekHarness({ profile: 'sdk', patches: [patch], provider: 'deepseek-official', model: 'deepseek-flash', initializeTimeoutMs: 20_000, cwd: workspace, processCwd: workspace })
     let sessionId = undefined
     let promptIndex = 0
