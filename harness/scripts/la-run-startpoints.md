@@ -109,7 +109,7 @@ Get-ChildItem -Recurse -File harness/scripts -Include *.mjs,*.sh,*.cjs,*.cmd | M
 2. **`workspace-probe/run-wksp-probe.mjs`：可迁**（WB 读完 J1–J6：只判插件数据模型行为，不读仓根内容）。⚠️ 验证条件：**先跑原状态取 J1–J6 → 迁到 `<根>\workspace` → 再跑一次对比**；不一致即停手回 WB。
 3. **`dsh-prompt.mjs`：可迁**（WB 实核：GUI 验证入口，非主干产品链路；`client/src/api.ts` 连的是 `/api`）。脚本保持可独立运行；⛔ 不碰 `client/`（老大 2026-12-02 已定弃 Tauri、改走 DSH 客户端）。
 
-### 已定：播种方案 a-1′（2026-12-02 实测，详见 `exchange/log-trae.md`）
+### 已定：播种方案 a-1′（纯读入口，2026-12-02 实测）
 
 4. **`dsh-prompt`／`dsh-probe-capability`／`015-preset-probe` 不自带 home 播种** → 采用 **a-1′**：
    - **拷**顶层 6 个小文件（`cordis.yml`／`cordis.patch.yml`／`package.json`／`pnpm-lock.yaml`／`pnpm-workspace.yaml`／`.dsh-module-fallback`，共约 223 KB）；
@@ -131,13 +131,69 @@ Get-ChildItem -Recurse -File harness/scripts -Include *.mjs,*.sh,*.cjs,*.cmd | M
 
 - **a-1′ 只适用于「不写 profile `node_modules`」的入口**（当前：`p02`，已改并实测 P4 2/2、源零变化）。
 - **要往 `@larryagent` 装插件／跑 `dsh plugin add` 的入口不能直接用**：`node_modules` 是 junction ⇒ 写会落到源 profile。涉及：32a／32b／32c／33a／33b／34／36／live-smoke／verify-a／workspace-probe。
-- 可选方案（待 WB 裁）：A 保留整拷；B 造 a-1″（顶层逐项 junction ＋ `@larryagent` 实拷）；C 缓存池。
-- ⛔ 未定前不改这 11 个的播种方式。
+- **已裁：B（a-1″）**（WB 2026-12-03）。⛔ 未出原型前不改这 11 个。
+- **`33b` 是唯一保留整拷的本地入口**（`dsh plugin add` 会重写整个 `node_modules`，与 junction 不兼容）。
+
+#### a-1″ 的三条硬约束（WB 定，⛔ 少一条都不行）
+
+1. **只 junction「确定只读」的项，逐项白名单**：`.bin`／`.pnpm`；⛔ 不用「junction 全部、除了 `@larryagent`」的黑名单。`.modules.yaml` 必须实拷（junction 会在 `rmSync` 时删到源）。
+2. **`.pnpm` junction 前先证 dsh 不写它**：跑前跑后比文件数＋hash（mtime 为辅）。
+3. **原型交四条零写入证据**：源 `node_modules` 顶层条目数（WB 数 99）／源 `@larryagent` 目录列表（**不得多出新 `.bak-*`**）／源 `.pnpm` 文件数＋最新 mtime／源 `sdk/` 顶层 mtime（`cordis.yml` 除外）。
+
+**顺序**：先用 `32a` 出原型 → WB 核指纹 → 再铺其余 10 个；⛔ 不一次铺 11 个。
 
 ## 5 · 迁移后 DSH_HOME 口径（预留栏）
+
+> ⚠️ **本节之后原属派单 §3／§5／§6／§7／§8 的执行依据，在 2026-12-03 log 清理后未被 TODO 承接** ⇒ 已迁入本文件 §6，⛔ 以本文件为准。
 
 除 §4 的例外（#20 保留工程 home；#4/#2/#3 需先定 profile 副本方案），其余本地入口迁移后统一：
 
 - `cwd` ＝ `<执行根>\workspace`（仓外）
 - `DSH_HOME` ＝ `<执行根>\home`（仓外）
 - `--evidence` ＝ 已登记证据目录（见 `exchange/asset-registry.md`）
+
+## 6 · B1-c 执行清单（派单原文承接 · 2026-12-03 从已清理 log 迁入）
+
+### 6.1 临手跑六步 checklist（每步可勾，⛔ 不许合并）
+
+1. **建根** —— `D:\LA-runs\<task-id>`（⛔ 不在仓内）
+2. **断言** —— 五字段到位、`cwd`／`DSH_HOME` 的 `realpath` 在仓外
+3. **跑** —— 经 `la-run`，⛔ 不直跑
+4. **扫** —— 出口守卫读数（绿／黄／红）
+5. **转存** —— 证据落**已登记目录**
+6. **回报** —— 五字段实际值 ＋ 守卫结论
+
+**🔴 必须吸收的 gate 审计教训**：
+
+- **作废现场（`.ABORT-<ts>`）的保留期限与位置要写进每次 checklist**：`.ABORT-*` **不随例行清理删除**；保留多久、放在哪、谁来核，跑前先写死。
+- `--evidence` 只校验「存在＋仓外」，**不核对 asset-registry 登记**（“已登记”靠人工）。
+- **正常收尾的执行根不自动清**（只清失败与前置错误）⇒ 保留期限问题同上。
+
+### 6.2 与 L2 的三条边界（⛔ 别各做一半）
+
+1. **清单是同一份**（L2 判据①原文就是「执行清单内的全部探针」）⇒ 本清单字段已预留 `DSH_HOME` 栏。
+2. **`DSH_HOME` 由 `la-run` 给**（`<根>\home`）⇒ 走启动器已满足 L2 一半；**L2 的「扩展 `DEFAULT_WATCHED` 盯防面」＋「真实 home 零变化负证」B1-c ⛔ 不做**。
+3. **⛔ 不顺手做掉 L2**；本单只留接口，⛔ 不改 `probe-guard.mjs` 盯防面。发现实质冲突立刻停手回 WB。
+
+### 6.3 验收五条（可复算）
+
+1. **清单文件存在**，每个启动点一行、字段齐（含 `DSH_HOME` 预留栏）
+2. **清单内每点各跑一次**，读数在回报里（⛔ 不接受「已迁移」这种话）
+3. **每点走启动器** —— 抽查任意 3 点，实际执行路径是 `la-run`
+4. **直跑有 `UNGUARDED`** —— 抽样直跑确认
+5. **`git status` 干净** —— 不带他人改动
+
+### 6.4 边界（⛔ 别越界）
+
+- ⛔ 不改 `docs/`（文档落点 B1-d 归 Qoder）
+- ⛔ 不改 `probe-guard.mjs` 盯防面；若需接线只调不加
+- ⛔ 不做 L2 的负证与指纹扩展
+- ⛔ 不改探针业务判据与素材
+- ⛔ 不建第二套启动器
+- ⛔ 不重启产品级 D 门禁
+
+### 6.5 诚实边界
+
+- 本单做完**只代表「起来的路被收进了启动器」**，⛔ 不代表污染封死——守卫是事后比对，拦不住跑前已脏的树与用户级加载面。
+- 清单完整性只到「本轮现场重建」；新入口靠自查登记，**没有强制拦截**。
+- 「7 点」已作废，以本文件实测数量为准。
