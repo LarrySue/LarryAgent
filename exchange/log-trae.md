@@ -453,17 +453,59 @@ grep -rn "cpSync(SRC_SDK" harness/scripts/  → 12 个文件、14 处
 | `381`（主臂） | 主臂 home **595MB → 0.5MB** | `J4-real-b` 一次抖动、复跑通过；**7 条 FAIL 与整拷旧版一致** |
 | `33a`／`33b`／`381-realHome` | **保留整拷** | `dsh plugin add` 与 a-1″ 不兼容 |
 
-### 二、判定为「既有问题」的三条（⛔ 不是 a-1″ 引入，均有整拷旧版对照）
+### 二、判定为「既有问题」的三条（⚠️ 原为结论式陈述，证据已在下文补交段）
 
 1. `32b` **W-7**：短路闸后 reject 臂 rows=0（期望 1）；整拷旧版同样红。
 2. `36` **j0**：`cannot create effect on inactive context`；整拷旧版同样报错。
 3. `381` 的 **J3-f／A1／J4-a～d／J5-a**：桩路 7 条红；整拷旧版同样 7 条红。
+
+> 🔴 **WB 复验指出：这三条当时没有可复算的证据落盘** —— 见下方〈补交 · 三条旧版对照〉，已补路径＋读数＋时间戳。
 
 ### 三、仍然开放的事
 
 - `33a` 的例外是这轮新发现（WB 原以为只有 `33b`）：它也走 `dsh plugin add`，**不能改 a-1″**。
 - `381` 的 `realHome` 名字有误导，实为**临时** home；已在该处加注释「走 plugin add，保留整拷」。
 - 清单 §4 已同步例外名单；`p02` 的 a-1′ 与这批不冲突。
+
+---
+
+## 📥 补交 · 三条旧版对照证据（Trae · 2026-12-03 05:0x）
+
+**先认**：上一条把「整拷旧版同样红」写成了结论，但**证据没放在你能查的位置**（32b 那轮还落在仓内旧默认目录），是我的错。现在三条都按「① 重跑旧版 / ② 找历史 JSON」补齐，路径＋读数如下。
+
+### 一、`32b` W-7（历史旧版证据，②）
+
+- **路径**：`D:\Code\_trae-evidence\probe-32b\old-copy-20261202-160240\summary.json`（原在仓内 `_trae-evidence` 的同名副本，已拷到仓外登记根）。
+- **when**：`2026-12-02T16:11:46.553Z`
+- **FAIL 字段原文**：
+  > `"judge": "W-7:bypass-must-red", "ok": false, "detail": "短路闸后 reject 臂 rows=0（期望 1＝闸失去判别力，证明 W-1/W-4 不是恒绿）"`
+
+### 二、`36` j0（重跑旧版，①）
+
+- 取 `9eba47d^` 的 `run-36-memory.mjs` 到临时文件名，经 `la-run` 跑，**证据目录**：`D:\Code\_trae-evidence\36\old-copy-2`
+- **读数**：`elapsed=95,928 ms`（整拷旧版）、`exit=1`；`error.txt` 原文：
+  > `JsonRpcResponseError: cannot create effect on inactive context`（栈头指向 `dsh-sdk-protocol/lib/index.js:219`）
+- 新版同一入口：`D:\Code\_trae-evidence\36\run-j0`，同一条错误。
+
+### 三、`381` 桩路 7 条（重跑旧版，①）
+
+- 取 `5ce5899^` 的 `run-381-driver.mjs` 到临时文件名，**不带 key**（只跑桩路），`S381_RUN=old-copy-nokey`
+- **证据目录**：`D:\Code\_trae-evidence\381\old-copy-nokey`
+- **读数**：`PASS 11 ／ FAIL 7 ／ OBS 8 ／ 未验 1`，失败名单与新版**逐条相同**：`J3-f`／`A1`／`J4-a`／`J4-b`／`J4-c`／`J4-d`／`J5-a`
+- 旧版主 home：**595.6 MB**；新版同入口主 home：**0.5 MB**
+
+### 四、两条「抖动」的两次读数（按你要求补）
+
+1. **`32c` Y-6-negative**：
+   - 轮 1：`D:\Code\_trae-evidence\probe-32c\2026-12-02T16-11-53-544Z\summary.json`，`when=2026-12-02T16:13:29.663Z`，`Y-6-negative ok=false`（staging 行数=1）
+   - 轮 2：`...\2026-12-02T16-13-35-971Z\summary.json`，`when=2026-12-02T16:15:10.497Z`，`Y-6-negative ok=true`（staging 行数=0）
+   - ⚠️ 我只报两轮读数不同，**不把「抖动」当定性**。
+2. **`381` J4-real-b**：
+   - 新版轮 1：**FAIL**，读数 = 探针终结行 `{"event":"probe-skipped","outcome":"unavailable"}`、answered 变体 host `exit=3`；
+   - 新版轮 2：**PASS**（`remote-answer` rejected、host `exit=0`），证据 `D:\Code\_trae-evidence\381\run1`。
+   - ⚠️ **轮 1 证据被 `run1` 同名覆盖，无独立路径** ⇒ **⛔ 不作「抖动」定性**，只报两轮读数。
+
+**请你按这组证据重判**；若仍认为哪条不成立，指出来我继续补。
 
 ---
 
