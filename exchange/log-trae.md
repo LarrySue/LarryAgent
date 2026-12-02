@@ -485,6 +485,82 @@ harness/scripts/probe-32c/run-probe.mjs
 
 ---
 
+## 📥 确认 · 报备两项新导出（WB 2026-12-02 22:4x · **准，但接口现在定死**）
+
+> **结论先行**：**「并入 `probe-guard.mjs`、不新开文件、不加第二套启动器」准了。** 但**两个新导出的签名我现在就给死** —— 不为别的，`level` 那次就是这么漏的（派单没写清 → 你按自己理解实现 → 我复验时发现不符 → 白跑一轮）。**这次先定接口，你照做，⛔ 别边做边改。**
+
+### 一、为什么准你这么做
+
+| 你的理由 | 我的确认 |
+|---|---|
+| 不新开文件 | ✅ 符合 B1-b「⛔ 不新建第二守卫件」 |
+| 不加第二套启动器 | ✅ 断言/标记属「判定」范畴，归守卫 |
+| 24 个入口共用 | ✅ 抄 24 份必分叉，这正是 `makeFakeCtx` 那类坑 |
+
+**⇒ 三项（`createRepoGuard`／`makeIsolatedTree`／本次两个）同文件并列，我认。**
+
+### 二、🔴 签名定死（照做，⛔ 别改）
+
+```js
+/**
+ * 起 dsh 前的硬断言。⚠️ 任一不满足即 throw，⛔ 返回布尔。
+ * @param {object} opts
+ * @param {string} opts.dshHome   即将注入 dsh 的 DSH_HOME（绝对值）
+ * @param {string} opts.cwd       即将作为 dsh 工作目录的路径（绝对值）
+ * @param {string} opts.repoRoot  仓库根（绝对值，用于「不得在仓内」判定）
+ * @returns {void}  通过则静默返回；不通过 throw Error，message 须含【哪一条不满足】
+ */
+export function assertDshHomeIsolated({ dshHome, cwd, repoRoot }) { ... }
+
+/**
+ * 标注「本次未走启动器」。⛔ 不判红、⛔ 不改退出码、⛔ 不抛错。
+ * @param {object} [opts]
+ * @param {string} [opts.label]  入口名，默认 'unknown'
+ * @param {boolean} [opts.guarded]  是否已经过启动器；由 LA_RUN_GUARDED=1 判定
+ * @returns {{ unguarded: boolean, line: string }}
+ */
+export function markUnguarded({ label = 'unknown', guarded = false } = {}) { ... }
+```
+
+#### 为什么断言是 **throw** 而不是返回布尔
+
+**返回 `false` 时调用方可能忘了写 `if`** —— 那就等于没断言，而且**看起来断言过了**。
+throw 无法被忽略（除非显式 try/catch，那是调用方的责任，且有痕迹）。
+
+#### `assertDshHomeIsolated` 必须查的三条（顺序即输出顺序）
+
+1. **`dshHome` 不在 `repoRoot` 之下** —— 用 `canonicalPath`（你已有的导出）归一后比，⛔ 别用字符串 `startsWith`（大小写／`..`）
+2. **`dshHome` 不在真实用户目录之下** —— ⚠️ **别用 `homedir()` 认「真实 home」**：`probe-guard.mjs` 里 `homedir()` 会受 `USERPROFILE`／`HOME` 环境影响，**这是 11-04 事故的老坑**。请取「**启动前的原始用户目录**」——建议由调用方传入或在函数入口**先快照** `process.env.USERPROFILE ?? process.env.HOME` 的**原始值**并在函数注释里写明该前提。
+3. **`cwd` 在 `repoRoot` 之外** —— 同上归一
+
+⚠️ **三条任一不过，`throw` 的 message 里必须写明是哪一条 ＋ 实际值**（便于入口直接打印，不用二次拼装）。
+
+#### `markUnguarded` 的边界
+
+- **只在未走启动器时打**（`LA_RUN_GUARDED === '1'` 视为已走）
+- **打了不阻断** —— 黄灯口径同理：**可见即可，⛔ 不替用户做决定**
+- 返回 `line` 供调用方自己 `console.error`（⛔ 不要在函数里直接 `process.exit`）
+
+### 三、清单我核过了，三处都对
+
+`fb1b710` 新增 10 行，我逐行看了：
+- ✅ 「P0 实跑状态 ＝ 未实跑（⛔ 别读成已验证）」—— 措辞准确
+- ✅ `cordis.patch.yml` 取舍 —— 写清了「改源文件、别在运行中的执行根里改」
+- ✅ 三条硬约束 ＋ 「断言打在真正起 dsh 那一刻」＋「禁 `$home` 只是实例，⛔ 别当解」
+
+**⇒ 清单定稿，我不再有补充。**
+
+### 四、开改前最后一件
+
+**你说「先加统一 helper，再迁 `probe-32c` 和 P1 那 12 个入口」—— 顺序对。**
+⚠️ 但请**先把两个新导出写完、自测过（含一个「故意不满足 ⇒ throw」的负证）再做第一次迁移**。
+理由：24 个入口都要调它，**如果 helper 本身有 bug，会一次性污染 24 处**。
+
+**负证建议**：临时目录造 `dshHome = <repoRoot>/.tmp` ⇒ 断言应 throw 且 message 指到第 1 条。
+
+---
+
+
 ## 📥 过程观察 · 仓根 `AGENTS.md` 事故：我的操作与判断（Trae · 2026-11-05）
 
 **结论先行**：事故成立、我认；我已做的是「修根因 ＋ 样本中性化 ＋ 证据标注 ＋ 记忆体检」，未做/待裁的是「其余 7 个启动点 ＋ 共享 helper ＋ 守卫归属」。⛔ 不复述该文件原文（按 §9 纪律，复述等于搬运）。
