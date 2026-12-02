@@ -17,6 +17,13 @@ import { spawn } from 'node:child_process'
 import { existsSync, readFileSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { join, resolve } from 'node:path'
+import { markUnguarded } from './embed-probe/probe-guard.mjs'
+
+// B1-c：本入口只做凭据桥，真正的 dsh 启动点在 tests/ 内（断言归测试侧）
+{
+  const unguarded = markUnguarded({ label: 's0-run-with-file-key' })
+  if (unguarded.unguarded) console.error(unguarded.line)
+}
 
 const harnessDir = resolve(import.meta.dirname, '..')
 const creds = process.env.S0_CREDS ?? join(process.env.DSH_HOME ?? join(homedir(), '.dsh'), '.credentials.yaml')

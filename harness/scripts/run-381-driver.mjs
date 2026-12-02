@@ -19,6 +19,7 @@ import { spawn, spawnSync } from 'node:child_process'
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
+import { assertDshHomeIsolated, markUnguarded } from './embed-probe/probe-guard.mjs'
 
 const HARNESS = resolve(import.meta.dirname, '..')
 const REPO = resolve(HARNESS, '..')
@@ -117,8 +118,15 @@ const childEnv = { ...process.env, DSH_HOME: home, CI: '1' }
 if ((process.env.S381_STRIP_KEY ?? '0') === '1') delete childEnv.DEEPSEEK_API_KEY
 const envFor = (extra = {}) => ({ ...childEnv, ...extra })
 
+// B1-c：直跑标记（真正起 dsh 的断言在各调用点）
+{
+  const unguarded = markUnguarded({ label: 'run-381-driver' })
+  if (unguarded.unguarded) console.error(unguarded.line)
+}
+
 function runSync(args, extraEnv = {}, timeout = 180_000) {
-  const r = spawnSync(process.execPath, args, { cwd: REPO, env: envFor(extraEnv), encoding: 'utf8', timeout })
+  assertDshHomeIsolated({ dshHome: home, cwd: process.cwd(), repoRoot: REPO })
+  const r = spawnSync(process.execPath, args, { cwd: process.cwd(), env: envFor(extraEnv), encoding: 'utf8', timeout })
   return { code: r.status, signal: r.signal, stdout: r.stdout ?? '', stderr: r.stderr ?? '' }
 }
 
@@ -126,7 +134,8 @@ function runSync(args, extraEnv = {}, timeout = 180_000) {
 function spawnObserve(script, args, extraEnv, watchdogMs, label) {
   return new Promise((resolvePromise) => {
     const t0 = Date.now()
-    const child = spawn(process.execPath, [script, ...args], { cwd: REPO, env: envFor(extraEnv), stdio: ['ignore', 'pipe', 'pipe'] })
+    assertDshHomeIsolated({ dshHome: home, cwd: process.cwd(), repoRoot: REPO })
+    const child = spawn(process.execPath, [script, ...args], { cwd: process.cwd(), env: envFor(extraEnv), stdio: ['ignore', 'pipe', 'pipe'] })
     let stdout = ''
     let stderr = ''
     let watchdogFired = false
@@ -177,8 +186,9 @@ function listListenPorts() {
   return out
 }
 const listenBaseline = listListenPorts()
+assertDshHomeIsolated({ dshHome: home, cwd: process.cwd(), repoRoot: REPO })
 const j1Child = spawn(process.execPath, [HOST, '--mode', 'real', '--prompt', '0', '--home', home, '--patch', overlayHit, '--marker', j1Marker], {
-  cwd: REPO, env: envFor({}), stdio: ['ignore', 'pipe', 'pipe'],
+  cwd: process.cwd(), env: envFor({}), stdio: ['ignore', 'pipe', 'pipe'],
 })
 let j1Stdout = ''
 let j1Stderr = ''

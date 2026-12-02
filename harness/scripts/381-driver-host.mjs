@@ -18,6 +18,9 @@ import { randomUUID } from 'node:crypto'
 import { appendFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { DshDriver } from '../packages/dsh-driver/lib/index.js'
+import { assertDshHomeIsolated, markUnguarded } from './embed-probe/probe-guard.mjs'
+
+const REPO = resolve(import.meta.dirname, '..', '..')
 
 const argv = process.argv.slice(2)
 const argOf = (name, fallback) => {
@@ -75,6 +78,12 @@ let reverseEntry = null
 let resolveReverse = () => {}
 const reverseSeen = new Promise((r) => { resolveReverse = r })
 
+// B1-c：断言打在真正起 dsh 的那一刻
+{
+  const unguarded = markUnguarded({ label: '381-driver-host' })
+  if (unguarded.unguarded) console.error(unguarded.line)
+}
+assertDshHomeIsolated({ dshHome: home, cwd: process.cwd(), repoRoot: REPO })
 const driver = new DshDriver({
   profile: 'sdk',
   patches,

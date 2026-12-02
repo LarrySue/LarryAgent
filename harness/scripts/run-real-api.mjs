@@ -19,6 +19,13 @@
 import { execFileSync, spawn } from 'node:child_process'
 import { existsSync, writeSync } from 'node:fs'
 import { resolve } from 'node:path'
+import { markUnguarded } from './embed-probe/probe-guard.mjs'
+
+// B1-c：本入口只起 vitest，真正的 dsh 启动点在 tests/ 内（断言归测试侧）
+{
+  const unguarded = markUnguarded({ label: 'run-real-api' })
+  if (unguarded.unguarded) console.error(unguarded.line)
+}
 
 const harnessDir = resolve(import.meta.dirname, '..')
 const vitestEntry = resolve(harnessDir, 'node_modules/vitest/vitest.mjs')

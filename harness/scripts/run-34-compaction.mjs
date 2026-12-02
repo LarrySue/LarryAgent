@@ -24,6 +24,7 @@ import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, write
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { DshDriver } from '../packages/dsh-driver/lib/index.js'
+import { assertDshHomeIsolated, markUnguarded } from './embed-probe/probe-guard.mjs'
 
 const HARNESS = resolve(import.meta.dirname, '..')
 const REPO = resolve(HARNESS, '..')
@@ -103,8 +104,12 @@ function makeOverlay(dir, name, lines) {
 // ── J1 · 配置层真被读入（L0 · 0 token）────────────────────────────────────
 function bootOnce({ home, overlay, label, dir }) {
   const t0 = Date.now()
+  // B1-c：断言打在真正起 dsh 的那一刻
+  const unguarded = markUnguarded({ label: `run-34/boot-${label}` })
+  if (unguarded.unguarded) console.error(unguarded.line)
+  assertDshHomeIsolated({ dshHome: home, cwd: process.cwd(), repoRoot: REPO })
   const r = spawnSync(process.execPath, [DSH_BIN, '--profile', 'sdk', '--patch', overlay], {
-    cwd: REPO, env: { ...process.env, DSH_HOME: home, CI: '1' }, input: '', encoding: 'utf8', timeout: 120_000,
+    cwd: process.cwd(), env: { ...process.env, DSH_HOME: home, CI: '1' }, input: '', encoding: 'utf8', timeout: 120_000,
   })
   const rec = { label, overlay, code: r.status, signal: r.signal, ms: Date.now() - t0, stdout: r.stdout ?? '', stderr: r.stderr ?? '' }
   save(dir, `boot-${label}.stderr.txt`, rec.stderr)
@@ -175,11 +180,12 @@ async function runSession({ dir, label, fills, prompts, disableCompact, overlays
   }
   const overlayFiles = [makeOverlay(dir, `${label}.overlay.yml`, cfg), ...(overlays ?? [])]
 
+  assertDshHomeIsolated({ dshHome: home, cwd: process.cwd(), repoRoot: REPO })
   const driver = new DshDriver({
     profile: 'sdk',
     patches: overlayFiles,
     dshHome: home,
-    cwd: REPO,
+    cwd: process.cwd(),
     marker: driverMarker,
     reverseIdleWarnMs: 2_000,
     shutdownTimeoutMs: 15_000,

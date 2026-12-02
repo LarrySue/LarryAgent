@@ -16,6 +16,13 @@
 import { spawn } from 'node:child_process'
 import { existsSync, mkdirSync, readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
+import { markUnguarded } from './embed-probe/probe-guard.mjs'
+
+// B1-c：本入口只起 vitest，真正的 dsh 启动点在 tests/ 内（断言归测试侧）
+{
+  const unguarded = markUnguarded({ label: 'run-s0-e2e' })
+  if (unguarded.unguarded) console.error(unguarded.line)
+}
 
 const harnessDir = resolve(import.meta.dirname, '..')
 const repoDir = resolve(harnessDir, '..')

@@ -24,6 +24,7 @@ import { spawn, spawnSync } from 'node:child_process'
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
+import { assertDshHomeIsolated, markUnguarded } from '../embed-probe/probe-guard.mjs'
 
 const HARNESS = resolve(import.meta.dirname, '..', '..')
 const REPO = resolve(HARNESS, '..')
@@ -87,15 +88,20 @@ function runRound(name, patches) {
     writeFileSync(probeOut, '')
     writeFileSync(join(OUT, `${name}.home.json`), `${JSON.stringify({ home, probeDst, dataDir, probeOut, patches }, null, 2)}\n`)
     // ── dump-config 装配层自检（无副作用）──
+    // B1-c：断言打在真正起 dsh 的那一刻；cwd 由调用者给（la-run 下＝执行根 workspace）
+    const unguarded = markUnguarded({ label: `workspace-probe/${name}` })
+    if (unguarded.unguarded) console.error(unguarded.line)
+    assertDshHomeIsolated({ dshHome: home, cwd: process.cwd(), repoRoot: REPO })
     const dump = spawnSync(process.execPath, [DSH_BIN, '--profile', 'sdk', ...patches.flatMap((p) => ['--patch', p]), '--dump-config'], {
-      cwd: REPO, env: { ...process.env, DSH_HOME: home, CI: '1' }, encoding: 'utf8', timeout: 60_000,
+      cwd: process.cwd(), env: { ...process.env, DSH_HOME: home, CI: '1' }, encoding: 'utf8', timeout: 60_000,
     })
     const dumpText = dump.stdout ?? ''
     writeFileSync(join(OUT, `${name}.dumpconfig.txt`), `# rc=${dump.status}\n${dumpText}`)
     // ── spawn dsh（stdin 保持开放：防 exitOnStdinEnd 早退腰斩探针）──
     const t0 = Date.now()
+    assertDshHomeIsolated({ dshHome: home, cwd: process.cwd(), repoRoot: REPO })
     const child = spawn(process.execPath, [DSH_BIN, '--profile', 'sdk', ...patches.flatMap((p) => ['--patch', p])], {
-      cwd: REPO,
+      cwd: process.cwd(),
       env: { ...process.env, DSH_HOME: home, WKSP_PROBE_OUT: probeOut, WKSP_PROBE_DATA: dataDir, DSH_TELEMETRY_DISABLED: '1', CI: '1' },
       stdio: ['pipe', 'pipe', 'pipe'],
     })

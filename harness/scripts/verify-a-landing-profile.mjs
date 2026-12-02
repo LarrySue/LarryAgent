@@ -20,10 +20,11 @@
  * 退出码：0 通过 / 1 判据失败 / 2 前置缺失
  */
 import { spawnSync } from 'node:child_process'
-import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { DshDriver } from '../packages/dsh-driver/lib/index.js'
+import { assertDshHomeIsolated, markUnguarded } from './embed-probe/probe-guard.mjs'
 
 const HARNESS = resolve(import.meta.dirname, '..')
 const REPO = resolve(HARNESS, '..')
@@ -31,6 +32,22 @@ const SRC_SDK = join(REPO, '.dsh-home', 'profiles', 'sdk')
 const DSH_BIN = join(HARNESS, 'node_modules', '@deepseek-ai', 'dsh', 'lib', 'bin.js')
 const PROBE_SRC = join(HARNESS, 'packages', 'plugin-34-probe')
 const EVIDENCE = process.env.S34A_EVIDENCE_DIR ?? join(REPO, '.s34a-evidence')
+
+/** a-1′（B1-c）：OBS 用的隔离 home —— 顶层小文件拷贝 ＋ `node_modules` junction，⛔ 不碰源 profile */
+function seedIsolatedHome() {
+  const home = mkdtempSync(join(tmpdir(), 'larry-34a-obs-'))
+  const profileDir = join(home, 'profiles', 'sdk')
+  mkdirSync(profileDir, { recursive: true })
+  for (const entry of readdirSync(SRC_SDK, { withFileTypes: true })) {
+    if (entry.name === 'node_modules') continue
+    cpSync(join(SRC_SDK, entry.name), join(profileDir, entry.name), { recursive: true })
+  }
+  const srcModules = join(SRC_SDK, 'node_modules')
+  if (existsSync(srcModules)) {
+    symlinkSync(srcModules, join(profileDir, 'node_modules'), process.platform === 'win32' ? 'junction' : 'dir')
+  }
+  return home
+}
 
 const findings = []
 const judge = (id, ok, detail, status = ok ? 'PASS' : 'FAIL') => {
@@ -83,8 +100,9 @@ async function runSession({ label, stripDisable = false }) {
   const overlay = join(DIR, `${label}.overlay.yml`)
   writeFileSync(overlay, ['- id: probe-34', '  config:', `    marker: ${marker.replace(/\\/g, '/')}`].join('\n') + '\n', 'utf8')
 
+  assertDshHomeIsolated({ dshHome: home, cwd: process.cwd(), repoRoot: REPO })
   const driver = new DshDriver({
-    profile: 'sdk', patches: [overlay], dshHome: home, cwd: REPO, marker: driverMarker,
+    profile: 'sdk', patches: [overlay], dshHome: home, cwd: process.cwd(), marker: driverMarker,
     initializeTimeoutMs: 120_000, requestTimeoutMs: 240_000,
     shutdownTimeoutMs: 15_000, forceAfterMs: 0, reverseIdleWarnMs: 2_000,
   })
@@ -150,8 +168,13 @@ if (!pre.dshBinExists || !pre.srcProfileExists) { console.error('前置缺失：
 
 // ── OBS：dump-config（只组树，不作判据） ────────────────────────────────────
 {
+  // B1-c：OBS 也在起 dsh —— 用 a-1′ 隔离 home，断言打在真正起 dsh 的那一刻
+  const obsHome = seedIsolatedHome()
+  const unguarded = markUnguarded({ label: 'verify-a/obs-dump' })
+  if (unguarded.unguarded) console.error(unguarded.line)
+  assertDshHomeIsolated({ dshHome: obsHome, cwd: process.cwd(), repoRoot: REPO })
   const r = spawnSync(process.execPath, [DSH_BIN, '--profile', 'sdk', '--dump-config'], {
-    cwd: REPO, env: { ...process.env, DSH_HOME: join(REPO, '.dsh-home'), CI: '1' }, encoding: 'utf8', timeout: 120_000,
+    cwd: process.cwd(), env: { ...process.env, DSH_HOME: obsHome, CI: '1' }, encoding: 'utf8', timeout: 120_000,
   })
   const hit = (r.stdout ?? '').split(/\r?\n/).findIndex((l) => l.includes('command-compact'))
   const after = hit >= 0 ? (r.stdout ?? '').split(/\r?\n/).slice(hit, hit + 3) : []

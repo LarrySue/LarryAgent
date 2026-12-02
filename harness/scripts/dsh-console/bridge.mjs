@@ -35,6 +35,7 @@ import { join, resolve } from 'node:path'
 import { randomUUID } from 'node:crypto'
 import { WebSocketServer } from 'ws'
 import { DshDriver, localIso } from '../../packages/dsh-driver/lib/index.js'
+import { assertDshHomeIsolated, markUnguarded } from '../embed-probe/probe-guard.mjs'
 
 const HARNESS = resolve(import.meta.dirname, '..', '..')
 const REPO = resolve(HARNESS, '..')
@@ -133,6 +134,12 @@ const broadcast = (payload) => {
 
 // ── driver ─────────────────────────────────────────────────────────────────
 const diagnostics = []
+// B1-c：断言打在真正起 dsh 的那一刻
+{
+  const unguarded = markUnguarded({ label: 'dsh-console/bridge' })
+  if (unguarded.unguarded) console.error(unguarded.line)
+}
+assertDshHomeIsolated({ dshHome: tempHome, cwd, repoRoot: REPO })
 const driver = new DshDriver({
   profile: 'sdk',
   patches: [overlay],
