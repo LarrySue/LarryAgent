@@ -10,7 +10,8 @@
  *   - profile：**临时 home** 里 `cp -r` 出来的 sdk profile 真副本（源 `.dsh-home` 只读；⛔ 不碰）
  *   - 器件：`381-driver-host.mjs`（被观测的 driver 进程）＋ `381-stub-dsh.mjs`（桩 dsh，零 key）
  *   - 验靶：`dsh --profile sdk --patch <临时层> --dump-config`（**零副作用**；不改场地文件）
- *   - 证据：`D:\Code\_trae-evidence\381\<run>\`（env `S381_EVIDENCE_DIR` 可覆盖）
+ *   - 证据：`D:\Code\_trae-evidence\381\<run>\`（env `S381_EVIDENCE_DIR` 可覆盖）；`<run>` 默认 `run-<时间戳>`，
+ *     `S381_RUN` 可显式指定；⛔ 目录已存在即 abort，不覆盖（2026-12-05）
  *   - ⛔ **不打印、不落盘、不回报任何凭据值**：只判 `DEEPSEEK_API_KEY` **存在性**
  *
  * 退出码：`0` 通过 ／ `1` 判据失败 ／ `2` 前置缺失 ／ `124` 看门狗
@@ -31,7 +32,12 @@ const HOST = join(HARNESS, 'scripts', '381-driver-host.mjs')
 const PEER_33B = join(HARNESS, 'scripts', '33b-thin-client.mjs')
 const DRIVER_LIB = join(HARNESS, 'packages', 'dsh-driver', 'lib', 'index.js')
 const EVIDENCE = process.env.S381_EVIDENCE_DIR ?? join(resolve(HARNESS, '..', '..'), '_trae-evidence', '381')
-const OUT = join(EVIDENCE, process.env.S381_RUN ?? 'run1')
+// 2026-12-05（WB 认）：默认目录名带时间戳、⛔ 不再覆盖同名 run。
+// 为什么：证据在**仓外**（`_trae-evidence`），git 不留底；原实现每次 `rmSync(OUT)` 静默清空，
+// 12-03 那轮因此毁掉 9-22 `run1` 的 11 个文件（现仅砚砚家当 S8 留存）。
+// 与 `archive/roadmap-history.md:1008`「新跑一律落新 run 目录」同口径。
+const RUN_NAME = process.env.S381_RUN ?? `run-${new Date().toISOString().replace(/[:.]/g, '-')}`
+const OUT = join(EVIDENCE, RUN_NAME)
 
 const findings = []
 const judge = (id, ok, detail, status = ok ? 'PASS' : 'FAIL') => {
@@ -48,7 +54,14 @@ const readJsonl = (file) => (existsSync(file)
   : [])
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
 
-rmSync(OUT, { recursive: true, force: true })
+// ⛔ 不再 rmSync：宁可跑不起来也不销毁证据。目录已存在 ⇒ 显式 abort（exit 2）。
+if (existsSync(OUT)) {
+  console.error(
+    `[381][ABORT] 证据目录已存在：${OUT}\n` +
+    '  ⛔ 不覆盖（证据在仓外、git 不留底）。换一个 S381_RUN，或确认该目录可弃后由属主手动处理。',
+  )
+  process.exit(2)
+}
 mkdirSync(OUT, { recursive: true })
 
 // ── 前置 ───────────────────────────────────────────────────────────────────

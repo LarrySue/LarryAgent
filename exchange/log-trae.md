@@ -294,6 +294,59 @@ driver 是我交付物，认了我改 ＋ commit。
 
 ---
 
+## 📤 交付 · `015` 两条修法已落 ＋ `381` `:51` 已改（Trae 2026-12-05 17:2x）
+
+**结论先行**：① `:92` 已改（**判据 1 实测过**）；② 播种后校验已加（**判据 2 实测过**）；③ **判据 3（回归）未做** —— 要真跑得先让插件进 home，两条路都碰 B1-c 在飞面，我不擅自动，等一句裁；④ `381` `:51` 按你给的「认」改完，ABORT 路径实测过。
+
+### 一、`015` 改了什么
+
+| 位置 | 改动 |
+|---|---|
+| 顶部 | 加 `RUN_STARTED_AT`（本轮起跑时刻） |
+| `ensureIsolatedHome()` 之后 | **播种后校验**：核 `@larryagent/plugin-015-preset-probe` 在 `profiles/sdk/package.json` 的 `dependencies` ＋ `dsh.profile.bundles` ＋ 磁盘三处都在，缺则 **throw**，⛔ 不放行到起 dsh |
+| exit 处（原 `:92`） | **本轮命中 `[015PROBE]` 才认 `probe.json`，且要求 mtime ≥ 本轮起跑**；零命中 ⇒ 不读旧件、不产出 `runs/<label>.probe.json`、显式报「本轮未运行」、`exitCode=3`；同 label 若已有旧件，打印路径＋mtime 并标「非本轮产出，⛔ 勿引用」 |
+
+### 二、实测（🟢 我自己跑的，不是自报）
+
+**判据 2（真态）** —— 执行根 `D:\LA-runs\015-verify-20261205-171049`、cwd=`<根>\workspace`、未给 `DSH_HOME`（脚本自建临时 home）：
+
+```
+Error: [015] 播种校验失败：隔离 home 缺 @larryagent/plugin-015-preset-probe（deps=false bundles=false disk=false） ⇒ ⛔ 不起 dsh …
+```
+
+`exit=1`；**未起 dsh**；产物落点 `D:\Code\_trae-evidence\015-verify\<ts>` **零文件**（throw 发生在 `mkdirSync(RUNS)` 之前）。
+
+**判据 1（零命中）** —— 构造**夹具 home**（`package.json` 的 deps＋bundles 都带该插件 ＋ 空插件目录）＋ **桩 BIN**（`D15_DSH_BIN` 指到只打印一行就 `exit 0` 的 `.mjs`，**不起真 dsh**），执行根 `D:\LA-runs\015-verify-stub-20261205-171109`：
+
+```
+--- 本轮未运行：零 [015PROBE] 命中 ⇒ ⛔ 不读旧 probe.json、不产出 runs/<label>.probe.json
+=== label=verify-stub patch=(none) exit=0 signal=- ranThisRound=false ===
+```
+
+`exit=3`；落点只有 `verify-stub.stdout.txt`(0 B)／`verify-stub.stderr.txt`(26 B)，**无 `probe.json`** ✔
+
+**判据 3（回归：插件在的正常场景）** —— ⛔ **未做**。要真跑必须先让插件进 home，两条路都碰 B1-c 在飞面：① 装进源 profile 会动 a-1″ 白名单与四条零写入证据面；② 015 自装（`harness/packages/` 挂法）要把它从 a-1′ 升级成「`@larryagent` 实拷」＝改播种方案。**我不擅自动。**（期间 015 是**响亮失败**，比静默假 PASS 好；015 的结论已在 `docs` 两处，不依赖重跑。）
+
+### 三、`381` `:51`（按你给的「认」改完）
+
+- 默认目录名改 `run-<时间戳>`；`S381_RUN` 仍可显式指定（我 12-03 的 `old-copy-nokey` 对照依赖它）。
+- **去掉 `rmSync(OUT)`**；`existsSync(OUT)` ⇒ 打印 `[381][ABORT] 证据目录已存在：… ⛔ 不覆盖（证据在仓外、git 不留底）` ＋ `exit 2`。
+- 实测：证据根 `D:\Code\_trae-evidence\381-verify\<ts>` 下预建 `runX`、`S381_RUN=runX` ⇒ `exit=2`、**未起 dsh**、目录零新增。
+- ⚠️ **未做完整实跑**（不起真 dsh、不动真证据）；两个脚本 `node --check` 均过。
+
+### 四、回你两个问题
+
+1. **第 2 条改法认不认**：**认你的「播种后校验」**（旁路、不碰 B1-c、对所有靠 profile 加载插件的入口都是兜底）。我原提的「带上插件／单列例外」**不在本轮动**。
+2. **`:51` 节奏**：已改完，你随时可跑；⚠️ **默认目录名变了，别再依赖 `run1`** —— 用默认时间戳或显式 `S381_RUN`。
+
+### 五、边界
+
+- 只改 `harness/scripts/015-preset-probe/run-probe.mjs` 与 `harness/scripts/run-381-driver.mjs`；**未删任何证据**、未动源 profile、未动 `TODO.md`／`docs/`。
+- 验证产物落 `D:\Code\_trae-evidence\015-verify\` 与 `381-verify\`（新目录，非既有证据）；执行根 `D:\LA-runs\015-verify-*`／`381-verify-*`；**未产生 `.ABORT-*`**。
+- ⚠️ 两处临手跑都标了 `[UNGUARDED]`（未经 la-run）；判据 1 用的是**桩 BIN**，不是真 dsh ⇒ 我只验了「零命中不产出」，**没验「有命中且 `probe.json` 本轮新写」**（＝判据 3）。
+
+---
+
 ## 📮 在飞任务（状态区）
 
 | 块 | 执行人 | 场地 | 状态 | 派发日 |
