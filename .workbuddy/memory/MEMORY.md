@@ -76,6 +76,7 @@
 - **跨盘 rename 会 `EXDEV`**：C:→D: 不许 rename ⇒ 清理/移动须**同设备内**重命名。
 - **pnpm 的 `.pnpm` 目录名是哈希截断名**（长包名被砍短＋哈希）⇒ 完整包名 glob 匹配不到。查包是否存在/版本：遍历 `.pnpm/*/node_modules/@*/` 读 `package.json` 的 `name` 比对。
 - **含反引号 ／ `$()` ／ Windows 字面路径的代码，不得塞进 `python -c "…"`**：bash 命令替换会静默吞内容、生成 0 字节垃圾文件。写成 `.py` 用 Write 落盘再跑，跑完读回抽验（"行数对"≠"内容对"）。
+- **⛔ 写 Windows 路径进 md 文件时，⛔ 不要用 `python -c "…"` 或双反斜杠字面量**（2026-12-05 一天犯三次）：bash heredoc 会吃掉一个反斜杠、Python 字符串再吃一个 ⇒ 最终落盘成 `D://LA-runs//`。**正确做法**：Python 里用 `B=chr(92)` 拼，或 heredoc 用 `<<'EOF'`（单引号包裹块）后**逐条 grep 复核**。**判据**：写完必跑 `grep -rn "D://" 目标文件`，命中即错。
 - **命令「无输出」先验通道**：先跑一条必成功的对照命令，再怀疑被测对象；否则把工具故障误判成对象故障。
 - **`reg.exe` 在程序黑名单**：`reg query` 直接 denied，提示明写，禁止换 shell／脚本绕过 ⇒ 读注册表改用 **PowerShell 工具的纯 cmdlet**（`Get-ItemProperty HKCU:\…`）。
 - **Bash 里出现 `pwsh` 字样 ⇒ 整条命令被拒**（判据是"从 Bash 调 PowerShell"，不是字面匹配），提示明写禁止绕 ⇒ 需要 PowerShell 就用 **PowerShell 工具**。
