@@ -915,12 +915,12 @@ D:\LA-runs\<task-id>\
 
 ## 18. 插件加载两方式（迁 `home` 时的静默失败判据）
 
-> **性质**：工程实践约束；适用于任何把 DSH 会话迁到新 `home` 的探针。**事实来源**：两方式分类与后果 = **读源码＋现场 `ls` 所得**（2026-12-05）；`015` 孤例来自 `harness/scripts/015-preset-probe/run-probe.mjs` 注释与 `harness/scripts/la-run-startpoints.md`。⚠️ 它是**通用形态**，⛔ 不是「015 的 bug」。
+> **性质**：工程实践约束；适用于任何把 DSH 会话迁到新 `home` 的探针。**事实来源**：两方式分类与后果 = **读源码＋现场 `ls` 所得**（2026-12-05）；`015` 曾是 B 类孤例（见 `harness/scripts/015-preset-probe/run-probe.mjs` 旧注释与 `harness/scripts/la-run-startpoints.md`），**2026-12-05 22:13 已改 A 类自装**（`f74f51c`，WB 22:2x 三条全过，`a1d5aa9`）。⚠️ 它是**通用形态**，⛔ 不是「015 的 bug」。
 
 | 方式 | 例子 | 迁 `home` 后 |
 |---|---|---|
-| **A. 脚本自装**（`cpSync`／junction 到 `<home>/profiles/sdk/node_modules/@larryagent/` ＋ `--patch` insert） | `32a`／`32b`／`32c`／`34`／`36`／`381`／`workspace-probe` | ✅ 不受影响 |
-| **B. 靠源 profile 已有** | **`015-preset-probe`（目前唯一孤例）** | 🔴 **哑掉**：探针不跑，且**不报错** |
+| **A. 脚本自装**（`cpSync`／junction 到 `<home>/profiles/sdk/node_modules/@larryagent/` ＋ `--patch` insert） | `32a`／`32b`／`32c`／`34`／`36`／`381`／`workspace-probe`／**`015`（2026-12-05 改）** | ✅ 不受影响 |
+| **B. 靠源 profile 已有** | **暂无现存样本**（`015` 曾是唯一孤例，已改 A 类） | 🔴 **哑掉**：探针不跑，且**不报错** |
 
 **可执行分类判据**：在新建的空 `home` 首次启动前，看 `<home>/profiles/sdk/node_modules/@larryagent/`：
 
@@ -929,6 +929,8 @@ D:\LA-runs\<task-id>\
 
 复算：`ls <home>/profiles/sdk/node_modules/@larryagent/`（A 类应出现对应插件目录；B 类为空）。
 
-**现场证据（2026-12-05）**：源 profile `C:/Users/SuLarry/.dsh/profiles/sdk/node_modules/@larryagent/` 含 `plugin-015-preset-probe`；仓内 `.dsh-home/profiles/sdk/node_modules/@larryagent/` **无它**（只有 `plugin-s4-memory`＋5 个 `.bak` 和 `plugin-sandbox-dialect`）⇒ `015` 迁 `home` 会掉插件。
+**历史现场（修复前，2026-12-05 20:4x）**：源 profile `C:/Users/SuLarry/.dsh/profiles/sdk/node_modules/@larryagent/` 含 `plugin-015-preset-probe`；仓内 `.dsh-home/profiles/sdk/node_modules/@larryagent/` **无它**（只有 `plugin-s4-memory`＋5 个 `.bak` 和 `plugin-sandbox-dialect`）⇒ `015` 迁 `home` 会掉插件。
 
-**后果**：B 类迁 `home` 后探针**不跑且不报错**，`015` 曾因此报假 ✅；⛔ 不把它当 `015` 特例——换任何探针迁 `home`，先按上面判据判 A/B。
+**现状（2026-12-05 22:13 后）**：`015` 已改 A 类自装——插件实体 `cpSync` 进 `<home>/profiles/sdk/node_modules/@larryagent/`，加载走插件自带 `cordis.patch.yml`（`--patch` insert）；源 profile 仍无 `plugin-015` 是**预期**（3-c 零污染）。判据 3-a／3-b／3-c 全过（WB 22:2x）。
+
+**后果**：B 类迁 `home` 后探针**不跑且不报错**；`015` 曾在 B 类形态下报假 ✅，2026-12-05 已修复为 A 类。⛔ 不把它当 `015` 特例——换任何探针迁 `home`，先按上面判据判 A/B。
