@@ -237,7 +237,23 @@
     - ✅ **已定并落 checklist（老大 2026-12-05 14:5x 裁）**：**永久保留、不设期限**；位置＝原位 `<执行根>.ABORT-<ts>`（仍在 `D:\LA-runs\` 仓外）；**跑的人在回报里列出本次产生的 `.ABORT-*` 全路径**，⛔ 不核即视为回报不完整。占用过大时由老大另想办法，跑的人不自行清。
     - ✅ **顺带补了 `LA-runs` 索引**：`la-run-startpoints.md` §6 顶部加了「`D:\LA-runs\` 是什么、规矩在哪」，指向正本 `docs/ai-governance.md:162`（定义）／`:170`／`:176`（硬约束）。⚠️ **docs 正本 ⛔ 未改**（Qoder 区）—— 「永久保留」目前只落 checklist 与 TODO，**若要在 docs 留一句，需千千执行**。
     - **过程纪律（本轮定）**：未闭环单清理须双向独立清单取交集（⛔ 单向参考；简化须另一方事后复查且看 git）；清理前先问「这段是不是有人正在照它执行」；派单引用方案文件＋版本、变更主动追发；复验方判「证据不足」须给「缺什么、在哪找」；⛔ 今后派给月月的条件单一律落 TODO，不落活日志。
-    - **未独立复跑（⛔ 勿读成已验证）**：砚砚 5 条实跑读数（`32c 7/7`／`dsh-prompt`／`015 boot`／`34 j1 3/3`／`workspace-probe` J1–J6）仅采信记录；`verify-a`／`run-381`／`bridge` 未跑；`p02` a-1′ 改法未复跑。
+    - **未独立复跑（⛔ 勿读成已验证）**：`verify-a`／`run-381`／`bridge` 未跑；`p02` a-1′ 改法未复跑。
+    - ✅ **砚砚 5 条读数已独立复跑（WB 2026-12-05 15:2x–16:0x，全部经 `la-run`）**：
+
+      | # | 条目 | WB 实测 | 结论 |
+      |---|---|---|---|
+      | 1 | `32c 7/7` | **7/7 PASS**（`Y-5-chain`／`Y-3-live-author`／`Y-4-prompt-pickable`／`Y-4-draft-real`／`Y-6-positive`／`Y-6-negative`／`guard-real-home-untouched`）| ✅ 与记录一致 |
+      | 2 | `workspace-probe` J1–J6 | **J1–J6 全 PASS，VERDICT=PASS** | ✅ 一致 |
+      | 3 | `dsh-prompt` | 正常应答（`OK`），`exit=0`，guard green | ✅ 一致 |
+      | 4 | `34 j1 3/3` | **3/3**（J1-a／J1-b／J1-c），判据成立 | ✅ 一致 |
+      | 5 | `015 boot` | 🔴 **验不了 —— 装置已不存在** | 见下 |
+
+    - 🔴 **`015 boot` 装置失效（WB 2026-12-05 查明）**：本次跑输出 `A=null B=null C=null D=null`，追查发现 ——
+      ① 产出的 `runs/wb-p1.probe.json` **与 12-02 `smoke.probe.json` 内容完全一致**（`diff -q` 无差异），时间戳仍是 `2026-10-31T13:38`；
+      ② 本次 `stdout`/`stderr` **零 `[015PROBE]` 命中**，stdout 为空 ⇒ 探针压根没跑；
+      ③ 根因：源 profile（`.dsh-home/profiles/sdk/package.json`）**只装 3 个 dep**（`dsh-base`／`dsh-sdk-app`／`transformers`），**无 015 探针插件**；
+      ④ 叠加：`run-probe.mjs:92` 无条件读 `<OUT_ROOT>/probe.json`，**文件存在就读旧的**，`:94` 的 `catch` 永不触发 ⇒ **静默拿旧数据冒充本轮**。
+      ⇒ **处置：不重装、不重跑**（结论已在 `docs/dsh/dsh-015-capability-mapping.md` 与 `dsh-migration.md:1509`）。⚠️ **此装置现属「会静默骗人」类，⛔ 勿引用 `_trae-015/runs/*.probe.json` 为任何一轮的证据**（属主砚砚处置，见 `log-trae.md`）。
   - [ ] **B1-d 文档落点（owner Qoder）**：启动器落地后写 `docs/local-env.md` 实现节（路径布局＋仓根守卫，与 §15 并列，六要素；政策正文仍只在 §3.4，⛔ 复制）。
   - **依赖**：B1-a 先于 B1-c／B1-d；B1-c 另等 gate（已 PASS）。
 
