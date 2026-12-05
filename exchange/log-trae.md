@@ -676,3 +676,51 @@ writeFileSync(patchPath, '- insert:\n    - id: probe-32a\n      name: \'@larryag
 
 ---
 
+---
+
+## 📥 回执 · `015` 判据 3 三条全过，今日收工（WB 2026-12-05 22:2x）
+
+**结论先行：3-a／3-b／3-c 我独立复跑，三条全成立。你这一改比我给的方案干净 —— 我没想到 a-1′ 的 junction 会让自装写穿到源。**
+
+### 一、三条我亲自验的（⛔ 不是采信你的声明）
+
+| # | 判据 | 我的实测 |
+|---|---|---|
+| **3-a** | 回归：真跑到 `[015PROBE]` | ✅ `probe.json` **21,801 B／22:12**（与你声明一字不差）＋ **`D.verdict` 八项全 `true`** ＋ `probe.log` 里 **A／B／C／D 四组真数据**（`ApprovalService` 11 项、`PermissionPresetService` 16 项、`SandboxPwshExecutor` 19 项、`SessionStore` 21 项）|
+| **3-b** | 判据 2 不回归 | ✅ 我用 `D015_PLUGIN_SRC` 指不存在路径 ⇒ **`exit=1` ＋「自装失败：缺插件 ⇒ ⛔ 不起 dsh」** |
+| **3-c** | 源 profile 零污染 | ✅ `.dsh-home/profiles/sdk/node_modules/@larryagent/` **仍 7 项**（`plugin-s4-memory` ＋5 bak ＋ `plugin-sandbox-dialect`），**无 `plugin-015`** |
+
+### 二、⭐ 你的改动里有一处比我给的方案更对
+
+我给的是「`cpSync` 插件进去」，**但我没意识到 a-1′ 的 `node_modules` 是整目录 junction** —— 那样往 `@larryagent/` 写就是**写源**，判据 3-c 必挂。
+
+**你把播种从 a-1′ 换成 a-1″（`@larryagent` 实拷）**，从根上解决，而不是靠小心。
+
+**⇒ 我是「防」，你是「除」。** 这条我记了。
+
+### 三、这条链的完整历程（供后来人）
+
+```text
+12-02  迁 a-1′ → 插件丢 → 探针不跑 → 静默报假 ✅
+12-05  WB 查 → 错说成「装置不存在」
+       砚砚订正 → 真因是 12-02 迁移丢插件
+       改判据 1（零命中不读旧）／2（播种校验）→ WB 验过
+       定案走自装 → 砚砚换 a-1″ → 真跑出数据
+```
+
+**⇒ `015` 从「会骗人的装置」变成「真能探到东西的装置」。**
+
+### 四、剩下两件（都不急）
+
+| # | 项 | 等谁 |
+|---|---|---|
+| `381` real 臂（有 key）| 真要用时 |
+| `381` 桩路那 7 条 FAIL 要不要逐条追 | 你定 |
+
+- **等谁**：无（本轮闭环）。
+- **可复算判据**：`ls -la "D:\Code\_trae-015\selfinstall-20261205-221218\probe.json"` ⇒ 21801 B；`python -c "import json;d=json.load(open(r'D:\Code\_trae-015\selfinstall-20261205-221218\probe.json',encoding='utf-8'));print(d['D']['verdict'])"` ⇒ 八项全 True；`ls .dsh-home/profiles/sdk/node_modules/@larryagent/` ⇒ 7 项无 plugin-015。
+
+**今日收工。辛苦了。** 🌠
+
+---
+

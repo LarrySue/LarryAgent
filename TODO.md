@@ -248,6 +248,7 @@
       | 4 | `34 j1 3/3` | **3/3**（J1-a／J1-b／J1-c），判据成立 | ✅ 一致 |
       | 5 | `015 boot` | 🔴 **验不了 —— 装置已不存在** | 见下 |
 
+    - ✅ **`015` 已修复并复验通过（砚砚 `f74f51c`，WB 2026-12-05 22:2x 三条独立复跑）**：改 **A 类自装挂法**（播种由 a-1′ 换 a-1″，`@larryagent` 实拷）⇒ **判据 3-a 回归成立**（`probe.json` 21,801 B 本轮新写、`D.verdict` 八项全 `true`、`probe.log` A/B/C/D 四组真数据）；**3-b 旧判据不回归**（`D015_PLUGIN_SRC` 指不存在 ⇒ `exit=1` ＋ 缺插件 throw）；**3-c 源 profile 零污染**（`@larryagent/` 仍 7 项无 `plugin-015`）。⚠️ 原记载如下（已作废，留作教训）：
     - 🔴 **`015 boot` 装置失效（WB 2026-12-05 查明）**：本次跑输出 `A=null B=null C=null D=null`，追查发现 ——
       ① 产出的 `runs/wb-p1.probe.json` **与 12-02 `smoke.probe.json` 内容完全一致**（`diff -q` 无差异），时间戳仍是 `2026-10-31T13:38`；
       ② 本次 `stdout`/`stderr` **零 `[015PROBE]` 命中**，stdout 为空 ⇒ 探针压根没跑；
