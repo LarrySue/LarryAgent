@@ -150,55 +150,55 @@ class TestChromaDBDegradation(unittest.TestCase):
     # Test 5: vector_store 底层函数在客户端创建失败时的行为
     # ================================================================
     def test_vector_store_client_creation_failure(self):
-        """ChromaDB PersistentClient 创建失败时，各函数的行为"""
+        """
+        ChromaDB PersistentClient 创建失败时，ensure_collection 应把异常抛给调用方
+        （main.py lifespan 负责捕获并降级），且不留下半初始化的客户端/集合单例。
+        """
         import rag.vector_store as vs
 
         async def run():
-            # mock chromadb.PersistentClient 抛异常
             with patch("chromadb.PersistentClient") as mock_client:
                 mock_client.side_effect = Exception("Permission denied: data/chroma")
-
-                try:
+                with self.assertRaises(Exception) as ctx:
                     await vs.ensure_collection(512)
-                    return ("success", None)
-                except Exception as e:
-                    return ("error", str(e))
+                return str(ctx.exception)
 
-        status, detail = asyncio.get_event_loop().run_until_complete(run())
-        if status == "error":
-            print(f"[WARN] Test 5: vector_store 客户端创建失败 → 异常传播: {detail}")
-            print("        → main.py lifespan 的 try/except 会捕获此异常，应用不崩溃")
-        else:
-            print("[PASS] Test 5: vector_store 客户端创建失败时静默降级")
-
-        self.assertIn(status, ("success", "error"))
+        detail = asyncio.get_event_loop().run_until_complete(run())
+        self.assertIn("Permission denied", detail)
+        self.assertIsNone(vs._client, "客户端创建失败后不应留下半初始化单例")
+        self.assertIsNone(vs._collection, "集合创建失败后不应留下半初始化单例")
+        print("[PASS] Test 5: 客户端创建失败 → 异常上抛，由 lifespan 降级")
 
     # ================================================================
     # Test 6: delete_by_memory_id 在 ChromaDB 不可用时的行为
     # ================================================================
     def test_delete_by_memory_id_chromadb_failure(self):
-        """ChromaDB delete 失败时，api/memory.py 的 delete 接口是否降级"""
-        # 这里测试的是 api/memory.py 中的保护逻辑
-        # delete_memory API 有 try/except 包裹 ChromaDB 删除
+        """
+        ChromaDB delete 失败时，DELETE /api/memory/{id} 应记录 warning 并继续删除 SQLite，
+        接口返回 deleted，不向调用方抛异常。
+        """
+        from config import get_config
+        import api.memory as memory_api
 
-        async def run():
-            with patch("rag.vector_store.delete_by_memory_id", new_callable=AsyncMock) as mock_del:
-                mock_del.side_effect = Exception("ChromaDB unavailable")
+        cfg = get_config()
+        original_enabled = cfg.vector_store.enabled
+        cfg.vector_store.enabled = True
+        try:
+            async def run():
+                with patch.object(memory_api, "delete_by_memory_id", new_callable=AsyncMock) as mock_del, \
+                     patch.object(memory_api, "db_delete_memory", new_callable=AsyncMock) as mock_db_del:
+                    mock_del.side_effect = Exception("ChromaDB unavailable")
+                    result = await memory_api.delete_memory(999)
+                    mock_del.assert_awaited_once_with(999)
+                    mock_db_del.assert_awaited_once_with(999)
+                    return result
 
-                # 模拟 api/memory.py 的 delete_memory 中的 ChromaDB 删除部分
-                try:
-                    await mock_del(999)
-                except Exception as e:
-                    # api/memory.py 中有 try/except，所以这里模拟它的行为
-                    print(f"        ChromaDB 删除失败（已被 try/except 捕获）: {e}")
+            result = asyncio.get_event_loop().run_until_complete(run())
+        finally:
+            cfg.vector_store.enabled = original_enabled
 
-            # 模拟 SQLite 删除正常执行
-            print("        SQLite 删除继续执行")
-            return True
-
-        result = asyncio.get_event_loop().run_until_complete(run())
-        self.assertTrue(result)
-        print("[PASS] Test 6: delete API 中 ChromaDB 失败被 try/except 保护")
+        self.assertEqual(result, {"status": "deleted", "memory_id": 999})
+        print("[PASS] Test 6: ChromaDB 删除失败 → SQLite 继续删，接口返回 deleted")
 
     # ================================================================
     # Test 7: 空 collection 时的搜索行为

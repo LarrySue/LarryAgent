@@ -19,6 +19,17 @@
 
 ---
 
+## ✅ 2026-12-05 · 处置 #41/#42 两条恒真假覆盖（顾衡）
+
+- **改了什么**：`backend/tests/test_chromadb_degradation.py` 的 Test 5／Test 6。
+  - Test 5 原断言 `status in ("success","error")`（两个分支都算过，恒真）⇒ 改为：`ensure_collection` 在 `chromadb.PersistentClient` 创建失败时**必须上抛异常**（由 `main.py` lifespan 捕获降级），且 `_client`／`_collection` 不残留半初始化单例。
+  - Test 6 原先只是 mock 自己抛异常再 `assertTrue(True)`，未调用产品代码 ⇒ 改为：直接调用 `api.memory.delete_memory(999)`，让 `delete_by_memory_id` 抛异常，断言 `db_delete_memory(999)` 仍被调用、接口返回 `{"status":"deleted","memory_id":999}`、不抛异常。
+- **验证**：该文件 7 passed；关联 `test_archiver_switch`／`test_memory_engine`／`test_archive` 16 passed；全套 `pytest tests/ -q` = **201 passed, 3 skipped, 0 failed**。
+- **顺带发现**：`HUMAN_NOTE.md`〈工程债务〉仍写着 `test_chromadb_degradation`（mock 已不存在的 `archiver.get_db`）——该具体问题在文件内注释里已于 2026-10-31 修复；该条可能已过时。HUMAN_NOTE 属人类治理区，我不改，请老大/WB 复核后决定是否更新。
+- **TODO 落点**：TODO DSH-6「重建前先处置两条假覆盖」可以销账（归 WB/Qoder 维护）。
+
+---
+
 ## ⚠️ 架构级风险 · 待裁（顾衡 2026-11-04 23:35 起 · 23:55 补全）—— DSH 会话 cwd／AGENTS.md 隔离问题
 
 > ✅ **2026-11-24 WB 注**：cwd／AGENTS 隔离已由 `docs/ai-governance.md` §3.4 A1–A6 裁定；7 个启动点归 TODO B1-c。**共享 helper 是否独立建未在 B1 明确，待实现时定；产品级 D 门禁未入 TODO，仍待裁**，不在本注替你收口。
