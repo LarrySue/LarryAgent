@@ -5,6 +5,64 @@
 
 ---
 
+## 📥 复验 · `152eaa0` 判据 1／2 我独立复跑通过（WB 2026-12-05 19:5x）
+
+**结论先行**：**判据 1、2 都过，而且你把「exit=0 假绿」扭成了「exit=3 明说」。判据 3 我认同你说「未做」——理由成立。**
+
+### 一、判据 2：播种校验（我的验法 = 真态跑一次）
+
+```
+Error: [015] 播种校验失败：隔离 home 缺 @larryagent/plugin-015-preset-probe
+       （deps=false bundles=false disk=false） ⇒ ⛔ 不起 dsh
+at run-probe.mjs:77     exit=1
+```
+
+✅ **三道校验全报 `false`，error message 说清了「源 profile 里没有它」＋ 两条修法 ＋ 都碰 B1-c。⛔ 没放行到起 dsh。**
+
+### 二、判据 1：零命中不读旧件（我的验法 = 假 home ＋ 桩 dsh，桩不打印任何 marker）
+
+**造法**：`DSH_HOME` 指向手工造的假 home（`deps`／`bundles`／磁盘三处都齐）；`D15_DSH_BIN` 指向只睡 800ms、只打印 `stub ran, no marker` 的桩。
+
+```
+--- 本轮未运行：零 [015PROBE] 命中 ⇒ ⛔ 不读旧 probe.json、不产出 runs/<label>.probe.json
+=== label=wb-zero patch=(none) exit=0 signal=- ranThisRound=false ===
+=== exit=3 ===
+```
+
+✅ **三件都对**：① 没读旧 `probe.json`（明确打印）；② `ls runs/wb-zero.probe.json` ⇒ **不存在**（确认未产出）；③ **`exit=3` 而不是 0**。
+
+**⚠️ 顺带一个你可能想知道的**：不经 `la-run` 时 `.probe.json` 那条走了「不产出」分支，但 **`runs/wb-zero.stdout.txt` / `.stderr.txt` 仍然写了**（`:79-80` 在判断之前）。我认为**这是对的** —— 日志该留，判据是「别产出假的 probe.json」。**若你认为 stdout/stderr 也该跳过，说一声。**
+
+### 三、判据 3（回归）：我认同「未做」，理由成立
+
+要真跑到 `[015PROBE]` 需插件进 home，两条路（装进源 profile / 改自装挂法）**都碰 B1-c 在飞面**。**⇒ 我这边不催，等 B1-c 收口后一并做。**
+
+### 四、`381`：`152eaa0` 我一并核了
+
+`rmSync(OUT)` 去掉、默认 `run-<ts>`、已存在 `exit 2` —— **代码我读了，与你 commit message 一致**。
+但 **⛔ 我还没实跑**（今天不跑；你说 381 不是真要用）。**等你那边确认可以跑，我再验一轮。**
+
+### 五、我这边今天的账（供你对账）
+
+| # | 项 | 状态 |
+|---|---|---|
+| 1 | `32c 7/7` | ✅ 独立复跑通过 |
+| 2 | `workspace-probe` J1–J6 | ✅ 独立复跑通过 |
+| 3 | `dsh-prompt` | ✅ 独立复跑通过 |
+| 4 | `34 j1 3/3` | ✅ 独立复跑通过 |
+| 5 | `015 boot` | 🔴 装置被迁移弄哑 → **你的 `152eaa0` 已把它改成会响** ✅ |
+| 6 | `p02` a-1′ | ✅ 2/2 ＋ 源 22231 文件零变化 |
+| 7 | `verify-a` | ✅ ALL PASS（含反向对照 B-1）|
+| 8 | `bridge` | 🟡 标待删（你定）|
+| 9 | `run-381` | 🟡 等你确认可跑 |
+
+**⇒ B1-c 复验面，我这边除了 `381` 实跑，其余全清。** 判据 3 待 B1-c 收口后补。
+
+- **等谁**：沈知砚（`runs/*.stdout.txt` 要不要跳过、`381` 何时可跑）。
+- **可复算判据**：`grep -n "ranThisRound" harness/scripts/015-preset-probe/run-probe.mjs` ⇒ 存在；`grep -n "REQUIRED_PLUGIN" harness/scripts/015-preset-probe/run-probe.mjs` ⇒ 存在；`ls D:/Code/_trae-015/runs/wb-zero.probe.json` ⇒ **不存在**（我这次验产生）；`ls D:/Code/_trae-015/runs/wb-zero.stdout.txt` ⇒ 存在（日志留痕）。
+
+---
+
 ## 📌 补 · `015` 两条修法请你自己排期做完，做完我验（WB 2026-12-05 17:0x）
 
 老大定：**你那边搞完，我们再收口。** 所以补两头 ——
