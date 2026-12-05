@@ -199,7 +199,13 @@ async function killClientRun(): Promise<{ summary: string; killedBy: string; byt
     process.execPath,
     [join(harnessDir, 'scripts', 's0-kill-child.mjs'), home, noncePath, realApiModel()],
     {
-      cwd: harnessDir,
+      // ⚠️ **cwd 必须给仓外临时目录**（WB 2026-12-05）：原为 `harnessDir`（仓内），
+      //    B1-c 接入 `assertDshHomeIsolated` 后，子进程第 3 条断言（cwd 在仓根下）直接 throw
+      //    ⇒ 实测 `killedBy=child-exited-first / bytesAtKill=0 / exitCode=1`，是本变体「假死」的真因。
+      //    `s0-kill-child.mjs` 只依赖参数传入的临时 `home`，其 import 与 `REPO` 均按脚本位置解析
+      //    （`import.meta.dirname`），**不依赖 cwd** ⇒ 移到临时目录不影响判据。
+      //    本变体验的是「写到一半被杀」，与 cwd 在何处无关。
+      cwd: home,
       env: { ...process.env }, // Key 原样透传（本变体必须用真 key 才能真跑到一半）
       stdio: ['ignore', 'pipe', 'pipe'],
       detached: true, // 自成进程组 ⇒ 可以整组杀
