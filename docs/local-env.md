@@ -858,3 +858,77 @@ $env:DEEPSEEK_API_KEY = "<key>"; cd client; npm run dev:tauri
 | **P6** | 证据面零改动 | 取证目录前后项数一致；新证据落**仓外**，不进仓 |
 
 > 原始实施：K 单（2026-11-05，执行 Trae，交付 `1ad7788`，WB 复验 2026-11-05 23:05 六条全绿）。判据原文见 `git show 1a972d2^:exchange/log-trae.md` §2（交流区已清退）。⚠️ 原文中的路径与数字为当时快照；素材正本现为 `harness/fixtures/corpus/`。
+
+---
+
+## 17. 启动器 `la-run`（B1-a 实现 · B1-d 文档落点）
+
+> **性质**：工程实现节，不是协作机制。政策正文只在 `docs/ai-governance.md` §3.4，本节遇政策处只给指针，⛔ 不复制。
+> **事实来源**：调用式、产物键名与五字段实际值 = **实跑所得**（2026-12-05，`b1d-doc-smoke-20261205`，`GUARD green`／exit 0）；路径布局、守卫调用与失败/作废分支 = **读源码所得**（`harness/scripts/la-run.mjs`，2026-12-05 版）并与实跑产物对照；`ai-governance.md:186` = **读文档所得**（2026-12-05）。
+> **清单不在本节复制**：入口清单（61／29／23／1／5 等）以 `harness/scripts/la-run-startpoints.md` 为准，会随入口增减变化。
+
+**1）是什么／解决什么**：`la-run` 把「起真 dsh」统一到**仓外执行根**——每单新建 `<执行根>\home`（`DSH_HOME`）与 `workspace`（cwd），防仓内 cwd 污染（政策边界见 §3.4，本节不重复）。
+
+**2）调用式（实跑过）**：
+
+```bash
+node harness/scripts/la-run.mjs --task <id> --evidence <已登记证据目录> -- <命令> [参数...]
+```
+
+- 实跑示例（2026-12-05）：`node harness/scripts/la-run.mjs --task b1d-doc-smoke-20261205 --evidence D:/Code/_la-evidence/b1d-doc-smoke-20261205 -- node -e "console.log('LA_RUN_SMOKE_OK')"` ⇒ `GUARD green`、退出 0。
+- 薄壳：`harness/scripts/la-run.sh`／`harness/scripts/la-run.cmd`（同一份实现）。
+- 直跑模式：`--direct` 会打印 `UNGUARDED`；仅显式绕过时用，⛔ 不得成为默认路径。
+- 其他选项以 `node harness/scripts/la-run.mjs --help` 为准（`--base`／`--repo-root`／`--target`／`--json`）。
+
+**3）五字段实际形态**（键名与 `meta.json` 对得上；实跑所得）：
+
+| 字段 | 实际形态（smoke 实测） |
+|---|---|
+| 1 仓库读根 | `D:\Code\LarryAgent`（只读） |
+| 2 执行根 cwd | `D:\LA-runs\<task-id>\workspace` |
+| 3 DSH_HOME | `D:\LA-runs\<task-id>\home` |
+| 4 产物落点 | 已登记证据目录（smoke：`D:\Code\_la-evidence\b1d-doc-smoke-20261205`） |
+| 5 目标机 | 本机（缺省）／WSL／CVM |
+
+`meta.json` 顶层键：`task`／`command`／`startedAt`／`entryMs`／`fields`／`env`；`env` 含 `LA_REPO_ROOT`／`PYTHONPATH`／`DSH_HOME`。同目录另有 `five-fields.json`／`guard-entry.json`／`guard-exit.json`／`console.log`。
+
+**4）路径布局**（与 `D:\LA-runs\README.md` 一致；读源码＋实跑）：
+
+```text
+D:\LA-runs\<task-id>\
+  home\        ← DSH_HOME
+  workspace\   ← 进程 cwd（执行根本身 ⛔ 不作 cwd）
+```
+
+- 执行根**一次一建、⛔ 不复用**；正常成功留容器，普通失败（子命令 exit≠0）由启动器清理，守卫变红走 `.ABORT` 归档（不清理）。
+
+**5）仓根守卫**（读源码所得）：
+
+- 入口 `createRepoGuard(...)` 做快照；出口 `guard.verify()` 判定；守卫本体是 `harness/scripts/embed-probe/probe-guard.mjs`（与 §15 同一个守卫）。至少一条硬判据：`cwd`／`DSH_HOME`／执行根落进仓库读根或真实 `~/.dsh` ⇒ 拒绝/变红，不启动或作废。
+- 启动器另做 `assertOutsideRepo`：执行根、产物落点落在仓库读根内 ⇒ 直接 usage fail；`assertCleanAncestors` 查执行根祖先链。
+- `--direct` 不经执行根与守卫，打 `UNGUARDED`。
+- 守卫变红 ⇒ kill 按执行根 → 根改名 `<执行根>.ABORT-<ts>`（⛔ 不删）→ 证据落盘；退出码 3。启动或守卫自身失败／用法错误退出码 4。
+
+**6）作废现场**：`.ABORT-<ts>` **永久保留、⛔ 不得删**（正本 `docs/ai-governance.md:186`〈落地与验收〉；场外说明 `D:\LA-runs\README.md`）。本节只留指针，不复制政策正文。
+
+---
+
+## 18. 插件加载两方式（迁 `home` 时的静默失败判据）
+
+> **性质**：工程实践约束；适用于任何把 DSH 会话迁到新 `home` 的探针。**事实来源**：两方式分类与后果 = **读源码＋现场 `ls` 所得**（2026-12-05）；`015` 孤例来自 `harness/scripts/015-preset-probe/run-probe.mjs` 注释与 `harness/scripts/la-run-startpoints.md`。⚠️ 它是**通用形态**，⛔ 不是「015 的 bug」。
+
+| 方式 | 例子 | 迁 `home` 后 |
+|---|---|---|
+| **A. 脚本自装**（`cpSync`／junction 到 `<home>/profiles/sdk/node_modules/@larryagent/` ＋ `--patch` insert） | `32a`／`32b`／`32c`／`34`／`36`／`381`／`workspace-probe` | ✅ 不受影响 |
+| **B. 靠源 profile 已有** | **`015-preset-probe`（目前唯一孤例）** | 🔴 **哑掉**：探针不跑，且**不报错** |
+
+**可执行分类判据**：在新建的空 `home` 首次启动前，看 `<home>/profiles/sdk/node_modules/@larryagent/`：
+
+- 若脚本启动前会自己写入该目录（或该目录已有对应插件）⇒ **A 类**；
+- 若目录为空、脚本也没有自装逻辑 ⇒ **B 类**，迁 `home` 后静默不跑。
+
+复算：`ls <home>/profiles/sdk/node_modules/@larryagent/`（A 类应出现对应插件目录；B 类为空）。
+
+**现场证据（2026-12-05）**：源 profile `C:/Users/SuLarry/.dsh/profiles/sdk/node_modules/@larryagent/` 含 `plugin-015-preset-probe`；仓内 `.dsh-home/profiles/sdk/node_modules/@larryagent/` **无它**（只有 `plugin-s4-memory`＋5 个 `.bak` 和 `plugin-sandbox-dialect`）⇒ `015` 迁 `home` 会掉插件。
+
+**后果**：B 类迁 `home` 后探针**不跑且不报错**，`015` 曾因此报假 ✅；⛔ 不把它当 `015` 特例——换任何探针迁 `home`，先按上面判据判 A/B。
