@@ -19,10 +19,12 @@ import { spawn, spawnSync } from 'node:child_process'
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
-import { assertDshHomeIsolated, markUnguarded, seedProfileHome } from './embed-probe/probe-guard.mjs'
+import { assertDshHomeIsolated, markUnguarded, seedProfileHome, writeSummary } from './embed-probe/probe-guard.mjs'
 
 const HARNESS = resolve(import.meta.dirname, '..')
 const REPO = resolve(HARNESS, '..')
+// P1 元数据起点：从进程开始算整体耗时
+const RUN_STARTED_AT = Date.now()
 const SRC_SDK = join(REPO, '.dsh-home', 'profiles', 'sdk')
 const DSH_BIN = join(HARNESS, 'node_modules', '@deepseek-ai', 'dsh', 'lib', 'bin.js')
 const HOST = join(HARNESS, 'scripts', '381-driver-host.mjs')
@@ -646,7 +648,8 @@ const summary = {
   },
   cleanup: { keepHome: (process.env.S381_KEEP_HOME ?? '1') !== '0', orphanHomesBefore: orphans },
 }
-saveJson('summary.json', summary)
+// P1：改用 writeSummary —— 强制带 seed_mode／elapsed_s（B1-c · WB 2026-12-05）
+writeSummary(OUT, summary, { startedAt: RUN_STARTED_AT })
 console.log(`\n[381] 结论：${summary.verdict}（PASS ${summary.counts.pass} ／ FAIL ${summary.counts.fail} ／ OBS ${summary.counts.observation} ／ 未验 ${summary.counts.notVerified}）`)
 for (const f of findings) if (f.status === 'FAIL') console.log(`   未成立：${f.judge} — ${f.detail}`)
 console.log(`[381] 证据：${OUT}`)

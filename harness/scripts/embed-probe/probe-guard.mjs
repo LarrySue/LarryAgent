@@ -636,6 +636,14 @@ export function makeIsolatedTree({ layers = {}, withGitMarker = false, prefix = 
  * @param {string} opts.sourceProfile  源 profile 绝对路径（缺 `.modules.yaml` 即 throw）
  * @returns {void}
  */
+/** 最近一次 `seedProfileHome` 的元数据（未调用过则为 null）。 */
+let lastSeed = null
+
+/**
+ * 播种「临时 DSH_HOME 的 profiles/sdk」：白名单 junction ＋ `@larryagent` 实拷（a-1″）。
+ * ⚠️ 返回播种元数据（`seed_mode`／`seed_ms`／`seed_at`），供 P1 证据元数据使用。
+ * @returns {{seed_mode:string, seed_ms:number, seed_at:string, source_profile:string, dsh_home:string}}
+ */
 export function seedProfileHome({ dshHome, sourceProfile } = {}) {
   if (typeof dshHome !== 'string' || dshHome.trim() === '') {
     throw new Error('【参数】seedProfileHome: dshHome 必填（绝对值）')
@@ -648,6 +656,10 @@ export function seedProfileHome({ dshHome, sourceProfile } = {}) {
   if (!existsSync(manifestPath)) {
     throw new Error(`【前置】seedProfileHome: 源 profile 缺 ${manifestPath}`)
   }
+
+  // ⭐ P1 证据元数据（B1-c · WB 2026-12-05）：播种耗时在这里量，因为它就在现场。
+  //    调用方可直接用返回值，也可事后读 `lastSeedProfileHome()`。
+  const startedAt = Date.now()
 
   const profileDir = join(dshHome, 'profiles', 'sdk')
   mkdirSync(profileDir, { recursive: true })
@@ -690,6 +702,57 @@ export function seedProfileHome({ dshHome, sourceProfile } = {}) {
     }
     cpSync(src, dst, { recursive: entry.isDirectory() })
   }
+
+  const meta = Object.freeze({
+    seed_mode: 'a-1″',
+    seed_ms: Date.now() - startedAt,
+    seed_at: new Date().toISOString(),
+    source_profile: sourceProfile,
+    dsh_home: dshHome,
+  })
+  lastSeed = meta
+  return meta
+}
+
+export function lastSeedProfileHome() {
+  return lastSeed
+}
+
+/**
+ * 写证据 `summary.json`，**强制带上 P1 元数据**（`seed_mode`／`elapsed_s`）。
+ *
+ * ⭐ 为什么要有这个函数（B1-c · WB 2026-12-05）：本轮 20 轮往来里约七成源于
+ *    「分不清哪轮是新版哪轮是旧版」—— 证据目录只带时间戳、不带播种模式与耗时。
+ *    实测代价：WB 误判「32b 只有 1 轮」、砚砚回执只能靠拷贝改名补救、
+ *    月月 v1 内部报告也误判过一次（未注意「目录名时间 → when 的间隔」这个时长线索）。
+ *
+ * ⚠️ **不靠调用方自觉**：这里直接合并 `seed_mode` / `elapsed_s` / `elapsed`，
+ *    调用方即便漏传也会被补上（未播种过则显式写 `null`，⛔ 不留「键不存在」的歧义）。
+ *
+ * @param {string} evidenceDir  证据目录（绝对值）
+ * @param {object} [payload]    原有字段（`when` / `findings` / `evidence` …）
+ * @param {object} [opts]
+ * @param {string} [opts.seedMode]  覆盖种子模式（默认取 `lastSeedProfileHome()`）
+ * @param {number} [opts.startedAt] 起始毫秒时间戳（给了才算 `elapsed_s`）
+ * @returns {object} 实际写入的对象
+ */
+export function writeSummary(evidenceDir, payload = {}, { seedMode, startedAt } = {}) {
+  if (typeof evidenceDir !== 'string' || evidenceDir.trim() === '') {
+    throw new Error('【参数】writeSummary: evidenceDir 必填（绝对值）')
+  }
+  const seed = lastSeed
+  const elapsedMs = typeof startedAt === 'number' ? Date.now() - startedAt : null
+  const out = {
+    ...payload,
+    // ⬇ P1：这三项必须存在
+    seed_mode: seedMode ?? seed?.seed_mode ?? null,
+    seed_ms: seed?.seed_ms ?? null,
+    elapsed_s: elapsedMs === null ? null : Math.round(elapsedMs / 100) / 10,
+    elapsed: elapsedMs, // ⚠️ 毫秒；保留该键是为兼容既有读法（此前恒缺，本次起有值）
+    when: payload.when ?? new Date().toISOString(),
+  }
+  writeFileSync(join(evidenceDir, 'summary.json'), `${JSON.stringify(out, null, 2)}\n`)
+  return out
 }
 
 // ── 运行面硬断言 / 直跑标记（B1-c；WB 2026-12-02 定死签名） ──────────────

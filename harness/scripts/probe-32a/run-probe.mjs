@@ -19,11 +19,13 @@ import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync
 import { homedir, tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { DeepSeekHarness } from '@deepseek-ai/dsh-sdk-client'
-import { assertDshHomeIsolated, createHomeGuard, markUnguarded, seedProfileHome } from '../embed-probe/probe-guard.mjs'
+import { assertDshHomeIsolated, createHomeGuard, markUnguarded, seedProfileHome, writeSummary } from '../embed-probe/probe-guard.mjs'
 
 const HERE = import.meta.dirname
 const HARNESS = resolve(HERE, '..', '..')
 const REPO = resolve(HARNESS, '..')
+// P1 元数据起点：从进程开始算整体耗时（B1-c · WB 2026-12-05）
+const RUN_STARTED_AT = Date.now()
 const SRC_SDK = join(REPO, '.dsh-home', 'profiles', 'sdk')
 const PROBE_SRC = join(HERE, 'plugin')
 const STAMP = new Date().toISOString().replace(/[:.]/g, '-')
@@ -163,7 +165,8 @@ const conclusion = aPath
   ? '(a) 可行：插件在 session/event 里拿到 parent Agent 并可起 subagent 取回文本'
   : '(b) 不可行：插件在 session/event 里拿不到 initiator ⇒ 生成路径应走 (b)'
 const summary = { when: new Date().toISOString(), conclusion, p2Kind, run: runInfo, findings, evidence: EVIDENCE }
-writeFileSync(join(EVIDENCE, 'summary.json'), `${JSON.stringify(summary, null, 2)}\n`)
+// P1：改用 writeSummary —— 强制带 seed_mode／elapsed_s（B1-c · WB 2026-12-05）
+writeSummary(EVIDENCE, summary, { startedAt: RUN_STARTED_AT })
 
 console.log(`\n结论：${conclusion}`)
 console.log(`证据：${EVIDENCE}`)

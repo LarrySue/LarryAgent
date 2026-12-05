@@ -228,7 +228,11 @@
   - ✅ **B1-b 守卫已闭环（2026-12-01）**：`probe-guard.mjs` 四面包（仓根／祖先链／执行根与 `DSH_HOME` 内部约定名／私有目录执行上下文），双导出 `createRepoGuard()`／`makeIsolatedTree()`（⛔ 不新建独立 helper 模块，隔离树并入守卫件）；`--negtest` 13/13；私有目录判定以执行上下文路径为准、仓根顶层豁免。守卫是事后比对＋隔离，⛔ 非运行时门禁（产品级门禁见〈延后 · D 门禁〉）。
   - [ ] **B1-c 迁移（当前在飞；⚠️ **原「唯一阻断＝a-1″ 原型」已解除（WB 2026-12-05 复核）**，真实遗留见下方三条）**：清单 `harness/scripts/la-run-startpoints.md`——61 脚本、29 个真 dsh 入口（本地 24＋远端 5）；计划本地 23 迁、例外 1（`run-372`）、远端 5 本轮不迁。旧「7／23／10」均已作废。gate 已 PASS（月月 `81649f8`，四条件满足）；`probe-guard` 断言与 `markUnguarded` 已接入（20／24 文件）。
     - **a-1″（已裁定）**：只 junction 确定只读项，`@larryagent` 实拷本地。三条硬约束：① 逐项白名单（⛔ 黑名单）；`.modules.yaml` 必须实拷；② `.pnpm` junction 前先证 dsh 不写它（文件数＋hash 为主）；③ 原型须交四条零写入证据（源 node_modules 条目数／`@larryagent` 列表且不多 `.bak-*`／`.pnpm` 文件数与 mtime／`sdk/` 顶层 mtime）。`p02-dsh-integration` 已改 a-1′（`1d188e1`，WB 未复跑）；其余 11 个待 a-1″；`33b-remote-approval` 因 `dsh plugin add` 会重写整个 node_modules，保留整拷。
-    - **P1 证据元数据（必做）**：`summary.json` 增 `seed_mode`＋`elapsed_s`（现 `elapsed` 恒 null），目录名建议 `<ts>-<mode>-<sec>`；判据＝同一入口新旧两版不读正文、只看元数据可分辨。
+    - **P1 证据元数据**：`summary.json` 增 `seed_mode`＋`elapsed_s`，目录名建议 `<ts>-<mode>-<sec>`；判据＝同一入口新旧两版不读正文、只看元数据可分辨。
+    - ⚠️ **更正（WB 2026-12-05）**：原写「`elapsed` 恒 null」**不准确** —— 实测 `summary.json` 顶层只有 `when`／`findings`／`evidence`，**`elapsed` 这个键根本不存在**。「null」与「无此键」是两回事。
+    - 🟢 **代码已落（WB 2026-12-05，`probe-guard.mjs`）**：新增 `writeSummary(evidenceDir, payload, {startedAt})` —— **强制合并** `seed_mode`／`seed_ms`／`elapsed_s`／`elapsed`（未播种则显式 `null`，⛔ 不留缺键歧义）；`seedProfileHome` 改为**返回元数据**并记 `lastSeedProfileHome()`。
+    - 🟢 **已接入 6 个入口**（有 `summary.json` 的）：`probe-32a`／`32b`／`32c`／`run-381-driver`／`workspace-probe`；另有 `live-smoke`／`run-34`／`verify-a` **本就不写 summary**（未改）。
+    - 🟡 **⚠️ 未实跑**：6 个入口的改后实跑**未做**（需 key）。已过的只有：全量 `node --check` 语法 ＋ `writeSummary` 冒烟（实测输出 `seed_mode:"a-1″" / seed_ms:651 / elapsed_s:0.7`）。**⛔ 勿读成已验证。**
     - **checklist 须补**：`.ABORT-<ts>` 作废现场的保留期限与位置（曾有现场被人工清理的先例）。
     - **过程纪律（本轮定）**：未闭环单清理须双向独立清单取交集（⛔ 单向参考；简化须另一方事后复查且看 git）；清理前先问「这段是不是有人正在照它执行」；派单引用方案文件＋版本、变更主动追发；复验方判「证据不足」须给「缺什么、在哪找」；⛔ 今后派给月月的条件单一律落 TODO，不落活日志。
     - **未独立复跑（⛔ 勿读成已验证）**：砚砚 5 条实跑读数（`32c 7/7`／`dsh-prompt`／`015 boot`／`34 j1 3/3`／`workspace-probe` J1–J6）仅采信记录；`verify-a`／`run-381`／`bridge` 未跑；`p02` a-1′ 改法未复跑。

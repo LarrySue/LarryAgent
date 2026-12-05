@@ -24,10 +24,12 @@ import { spawn, spawnSync } from 'node:child_process'
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
-import { assertDshHomeIsolated, markUnguarded, seedProfileHome } from '../embed-probe/probe-guard.mjs'
+import { assertDshHomeIsolated, markUnguarded, seedProfileHome, writeSummary } from '../embed-probe/probe-guard.mjs'
 
 const HARNESS = resolve(import.meta.dirname, '..', '..')
 const REPO = resolve(HARNESS, '..')
+// P1 元数据起点：从进程开始算整体耗时（B1-c · WB 2026-12-05）
+const RUN_STARTED_AT = Date.now()
 const SRC_SDK = join(REPO, '.dsh-home', 'profiles', 'sdk')
 const SRC_SHARED_WS = join(REPO, '.dsh-home', 'profiles', 'node_modules', '@deepseek-ai', 'dsh-workspace')
 const DSH_BIN = join(HARNESS, 'node_modules', '@deepseek-ai', 'dsh', 'lib', 'bin.js')
@@ -183,7 +185,8 @@ const summary = {
   machineLines: [...findings.map((f) => `${f.judge}=${f.status}`), `VERDICT=${verdict ? 'PASS' : 'FAIL'}`],
   note: '⛔ 本块只判 ①「插件的数据模型行为成立」；②「隔离语义成立」不在靶子内，本 VERDICT 不外推',
 }
-writeFileSync(join(OUT, 'summary.json'), `${JSON.stringify(summary, null, 2)}\n`)
+// P1：改用 writeSummary —— 强制带 seed_mode／elapsed_s（B1-c · WB 2026-12-05）
+writeSummary(OUT, summary, { startedAt: RUN_STARTED_AT })
 for (const line of summary.machineLines) console.log(line)
 if (neg.watchdogFired || pos.watchdogFired) process.exitCode = 124
 else if (!verdict) process.exitCode = 1

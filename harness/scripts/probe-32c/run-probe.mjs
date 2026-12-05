@@ -15,13 +15,15 @@ import { join, resolve } from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
 import { zstdDecompressSync } from 'node:zlib'
 import { DeepSeekHarness } from '@deepseek-ai/dsh-sdk-client'
-import { assertDshHomeIsolated, createHomeGuard, markUnguarded, seedProfileHome } from '../embed-probe/probe-guard.mjs'
+import { assertDshHomeIsolated, createHomeGuard, markUnguarded, seedProfileHome, writeSummary } from '../embed-probe/probe-guard.mjs'
 import { buildDraftPrompt } from '../../packages/plugin-s4-memory/lib/index.js'
 import { LLM_P1, LLM_P2 } from '../../fixtures/corpus/adapters/trae/memory-samples.mjs'
 
 const HERE = import.meta.dirname
 const HARNESS = resolve(HERE, '..', '..')
 const REPO = resolve(HARNESS, '..')
+// P1 元数据起点：从进程开始算整体耗时（B1-c · WB 2026-12-05）
+const RUN_STARTED_AT = Date.now()
 const SRC_SDK = join(REPO, '.dsh-home', 'profiles', 'sdk')
 const EDIT_ANSWERER_SRC = join(HARNESS, 'scripts', 'probe-32b', 'edit-answerer')
 const ANSWERER_SRC = join(HARNESS, 'packages', 'plugin-approval-answerer')
@@ -250,6 +252,7 @@ const guardResult = guard.verify()
 writeFileSync(join(EVIDENCE, 'guard-real-home.json'), `${JSON.stringify(guardResult, null, 2)}\n`)
 judge('guard-real-home-untouched', guardResult.ok, `真实 home=${guardResult.root}；一致=${guardResult.ok}；差异=${JSON.stringify(guardResult.diffs)}`)
 
-writeFileSync(join(EVIDENCE, 'summary.json'), `${JSON.stringify({ when: new Date().toISOString(), findings, evidence: EVIDENCE }, null, 2)}\n`)
+// P1：改用 writeSummary —— 强制带 seed_mode／elapsed_s（B1-c · WB 2026-12-05）
+writeSummary(EVIDENCE, { findings, evidence: EVIDENCE }, { startedAt: RUN_STARTED_AT })
 console.log(`\n证据：${EVIDENCE}`)
 process.exit(findings.every((f) => f.ok) ? 0 : 1)
