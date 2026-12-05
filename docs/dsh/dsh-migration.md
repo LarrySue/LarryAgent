@@ -1432,6 +1432,32 @@ S4 实现位置（第 0 项终裁后确定）：**TS 插件挂 session 事件流
 
 **退出条件**：**31 子项档位不降、用户可达**（逐行勾对下方承接总表）。**【老大裁定 · 实现方式放宽】**：DSH-4「没太多可迁移的，现有实现过于简陋，直接抛弃也不是不行」——**不要求逐行翻译**，按 §3.0「借鉴社区设计重写 + 产品树勾对」即可；原"功能等价 / 不丢 P4 已通过项"口径不再适用（与 §3.0 只借鉴不直装形成闭环：旧代码可抛弃、新代码按蓝图重写、验收看产品树）。
 
+#### DSH-4 · 记忆能力实现口径与排序（2026-12-05 自 `TODO.md` 归位）
+
+> 本节承接 DSH-4 记忆子项的**排序原则、写入／人审实现约束与验收口径**；任务状态与派发见 `TODO.md`「DSH-4」。召回实现与参数正本在 `la-space/tech-reference.md` §6.3；术语与字段裁定见 `terminology.md` §1.2；全量存档需求见 `la-space/requirements.md` §7。
+
+**排序原则（错的优先于缺的）**：召回口径是唯一 P0——错的（非语义召回、不判相关性却占系统提示位）每次交互都在累积损害；缺的（回收站／画像／知识库）只是可用性空白。其余相对次序沿用「用户感知优先」：P1 搬家（写入＋人审、记忆迁移）→ P2 用户感知（回收站、画像、知识库）→ P3 边缘与收尾（2.7.2 边界透明、工具生态）。全量存档为红线级必做，建议与 P0 并列（仅排序建议，由老大拍板）。
+
+**写入与人审（③）实现约束**：
+
+- 单表双 `kind`：`memories` 单表 ＋ `kind`（`transcript` 原文流水 ／ `memory` 人审摘要）；`kind` NOT NULL、无 DEFAULT（漏写即报错）；唯一索引改部分索引 `WHERE kind='transcript'`（有数据表加无默认 NOT NULL 列须走表重建）。
+- 读写路径 `kind` 归属：`insertRow` 显式 `transcript`；`selectRecent` 不过滤（整库非空探针）；`selectRecentFiltered`／`selectVectorRows`／`selectMissingVectors` 均 `kind='memory'`；`updateEmbedding` 不改。
+- 顺序：先通写侧并实测写出过 `memory` 行，再改召回（或先做 ④.1 迁出 memory 行）；召回改造 ⛔ 与写侧同批落地。
+- 人审闸：审批结果词汇封闭（`allowed-once`／`rejected`／`cancelled`／`unavailable`），**不能回传内容** ⇒ 编辑后的内容走独立 staging 通道；无 open turn 时 ask 被拒 ⇒ 闸只能挂 turn 内；服务 ⛔ provide 到根 ctx；同一插件 ⛔ 装两行。
+- 摘要生成：走 subagent（`ctx.agents.currentInitiator()` ＋ `ctx.subagents.start('spawn', …)`）；从 `turn/start` 起才有 parent（此前 4 个事件为 undefined），⛔ 在 `turn/start` 里立刻起，捕获 parent 后等根 `turn/end` ＋ 200ms 再委派；`harness.close()` 须等子 agent 落 `done` 帧；插件包须有 `package.json`。
+- 摘要 prompt：必须「明确、可挑错、带理由」（每条写记什么 ＋ 为什么值得记），⛔ 圆滑成品；staging 三字段 `original_content`／`author`／`mode`（`draft` 本期做、`index-only` 只留字段）；触发阈值初值 20 条／会话（产品参数，落实前老大过目）。
+- 归属规则：归属看「谁确认的」，不看「谁起草的」（`la-space/requirements.md:52`）。
+
+**记忆迁移（④.1）口径**：无需全量重嵌（漂移 `2.2e-7`、cosine ≥ 0.9999999999）；硬前提＝预处理严格对齐（`do_lower_case`／lowercase、CLS pooling、L2 normalize、max_length 512），任一项不对齐会产生 0.77 级假漂移 ⇒ 须写成判据；迁移前后做召回等价性抽样验收；本期不引 Chroma，旧「只能重灌、机会只有一次」约束已解除，迁移可重跑。
+
+**全量存档实现口径（⑪）**：
+
+- 格式：`jsonl.zstd` 合规（压缩仅作封装层；判据＝解压后逐字节等于写入侧原始 JSONL，SHA-256 相同）。条款已落 `la-space/requirements.md` §7⑦。
+- CoT 三态：`上游未返回`／`上游返回但我方未采`／`已存`；J6 已落 raw 全量存档（`backend/data/cot_archive/<日期>/`，三态齐）；`messages` 表不加 `reasoning` 位，不影响合规留痕。
+- B 侧回传：按 DeepSeek 文档，带 tools 的请求须完整回传 `reasoning_content`；运行时实测未复现 400 ⇒ 契约与实测两通道并列留痕，⛔ 写「不回传必崩」；当前生效 `deepseek-chat` 非思考模型，产品影响为零；思考模式不支持强制 `tool_choice`。
+- 备份与还原：单文件包 ＋ MANIFEST ＋ SHA256SUMS（`scripts/backup/backup.mjs`）已复验；B-8 落点可换已修（`74e40f5`），**B-6 幂等复跑未闭合**。还原演练已独立完成（七类判定、负证改包报错）。一期不加密（WB 判、老大可推翻）。
+- **审计留痕零实现**：`la-space/requirements.md:37` 已定 append-only，代码 grep 零命中 ⇒ 须单独立块，⛔ 并入备份单。
+
 #### DSH-5：形态适配
 
 > **任务清单与进度见 `TODO.md`「DSH-5」**；本节只放**验收基准**。适配对象：本地 `host/` → 上云 server（原 2.10.1）／客户端 Tauri（保留 PC 端 C/S + 本地 file_ops / shell 能力下沉）／移动端 B/S（原 2.10.2）。
