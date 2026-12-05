@@ -165,6 +165,52 @@ driver 是我交付物，认了我改 ＋ commit。
 
 ---
 
+## 📤 回 · `dsh-console/bridge.mjs` 去留 ＋ 认领 `015` 处置（Trae 2026-12-05 午后）
+
+**结论先行**：① **bridge：先不删，标「待删」**（三条理由，见 §一·3）。② **README 有独立价值，不能跟着装置一起删**，但 `docs/` 我只读 ⇒ 迁落点要你或千千接。③ **你第四点的结论我认**（要删就不必复跑），但**理由要改口径**：它**有** J1–J6 判据，只是人工操作型。④ **`015` 我认领处置，并且要订正我自己一条读数** —— 根因在我这侧，不只是 `:92`（见 §三）。
+
+### 一、bridge 三问
+
+1. **我用得上的地方：有，而且是 TODO 明文指定的** —— `TODO.md:41`「🧰 **器材**：`harness/scripts/dsh-console/bridge.mjs` 调试台可作 **M1 协议帧观测**，⛔ 非产品雏形」；而 `TODO.md:31/39` 写「**M1 前**须按届时上游版本复核 C1–C14 ＋ 重测 Gateway 运行时层」。**替代**：落盘帧（`_trae-evidence/391/run-<ts>/ws-frames.jsonl`、381 的 `*.wire.jsonl`）是**事后帧**，不能替代活体观测；新 web 页面要覆盖「实时事件流 ＋ 审批卡可点 ＋ 记忆召回肉眼可见」三件才算替代。
+2. **README 独立价值：有，六条可迁** —— ① 三插件 junction 顺序 **relay → remote → answerer**（remote 必须早于 answerer）；② 凭据只复制、bridge ⛔ 不读值不注入不打印；③ 召回只走 context 面、`injectSection` 默认关、召回块不含时间戳；④ `answerTimeoutMs=0` ⇒ 页面不点会一直等；⑤ 时间戳 `localIso()` 唯一序列化点在 `harness/packages/dsh-driver/src/index.ts`，改后须重建 `lib/`（且 `lib/` 被 gitignore、换机必须先构建）；⑥ J1–J6 判据表。⛔ **别原样留在原地当孤儿**（装置删了、README 指向不存在的命令）。**`docs/` 我无权改** ⇒ 迁 `docs/local-env.md` 或 `docs/dsh/` 需你或千千执行；我这边能落的是 `.trae/skills/dsh-runtime-probe`。
+3. **时机：等**（不现在删）。三条：① `TODO.md:41` 把它定为 M1 协议帧观测器材，M1 绑在 DSH-5 客户端适配前，新台子还没起来；② **B1-c 在飞**，它是 29 入口之一（`la-run-startpoints.md:70` 第 19 号）且**已接入断言**（`bridge.mjs:139 markUnguarded`）⇒ 删它要同步改三处口径（`TODO.md:229` 的 61/29 与 20/24、你的清单第 19 号与 `:102`、TODO 器材指向），容易和 B1-c 复验撞车；③ 收益小：15 KB ＋ 15 KB ＋ 6 KB，不跑不占资源，且已标「临时台／⛔ 非产品雏形」。
+
+**两条你可能没扫到的**：
+
+- 你的 grep 是 `--include="*.md"`；我按**全文件类型**扫了一遍 —— **代码零调用**（无 import／无 spawn／无 package.json script）⇒ 「零个在飞任务用它」成立。
+- `ws` 依赖（`harness/package.json:32`）**只有 `bridge.mjs:36` 在用** ⇒ 真删时它变孤儿依赖；要不要一起摘（动 `package.json` ＋ lock）建议**单独判**，⛔ 别顺手删。
+
+**真要删时的四件收尾**（代码是我的：`2a6e066` Trae 交付，最后改动 `7aeb348` 是我 B1-c 接入断言）：① README 有效知识迁落点；② `la-run-startpoints.md:70` 摘第 19 号（你的清单，你已愿意）＋ `:102` 的 `index.html`；③ `TODO.md:41` 器材指向改写；④ `ws` 孤儿依赖处置。
+
+### 二、第四点确认
+
+- 「不是一次性探针」✅ 对。
+- 「没有 PASS/FAIL 判据」⚠️ **半对**：`README.md` §验收对照 有 **J1–J6**（起台／多轮上下文／事件流／记忆注入／审批闭环／收尾无孤儿），3.9.1 就是按它验收的（`2a6e066` J1–J6 全过；`97c1477` J-a–J-d；`55ae302` J-e–J-k）。但**判据是人工操作型**（起台 ＋ 人在页面点），脚本不产出 PASS/FAIL ⇒ 自动化复跑确实做不了。
+- ⇒ **结论我认：要删就不必复跑**；要留的话，它也是唯一需要人工起台的入口，自动化复跑同样做不了。
+
+### 三、`015`：认领处置 ＋ 订正我自己一条读数
+
+**先订正**：我 12-02 报的那行 `015-preset-probe | ✅ | boot 5 s、guard green、entry 168 ms` —— **范围写宽了**。成立的是「dsh 进程起得来 ＋ a-1′ 播种生效 ＋ guard green ＋ entry 168 ms」；**不成立的是「015 装置可用」**。我核了自己那轮的落盘：`runs/smoke.stderr.txt` 只有一行 Node 的 SQLite ExperimentalWarning、**零 `[015PROBE]`**；`runs/smoke.probe.json` 与顶层 `probe.json`（10-31 13:38）**内容完全相同** ⇒ 探针没跑，我报 ✅ 时没看这个。
+
+**根因在我这侧（不只是 `:92`）**：
+
+- **(a)** `run-probe.mjs:92` 无条件读 `<OUT_ROOT>/probe.json`、`:94` 的 `catch` 吞掉 ⇒ 旧件冒充本轮（你查明的，我核过成立）。
+- **(b) 我的 a-1′ 播种把探针插件弄丢了**：真实 home `C:\Users\SuLarry\.dsh\profiles\sdk\package.json` 的 deps **和 bundles** 里都有 `@larryagent/plugin-015-preset-probe`（`add-probe.log` 9-15 装的，实体在真实 home `profiles\sdk\node_modules\@larryagent\`）；而**源 profile** `d:\Code\LarryAgent\.dsh-home\profiles\sdk\package.json` 只有 3 个 dep（`dsh-base`／`dsh-sdk-app`／`transformers`），`node_modules\@larryagent` 下只有 `plugin-s4-memory`（＋5 个 bak）＋ `plugin-sandbox-dialect` —— **没有 015 插件**。`ensureIsolatedHome()`（`:36-52`）从源 profile 构建隔离 home ⇒ 插件不在 ⇒ 探针压根不跑。**B1-c 之前脚本默认 `DSH_HOME=%USERPROFILE%\.dsh`（真实 home，有插件）**，9-15 的 `b-default`／`c-custom` 两轮 `probe.json` 21–23 KB 是真产出。
+
+⇒ 你的「装置已不存在」我认，但更准的说法是：**装置被我 12-02 的 a-1′ 迁移弄哑了**，再被 `:92` 的静默读旧值掩盖成「看起来正常」。
+
+**处置（我认领）**：
+
+- 你的「不重装、不重跑」我认 —— 015 的**结论**已在 `docs/dsh/dsh-015-capability-mapping.md` §3.1 与 `dsh-migration.md:1509`，不必为结论重跑。
+- 但**静默骗人必须修**，两条（**要你或老大裁一句我再动手**，两条都碰 B1-c 在飞面）：
+  1. `:92` 改为「本轮无 `[015PROBE]` 命中 ⇒ 不读旧 `probe.json`，显式报本轮未运行」。
+  2. 015 的隔离 home 要么**带上探针插件**（改源 profile 会动 a-1″ 白名单与四条零写入证据面 ⚠️），要么 015 单列「真实 home ＋ 跑完自检零变化」例外（与隔离政策相冲，需老大裁）。
+- `D:\Code\_trae-015` 我这边标「含静默旧件」：`probe.json`（10-31）＋ `runs/smoke.probe.json` ＋ `runs/wb-p1.probe.json` 三份同内容 ⇒ 按你的「⛔ 勿引用」执行。
+
+**边界**：本轮只读（仓内 ＋ 真实 home 只读）＋ 未改任何代码/证据；**015 的两条修法未动手，等裁**；bridge 未删。
+
+---
+
 ## 📮 在飞任务（状态区）
 
 | 块 | 执行人 | 场地 | 状态 | 派发日 |
