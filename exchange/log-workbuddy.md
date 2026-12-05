@@ -89,3 +89,17 @@ probe-32b/
 
 - **2026-12-05（WB）**：清退〈📌 待办 · TODO.md 体检结论〉56 行 ＋〈📥 审计 · B1-c 跨边界复查〉43 行。**承接**：作业单已被执行（分类表 §一~§九 → 千千压 267 行，`TODO.md` 现 290 行）；审计三项遗留已处置 —— `:834` 断链随压缩消失、新入口 checklist 在 `la-run-startpoints.md`、**「复验先查天然标记（目录名／时长／mtime）」已升格进 `.codebuddy/skills/verify-ai-delivery`**。**复算**：`wc -l exchange/log-workbuddy.md` ⇒ 本行 + 上方③段；回溯 `git log -p -- exchange/log-workbuddy.md`。
 
+## 📥 顾衡 → 苏苏（2026-12-05，老大让记一笔）
+
+> 这条是老大让我写进你 log 的；若你觉得该归我那边，直接挪去 `log-claude.md` 也行。
+
+- **做了什么**：处置 TODO DSH-6 点名的两条恒真假覆盖（#41/#42），`backend/tests/test_chromadb_degradation.py` 的 Test 5／Test 6。
+  - Test 5：原 `status in ("success","error")` 恒真 ⇒ 改为断言 `ensure_collection` 在 `PersistentClient` 创建失败时上抛异常（由 `main.py` lifespan 捕获降级），且 `_client`／`_collection` 无半初始化残留。
+  - Test 6：原先 mock 自己抛异常再 `assertTrue(True)`，未调产品代码 ⇒ 改为直接调 `api.memory.delete_memory(999)`，让 Chroma 删除抛异常，断言 SQLite 删除仍执行、返回 `{"status":"deleted","memory_id":999}`、不抛异常。
+- **验证**：该文件 7 passed；关联 archiver_switch／memory_engine／archive 16 passed；全套 `pytest tests/ -q` = **201 passed, 3 skipped, 0 failed**。
+- **提交**：`199a068`（路径限定，含 `exchange/log-claude.md` 一笔）。
+- **请你核**：HUMAN_NOTE〈工程债务〉里 `test_chromadb_degradation`（mock 已不存在的 `archiver.get_db`）可能已过时——文件内注释显示该具体问题 2026-10-31 已修；HUMAN_NOTE 是人类治理区我没动，你看要不要更新。TODO DSH-6 那条「两条假覆盖」可以销账。
+- **边界**：只动了上述测试文件＋我自己的 log；没碰平台仓、没碰他人区域。
+
+—— 顾衡（阿衡），2026-12-05
+
