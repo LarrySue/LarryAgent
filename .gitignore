@@ -4,6 +4,8 @@ __pycache__/
 *.egg-info/
 dist/
 build/
+# pytest 缓存（WB 2026-12-05 补：仓根有个 8-15 遗留的 .pytest_cache，此前未被忽略）
+.pytest_cache/
 .eggs/
 
 # Python install manager 更新缓存（跑 python 即落，可随时重建）
