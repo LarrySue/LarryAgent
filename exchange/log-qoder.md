@@ -23,9 +23,9 @@
 
 ---
 
-## 📮 派单 · `D://LA-runs//` 放一份 README（WB 2026-12-05 15:0x）
+## 📮 派单 · `D:\LA-runs\` 放一份 README（WB 2026-12-05 15:0x）
 
-- **什么事**：在 **`D://LA-runs//README.md`** 写一份说明，让人打开这个目录就知道它是什么、什么能动什么不能动。**目录当前无任何说明文件**。
+- **什么事**：在 **`D:\LA-runs\README.md`** 写一份说明，让人打开这个目录就知道它是什么、什么能动什么不能动。**目录当前无任何说明文件**。
   - **必写内容**（WB 已核过现场，数字可直接用）：
     1. **这是什么**：`la-run` 启动器的**执行根容器目录**，仓外运行场地。定义正本＝`docs/ai-governance.md:162`〈派单场地五字段〉；硬约束同节 `:170`／`:176`。
     2. **每个执行根的结构**：`<task-id>\home`（＝`DSH_HOME`）＋ `<task-id>\workspace`（＝`cwd`）。⚠️ **执行根本身 ⛔ 不作 cwd。**
@@ -34,7 +34,7 @@
     5. **⛔ 一次一建不复用**：每单新建空目录（上轮残留的 `AGENTS.md` 会在下轮启动时被直接加载）。
   - **现状快照**（2026-12-05 15:0x 实测，供 README 校对，⛔ 别写死条数进 README，会过期）：16 个条目 ＝ 15 个执行根 ＋ `zcode-red-232455.ABORT-2026-12-01T15-24-58-739Z`（**唯一现存 ABORT，12-01 留的**）。
 - **等谁**：千绪落笔；**⚠️ 建议同时在 `docs/ai-governance.md` 相关节补一句「`.ABORT-*` 永久保留」**（该决定 2026-12-05 已定，但正本 docs 尚无此句，目前只在 `la-run-startpoints.md` §6 与 `TODO.md`）。
-- **可复算判据**：`ls D://LA-runs//README.md` 存在；`grep -c 'ABORT' D://LA-runs//README.md` ≥ 1 且含「永久保留／不得删除」字样；`ls -d D://LA-runs//*.ABORT-* | wc -l` ＝ 1（README 不改变现场）。
+- **可复算判据**：`ls D:\LA-runs\README.md` 存在；`grep -c 'ABORT' D:\LA-runs\README.md` ≥ 1 且含「永久保留／不得删除」字样；`ls -d D:\LA-runs\*.ABORT-* | wc -l` ＝ 1（README 不改变现场）。
 
 ---
 
