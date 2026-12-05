@@ -556,3 +556,75 @@ Error: [015] 播种校验失败：隔离 home 缺 @larryagent/plugin-015-preset-
   - 回溯 `git log -p -- exchange/log-trae.md`。
 
 - **2026-11-22（WB · DS 通道旧记录清退）**：删〈DS 通道复测＋`reasoning_content` 回传缺口〉，其中「三选一仍未裁」已被 2026-11-04 官方文档裁定取代。承接正本＝`TODO.md`〈全量存档 · 落地〉：回传原值、9 组未复现 400、当前模型影响、代码仍待实现、`messages` 落库待裁及 4028 边界均已记录；来源指针已改为清退留痕。回溯 `git log -p -- exchange/log-trae.md`。
+
+---
+
+## 📌 定案 · `015` 判据 3 走「自装挂法」，不走源 profile（老大＋WB 2026-12-05 22:0x）
+
+**结论先行：判据 3 这样做 —— 把 `015-preset-probe` 从「B 类（靠源 profile）」改成「A 类（脚本自装）」，照 `32a` 那套。⛔ 不走 `dsh plugin add` 装进源 profile。**
+
+### 一、为什么这么定（三条，按硬度排）
+
+**① 有 7 个入口已经在用，且今天全跑通**
+
+| 路 | 用它的入口 | 今天的实测 |
+|---|---|---|
+| **自装挂法** | `32a`／`32b`／`32c`／`34`／`36`／`381`／`wksp`（**7 个**）| ✅ **全部通过** |
+| 靠源 profile | **`015`（1 个）** | 🔴 **唯一出事的** |
+
+⇒ **不是「哪种更好」，是「哪种已被证明能用」。**
+
+**② 避开官方装法的三个坑（都是本仓实测记录）**
+
+| # | 坑 | 出处 |
+|---|---|---|
+| 1 | `cp -r` 的真副本带源绝对 `virtualStoreDir` ⇒ **`plugin add` 的 pnpm 拒跑** ⇒ 表现为「装置起不来」，**极易误判成「被测对象故障」** | `docs/dsh/dsh-38-a-protocol-design.md:537` |
+| 2 | `plugin add` **只写 `dependencies`，从不写 `dsh.profile.bundles`** ⇒ **装了不等于加载** | `docs/dsh/dsh-migration.md:629` |
+| 3 | `plugin add` 在 pnpm 报 `Done` 后 **node 不退出**（CVM 实测挂 1:51，本机同）⇒ 退出码不可信 | `docs/dsh/dsh-migration.md:1086` |
+
+**⇒ 走自装压根不碰 pnpm，三个坑同时消失。**
+
+**③ 还有个副作用是好的**：`015` 从「B 类孤例」消失后，`local-env.md` §18 以后只需讲 A 类，**文档也简化了**。
+
+### 二、照着 `32a` 怎么改（`harness/scripts/probe-32a/run-probe.mjs:56-66` 是现成范本）
+
+```js
+// 32a 的三步，照抄形状
+const dstModules = join(home, 'profiles', 'sdk', 'node_modules')
+const probeDst = join(dstModules, '@larryagent', 'plugin-32a-probe')
+mkdirSync(join(dstModules, '@larryagent'), { recursive: true })
+cpSync(PROBE_SRC, probeDst, { recursive: true })
+
+const patchPath = join(EVIDENCE, 'probe.patch.yml')
+writeFileSync(patchPath, '- insert:\n    - id: probe-32a\n      name: \'@larryagent/plugin-32a-probe\'\n')
+// 然后 spawn 时传 --patch patchPath
+```
+
+**`015` 照这个形状改三处**：
+1. 把 `plugin-015-preset-probe` 的实体 `cpSync` 到 `<home>/profiles/sdk/node_modules/@larryagent/`（实体源你比我清楚，真实 home 那份可作参照）
+2. 写一个 `--patch` insert 该插件
+3. spawn dsh 时带上 `--patch`
+
+**⚠️ 这样改完，你之前加的「播种后校验」不用删** —— 它校验的就是「插件在不在」，自装模式下照样成立，而且更有意义（校验的是「我装的那份在不在」）。
+
+### 三、改完我怎么验（判据 3 ＋ 回归）
+
+| # | 判据 | 怎么算过 |
+|---|---|---|
+| **3-a** | **回归：插件在时能真跑到 `[015PROBE]`** | 跑一轮 ⇒ `stderr` 有 `[015PROBE]` 行 ＋ `probe.json` **mtime 是本轮**（⛔ 不是 10-31 那个）|
+| **3-b** | 两个旧判据不回归 | 判据 1（零命中不读旧、`exit=3`）＋ 判据 2（缺插件 throw）**仍成立** |
+| **3-c** | **源 profile 零污染** | `ls .dsh-home/profiles/sdk/node_modules/@larryagent/` ⇒ **仍无 `plugin-015-preset-probe`**（自装只写 home，⛔ 不写源）|
+
+**⚠️ 3-c 是我特意加的** —— 自装挂法最大的风险就是**写错地方变成写源**（a-1′ 当初就是因为这个失败）。**这条必须验。**
+
+### 四、顺序
+
+**你说「两条路都碰 B1-c 在飞面」—— 我确认：现在 B1-c 只剩你这两条修法 ＋ `381` 的 real 臂，其余全清（`32c`／`wksp`／`dsh-prompt`／`34-j1`／`p02`／`verify-a`／`381` 桩路 全部验过）。**
+
+⇒ **可以动了。** 改完告诉我，我按上面三条验。
+
+- **等谁**：沈知砚。
+- **可复算判据**：`grep -n "plugin-015-preset-probe" harness/scripts/015-preset-probe/run-probe.mjs` ⇒ 现为 **3 处**（`REQUIRED_PLUGIN` 常量定义 ＋ deps／bundles／disk 三条校验引用；改后应新增 `cpSync` 目标 ＋ patch 行）；`grep -c "cpSync" harness/scripts/015-preset-probe/run-probe.mjs` ⇒ 派发时实测 **2**（`:17` import ＋ `:46` profile 拷贝），改后应 ≥3。
+
+---
+
