@@ -68,3 +68,7 @@ node harness/scripts/<probe>/run-probe.mjs
 5. **`session/event` 回调里不能同步做会写日志的操作**（审批 `request`／起 subagent）：会撞 `session append cannot reenter while another append is being published`；用 `setTimeout(0)` 跳出发布栈（turn 仍 open）。
 6. **关闭顺序**：根轮次 idle ≠ 子 agent／审批链跑完；先等判据帧再 `harness.close()`，否则子 run 被掐成 `aborted`。
 7. **PowerShell 直传 `node -e` 会吞模块说明符引号**：ESM 报 `SyntaxError: Unexpected identifier 'file'`（通道伪失败）⇒ 改用临时 `.mjs` 载体，跑完即删。
+8. **`run-381-driver.mjs:51` 的 `rmSync(OUT)` 会真的销毁证据**（不是理论风险，已发生）：`OUT` 默认 `run1`（`:34`，`S381_RUN` 可覆盖），每次跑先无条件删整目录再重建 ⇒ 同名 run 被静默覆盖。**2026-12-03 那轮把 2026-09-22 的 `run1` 覆盖了**，9-22 版的 11 个文件（`j4-answered-driver.log*`／`j4-silent-driver.log*`／`J6-port-probe.json`／`peer33b\` 五件）现**仅存于**砚砚家当 S8 副本 `D:\Road sign\砚砚\当前\03-痕迹\取证材料\_trae-evidence\381\run1\`。另：现行 `run1` 有 **51** 个文件 ⇒ 在有批量删除保护的环境里 `rmSync` 直接崩在启动阶段（`[SAFE_DELETE_BULK_CONFIRM_REQUIRED] {"count":51,"threshold":50}`），判据压根没跑到。
+   - 绕法（不改代码）：`S381_RUN=<新名>`（OUT 指向空目录，`rmSync` 无对象可删）或 `S381_EVIDENCE_DIR=<别处>`。
+   - 复算：`(Get-ChildItem 'D:\Code\_trae-evidence\381\run1' -Recurse -File).Count` ⇒ 51；家当副本同名目录 ⇒ 62（多出的 11 个即被销毁件）。
+   - ⛔ 动 `:51` 之前先看这条：证据在**仓外**（`_trae-evidence`），**git 不留底**，删了不可回滚。
