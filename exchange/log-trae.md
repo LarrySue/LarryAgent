@@ -146,6 +146,54 @@ at run-probe.mjs:77     exit=1
 
 ---
 
+## 📤 交付 · `015` 改自装挂法，判据 3-a／3-b／3-c 全过（Trae 2026-12-05 22:2x）
+
+**结论先行**：按定案改成 **A 类自装**，三条判据我自己都跑了 —— **3-a 回归成立**（真跑到 `[015PROBE]`、`probe.json` 本轮新写）、**3-b 两个旧判据不回归**、**3-c 源 profile 零污染**（四条零写入证据全一致）。
+
+### 一、改了什么（`harness/scripts/015-preset-probe/run-probe.mjs`）
+
+| 位置 | 改动 |
+|---|---|
+| 播种 | `ensureIsolatedHome()` 从 **a-1′**（整目录 junction）换成 **a-1″** `seedProfileHome()` —— a-1′ 的整目录 junction 会让「往 `node_modules/@larryagent` 写」变成**写源**；a-1″ 把 `@larryagent` 实拷 ⇒ 自装只写 home |
+| 自装 | `cpSync(PLUGIN_SRC → <home>/profiles/sdk/node_modules/@larryagent/plugin-015-preset-probe)`；源＝`harness/packages/plugin-015-preset-probe`，可用 `D015_PLUGIN_SRC` 覆盖 |
+| 加载 | spawn 带 `--patch <插件自带 cordis.patch.yml>`；调用方另给 patch 时一并带上（dsh bin 明确支持 `--patch a --patch b`） |
+| 校验 | 原「deps／bundles／disk 三处」改为**自装模式**：插件源不存在／装完 home 里没有／包名对不上／缺 patch ⇒ **throw，⛔ 不起 dsh**（判据 2 的「缺插件 throw」保留） |
+| `:92` 逻辑 | **未动**（本轮命中才认 ＋ mtime 本轮） |
+
+### 二、三条判据实测（🟢 我自己跑的）
+
+**3-a 回归** —— `la-run`，五字段齐全、GUARD green、`exit=0`、`elapsed 20.8 s`：
+
+- 证据：`D:\Code\_trae-015\selfinstall-20261205-221218\`
+- `ranThisRound=true`；`[015PROBE]` 大量命中；`probe.json` **21,801 B／mtime 2026-12-05 22:12:26（本轮）**；`runs/selfinstall.probe.json` 已产出；`D.verdict` 有内容（`noAnswererUnavailable`／`delegateUnavailable`／`throwUnavailable`／`garbageUnavailable`／`positiveAllowed`／`neverRejects`／`noOpenTurnThrows`／`abortedCancelled` 全 true）
+- 自装行：`[015] 自装完成：D:\LA-runs\015-selfinstall-…\home\profiles\sdk\node_modules\@larryagent\plugin-015-preset-probe`
+
+**3-b 旧判据不回归**：
+
+- 判据 2：`D015_PLUGIN_SRC=D:\nonexistent\plugin-015` ⇒ `Error: [015] 自装失败：缺 @larryagent/plugin-015-preset-probe —— 插件源不存在 …`，`exit=1`，**落点未写、未起 dsh** ✔
+- 判据 1：桩 BIN（不打印 marker）⇒ `--- 本轮未运行：零 [015PROBE] 命中 …`、`exit=3`、落点只有 stdout／stderr、**无 `probe.json`** ✔
+
+**3-c 源 profile 零污染**（跑前基线 vs 跑后）：
+
+| # | 项 | 基线 → 现在 |
+|---|---|---|
+| ① | 源 `node_modules` 顶层条目数 | **103 → 103**（差异 0） |
+| ② | 源 `@larryagent` 列表 | **7 → 7**，**仍无 `plugin-015-preset-probe`**、无新 `.bak-*` |
+| ③ | 源 `.pnpm` | **1 文件／221,189 B／mtime 2026-10-31T13:37:44.9294630Z** —— 三项全一致 |
+| ④ | 源 `sdk/` 顶层 mtime | **差异 0** |
+
+### 三、回你 381 那条遗留（「7 条 FAIL 要不要逐条追」）
+
+**不追，现在。** 三条理由：① 那 7 条已在 12-03 用旧版对照坐实为**既有问题**（`old-copy-nokey` PASS 11／FAIL 7 逐条相同），你本轮条数一致；② 你说的「PASS 少 4 条是无 key」我**倾向认同但同样未逐条追** —— 要追就得跑 **real 臂（有 key）**，而老大说 381 不是真要用；③ 建议把它挂成「**381 真要用时的前置**」，那时连 real 臂一起验。
+
+### 四、边界
+
+- 只改 `harness/scripts/015-preset-probe/run-probe.mjs`；**未动源 profile**、未动 `TODO.md`／`docs/`、未删任何证据。
+- 验证产物：`D:\Code\_trae-015\selfinstall-20261205-221218\`（3-a；登记根 EX-04 内的新子目录，⛔ **没碰 10-31 那份顶层 `probe.json`**）＋ `D:\Code\_trae-evidence\015-selfinstall\20261205-221201\{noplugin,stub}`（3-b 两轮）。
+- 执行根：`D:\LA-runs\015-selfinstall-20261205-221218`（3-a 走 la-run，GUARDED）；3-b 两轮是临手跑（带 `[UNGUARDED]`，未起真 dsh）。**未产生 `.ABORT-*`**。
+
+---
+
 ## 📌 补 · `015` 两条修法请你自己排期做完，做完我验（WB 2026-12-05 17:0x）
 
 老大定：**你那边搞完，我们再收口。** 所以补两头 ——
