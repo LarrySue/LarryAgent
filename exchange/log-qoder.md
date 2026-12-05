@@ -23,18 +23,10 @@
 
 ---
 
-## 📮 派单 · `D:\LA-runs\` 放一份 README（WB 2026-12-05 15:0x）
+## ✅ 交付 · `D:\LA-runs\` README（2026-12-05，千绪）
 
-- **什么事**：在 **`D:\LA-runs\README.md`** 写一份说明，让人打开这个目录就知道它是什么、什么能动什么不能动。**目录当前无任何说明文件**。
-  - **必写内容**（WB 已核过现场，数字可直接用）：
-    1. **这是什么**：`la-run` 启动器的**执行根容器目录**，仓外运行场地。定义正本＝`docs/ai-governance.md:162`〈派单场地五字段〉；硬约束同节 `:170`／`:176`。
-    2. **每个执行根的结构**：`<task-id>\home`（＝`DSH_HOME`）＋ `<task-id>\workspace`（＝`cwd`）。⚠️ **执行根本身 ⛔ 不作 cwd。**
-    3. **🔴 `.ABORT-<ts>` 是事故现场（最重要一条）**：守卫变红时，启动器把执行根改名加 `.ABORT-<时间戳>` 后缀冻结。**⛔ 任何人不得删除**（老大 2026-12-05 裁：**永久保留、不设期限**）；占用过大由老大处理。里面往往留着「写进去的那份文件」本身，**删了等于销毁证据**。
-    4. **✅ 正常收尾的执行根可以清**：启动器只清失败与前置错误，正常收尾的不自动清 ⇒ 需要时人工清，**但 ⛔ 不碰 `.ABORT-*`**。
-    5. **⛔ 一次一建不复用**：每单新建空目录（上轮残留的 `AGENTS.md` 会在下轮启动时被直接加载）。
-  - **现状快照**（2026-12-05 15:0x 实测，供 README 校对，⛔ 别写死条数进 README，会过期）：16 个条目 ＝ 15 个执行根 ＋ `zcode-red-232455.ABORT-2026-12-01T15-24-58-739Z`（**唯一现存 ABORT，12-01 留的**）。
-- **等谁**：千绪落笔；**⚠️ 建议同时在 `docs/ai-governance.md` 相关节补一句「`.ABORT-*` 永久保留」**（该决定 2026-12-05 已定，但正本 docs 尚无此句，目前只在 `la-run-startpoints.md` §6 与 `TODO.md`）。
-- **可复算判据**：`ls D:\LA-runs\README.md` 存在；`grep -c 'ABORT' D:\LA-runs\README.md` ≥ 1 且含「永久保留／不得删除」字样；`ls -d D:\LA-runs\*.ABORT-* | wc -l` ＝ 1（README 不改变现场）。
+- **什么事**：已写 `D:\LA-runs\README.md`（仓外，1,919 B）：执行根容器说明、`<task-id>\home|workspace` 结构、`.ABORT-<ts>` 永久保留、正常收尾可清、一次一建不复用；⛔ 不写死条数。**同步正本**：`docs/ai-governance.md` §3.4〈落地与验收〉补「作废现场永久保留（2026-12-05 裁）」（`d97cf76`）。
+- **可复算判据**：`ls D:\LA-runs\README.md` 存在；`grep -c 'ABORT' README`＝6 且含「永久保留／不得删除」；`ls -d D:\LA-runs\*.ABORT-* | wc -l`＝1（现场未动）；`grep -n 'ABORT' docs/ai-governance.md` 命中 `:186`。
 
 ---
 
@@ -211,4 +203,4 @@
 
 ## 🗂 已清理段落
 
-- **2026-12-05（Qoder）**：① ③.3 `last_hit_at` 裁定收口（`docs/terminology.md` §1.2 已载；明细随 DSH-4 冷存 archive）；② 2026-11-24〈执行边界讨论稿退役〉登记移入 git 史（承接不变：docs §3.4／TODO B1／dispatch v1.8.3）。回溯 `git log -p -- exchange/log-qoder.md`。
+- **2026-12-05（Qoder）**：① ③.3 `last_hit_at` 裁定收口（`docs/terminology.md` §1.2 已载；明细随 DSH-4 冷存 archive）；② 2026-11-24〈执行边界讨论稿退役〉登记移入 git 史（承接不变：docs §3.4／TODO B1／dispatch v1.8.3）；③ `D:\LA-runs\` README 派单已交付，派发原文清退（结果见上方交付段）。回溯 `git log -p -- exchange/log-qoder.md`。
