@@ -68,6 +68,11 @@
 
 > 只记「怎么查／绕不开什么」；不记已修复的历史现象（避免每轮重读历史）。
 
+- **S 盘＝移动 SSD（盘符固定为 S），不插盘就没有这两个路径**（2026-12-04 搬家，月月执行）：
+  - 数学目录：`S:\Math\` —— `goldbach-aheng`／`-qianqian`／`-qianqian-notes`／`-work`／`-yanyan`／`-yanyan-notes`／`grh-lean`／`grh-lean-work`（八个）
+  - 游戏区：`S:\游戏区\` —— `meow-ai-arena` ＋ `players`
+  - ⚠️ **旧址 `D:\Code\goldbach*`、`D:\Code\grh-lean*`、`D:\游戏区` 均已不在**（复制→核对→删源，月月核过、千千复核过）
+  - ⚠️ **我的练手作品 `D:\Road sign\苏苏\作品\goldbach-练手-20261130\` 不在 S 盘、也没被搬**（在 Road sign 下，本就不在搬家范围）
 - **跨盘 rename 会 `EXDEV`**：C:→D: 不许 rename ⇒ 清理/移动须**同设备内**重命名。
 - **pnpm 的 `.pnpm` 目录名是哈希截断名**（长包名被砍短＋哈希）⇒ 完整包名 glob 匹配不到。查包是否存在/版本：遍历 `.pnpm/*/node_modules/@*/` 读 `package.json` 的 `name` 比对。
 - **含反引号 ／ `$()` ／ Windows 字面路径的代码，不得塞进 `python -c "…"`**：bash 命令替换会静默吞内容、生成 0 字节垃圾文件。写成 `.py` 用 Write 落盘再跑，跑完读回抽验（"行数对"≠"内容对"）。
