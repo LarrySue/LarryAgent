@@ -251,7 +251,9 @@
     - 🔴 **`015 boot` 装置失效（WB 2026-12-05 查明）**：本次跑输出 `A=null B=null C=null D=null`，追查发现 ——
       ① 产出的 `runs/wb-p1.probe.json` **与 12-02 `smoke.probe.json` 内容完全一致**（`diff -q` 无差异），时间戳仍是 `2026-10-31T13:38`；
       ② 本次 `stdout`/`stderr` **零 `[015PROBE]` 命中**，stdout 为空 ⇒ 探针压根没跑；
-      ③ 根因：源 profile（`.dsh-home/profiles/sdk/package.json`）**只装 3 个 dep**（`dsh-base`／`dsh-sdk-app`／`transformers`），**无 015 探针插件**；
+      ③ **根因（WB 2026-12-05 17:0x 修正 —— 原写「装置已不存在」是错的）**：装置**从来没不存在**。真实 home（`C:/Users/SuLarry/.dsh/profiles/sdk/node_modules/@larryagent/`）**有** `plugin-015-preset-probe`；而**源 profile**（`.dsh-home/profiles/sdk/node_modules/@larryagent/`）只有 `plugin-s4-memory`（＋5 个 bak）＋ `plugin-sandbox-dialect`，**没有 015** ⇒ `ensureIsolatedHome()`（`:36-52`）从源 profile 建隔离 home ⇒ 插件不在 ⇒ 探针不跑。
+      ⚠️ **即：装置是被 12-02 a-1′ 迁移弄哑的**（B1-c 之前脚本默认用真实 home，9-15 那两轮 `probe.json` 是真产出 21–23 KB）。**证据由砚砚 2026-12-05 提供并认领。**
+      ✅ **孤例确认（WB 2026-12-05 17:0x 查）**：12 个靠播种的入口里，只有 `015` 靠「源 profile 已有插件」；`32a`／`32b`／`32c`／`34`／`36`／`381`／`wksp` **都自带插件**（从 `harness/packages/` `cpSync`／`junction` 到 `@larryagent/` ＋ `--patch` insert）⇒ 不受影响。**故今日 `32c`／`34`／`p02` 真通过不是运气。**
       ④ 叠加：`run-probe.mjs:92` 无条件读 `<OUT_ROOT>/probe.json`，**文件存在就读旧的**，`:94` 的 `catch` 永不触发 ⇒ **静默拿旧数据冒充本轮**。
       ⇒ **处置：不重装、不重跑**（结论已在 `docs/dsh/dsh-015-capability-mapping.md` 与 `dsh-migration.md:1509`）。⚠️ **此装置现属「会静默骗人」类，⛔ 勿引用 `_trae-015/runs/*.probe.json` 为任何一轮的证据**（属主砚砚处置，见 `log-trae.md`）。
   - [ ] **B1-d 文档落点（owner Qoder）**：启动器落地后写 `docs/local-env.md` 实现节（路径布局＋仓根守卫，与 §15 并列，六要素；政策正文仍只在 §3.4，⛔ 复制）。
