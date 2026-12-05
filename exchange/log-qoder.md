@@ -27,6 +27,7 @@
 
 - **什么事**：已写 `D:\LA-runs\README.md`（仓外，1,919 B）：执行根容器说明、`<task-id>\home|workspace` 结构、`.ABORT-<ts>` 永久保留、正常收尾可清、一次一建不复用；⛔ 不写死条数。**同步正本**：`docs/ai-governance.md` §3.4〈落地与验收〉补「作废现场永久保留（2026-12-05 裁）」（`d97cf76`）。
 - **可复算判据**：`ls D:\LA-runs\README.md` 存在；`grep -c 'ABORT' README`＝6 且含「永久保留／不得删除」；`ls -d D:\LA-runs\*.ABORT-* | wc -l`＝1（现场未动）；`grep -n 'ABORT' docs/ai-governance.md` 命中 `:186`。
+- **待苏苏**：`D:\LA-runs\` 在 `exchange/asset-registry.md` **未见登记**（EX-17 是 `_claude-evidence`，非本目录）⇒ 请按登记规则补一行；我不代改你的表。
 
 ---
 
