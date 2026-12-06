@@ -738,7 +738,7 @@ $env:DEEPSEEK_API_KEY = "<key>"; cd client; npm run dev:tauri
 | 旧（老大体验时那轮） | 仓库根 `D:\Code\LarryAgent` | ❌ `SetNamedSecurityInfoW failed (Win32 5)`（`#25`／`#48`） |
 | 新（3.9.1-a 返工后） | 安全区 `D:\Temp\DSH-Dev-Temp` | ✅ **两次均一次成功、无重试**（`tool/call #24→#25`／`#39→#40`，`isError=false`，输出逐字回显）；探针期间**零 `approval/asked` 帧**（信任区静默） |
 
-同机、同 dsh 版本、同 profile ⇒ **唯一变量 = cwd**。装置侧规避**已落地**：`harness/scripts/dsh-console/bridge.mjs` 的缺省 `--cwd` 已改为安全区（该常量上一行注「⛔ 不暴露仓库根」；`--cwd` 可显式覆盖）。⚠️ 归档时点的行号为 `:59`（`:58` = 注释行），**⛔ 勿再按行号定位** —— 按 `argOf('--cwd'` 这个常量表达式找。
+同机、同 dsh 版本、同 profile ⇒ **唯一变量 = cwd**。装置侧规避**已落地**：`harness/scripts/dsh-console/bridge.mjs` 的缺省 `--cwd` 已改为安全区（该常量上一行注「⛔ 不暴露仓库根」；`--cwd` 可显式覆盖）。⚠️ 归档时点的行号为 `:59`（`:58` = 注释行），**⛔ 勿再按行号定位** —— 按 `argOf('--cwd'` 这个常量表达式找。⚠️ **2026-12-06 补注：`dsh-console` 三件套已删（老大裁 `2918db3`）——「已落地」的规避随件消失、不可再复算；本句留作当时判决记录，M1 器材见 `TODO.md`〈DSH-3.8〉。**
 
 **边界（诚实清单）**
 
@@ -753,7 +753,7 @@ $env:DEEPSEEK_API_KEY = "<key>"; cd client; npm run dev:tauri
 
 ## 13. DSH-3.9.1 调试体验台沉淀 · 两条永久操作纪律（🟢 2026-10-18 实测派生）
 
-> **性质**：DSH-3.9.1（调试体验台 `harness/scripts/dsh-console/`）两轮返工中派生的**可复发**纪律 ⇒ 原文明标「**永久有效**」，⛔ 不随阶段归档失效。**权威落点 = 本节**（原载 `TODO.md` 3.9.1-b 条；该段已于 2026-10-18 冷存 ⇒ 完成态快照 = `archive/roadmap-history.md`「DSH-3.9 · 阶段收口」段，该段只留指向本节的指针）。
+> **性质**：DSH-3.9.1（调试体验台 `harness/scripts/dsh-console/`）两轮返工中派生的**可复发**纪律 ⇒ 原文明标「**永久有效**」，⛔ 不随阶段归档失效。**权威落点 = 本节**（原载 `TODO.md` 3.9.1-b 条；该段已于 2026-10-18 冷存 ⇒ 完成态快照 = `archive/roadmap-history.md`「DSH-3.9 · 阶段收口」段，该段只留指向本节的指针）。⚠️ **2026-12-06 补注：调试台 `harness/scripts/dsh-console/` 已删（`2918db3`）；两条纪律与台子存废无关、继续有效。**
 > **为什么落本档**：两条都是**本机侧装置／库**的操作事实（台子进程 ＋ `.dsh-home/larry-memory.db`），与本档 §12〈装置类事实与判据纪律〉同族。⚠️ 第 2 条的**适用面跨环境**（不限 Windows），落此只因其取证现场在本机 —— 若要升格为项目级排查纪律，落点须另议（⛔ 本节不自称项目级）。
 
 ### 13.1 换插件／升插件后**必须重启宿主进程**（台子）
