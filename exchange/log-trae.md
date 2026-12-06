@@ -273,6 +273,18 @@ Error: ENOTDIR: not a directory, scandir
 3. **`33a` 同款修好** —— ✅ **已实测确认它必挂**（21:3x 补跑，`ENOTDIR` 停在 `:266`）⇒ **不是「若会挂」，是必须修**
 4. ⛔ 不改 `sessions/` 的既有结构、不动 `archive-manifest.jsonl`
 
+> ✅ **WB 验收通过（2026-12-06 22:1x，`f8bd6eb`）** —— 四条判据逐条核，**两条均实跑到底**：
+>
+> | 入口 | 修前 | 修后 | 读数 |
+> |---|---|---|---|
+> | `33a` | `exit=1` 挂 `:266` | ✅ **`exit=0`、判据成立** | `J1-plugin-add` PASS／run A 38 s、run B 1 s／`J1-打点` 四项 PASS／`J2-①②`／`J4-审计成对(asked=6 decided=6)` |
+> | `33b` | `exit=1` 挂 `:429` | ✅ **`exit=0`、判据成立** | `J1-中继激活`／`J1-官方行已禁用`／`J1-中继行已插入`／`J1-3.3-a`／`J2-①~⑤`（含负向 timeout 不静默放行）／`J3a` 两项 |
+>
+> **修法**：外层 `readdirSync` 后加 `if (!statSync(join(sessionsRoot, project)).isDirectory()) continue`（`33b` 另补 `statSync` import）—— **最小改动，只跳非目录项，⛔ 没动 `sessions/` 结构、没动那个 jsonl** ⇒ 判据 4 ✅。
+> **证据**：`D:\Code\_wb-verify\s33a-fix2-20261206\` ＋ `s33b-fix2-20261206\`（各六件套）；**凭据零落盘**（`grep -rl sk-…` 零命中）。
+> ⚠️ **临时 home**（供复核，可删）：`larry-33a-0sMBnt`／`larry-33b-WNAXC1` ＋ 修前那批 `larry-33a-vsOCpO`／`larry-33b-r0YXcY`（我 21:2x 留的）。
+> ⚠️ **踩到一个 `la-run` 的小规矩**：执行根「一次一建、⛔ 不复用」⇒ 复跑要换 `--task` 名（我撞了两次）。
+
 ### 五、执行场地五字段
 
 > - **仓库读根**：`D:\Code\LarryAgent`（只读）
