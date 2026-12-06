@@ -215,7 +215,7 @@
 
 - [ ] 🧹 **测试临时目录清理（EX-13／EX-14）**：正本 `exchange/asset-registry.md`（⛔ 判据以表为准）。
   - 实况：`D:/Temp/Sys/` 443 目录、项目相关约 241、74 个 `larry-memory.db`（09-22→11-04）；单 probe home 635MB 系硬链接，是数量垃圾非空间垃圾。
-  - ✅ **2026-12-06 已清 7 个 381 临时 home（老大亲手删，WB 走手续）**：上午批 `larry-381-real-r4xLAo`（585 MB/21,951）＋`778nar`（741 KB/47）＋`fwQNy4`（741 KB/47）；傍晚批 `GxFcTB`（769 KB/50）＋`GyNYL3`（769 KB/50）＋`aK24WW`（769 KB/50）＋`real-ZQ0QzB`（**585 MB/21,951**）。**合计约 1.17 GB。** 删前核三条：① 归属明确（`summary.json` 的 `home`／`realHome` 字段逐个对上）② **凭据零落盘**（`grep -rl sk-…` 零命中）③ **证据不在 home 里**（`console.log`／`summary.json` 在 `_trae-evidence/381/run-2026-12-06T*`）⇒ 删了不影响任何结论。⚠️ **砚砚跑 381 会留 585 MB real 臂 home（`dsh plugin add` 整拷）** —— 今后跑完即清，别攒。
+  - ✅ **2026-12-06 已清 11 个临时 home（老大亲手删，WB 走手续）**：上午批 381 三个（`real-r4xLAo` 585 MB/21,951 ＋`778nar` 741 KB/47 ＋`fwQNy4` 741 KB/47）；傍晚批 381 四个（`GxFcTB`／`GyNYL3`／`aK24WW` 各 769 KB/50 ＋`real-ZQ0QzB` **585 MB/21,951**）；夜批 `33a`／`33b` 四个（`larry-33a-0sMBnt`／`larry-33b-WNAXC1` 修后 ＋ `larry-33a-vsOCpO`／`larry-33b-r0YXcY` 修前）。**合计约 2.9 GB。** 删前核三条：① 归属明确（`summary.json` 的 `home`／`realHome` 字段逐个对上；砚砚回执 `log-trae.md:353` 主动交代 leftovers）② **凭据零落盘**（`grep -rl sk-…` 零命中）③ **证据不在 home 里**（`console.log`／`summary.json` 在 `_wb-verify/` 与 `_trae-evidence/`）⇒ 删了不影响任何结论。⚠️ **`381`／`33a`／`33b` 的 real 臂 home 都是 585 MB 级 `dsh plugin add` 整拷**（实测 21,949～21,951 文件）—— **跑完即清，别攒**；今日已积 1.17 GB + 1.17 GB 两批。
   - 动作：确认无活进程→按 mtime 只清 11-04 之前→⛔ 不碰 `QQ*`／`vscode*`／`Setup Log*`→每批核 `larry-memory.db` 数量下降。
   - 根因已查明：探针清理 `catch` 静默吞失败（注释还写「不判红」），跑一次留一个目录。改进方向：至少计数打 stdout，⛔ 不必判红。本条只清理、不解决再生。
 
