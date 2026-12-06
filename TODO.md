@@ -232,12 +232,13 @@
     - ⚠️ **更正（WB 2026-12-05）**：原写「`elapsed` 恒 null」**不准确** —— 实测 `summary.json` 顶层只有 `when`／`findings`／`evidence`，**`elapsed` 这个键根本不存在**。「null」与「无此键」是两回事。
     - 🟢 **代码已落（WB 2026-12-05，`probe-guard.mjs`）**：新增 `writeSummary(evidenceDir, payload, {startedAt})` —— **强制合并** `seed_mode`／`seed_ms`／`elapsed_s`／`elapsed`（未播种则显式 `null`，⛔ 不留缺键歧义）；`seedProfileHome` 改为**返回元数据**并记 `lastSeedProfileHome()`。
     - 🟢 **已接入 6 个入口**（有 `summary.json` 的）：`probe-32a`／`32b`／`32c`／`run-381-driver`／`workspace-probe`；另有 `live-smoke`／`run-34`／`verify-a` **本就不写 summary**（未改）。
-    - 🟡 **⚠️ 未实跑**：6 个入口的改后实跑**未做**（需 key）。已过的只有：全量 `node --check` 语法 ＋ `writeSummary` 冒烟（实测输出 `seed_mode:"a-1″" / seed_ms:651 / elapsed_s:0.7`）。**⛔ 勿读成已验证。**
+    - ✅ **已实跑 4/6（WB 2026-12-05 20:0x，需 key 的两条见下）**：`probe-32a` `seed_mode:"a-1″"`/`seed_ms:316`/`elapsed_s:7.2`｜`probe-32b` `683`/`53.6`｜`probe-32c` `571`/`97.2`｜`workspace-probe` `840`/`22.2`。**判据当场生效**：三行并列，不读正文即可分清新旧（12-02 两轮无 `seed_mode`，12-05 有）。🟡 **剩 2 个未实跑**：`run-381-driver`／另一个待点名（⛔ 勿读成已验证）。
     - **checklist 须补**：`.ABORT-<ts>` 作废现场的保留期限与位置（曾有现场被人工清理的先例）。
     - ✅ **已定并落 checklist（老大 2026-12-05 14:5x 裁）**：**永久保留、不设期限**；位置＝原位 `<执行根>.ABORT-<ts>`（仍在 `D:\LA-runs\` 仓外）；**跑的人在回报里列出本次产生的 `.ABORT-*` 全路径**，⛔ 不核即视为回报不完整。占用过大时由老大另想办法，跑的人不自行清。
     - ✅ **顺带补了 `LA-runs` 索引**：`la-run-startpoints.md` §6 顶部加了「`D:\LA-runs\` 是什么、规矩在哪」，指向正本 `docs/ai-governance.md:162`（定义）／`:170`／`:176`（硬约束）。⚠️ **docs 正本 ⛔ 未改**（Qoder 区）—— 「永久保留」目前只落 checklist 与 TODO，**若要在 docs 留一句，需千千执行**。
     - **过程纪律（本轮定）**：未闭环单清理须双向独立清单取交集（⛔ 单向参考；简化须另一方事后复查且看 git）；清理前先问「这段是不是有人正在照它执行」；派单引用方案文件＋版本、变更主动追发；复验方判「证据不足」须给「缺什么、在哪找」；⛔ 今后派给月月的条件单一律落 TODO，不落活日志。
-    - **未独立复跑（⛔ 勿读成已验证）**：`verify-a`／`run-381`／`bridge` 未跑；`p02` a-1′ 改法未复跑。
+    - **未独立复跑（⛔ 勿读成已验证）**：`verify-a`／`run-381`／`bridge` 未跑。**⚠️ 原写「`p02` a-1′ 改法未复跑」已于 2026-12-05 20:0x 复跑完成（见上方 a-1″ 条：P4 判据 2/2 PASS、源 `node_modules` 22231 文件零改动）—— 该句是旧句未清，与上方矛盾，WB 2026-12-06 订正删除。**
+    - 🔴 **⚠️ 证据链缺口（WB 2026-12-06 发现，本条为新增承接位）**：12-05 那批读数的**执行根产物为零** —— `wbp1-p02`／`wbp1-34j1`／`wbp1-verifya` 三个目录 `files=0 bytes=0`（对照 `wbp1-015` 8 文件 289,353 B／`wbp1-dshprompt` 11 文件 308,703 B）；真跑过的目录必有 `home/.anonymous-user-id` ＋ `larry-memory.db` ＋ `profiles/sdk/`，空壳连 `home` 都空 ⇒ **探针未起过 dsh**；且 `find` 全树零命中 `summary`/`meta`/`evidence` ⇒ **原始 stdout 零存根**。**⇒ 判定：`34 j1 3/3`／`p02 2/2`／`verify-a ALL PASS` 三条读数现「不可复验」（⛔ 不判假、不判真，只判证据等级）**。12-03 同批 `b1c-a1pp-*` 亦全空，12-02 `b1c-p1-015` 有产物。**根因**：B1-a 启动器 `la-run.mjs` 已含「5. 转存 —— 证据落已登记目录」，**是跑时未带 `--evidence`**，非功能缺失。
     - ✅ **砚砚 5 条读数已独立复跑（WB 2026-12-05 15:2x–16:0x，全部经 `la-run`）**：
 
       | # | 条目 | WB 实测 | 结论 |
