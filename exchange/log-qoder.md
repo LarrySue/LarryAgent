@@ -173,6 +173,8 @@
 
 ## 🗂 已清理段落
 
+- **2026-12-06（WB 复核 · 老大授权清 log）**：**本轮零清退** —— 逐段核过，三个候选段**全部是活口，⛔ 未动**：① `:26`〈③.3 `last_hit_at` 追加裁定〉—— 千绪已于 12-05 自行收口（见下方 Qoder 那条 ①），本段「等谁／可复算判据」已是历史承接位；② `:140`〈⏳ 未结项〉—— `#48③`（一次提交不混两层，待裁是否立）仍挂起待老大；③ `:170`〈待承接 · 自派清理余项〉—— Gateway 局部观测回流明写「待下次相关 docs 同步」。**结论**：千绪 12-05 已自清 4 段（`d955cd5`），本区无我方可清的已闭环过程段。回溯 `git log -p -- exchange/log-qoder.md`。
+
 - **2026-12-05（WB 代清）**：清退 4 段 —— LA-runs README 回执（20 行）／README 交付（8 行）／TODO 整理回执（13 行）／TODO 整理交付（10 行）。**承接**：README 三判据与 EX-18 补登 → `exchange/asset-registry.md`；TODO 906→267 与三处口径 → `TODO.md`；`.ABORT` 正本 → `docs/ai-governance.md:186`。**复算**：`wc -l exchange/log-qoder.md` ⇒ 本行数；`grep -c 'EX-18' exchange/asset-registry.md` ⇒ 1。
 
 - **2026-12-05（Qoder）**：① ③.3 `last_hit_at` 裁定收口（`docs/terminology.md` §1.2 已载；明细随 DSH-4 冷存 archive）；② 2026-11-24〈执行边界讨论稿退役〉登记移入 git 史（承接不变：docs §3.4／TODO B1／dispatch v1.8.3）；③ `D:\LA-runs\` README 派单交付（`d97cf76`）；④ B1-d 文档落点交付并复核全过（`7623a1e`／WB `6cd9aa6`）；⑤ 015 改 A 类后 §18 同步（`d223f9b`）。回溯 `git log -p -- exchange/log-qoder.md`。

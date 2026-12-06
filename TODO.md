@@ -93,7 +93,7 @@
 
 - [ ] 测试资产**按 DSH 四层体系重建**（mock LLM → snapshot replay；单测约五成可平移 Vitest；conftest 隔离 / fail-fast 断言 DSH-2 重做；四层对照表见 `docs/dsh/dsh-migration.md` §3.6）。
   - 📊 输入件已定稿：`docs/test-asset-inventory.md`（191 行；13 有主归／4 只间接／14 零用例）。⚠️ 14 个零用例须按 §2.1.1 拆类（无实现 12／有实现零测试 0／部分 1／形态 1），⛔ 合成一笔欠账。
-  - ⚠️ 重建前先处置两条假覆盖：`#41 test_vector_store_client_creation_failure`／`#42 test_delete_by_memory_id_chromadb_failure`（恒真断言）。
+  - [x] ✅ **两条假覆盖已处置**（原：重建前先处置 `#41 test_vector_store_client_creation_failure`／`#42 test_delete_by_memory_id_chromadb_failure` 恒真断言）：顾衡 `199a068`（2026-12-05 23:33）；**WB 2026-12-06 独立复跑 7 passed**。Test 5 改 `assertRaises` ＋ `assertIsNone(vs._client/_collection)`（`setUp` 每次重置单例，不靠运气）；Test 6 改调**真实** `api.memory.delete_memory(999)`（旧版是 mock 自抛异常再 `assertTrue(True)`）⇒ 不再恒真。⚠️ 「断言咬产品代码」为**文献级**（读 `rag/vector_store.py:59`／`api/memory.py:126-150`），**未做变异测试**。**重建任务本身（上一条）仍未做**，本条只销前置。
 - [ ] 验收五层：① 纯逻辑层翻译全绿 ② 关键路径 snapshot replay 覆盖 ③ 真实 API e2e 冒烟 ④ 数据迁移验证（双写 + 迁移前后召回抽样比对，**无需重嵌**）⑤ Windows 端侧执行器验收
 - [ ] 升级回归并入：升级后契约漂移（RPC 快照 diff）+ 资源与凭据（句柄泄漏、key 不进日志）
 - [ ] （低优先 · 待 A-service 落地后）Py SDK 探针「失败模式 3/5」补实测：**abort 透传** ＋ **真实升级契约 diff**。来源 `docs/dsh/dsh-pysdk-probe-claude.md`（原稿建议列为 A-service 落地后的测试计划输入，此前**无承接位**）。⚠️ 与上条「RPC 快照 diff」**不是同一件事**：那条管 RPC 契约漂移，本条管 Py SDK 的 abort 透传与升级契约。⇒ 2026-11-02 悬空项盘点 A-3 补挂
