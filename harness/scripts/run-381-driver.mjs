@@ -355,11 +355,16 @@ obs('J3-e 收工后残留资源快照（⛔ 不作判据 —— 见回报自曝�
 // 反例对照：同条件跑 33b 骨架（真 dsh、无 key）
 const peerOut = join(OUT, 'peer33b')
 mkdirSync(peerOut, { recursive: true })
+// ⚠️ B1-c 断言第 3 条（`33b-thin-client.mjs:77`）：cwd 必须在仓外。原传 `REPO` ⇒ 断言 throw ⇒ 骨架 87 ms 即死、
+//    `peer.log` 里没有 `peer-child-exit` ⇒ J3-f 恒 FAIL（与 key 无关）。骨架只用绝对路径（DSH_BIN／home／out），
+//    cwd 与本判据无关；改落证据目录下的空目录，顺带去掉"dsh 在仓根找项目根"这个加载面。
+const peerCwd = join(OUT, 'peer33b-cwd')
+mkdirSync(peerCwd, { recursive: true })
 const peerRun = await spawnObserve(PEER_33B, [], {
   S33B_HOME: home,
   S33B_OUT: peerOut,
   S33B_ARM: 'main',
-  S33B_CWD: REPO,
+  S33B_CWD: peerCwd,
   S33B_PROMPT: '只回一句 ok，不要调用工具。',
   S33B_LATE_MS: '0',
   S33B_GRACE_MS: '1000',
@@ -371,7 +376,14 @@ const peerChildExit = peerLog.find((r) => r.event === 'peer-child-exit')
 const peerGapMs = peerChildExit === undefined ? null : peerRun.ms - (Date.parse(peerChildExit.t) - Date.parse(peerLog[0].t)) - (Date.parse(peerLog[0].t) - Date.parse(peerLog[0].t))
 const peerExitToProcessEnd = peerChildExit === undefined ? null : peerRun.ms - (Date.parse(peerChildExit.t) - Date.parse(peerLog[0]?.t ?? peerChildExit.t))
 const peerSource = readFileSync(PEER_33B, 'utf8').split(/\r?\n/)
-const peerTail = peerSource.slice(294, 310).join('\n')
+// ⚠️ 原为固定行窗 `slice(294, 310)` —— B1-c 断言接入（`10df48a` 在 `33b-thin-client.mjs` 顶部加了 6 行）把它漂成
+//    「截到 `} catch {` 为止」，`process.exit(0)` 落在窗外 ⇒ J3-f 恒 FAIL（与 key 无关）。改按**内容**锚定收尾块：
+//    `process.exit(0)` 所在行 ＋ 往前最近的 `setTimeout(() => {` ＋ 往后最近的 `}, 4_000)`；任一端找不到 ⇒ 空串
+//    ⇒ 两个 `includes` 皆假 ⇒ 判据 fail closed（⛔ 不改成"找不到就当过"）。
+const peerExitAt = peerSource.findIndex((l) => l.includes('process.exit(0)'))
+const peerOpenAt = peerExitAt < 0 ? -1 : peerSource.findLastIndex((l, i) => i < peerExitAt && l.includes('setTimeout(() => {'))
+const peerCloseAt = peerExitAt < 0 ? -1 : peerSource.findIndex((l, i) => i > peerExitAt && l.includes('}, 4_000)'))
+const peerTail = peerExitAt < 0 || peerOpenAt < 0 || peerCloseAt < 0 ? '' : peerSource.slice(peerOpenAt, peerCloseAt + 1).join('\n')
 save('J3-peer33b-tail.txt', peerTail)
 judge('J3-f 反例对照：33b 骨架的收尾**不是**自退（固定 4 s 后 kill ＋ process.exit）',
   peerExitToProcessEnd !== null && peerExitToProcessEnd > 2_000 && peerTail.includes('child.kill()') && peerTail.includes('process.exit(0)'),
@@ -387,7 +399,7 @@ void peerGapMs
 // ⚠️ 假绿坑 4：本跑会让桩"故意不退" ⇒ 必须带看门狗 ＋ 小 `forceAfterMs`；跑完核一遍别留孤儿。
 const a1Marker = join(OUT, 'a1-forced.log')
 const a1StubLog = join(OUT, 'a1-forced-stub.log')
-const a1 = await spawnObserve(HOST, ['--mode', 'stub', '--prompt', '0', '--marker', a1Marker, '--forceAfterMs', '1500'], {
+const a1 = await spawnObserve(HOST, ['--mode', 'stub', '--prompt', '0', '--home', home, '--marker', a1Marker, '--forceAfterMs', '1500'], {
   S381_STUB_LOG: a1StubLog,
   S381_STUB_IGNORE_SHUTDOWN: '1',
 }, 90_000, 'a1-forced-host')
@@ -415,7 +427,7 @@ judge('A1 ⭐ 反向对照：`forced` ／ `killCalled` 能被翻到 `true`（⇒
 async function stubVariant(label, answerWord, stubWaitMs, holdMs) {
   const stubLog = join(OUT, `${label}-stub.log`)
   const driverMarker = join(OUT, `${label}-driver.log`)
-  const r = await spawnObserve(HOST, ['--mode', 'stub', '--prompt', '1', '--answer', answerWord, '--marker', driverMarker, '--waitMs', '12000', '--holdMs', String(holdMs)], {
+  const r = await spawnObserve(HOST, ['--mode', 'stub', '--prompt', '1', '--home', home, '--answer', answerWord, '--marker', driverMarker, '--waitMs', '12000', '--holdMs', String(holdMs)], {
     S381_STUB_LOG: stubLog,
     S381_STUB_REVERSE_WAIT_MS: String(stubWaitMs),
   }, 60_000, label)

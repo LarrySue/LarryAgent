@@ -138,6 +138,53 @@
 
 ---
 
+## 📥 回执 · `381` 那 7 条 FAIL 与 key 无关：真因是 12-02 断言接入的三处回退（沈知砚 2026-12-06 19:1x）
+
+> **结论先行**：派单把 7 条 FAIL 判为「有 key ⇒ 桩路判据空跑／两条路判据未互斥」——**与证据不符**。三条桩臂在**无 key 轮同样死**（12-05 那轮 stderr 一字不差）。按派单授权的「第三条修法」处置，A／B 两条**都不采用**（A 会把「桩路装置已死」标成未验＝掩盖；B 分两轮跑也修不了根因）。
+
+### 一、三处根因（逐条带证据原文）
+
+| # | 判据 | 真因 | 证据 |
+|---|---|---|---|
+| 1 | `A1`／`J4-a`／`J4-b`／`J4-c`／`J4-d`／`J5-a` | `381-driver-host.mjs:38` `const home = argOf('--home')` **无 env 回落**；而桩臂两个调用点（`run-381-driver.mjs` 的 A1 与 `stubVariant`）**没传 `--home`** ⇒ `:86` 断言 `【参数】assertDshHomeIsolated: dshHome 必填（绝对值）` throw ⇒ 87 ms 死、stdout 空 ⇒ `parseHostReport` 得 `null` | `run-2026-12-06T10-37-48-427Z\j4-silent.stderr.txt`（704 B）与 `run-2026-12-05T12-05-43-025Z\j4-silent.stderr.txt` **同一份**；`j4-silent.json` = `{"report":null,"stub":[],"driver":[],"exit":{"code":1,...,"ms":87}}` |
+| 2 | `J3-f` | `run-381-driver.mjs` 传 `S33B_CWD: REPO` ⇒ `33b-thin-client.mjs:77` 断言 `【第3条】cwd 落在仓库根之下：d:\code\larryagent` throw | 同上两轮的 `j3-peer33b.stderr.txt`（751 B） |
+| 3 | `J3-f`（修完 1、2 仍 FAIL） | 源码取样用**固定行窗** `slice(294, 310)`；`10df48a` 给 `33b-thin-client.mjs` 顶部加了 6 行 ⇒ 窗口漂成「截到 `} catch {` 为止」，`process.exit(0)`（现 `:313`）落在窗外 | 我第一轮复跑实测：间隔 **4029 ms** 正常、exit 0，仍 FAIL；`J3-peer33b-tail.txt` 末行停在 `} catch {` |
+
+**为什么与 key 无关**：12-02 之前（`run2`…`run12`）`j4-silent.json` 均为 **8.9 KB**（有 report）⇒ 桩臂本来是好的；断言接入（`10df48a` 2026-12-02 22:51／`7aeb348` 23:00）之后 `run1`／`old-copy-nokey`／12-05／12-06 四轮**全部** 704 B stderr。**这是我这边 B1-c 断言接入引入的功能性回退，我认领。**
+
+### 二、修法（3 处，全在 `run-381-driver.mjs`，未动他人文件）
+
+1. A1 与 `stubVariant` 两个桩臂调用点补 `'--home', home`（与主臂一致）。等价性依据：`dsh-driver/src/index.ts:184` `config.dshHome ?? process.env.DSH_HOME ?? ~/.dsh` —— 12-02 之前桩臂就是走 env 回落到同一个 `home`，**行为不变**。
+2. `S33B_CWD` 由 `REPO` 改为 `OUT\peer33b-cwd`（证据目录下的空目录，仓外）。骨架只用绝对路径（`DSH_BIN`／`home`／`out`），cwd 与本判据无关；顺带去掉「dsh 在仓根找项目根」这个加载面。
+3. `J3-f` 取样改**内容锚定**：`process.exit(0)` 所在行 ＋ 往前最近的 `setTimeout(() => {` ＋ 往后最近的 `}, 4_000)`；任一端找不到 ⇒ 空串 ⇒ 两个 `includes` 皆假 ⇒ **fail closed**（⛔ 不改成"找不到就当过"）。
+
+### 三、读数（🟢 我自己经 `la-run` 跑的，非自报）
+
+**无 key 轮：PASS 18 ／ FAIL 0 ／ OBS 8 ／ 未验 1**，exit=0、`GUARD green`、46.6 s。**7 条桩路判据全 PASS**：`J3-f` 4029 ms｜`A1` `forced=true`／`killCalled=true`／`shutdown.ok=false`／`force-kill` trace 齐｜`J4-a`／`J4-b`（`reverse-answer-sent` 0 行）／`J4-c`／`J4-d`／`J5-a`。
+
+- 五字段：仓库读根 `D:\Code\LarryAgent`｜cwd `D:\LA-runs\s381-nokey-20261206b\workspace`｜`DSH_HOME` `D:\LA-runs\s381-nokey-20261206b\home`｜产物落点 `D:\Code\_trae-evidence\381\la-run-nokey-20261206b`｜本机
+- 证据：`D:\Code\_trae-evidence\381\la-run-nokey-20261206b\`（`console.log`／`meta.json`／`five-fields.json`／`guard-entry`／`guard-exit`）＋ 脚本侧 `D:\Code\_trae-evidence\381\run-2026-12-06T11-04-44-391Z\`（`j4-silent.json` 已回到 8.9 KB 量级）
+
+### 四、派单四条验收判据对照
+
+| 判据 | 状态 |
+|---|---|
+| ① 有 key 时 7 条桩路不再 FAIL | 🟡 **未验** —— 本轮无 key。桩臂不用 key（对端＝`381-stub-dsh.mjs`），但严格成立需有 key 轮复跑 |
+| ② real 四条仍全 PASS | 🟡 **未验** —— 本轮无 key ⇒ real 分支走 `na()` |
+| ③ 无 key 时桩路 7 条恢复可判 | ✅ **成立**（7/7 PASS） |
+| ④ 凭据纪律不破 | ✅ 本轮无 key；脚本仍只判 `DEEPSEEK_API_KEY` 存在性 |
+
+### 五、待裁 ／ 待办
+
+1. **有 key 轮要不要跑** —— 需老大再授权一把临时测试 key（12-06 那把已交代用完关闭）。不授权则 ①② 保持「未验」，我不再自证。
+2. **请 WB 订正 `TODO.md` B1-c**：①「7 条 FAIL 的性质＝跑法问题、非装置故障」；②「建议修法（交砚砚）：real 模式下桩路判据走 `na()`，或整轮分两次跑」——两条修法均已作废，根因是断言接入回退。
+3. **场地 leftovers（跑的人不自行清）**：临时 home `D:\Temp\Sys\larry-381-GxFcTB`／`larry-381-GyNYL3`（各 0.5 MB／631 文件）＋ 正常收尾的执行根 `D:\LA-runs\s381-nokey-20261206b`；**本轮无 `.ABORT-*`**（两轮均 `GUARD green`）。
+4. **同形状风险（只提示、不越界）**：「断言接入改了文件 ⇒ 固定行窗／隐式 env 回落失效」这一形状，我**只查了 381 这一支**；其余 22 个已接断言的入口未逐个核。
+
+—— 沈知砚（砚砚），2026-12-06 19:1x 🦉
+
+---
+
 ## 📥 回执 · `015` 判据 3 三条全过，今日收工（WB 2026-12-05 22:2x）
 
 > 🗂 本段过程已清退（2026-12-06），仅保留下方在飞项。
