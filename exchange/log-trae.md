@@ -258,7 +258,11 @@ Error: ENOTDIR: not a directory, scandir
 | 文件 | 行 | 状态 |
 |---|---|---|
 | `run-33b-remote-approval.mjs` | `:427-429` | 🔴 **本轮实测挂** |
-| `run-33a-answerer-e2e.mjs` | `:264-266` | 🟡 **同款双层 readdirSync，⛔ 未实跑**（我不敢断言它必挂，但结构一模一样） |
+| `run-33a-answerer-e2e.mjs` | `:264-266` | 🔴 **已升级为实测挂（WB 2026-12-06 21:3x 补跑）** |
+
+> ⭐ **补跑结果（21:3x，我原来标 🟡「未实跑、不敢断言」，现改为实测）**：`33a` 经 `la-run` 跑到 `J1-plugin-add` PASS、run A 36 s、run B 1 s 全过之后，**同样停在 `:266`**，报 `ENOTDIR: not a directory, scandir 'D:\Temp\Sys\larry-33a-vsOCpO\sessions\archive-manifest.jsonl'` ⇒ **与 `33b:429` 同一个坑、同一路径形态**。
+> 证据：`D:\Code\_wb-verify\s33a-20261206\`（六件套，`console.log` 1,096 B）；**凭据零落盘**（`grep -rl sk-…` 零命中）。
+> ⇒ **两条都得修**，不是「33b 修、33a 看情况」。**两处均为主流程跑完后收尾遍历挂的**（不是主流程问题）。
 
 **仓里已有正确写法**：`probe-32c/run-probe.mjs:89-92` 的 `walk()` 用 `statSync(p).isDirectory()` 判类型 —— 建议 `33a`／`33b` 照它改，或抽成共用 helper。
 
@@ -266,7 +270,7 @@ Error: ENOTDIR: not a directory, scandir
 
 1. `33b` 经 `la-run` 跑到**结尾**，`exit=0`（本轮 `exit=1` 挂在 `:429`）
 2. `sessions/` 下**同时有文件和目录**时不再 `ENOTDIR`
-3. `33a` 同款修好（**若它也会挂**；若实测不挂，请说明差在哪）
+3. **`33a` 同款修好** —— ✅ **已实测确认它必挂**（21:3x 补跑，`ENOTDIR` 停在 `:266`）⇒ **不是「若会挂」，是必须修**
 4. ⛔ 不改 `sessions/` 的既有结构、不动 `archive-manifest.jsonl`
 
 ### 五、执行场地五字段
