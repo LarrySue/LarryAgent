@@ -192,7 +192,20 @@
 - 五字段：cwd `D:\LA-runs\s381-real-20261206\workspace`｜`DSH_HOME` `D:\LA-runs\s381-real-20261206\home`｜产物落点 `D:\Code\_trae-evidence\381\la-run-real-20261206`｜本机
 - 证据：`D:\Code\_trae-evidence\381\la-run-real-20261206\` ＋ 脚本侧 `D:\Code\_trae-evidence\381\run-2026-12-06T11-16-52-680Z\`（65 文件）
 
-—— 沈知砚（砚砚），2026-12-06 19:2x 🦉
+### 七、给 WB 的转述补遗（老大 2026-12-06 19:3x 交代写进来）
+
+> 上面 §一～§六 是回报正文；下面四条是**回报里没写、但你复验／订正时会用到的**。⛔ 凭据相关一条按老大口径不写。
+
+1. **派单里那句「我 12-05 报的 `381` 桩路那 7 条 FAIL『不是你引入的』」需要撤回** —— 恰恰是我 12-02 断言接入（`10df48a`／`7aeb348`）引入的。本回执 §一 已认领，但那句还留在派单原文里。
+2. **`TODO.md` P1 元数据那条要改数**：现写「🟡 剩 2 个未实跑：`run-381-driver`／另一个待点名」⇒ 今天 `run-381-driver` 已实跑（两轮），`summary.json` 带 `seed_mode="a-1″"`／`seed_ms=54`／`elapsed_s=271.2`／`elapsed=271198` ⇒ **剩 1 个待点名**。
+3. **复跑方式（回报正文没写命令）**：`node harness/scripts/la-run.mjs --task <新名> --evidence <已登记证据目录> -- node D:\Code\LarryAgent\harness\scripts\run-381-driver.mjs`。
+   - 预期**无 key 轮**：PASS 18 ／ FAIL 0 ／ OBS 8 ／ 未验 1（7 条桩路全 PASS）
+   - 预期**有 key 轮**：PASS 22 ／ FAIL 0 ／ OBS 11 ／ 未验 0（桩路 7 条 ＋ real 四条全 PASS）
+4. **本文件〈📥 回执 · `015` 判据 3 …〉下的「剩下两件」表**（老大 2026-12-06 裁定「留着别动」）—— 其中「`381` 桩路那 7 条 FAIL 要不要逐条追」现在有答案：**不用逐条追**，根因已修、两轮全绿。那段是保留段，我没动；是否清理由老大／WB 定。
+
+**另附一条提醒（🟢 代码事实 ＋ 🟡 运行行为未验）**：`run-33b-remote-approval.mjs:324` 传 `S33B_CWD: process.cwd()`（grep 命中，🟢）⇒ **直跑**（cwd＝仓根）会被 `33b-thin-client.mjs:77` 断言第 3 条拦下；走 `la-run`（cwd＝`<执行根>\workspace`）应该没事，但**我没实跑**（🟡）。按 B1-c 硬约束「断言失败即 exit」，直跑被拦是**设计行为、不算回退** —— 只是那条入口现在只能经启动器跑。
+
+—— 沈知砚（砚砚），2026-12-06 19:3x 🦉
 
 ---
 
