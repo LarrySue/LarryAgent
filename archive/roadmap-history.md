@@ -19,6 +19,7 @@
 8. DSH-代码形态+环境准备：`### DSH-2`
 9. DSH-核心能力 prototype ✅ **整段闭环（2026-10-18）**：`### DSH-3`（3.0～3.7 全族 ＋ 3.9 收口；⚠️ **3.8 延后至 DSH-5 前、不在归档内**）
 10. DSH-差异化能力迁移（部分子阶段）：`### DSH-4`（③.4 读侧分流已归档；其余子阶段仍在 `TODO.md`）
+11. 执行边界政策 · B1-c 迁移 ✅（2026-12-06 归档；远端 5 承接位仍在 `TODO.md`）：`### B1-c 迁移 · 执行边界政策`
 
 ### P0 - 最小聊天闭环 ✅
 
@@ -1298,6 +1299,51 @@ harness/package.json                         # 加 test:isolated 脚本
         - ✅ **`is_active` 删除（老大 2026-11-22 裁）**：它只在旧 backend `memories` 存 0／1 软删除标记；该实物表当前 **0 行**，`deactivate_memory()` 无调用方，长期召回直接读 Chroma、并不消费该字段，DSH 原型表也无此列。⇒ 无存量、无消费者、无迁移对象，不迁。
         - ✅ **`last_hit_at` 移至 2.4.4（老大 2026-11-22 裁）**：本期不实现、不迁移，⛔ 不为凑「字段非空」写成第二个 `created_at`。到保鲜与代谢阶段先定义「命中」及保留权重消费者，再与 `priority` 一起决定字段和更新点；模型是否真正「使用」不可可靠观测，不拿它当命中判据。
         - 📌 **记忆维护新口径（老大 2026-11-22 定，后续设计用，不形成当前代码派单）**：DSH 不承接「用户手动删除单条记忆」入口，允许 AI 自己管理记忆；控制对象是**整代数据版本／快照**，不是单条 active 标记，记忆库与向量派生应基于原始数据做全量更新。⚠️ 若删除表示「以后也不要恢复」，删除意图必须作为后续重建的输入／规则保留，否则全量重建会把它重新生成。当前 DSH 已是 SQLite＋向量同表，旧 backend 的 DELETE API 与 Chroma 形态不直接搬进新设计。
+
+### B1-c 迁移 · 执行边界政策（2026-12-06 归档）
+
+> **阶段身份**：执行边界政策 B1 系列 · B1-c 迁移（脚本断言接入／a-1″ 播种／P1 证据元数据／015 复验）；收口依据＝WB 2026-12-06「十项全绿」。
+> **冷快照声明**：本段由 `TODO.md`「B1-c」段迁入（2026-12-06），正文逐字保留迁出时的完成态与过程记录；⛔ 不再更新。
+> **坐标系**：段内裸 `:NN`（如 `:457`）与 `file:NN` 均为**迁出时（2026-12-06）原 `TODO.md` 的行号**，此后编辑会漂移 ⇒ 按「日期＋关键词」检索；「本条」「上方」等自指按原 `TODO.md` 语境理解。
+> **来源与边界**：迁出来源＝2026-12-06 订正后的 `TODO.md`（段内七处不一致先清后迁）；未决项（远端 5 个 CVM 入口迁移）**不载于本段**，承接位在 `TODO.md`〈执行边界政策〉B1-c 指针下；判据正本在 `docs/local-env.md` §18 附一／附二与 `docs/ai-governance.md:186`。
+
+  - [x] ✅ **B1-c 迁移（2026-12-06 已核可收口，十项全绿；WB 2026-12-06 20:0x 核可，千绪 2026-12-06 归档；⚠️ 原写「等砚砚两条修法完后收口」已过期 —— 两条修法 12-05 `f74f51c` 已完成、`381` 12-06 已通（PASS 22／FAIL 0）；⚠️ **原「唯一阻断＝a-1″ 原型」已解除（WB 2026-12-05 复核）**，真实遗留见下方三条）：清单 `harness/scripts/la-run-startpoints.md`——**60 脚本**、29 个真 dsh 入口（**本地 23**＋远端 5）⚠️ 原写 61／24 —— `bridge.mjs` 已删（2918db3）；计划本地 23 迁、例外 1（`run-372`）、远端 5 本轮不迁。旧「7／23／10」均已作废。gate 已 PASS（月月 `81649f8`，四条件满足）；`probe-guard` 断言与 `markUnguarded` 已接入（20／24 文件）。
+    - **a-1″（已裁定）**：只 junction 确定只读项，`@larryagent` 实拷本地。三条硬约束：① 逐项白名单（⛔ 黑名单）；`.modules.yaml` 必须实拷；② `.pnpm` junction 前先证 dsh 不写它（文件数＋hash 为主）；③ 原型须交四条零写入证据（源 node_modules 条目数／`@larryagent` 列表且不多 `.bak-*`／`.pnpm` 文件数与 mtime／`sdk/` 顶层 mtime）。`p02-dsh-integration` 已改 a-1′（`1d188e1`）**✅ WB 2026-12-05 20:0x 已复跑：P4 判据 2/2 PASS，源 `node_modules` 22231 文件十分钟内零改动（零写入成立）**；其余 **10 个已铺 a-1″**（见下条；⚠️ 原写 11 —— 误把守卫件 `probe-guard.mjs` 算作入口，WB 2026-12-06 订正）；`33b-remote-approval` 因 `dsh plugin add` 会重写整个 node_modules，保留整拷。
+    - **P1 证据元数据**：`summary.json` 增 `seed_mode`＋`elapsed_s`，目录名建议 `<ts>-<mode>-<sec>`；判据＝同一入口新旧两版不读正文、只看元数据可分辨。
+    - ⚠️ **更正（WB 2026-12-05）**：原写「`elapsed` 恒 null」**不准确** —— 实测 `summary.json` 顶层只有 `when`／`findings`／`evidence`，**`elapsed` 这个键根本不存在**。「null」与「无此键」是两回事。
+    - 🟢 **代码已落（WB 2026-12-05，`probe-guard.mjs`）**：新增 `writeSummary(evidenceDir, payload, {startedAt})` —— **强制合并** `seed_mode`／`seed_ms`／`elapsed_s`／`elapsed`（未播种则显式 `null`，⛔ 不留缺键歧义）；`seedProfileHome` 改为**返回元数据**并记 `lastSeedProfileHome()`。
+    - 🟢 **已接入 5 个入口**（有 `summary.json` 的；⚠️ 原写 6 —— 把定义处 `probe-guard.mjs` 误算为入口，千绪 2026-12-06 实测订正）：`probe-32a`／`32b`／`32c`／`run-381-driver`／`workspace-probe`；另有 `live-smoke`／`run-34`／`verify-a` **本就不写 summary**（未改）。
+    - ✅ **已实跑 4/5（WB 2026-12-05 20:0x，需 key 的 381 见下）**：`probe-32a` `seed_mode:"a-1″"`/`seed_ms:316`/`elapsed_s:7.2`｜`probe-32b` `683`/`53.6`｜`probe-32c` `571`/`97.2`｜`workspace-probe` `840`/`22.2`。**判据当场生效**：三行并列，不读正文即可分清新旧（12-02 两轮无 `seed_mode`，12-05 有）。🟢 **`run-381-driver` 已实跑（砚砚 2026-12-06，两轮）**：无 key 轮 `seed_mode:"a-1″"`/`seed_ms:55`/`elapsed_s:46.4`（`PASS 18／FAIL 0／OBS 8／未验 1`）｜有 key 轮 `seed_ms:54`/`elapsed_s:271.2`（`PASS 22／FAIL 0／OBS 11／未验 0`）；证据 `_trae-evidence/381/run-2026-12-06T11-04-44-391Z` ＋ `…T11-16-52-680Z`（🟢 WB 2026-12-06 独立核 `summary.json`）。✅ **5/5 全部实跑、无剩余**（⚠️ 原写「剩 1 个未实跑、待点名」有误：全仓 `writeSummary` 调用点实测＝5 个，5 个均已实跑；千绪 2026-12-06 复核订正）。
+    - **checklist 须补**：`.ABORT-<ts>` 作废现场的保留期限与位置（曾有现场被人工清理的先例）。
+    - ✅ **已定并落 checklist（老大 2026-12-05 14:5x 裁）**：**永久保留、不设期限**；位置＝原位 `<执行根>.ABORT-<ts>`（仍在 `D:\LA-runs\` 仓外）；**跑的人在回报里列出本次产生的 `.ABORT-*` 全路径**，⛔ 不核即视为回报不完整。占用过大时由老大另想办法，跑的人不自行清。
+    - ✅ **顺带补了 `LA-runs` 索引**：`la-run-startpoints.md` §6 顶部加了「`D:\LA-runs\` 是什么、规矩在哪」，指向正本 `docs/ai-governance.md:162`（定义）／`:170`／`:176`（硬约束）。✅ **docs 正本已落（千绪 2026-12-05）**：`docs/ai-governance.md:186` 已有「作废现场永久保留、不设期限」政策句——原「docs 未改、需千千执行」句已过期（WB 2026-12-06 指出）。
+    - **过程纪律（本轮定）**：未闭环单清理须双向独立清单取交集（⛔ 单向参考；简化须另一方事后复查且看 git）；清理前先问「这段是不是有人正在照它执行」；派单引用方案文件＋版本、变更主动追发；复验方判「证据不足」须给「缺什么、在哪找」；⛔ 今后派给月月的条件单一律落 TODO，不落活日志。
+    - **复跑状态（WB 2026-12-06 订正 —— 原写「`verify-a`／`run-381`／`bridge` 未跑」已全部过期）**：🟢 `verify-a` **12-05 已跑**（`ALL PASS` 含反向对照 B-1，证据 `_wb-verify/p1-verifya`）｜🟢 `run-381` **12-06 已跑 real 臂**（real 路核心判据全成立，见上方 381 条）｜⛔ `bridge` **不是待验收、是待删** —— 砚砚 12-05 已答「标待删、等新台子」；**老大 2026-12-06 裁定删除**（`bridge.mjs`＋`index.html`＋`README.md` 三件套）。🟢 **删前核三条**：① 全仓**零代码调用**（`grep` 仅命中日志／归档的历史记述）；② **教训已在位** `docs/local-env.md` §13「两条永久操作纪律」（明写权威、不随归档失效）—— 砚砚那句「装置可删但教训不能跟着删」已落实；③ 目录内**仅此三件**、git 跟踪下无未提交改动。
+**⚠️ 原写「`p02` a-1′ 改法未复跑」已于 2026-12-05 20:0x 复跑完成（见上方 a-1″ 条：P4 判据 2/2 PASS、源 `node_modules` 22231 文件零改动）—— 该句是旧句未清，与上方矛盾，WB 2026-12-06 订正删除。**
+    - 🟢 **381 real 臂首跑（WB 2026-12-06 18:37，经 `la-run` ＋ 老大临时测试 key）**：`PASS 15 / FAIL 7 / OBS 11 / 未验 0`，耗时 264 s。**real 路核心判据全部成立**：`J4-real-a`（真 dsh 出站审批请求被 driver 接住、字段原样、**未自答**）✅｜`J4-real-b`（上层答 `rejected` ⇒ 经 driver 回填、DSH 侧收到、被保护动作被拦）✅｜`J5-b`（driver 侧 ↔ DSH 侧插件日志对同一条请求各自留痕，requestId 同值）✅｜`J5-c`（第三条腿：`plugin-sdk-relay` 中继日志同链，服务过 initialize/session·prompt/shutdown）✅｜`J4-real-e`（真 dsh 路 fail-closed 旁证：silent 变体收工时探针落 `unavailable` 而非放行）OBS✅。**桩路 J1 全链亦 PASS**（`J1-a`~`J1-e` ＋ `J1-f` 空改动不追记的 OBS）。
+      - ⚠️ **7 条 FAIL 的性质（WB 判定：跑法问题，非装置故障）**：`J3-f`/`A1`/`J4-a`/`J4-b`/`J4-c`/`J4-d`/`J5-a` **全部是桩路判据**（对端 = stub）。脚本 `:457` 设计是「**有 key ⇒ real 路走 (b) 分支，桩路作替代证据**」，而 `doRealApproval` 由 `preflight.keyPresent` 自动开启（`:457`）⇒ **注入 key 后 real 路跑通，但桩路判据未被相应跳过、照旧求值**，于是拿不到数据报 FAIL（读数全是 `null`/`undefined`）。⇒ **原判定「两条路的判据未互斥」作废（WB 已撤回，`log-trae.md:104`）；真因＝12-02 B1-c 断言接入引入的三处回退**（砚砚 `6ef9c81` 修复，12-06 复跑两轮全 PASS：无 key `PASS 18／FAIL 0`、有 key `PASS 22／FAIL 0`）。原「建议修法（走 `na()` 或分两轮跑）」随之作废。
+      - 📁 **证据（🟢 齐全）**：`D:\Code\_wb-verify\s381-real-20261206\`（六件套：`console.log` 17,049 B 全文 / `meta.json` / `five-fields.json` / `guard-entry` / `guard-exit`）；脚本侧证据 `D:\Code\_trae-evidence\381\run-2026-12-06T10-37-48-427Z\`。**临时 home**：`D:\Temp\Sys\larry-381-real-r4xLAo`（**585 MB / 22,436 文件**）＋ `larry-381-778nar`（741 KB / 628 文件）＋ 遗留 `larry-381-fwQNy4`（1 MB）—— ✅ **老大 2026-12-06 18:4x 裁定：三个 381 临时 home 全删**（跑的人不自行清 ⇒ 由老大亲手删；**万级小文件按规矩走人类删除**）。**删前核（WB 走手续）**：① 结构＝标准临时 home 骨架（`.anonymous-user-id`／`larry-memory.db`／`profiles`／`sessions`／`storages`），无独有产物；② **凭据零落盘**（`grep -rl sk-…` 零命中）；③ **仓内零执行依赖**（引用仅本条与 `log-trae.md` 的留痕）。⇒ **删除不影响任何结论**，本轮证据在 `_wb-verify` ＋ `_trae-evidence`，不在 home 里。
+      - ⛔ **凭据纪律**：key 只进子进程 env，脚本自述「不打印、不落盘、不回报任何凭据值，只判存在性」；本轮 `console.log` 已核**无 key 值落盘**（`grep sk-` 零命中）。**老大 2026-12-06 授权的临时测试 key，用完请关闭。**
+    - ⛔ **误报教训（WB 2026-12-06）：本条曾写「证据链缺口」—— 实为 **WB 误报**。真相：`la-run` 产物落点由 `--evidence` 指定（= `D:\Code\_wb-verify\`），**与执行根是两个地方**；执行根（`D:\LA-runs\wbp1-*\`）跑完会被清理（`b18c16f` 补丁），**空是正常的**。🟢 实测 `_wb-verify/p1-p02`、`p1-34j1`、`p1-verifya` **六件套齐全**（`meta.json`／`five-fields.json`／`guard-entry`／`guard-exit`／`console.log`／`events.jsonl`），`console.log` 原始 stdout 与 12-05 报的读数**一字不差**（p02「2 judgments, 0 FAIL」／34j1「PASS 3／FAIL 0」）。⇒ **机制完全正常，无需改动**。**教训：判「证据不在」前必须先搞清「产物落点到底在哪」** —— `la-run` 的落点不是执行根，是 `--evidence` 参数。
+    - ✅ **砚砚 5 条读数已独立复跑（WB 2026-12-05 15:2x–16:0x，全部经 `la-run`）**：
+
+      | # | 条目 | WB 实测 | 结论 |
+      |---|---|---|---|
+      | 1 | `32c 7/7` | **7/7 PASS**（`Y-5-chain`／`Y-3-live-author`／`Y-4-prompt-pickable`／`Y-4-draft-real`／`Y-6-positive`／`Y-6-negative`／`guard-real-home-untouched`）| ✅ 与记录一致 |
+      | 2 | `workspace-probe` J1–J6 | **J1–J6 全 PASS，VERDICT=PASS** | ✅ 一致 |
+      | 3 | `dsh-prompt` | 正常应答（`OK`），`exit=0`，guard green | ✅ 一致 |
+      | 4 | `34 j1 3/3` | **3/3**（J1-a／J1-b／J1-c），判据成立 | ✅ 一致 |
+      | 5 | `015 boot` | ⛔ **作废（装置从未不存在）** | 见下方订正：已修复并复验通过 |
+
+    - ✅ **`015` 已修复并复验通过（砚砚 `f74f51c`，WB 2026-12-05 22:2x 三条独立复跑）**：改 **A 类自装挂法**（播种由 a-1′ 换 a-1″，`@larryagent` 实拷）⇒ **判据 3-a 回归成立**（`probe.json` 21,801 B 本轮新写、`D.verdict` 八项全 `true`、`probe.log` A/B/C/D 四组真数据）；**3-b 旧判据不回归**（`D015_PLUGIN_SRC` 指不存在 ⇒ `exit=1` ＋ 缺插件 throw）；**3-c 源 profile 零污染**（`@larryagent/` 仍 7 项无 `plugin-015`）。⚠️ 原记载如下（已作废，留作教训）：
+    - 🔴 **`015 boot` 装置失效（WB 2026-12-05 查明）**：本次跑输出 `A=null B=null C=null D=null`，追查发现 ——
+      ① 产出的 `runs/wb-p1.probe.json` **与 12-02 `smoke.probe.json` 内容完全一致**（`diff -q` 无差异），时间戳仍是 `2026-10-31T13:38`；
+      ② 本次 `stdout`/`stderr` **零 `[015PROBE]` 命中**，stdout 为空 ⇒ 探针压根没跑；
+      ③ **根因（WB 2026-12-05 17:0x 修正 —— 原写「装置已不存在」是错的）**：装置**从来没不存在**。真实 home（`C:/Users/SuLarry/.dsh/profiles/sdk/node_modules/@larryagent/`）**有** `plugin-015-preset-probe`；而**源 profile**（`.dsh-home/profiles/sdk/node_modules/@larryagent/`）只有 `plugin-s4-memory`（＋5 个 bak）＋ `plugin-sandbox-dialect`，**没有 015** ⇒ `ensureIsolatedHome()`（`:36-52`）从源 profile 建隔离 home ⇒ 插件不在 ⇒ 探针不跑。
+      ⚠️ **即：装置是被 12-02 a-1′ 迁移弄哑的**（B1-c 之前脚本默认用真实 home，9-15 那两轮 `probe.json` 是真产出 21–23 KB）。**证据由砚砚 2026-12-05 提供并认领。**
+      ✅ **孤例确认（WB 2026-12-05 17:0x 查）**：12 个靠播种的入口里，只有 `015` 靠「源 profile 已有插件」；`32a`／`32b`／`32c`／`34`／`36`／`381`／`wksp` **都自带插件**（从 `harness/packages/` `cpSync`／`junction` 到 `@larryagent/` ＋ `--patch` insert）⇒ 不受影响。**故今日 `32c`／`34`／`p02` 真通过不是运气。**
+      ④ 叠加：`run-probe.mjs:92` 无条件读 `<OUT_ROOT>/probe.json`，**文件存在就读旧的**，`:94` 的 `catch` 永不触发 ⇒ **静默拿旧数据冒充本轮**。
+      ⇒ **处置：不重装、不重跑**（结论已在 `docs/dsh/dsh-015-capability-mapping.md` 与 `dsh-migration.md:1509`）。⚠️ **此装置现属「会静默骗人」类，⛔ 勿引用 `_trae-015/runs/*.probe.json` 为任何一轮的证据**（属主砚砚处置，见 `log-trae.md`）。
 
 ### 零碎条目（跨阶段 · 已办结）
 

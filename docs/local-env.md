@@ -934,3 +934,19 @@ D:\LA-runs\<task-id>\
 **现状（2026-12-05 22:13 后）**：`015` 已改 A 类自装——插件实体 `cpSync` 进 `<home>/profiles/sdk/node_modules/@larryagent/`，加载走插件自带 `cordis.patch.yml`（`--patch` insert）；源 profile 仍无 `plugin-015` 是**预期**（3-c 零污染）。判据 3-a／3-b／3-c 全过（WB 22:2x）。
 
 **后果**：B 类迁 `home` 后探针**不跑且不报错**；`015` 曾在 B 类形态下报假 ✅，2026-12-05 已修复为 A 类。⛔ 不把它当 `015` 特例——换任何探针迁 `home`，先按上面判据判 A/B。
+
+**附一：a-1″ 播种硬约束（B1-c 定稿判据，2026-12-06 归位）**
+
+> **性质**：适用于所有「脚本自装 `@larryagent` 到新 `home`」的入口（即上文 A 类）。**事实来源**：判据原文＝读 `TODO.md` B1-c 段所得（迁出前原文，逐字）；完成态快照＝`archive/roadmap-history.md`〈B1-c 迁移 · 执行边界政策〉。
+
+- **播种做法**：只 junction 确定只读项，`@larryagent` 实拷本地。
+- **三条硬约束**：① 逐项白名单（⛔ 黑名单）；`.modules.yaml` 必须实拷；② `.pnpm` junction 前先证 dsh 不写它（文件数＋hash 为主）；③ 原型须交四条零写入证据（源 node_modules 条目数／`@larryagent` 列表且不多 `.bak-*`／`.pnpm` 文件数与 mtime／`sdk/` 顶层 mtime）。
+- **整拷例外**：`33a`／`33b`／`381-realHome` 三处；`33b` 因 `dsh plugin add` 会重写整个 node_modules，保留整拷。
+
+**附二：P1 证据元数据判据（`summary.json`，2026-12-06 归位）**
+
+> **事实来源**：字段与判据＝读 `TODO.md` B1-c 段原文；接入入口名单与实跑状态＝全仓 `writeSummary` 调用点实测（千绪 2026-12-06，5 处）＋ WB/砚砚实跑记录（2026-12-05／12-06）。
+
+- `summary.json` 增 `seed_mode`＋`elapsed_s`；`writeSummary` **强制合并** `seed_mode`／`seed_ms`／`elapsed_s`／`elapsed`（未播种则显式 `null`，⛔ 不留缺键歧义）；目录名建议 `<ts>-<mode>-<sec>`。
+- **判据：同一入口新旧两版，不读正文、只看元数据可分辨**（12-02 两轮无 `seed_mode`、12-05 起有，判据当场生效）。
+- 已接入 5 个入口：`probe-32a`／`32b`／`32c`／`run-381-driver`／`workspace-probe`（⛔ 定义处 `embed-probe/probe-guard.mjs` 不是入口）；**5/5 已实跑**（WB 2026-12-05 ×4、砚砚 2026-12-06 ×1 两轮）。
