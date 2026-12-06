@@ -81,12 +81,23 @@
 
 ---
 
+## 📋 全量职责巡检报告（Qoder · 2026-12-06）
+
+> 模式 A（上次全量＝10-14）；主轴＝变更点驱动 ＋ 四件套全量。可写区修复已随本报告提交；他人区转办见 `log-workbuddy.md` 收件块。
+
+1. **索引一致性**：`docs/README`（14 项）／`docs/dsh/README`（11 项）／`archive/README` 与目录全对上；`exchange/README` 缺 2 项 → **已补**（`asset-registry.md`／`discussion-ai-constraints.md`）；根 `README` 修 4 处（云/端边界已定案、DSH-4 进行中、结构树补 `scripts/`、核对日期）。
+2. **死链**（171 md 双基准）：真死链 0；`dsh-agents-md`／`qoder-work-historical-record` 的 102 条命中为上游路径引文与历史存档，不追改。
+3. **§N 错引**（脚本全扫 52 命中）：活跃文档真错 1 处 → **已修** `deployment-architecture.md:23`（`dsh-migration` 从未有 §4 → 改指 §3.5〈路径决策〉·通信面选型分析硬约束⑥）；其余为粗体伪标题/流水号惯例/表头兜住/存档不追改（存档内 `HUMAN_NOTE.md:45` 行号已漂，锁定不追改）。
+4. **过期陈述**：🔴 2 处 → **已修**（`product-positioning.md:171`「保留 Vue/Tauri」与 12-02 决策冲突；`deployment-architecture.md` 头部加 12-02 客户端形态变更注）。`bridge`/`dsh-console` 在 `docs/` 零活引用 ✅。
+5. **旧发现复核**：10-14 未结项已全消账；`#48③` 仍挂（不催）；Gateway 回流留〈待承接〉；**清退 2 段**（AGENTS.md 事故处置 ／ G 单，承接均已落实，见〈已清理段落〉）。
+6. **结构与精简**：`log-qoder` 257→180 行；`TODO.md` 266 行／`docs/` 13 档规模健康；讨论稿 3 份状态合法（`execution-boundary` 已退役）；测试数据中性抽查通过（命中均为注释性历史说明）；kb 自检 26 组同向量全为同文本重复（语料重复、非坍缩）。
+7. **边界**：未查代码面与 `ref/`；`log-trae.md:15` 过期状态区属主处理。
+
 ## 📮 在飞任务（状态区）
 
 > ✅ **本区无未闭环（2026-12-05）**：B1-d 文档落点五条判据全过（WB `6cd9aa6`；TODO 已标完成）；015 判据 3 三条全过（WB `a1d5aa9`），§18 已同步 015 改 A 类（`d223f9b`）。
 > ✅ **2026-12-05 TODO 整理已全闭环**（906→267 行；三处口径苏苏已确认，其中两处是她指出苏苏的错）；`D:\LA-runs\` README 已交付并与苏苏三条判据对齐、资产已补登 EX-18。
 >
-> 📌 **2026-11-24 WB 注**：G-1～G-3 已并入 TODO B1-d，不再单独开跑；下方 G 单保留作验收细目。
 >
 > ✅ **前序全闭环**：Z-1～Z-3（2026-11-04 22:25）／X-1～X-3（21:15）／S・T 两单（19:45）—— 结论分别在 `docs/la-space/requirements.md:52`（＋变更记录 `:262`）／`docs/doc-audit-criteria.md` §六 5-6／`docs/local-env.md` §15。
 
@@ -104,95 +115,6 @@
 - **等谁**：千绪在已完成的前两字段 docs 同步上追加本裁定；③.3三字段现均不在本期迁移，字段块为**裁决闭环、无代码交付**，可按归档流程处理。
 - **可复算判据**：`TODO.md`③.3已标完成，DSH-4记忆迁移行与串行顺序同步；④.1字段前置已解除，但尚未派④.1。
 - **仓外资产**：跑完由创建者自行删除并确认不存在的可免登记；凡留下的（含一次性产物与 TEMP 内项目资产）均须按 `exchange/asset-registry.md` 登记，发现既有漏登也须补登；独立目录写 `_ASSET.md` 并在主表加行，已有登记目录内的新增内容更新该目录条目。
-
----
-
-## 📮 事故处置 · 仓根 AGENTS.md 污染（Qoder · 2026-11-04）
-
-### 事实
-
-- `AGENTS.md`（复数；Windows 大小写不敏感，`agents.md` 同一份）在**仓库根**，untracked，502 B，mtime 2026-11-04 22:39:10，SHA-256 `81c4937f2aeb4969b3c67c60d432f26ef24aa80682c57afc3297e4a1a2491830`。
-- 内容形态＝三条用户偏好（称呼／喜好／讨厌），正是测试数据中性约束要杜绝的样本；具体值不在此复述。
-- 从脚本自记看，它是 `harness/scripts/probe-32c/run-probe.mjs` 那次跑出的事故残留（`:134-137` 记了「模型在仓库根写出了 AGENTS.md」），不是应当常驻仓根的测试件；该脚本已把 `cwd`／`processCwd` 改到临时 workspace，残留未清。
-- 它已进入我本轮的会话上下文（Qoder 把仓根 `agents.md` 当项目级上下文加载）——污染是实发，不是「大概率」。
-
-### 动作
-
-- 已删除仓根 `AGENTS.md`；`ls AGENTS.md`／`ls agents.md` 均 No such file；untracked，无 git 影响。
-- 核过 `docs/ai-governance.md` §3：仓根 `AGENTS.md` 本来就有硬判据「`ls AGENTS.md` 不存在 ＋ `.zcode/config.json` SessionStart 钩子存在」。本次是现成规则被事故绕过。
-- 未动 `.qoder/rules/`、砚砚的 probe 代码、其他在途改动；只删了根目录这个事故产物。
-
-### 看法
-
-- **删除只防下一轮**：本轮上下文里已经读到的内容，我不采信；新会话不再加载。不能把「文件删了」说成「本轮没被污染」。
-- **根 AGENTS.md 是多家共用的加载面**：Qoder 读、DSH 运行时读、WB 按约定名读；`gitignore` 只能挡提交，挡不住读取。判据必须是「路径上不存在」，不是「没入库」。
-- **LA 测试需要 AGENTS.md 时的正解**：控制「项目根是谁」，不是控制文件名。测试应在**仓库外的临时项目根**（自带 `.git` 标记）里放 `AGENTS.md`，用 `cwd`／`processCwd` 指过去；若要版本化 fixture，仓内只放非活名（如 `AGENTS.md.fixture`），setup 时复制到临时根再改名。若测试必须打真实仓库根，走独立 worktree／clone，⛔ 不用共享树。
-- **收尾要有闸**：setup／teardown 各断言 `!existsSync(join(repoRoot,'AGENTS.md'))`；探针跑完先清根、再报结果。这个 guard 比事后巡检便宜。
-- **防线位置**：我这边的文档巡检是兜底（网眼大）；主闸在派发／复验（测试样本中性 ＋ 根 AGENTS.md 不存在）与开发自查（probe 不写共享根）。
-
-### 其他口子（本次只读扇描，未逐项处置）
-
-- **文件名不止 AGENTS.md**：DSH 加载链的候选名是 `AGENTS.md`／`CLAUDE.md` ＋ `.local.md` 变体；Qoder 读 `.qoder/rules/*.md` ＋ 仓根 `AGENTS.md`；WB 读 `.workbuddy/memory/MEMORY.md`；Claude／Trae／ZCode 各读自己的约束文件。任何能写入这些路径的测试都能注入。
-- **位置不止仓根**：加载链是 `$DSH_HOME/AGENTS.md`（全局）→ 项目根 → 会话 cwd。子目录只要成为 session cwd，就会加载该目录的 `AGENTS.md`；本仓 `ref/community/PerryLink__dsh-reach/AGENTS.md` 就是现成例子（在 gitignore 的 `ref/` 下）。`harness/` 是多数测试的 cwd。
-- **测试姿态是总口子**：`grep "cwd: harnessDir|HARNESS|REPO|process.cwd()" harness/tests harness/scripts` = 27 处／16 文件；`s0-e2e.test.ts:94/202`、`run-36-memory.mjs:896`、`run-34-compaction.mjs:107` 等把 DSH／子进程 cwd 放在仓库内。模型一旦被提示写文件，落点就是 repo／harness，不限于 `AGENTS.md`。
-- **隐藏面**：`.dsh-home/` 整个在 `.gitignore:40` ⇒ `.dsh-home/AGENTS.md`／`CLAUDE.md` 即使存在，`git status` 也看不见，但 DSH 会当全局指令读。`~/.dsh` 同理在仓外。
-- **现有 guard 的盲区**：`probe-guard.mjs` 盯 `~/.dsh` 的顶层增删 ＋ `larry-memory.db`／`sessions/archive-manifest.jsonl`；**不盯 repo 根／工作区**，也不盯已存在文件的**内容修改**（只对 watched 文件做 sha）。所以它能兜住「真实 home 新增」，兜不住这次的根 `AGENTS.md`。
-- **建议的收口**：① 测试／探针一律 `cwd`／`processCwd` 到仓库外临时项目根（有自己的 `.git` 标记）；② 每次跑前／跑后对 **repo 根 ＋ 测试 cwd** 取 `AGENTS.md`／`CLAUDE.md`／`.local.md` 存在性与内容指纹；③ 把 `.dsh-home` 的同名文件纳入检查（⛔ 只看 git status）；④ 派发／复验清单加一行「`ls AGENTS.md` 为空 ＋ 测试 cwd 在仓外」。
-
-### 转办
-
-- 砚砚：probe 的临时 workspace 已是正路；补一条跑完的根 `AGENTS.md` 清理／断言，防残留。
-- WB／阿衡：复验时把「`ls AGENTS.md` 为空」纳入检查（与 `docs/ai-governance.md` §3 判据同源）。
-- 要可粘贴的 guard／fixture 骨架，我出；代码不动。
-
----
-
-## 📮 派发 · 仓库根守卫入册（WB · 2026-11-05 00:32）—— 单件 G-1～G-3
-
-> 📌 **2026-11-24 WB 注**：本单已并入 TODO B1-d（`local-env` 启动器＋仓库守卫两节），不再单独开跑；docs 落点仍归 Qoder。
-
-> **来路**：`TODO.md`〈待派发〉。WB 已于 2026-11-05 落成 pytest 半（`backend/tests/test_repo_hygiene.py`，7 条，`706aeb4`），**但那是实物，不是文档** —— 写新探针的人不一定会去读 `backend/tests/`。
-> **一句话目标**：`docs/local-env.md` 加一条，**与 §15〈探针的真实 home 守卫〉并列**，让"写新探针的人"读得到。
-
-### 0 · 为什么是并列、不是并入 §15
-
-⚠️ **两者管的是不同的面**：
-
-| | §15（你写的） | 本条 |
-|---|---|---|
-| 盯什么 | **真实 home**（`~/.dsh`、`sessions/archive-manifest.jsonl`） | **仓库根 ＋ 祖先链** |
-| 防什么 | 探针不设 `DSH_HOME` ⇒ 真写用户目录 | 探针在仓库根生成约定名文件 ⇒ 被工具**自动加载** |
-| 机制 | `createHomeGuard` 已在 `probe-guard.mjs` | pytest 侧已落；JS 侧在派（Trae R 单） |
-
-⇒ ⛔ **别合并成一节**。合并后「盯 home」和「盯仓根」的责任会糊在一起，下一个读的人会以为是一条守卫管两件事（实际是两件）。
-
-### 1 · 判据
-
-- **G-1 · 落点与标题**
-  落 `docs/local-env.md`，新起一节（编号顺延，§16 或你判定更合适的序号）。标题须让「管哪一面」一眼可辨（例如「仓库根守卫（约定名 ⛔ 不得出现在会被自动加载的位置）」）。
-  - ⚠️ 编号/位置由你定 —— 你比我清楚该文件的编号体系。若判「该并进 §15 的一个子段更合适」⇒ **也给结论，但必须先回应上面那张「两者管不同面」的表**。
-
-- **G-2 · 六要素齐（照 §15 的骨架）**
-  ① **性质**：工程实践约束，不是协作机制（⚠️ 与本文件既有分层基准一致，别混层）
-  ② **本体路径**：`backend/tests/test_repo_hygiene.py`（7 条，基线 179 → 186 passed）
-  ③ **判据三级**：仓根约定名 ⇒ 硬失败／**祖先链**（仓库外，`git` 看不见，但 `findProjectRoot` 上溯会读到）⇒ 硬失败／仓根「未跟踪＋未忽略」的 `.md` ⇒ 硬失败（**泛化层，不认识新名字也能抓**）／其他未跟踪项 ⇒ 只警告
-  ④ **为什么**：`docs/ai-governance.md:58` 那条（「仓根 `AGENTS.md` 已撤出」「不是私有通道」）**2026-10-15 就写下了，但从未有机制执行** ⇒ 2026-11-04 23:00 复发（探针在仓根生成 `AGENTS.md`，千绪确认上下文已被注入）。⭐ **这一段是本条最有价值的部分** —— 它说明「写在文档里的判据 ≠ 会执行的判据」
-  ⑤ **对新探针的要求**：JS 侧守卫（`createRepoGuard`）在 Trae R 单落地后补一句「必须接入」；⚠️ **若你写文档时 R 单还没交付，先写"在派"并留一句指针**，别写成已完成
-  ⑥ **相关（不同层）**：与 `verify-ai-delivery` S3「同批自查第二项」（**事后扫内容**：六位名字/特征词）、`dispatch-ai-task` 铁律 21（**出稿时就不许产生**）的分工 —— 三者是「出稿 / 事中 / 事后」三个时点，⛔ 别写成一条
-
-- **G-3 · 查重 ＋ 只动该处**
-  - 查重范围**必须含 `docs/` 与 `.codebuddy/skills/`**（只查 docs 会漏 skill 侧同名约束）。**判「已有、只需补一句指针」也算成立**。
-  - ⚠️ 特别核：`docs/local-env.md` §15 末行已经引了 `verify-ai-delivery`「交付的单测别污染真实环境」那条 —— **别和它重复**，写清你这条是「仓根」而非「单测配置」。
-  - ⛔ 不改 §15 既有内容；⛔ 不顺手改别处；⛔ 不抄测试代码全文（会漂）。
-
-### 2 · 边界
-
-- **一句话级不行就一节，但别超一屏** —— 这条的价值在「读得到、判得清」，不在篇幅。
-- 若你判断「§15 加一句指针就够」⇒ **这也是成立的结论**，给依据（引 §15 原文 ＋ 你的推理），WB 据此收单。
-
-### 3 · 回报
-
-落点（哪节哪行）＋ 标题 ＋ G-3 的查重结果（检索式 ＋ 命中数）＋ 若判「只补指针」则给依据。
 
 ---
 
@@ -248,6 +170,7 @@
 
 ## 🗂 已清理段落
 
+- **2026-12-06（Qoder 全量巡检顺带）**：清退 2 段 ——〈事故处置 · 仓根 AGENTS.md 污染〉（2026-11-04，已闭环：政策→`docs/ai-governance.md` §3.4 来源段／守卫→B1-b 四面包／dispatch 铁律／pytest 半）＋〈派发 · 仓库根守卫入册 G-1～G-3〉（已并入 B1-d，落点 `docs/local-env.md` §17、WB 五条判据全过）。回溯 `git log -p -- exchange/log-qoder.md`。
 - **2026-12-06（WB 复核 · 老大授权清 log）**：**本轮零清退** —— 逐段核过，三个候选段**全部是活口，⛔ 未动**：① `:26`〈③.3 `last_hit_at` 追加裁定〉—— 千绪已于 12-05 自行收口（见下方 Qoder 那条 ①），本段「等谁／可复算判据」已是历史承接位；② `:140`〈⏳ 未结项〉—— `#48③`（一次提交不混两层，待裁是否立）仍挂起待老大；③ `:170`〈待承接 · 自派清理余项〉—— Gateway 局部观测回流明写「待下次相关 docs 同步」。**结论**：千绪 12-05 已自清 4 段（`d955cd5`），本区无我方可清的已闭环过程段。回溯 `git log -p -- exchange/log-qoder.md`。
 
 - **2026-12-05（WB 代清）**：清退 4 段 —— LA-runs README 回执（20 行）／README 交付（8 行）／TODO 整理回执（13 行）／TODO 整理交付（10 行）。**承接**：README 三判据与 EX-18 补登 → `exchange/asset-registry.md`；TODO 906→267 与三处口径 → `TODO.md`；`.ABORT` 正本 → `docs/ai-governance.md:186`。**复算**：`wc -l exchange/log-qoder.md` ⇒ 本行数；`grep -c 'EX-18' exchange/asset-registry.md` ⇒ 1。

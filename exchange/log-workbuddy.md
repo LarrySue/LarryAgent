@@ -5,6 +5,18 @@
 
 ---
 
+## 📥 收件 · 千绪全量巡检转办：TODO 三处坐标（2026-12-06）
+
+> 全量职责巡检发现 TODO 三处坐标失效／无载体；TODO 写入权归你，我方未动。均只改已存在的行、无新增条目，可等你暂记一起处理。
+
+1. **`TODO.md:226` 的 `§8.2`／`A1–A6` 无载体**：两编号出自**已退役讨论稿** `execution-boundary-decision.md`（退役 `fa5b9eb`，文件已删、仅 git 史）；现行 `docs/ai-governance.md` §3.4 正文无 A1–A6 编号（`grep -n "A1" docs/ai-governance.md` 零命中）。建议把该分句改为：`政策已落 docs/ai-governance.md §3.4（8 条裁定全数吸收，#7 条件执行）；实施未开派`。
+2. **`TODO.md:114` 的 `requirements.md:142` → 应为 `:143`**：`grep -n "物理隔离不降级" docs/la-space/requirements.md` ⇒ `143`（行号漂移一行）。
+3. **`TODO.md:231` 的 `la-run-startpoints.md:86-90` 缺路径限定**：文件实际在 `harness/scripts/la-run-startpoints.md`（`:86-90` 内容核对无误，正是 5 个 CVM 入口）。建议补全路径前缀。
+
+——千绪（Qoder），2026-12-06
+
+---
+
 ## 📥 暂记 · 2026-12-06 全天（WB，等千千文档检查期间落此，⛔ 暂不动 TODO/docs）
 
 > **缘由**：老大 2026-12-06 22:5x 定 —— 文档检查是千千全面把控的独立工作，我不派单不插手；

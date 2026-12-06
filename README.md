@@ -9,7 +9,7 @@
 > **部署定位**：**第一版起即面向云部署**，当前本机仅作开发 + 测试环境。
 > - **PC 版（C/S）**：client 在本机不上云（保留本地文件 / 命令行能力），server 部署云端
 > - **移动版（B/S，规划中）**：浏览器直接访问云端
-> - 云 / 端边界、配置与隔离方案**待 DSH 迁移完成后重新制定**（现为未定案草案，不作依据）
+> - 云 / 端边界、配置与隔离方案**已定案**：`docs/deployment-architecture.md`（2026-10-29 B 案三层拆分；真未决四条留 `exchange/deployment-architecture.md`、未定案）
 
 > **当前状态**：主线阶段 **P0–P4 已完成**（历史，详见 `archive/roadmap-history.md`）；**现行在飞阶段与工程债务以 `TODO.md` 为准**（唯一事实源）。当前工作主线为 **DSH 迁移**（见下方〈DSH 迁移〉段）。
 
@@ -46,6 +46,7 @@ LarryAgent/
 ├── archive/                 # 冷存区：历史路线图 + 事故复盘报告（见 archive/README.md）
 ├── exchange/                # 活区：多 AI 交流日志 + 讨论稿 / 草案（见 exchange/README.md）
 ├── harness/                 # DSH 迁移工程区（pnpm workspace：packages / scripts / tests）
+├── scripts/                 # 仓内校验脚本（资产登记／语料指纹等）
 ├── ref/                     # 上游 / 社区参考件（dsh-bare 裸仓库、community、awesome 清单；规则见 docs/dsh/README.md）
 ├── HUMAN.md                 # 人类治理文件（最高优先级，AI 只读）
 ├── HUMAN_NOTE.md            # 人类零散记录
@@ -93,7 +94,7 @@ LarryAgent/
 |---|---|
 | 路径 | **A-framework（全量 TS 化）**——现有 Python 后端核心（约 3.7–4.4k 行）译为 DSH 插件 / 服务形态；**DSH-6 验收前双轨可回退** |
 | 上游基线 | `dsh-v0.1.5-rc.2`（2026-09-15 拍定，原 `0.1.2-rc.1`）；只读源码在 `ref/dsh-bare/` |
-| 阶段 | DSH-1 事实校准 ✅ → DSH-2 代码形态 + 环境 ✅ → **DSH-3 核心能力 prototype ✅（2026-10-18 整段闭环 · 核心链路达 P4 等价；⚠️ 3.8 A 段协议依延后令移至 DSH-5 前）** → **DSH-4 差异化能力迁移**（待启动）→ DSH-5 形态适配 → DSH-6 测试 + 验收 |
+| 阶段 | DSH-1 事实校准 ✅ → DSH-2 代码形态 + 环境 ✅ → **DSH-3 核心能力 prototype ✅（2026-10-18 整段闭环 · 核心链路达 P4 等价；⚠️ 3.8 A 段协议依延后令移至 DSH-5 前）** → **DSH-4 差异化能力迁移**（进行中：P0 召回口径 ✅ ／ P1 写入＋人审 ✅；④.1 记忆迁移等见 `TODO.md`）→ DSH-5 形态适配 → DSH-6 测试 + 验收 |
 | 工程落位 | `harness/`（pnpm workspace：Cordis 插件 / 探针 / 测试）；参考件在 `ref/` |
 | 权威文档 | 决策稿 `docs/dsh/dsh-migration.md`（已定稿）；逐条承接依据 `docs/dsh/dsh-015-capability-mapping.md`；**进度一律以 `TODO.md` 为准** |
 
@@ -244,4 +245,4 @@ MIT
 
 ---
 
-<sub>本文件最后核对：2026-10-14，Qoder（核对日 ≠ 修改日；改动明细看 `git log -- README.md`）</sub>
+<sub>本文件最后核对：2026-12-06，Qoder（核对日 ≠ 修改日；改动明细看 `git log -- README.md`）</sub>
