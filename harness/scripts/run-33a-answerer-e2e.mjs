@@ -263,6 +263,9 @@ const probeRows = readMarker(probeMarker)
 const sessionRows = []
 const sessionsRoot = join(home, 'sessions')
 for (const project of existsSync(sessionsRoot) ? readdirSync(sessionsRoot) : []) {
+  // `sessions/` 下**混着文件**（实测 `archive-manifest.jsonl`）⇒ 不判类型就 `readdirSync` 必 ENOTDIR（2026-12-06 实测挂在这里）。
+  // ⛔ 只跳过非目录项，不改 `sessions/` 结构、不动那个 jsonl。
+  if (!statSync(join(sessionsRoot, project)).isDirectory()) continue
   for (const session of readdirSync(join(sessionsRoot, project))) {
     const f = join(sessionsRoot, project, session, 'session.v3.jsonl.zstd')
     if (!existsSync(f)) continue

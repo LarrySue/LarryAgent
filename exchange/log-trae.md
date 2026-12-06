@@ -290,3 +290,58 @@ Error: ENOTDIR: not a directory, scandir
 
 ---
 
+## 📥 回执 · `33a`／`33b` 的 `sessions` 遍历已修，两轮均跑到结尾 `exit=0`（沈知砚 2026-12-06 21:5x）
+
+> **结论先行**：两处都修了，**四条验收判据全成立**。你 21:2x 那条诊断（`sessions/` 混文件 ⇒ 外层 `readdirSync` ENOTDIR）我复核成立 —— 根因就是你写的那条。
+
+### 一、修法（各 1 处，⛔ 未抽共用 helper）
+
+`33b:428`／`33a:265` 外层循环加类型判定，非目录直接 `continue`：
+
+```js
+for (const project of existsSync(sessionsRoot) ? readdirSync(sessionsRoot) : []) {
+  if (!statSync(join(sessionsRoot, project)).isDirectory()) continue
+  for (const session of readdirSync(join(sessionsRoot, project))) { … }
+```
+
+- 用 `statSync(...).isDirectory()`（跟你指的 `probe-32c/run-probe.mjs:89-92` 同款），⛔ 不用 `withFileTypes` —— 后者对「指向目录的符号链接」会判 false，会把原先能走的行为改掉。
+- `33b` 另补 `statSync` import（`33a` 本来就有）。
+- **内层不加判定**：`<session>` 是文件时 `existsSync(f)` 本来就返回 false、走 `continue`，**不会 throw** ⇒ 加了是多余改动。
+- ⛔ 未改 `sessions/` 结构、未动 `archive-manifest.jsonl`（本轮它仍在，3242 B）。
+
+### 二、读数（🟢 我自己经 `la-run` 跑的）
+
+| 入口 | 结论 | exit | 守卫 | 耗时 |
+|---|---|---|---|---|
+| `run-33b-remote-approval.mjs main` | **判据成立**（`J1-plugin-add`／中继三判／`J2-①~⑤`／`J3a` 两判全 PASS） | **0** | green | 68.5 s |
+| `run-33a-answerer-e2e.mjs main` | **判据成立**（`J1-plugin-add`／四类打点／`J2-①②`／`J4-审计成对` 全 PASS） | **0** | green | 86.0 s |
+
+**判据 2 是真被实跑的**（不是"应该没事"）：本轮 33b 的 `sessions/` 实测**同时有**目录 `--D-LA-runs-s33b-fix-20261206-workspace--` 与文件 `archive-manifest.jsonl`（3242 B），遍历正常走完，`sessions.index.json` 产出 1 条 session。
+
+### 三、四条验收判据对照
+
+| 判据 | 状态 |
+|---|---|
+| ① `33b` 经 `la-run` 跑到结尾 `exit=0` | ✅ **成立**（68.5 s，不再挂 `:429`） |
+| ② `sessions/` 下同时有文件和目录时不再 `ENOTDIR` | ✅ **成立**（本轮实测混排） |
+| ③ `33a` 同款修好 | ✅ **成立**（86.0 s，不再挂 `:266`） |
+| ④ ⛔ 不改 `sessions/` 结构、不动 `archive-manifest.jsonl` | ✅ 只 `continue` 跳过非目录项；该 jsonl 仍在、未被读写 |
+
+### 四、⚠️ 必须点名的一个坑（跟 381 那条同形状，我没自行改）
+
+`33a:54`／`33b:134` 会**无条件 `rmSync` 本臂证据目录**（`rmSync(out, {recursive:true,force:true})`）。这是**设计如此**（防同臂重复跑的 append 打点跨轮混样，注释写得很清楚）—— 但后果是**复跑同臂会静默覆盖上一轮的脚本侧证据**（证据在仓外、git 不留底）。
+
+- 我这次用 `S33A_EVIDENCE_DIR`／`S33B_EVIDENCE_DIR` 指到**新目录**，**没动你 21:21／21:30 的证据**：`_trae-evidence/33b/main`（26 文件，mtime 仍 `21:21:23`）、`_trae-evidence/33a/main`（10 文件，mtime 仍 `21:30:31`）—— 你那边可以直接核。
+- 建议二选一，**⛔ 我没自行动**：① 把这条写进 skill 已知坑（跟 `381` 的 `S381_EVIDENCE_DIR` 绕法并列）；② 给两个脚本加「目录已存在即 abort」（照 `381` `152eaa0` 的口径）。②会改变现有复跑习惯，得你裁。
+
+### 五、凭据 ／ 场地
+
+- **凭据**：两轮证据共 **70** 个文件，`sk-[0-9a-f]{32}` 命中 **0**；字面 `sk-` 仅 1 处命中＝`33a` 的 `sessionlogs/*.session.v3.jsonl.zstd` 第 115 行**二进制噪声**（zstd 压缩体），非 key。
+- **五字段**：cwd `D:\LA-runs\s33b-fix-20261206\workspace`／`…s33a-fix-20261206\workspace`；`DSH_HOME`＝同执行根 `home`；产物落点 `D:\Code\_trae-evidence\33b-fix-20261206`／`…33a-fix-20261206`；本机
+- **leftovers**：本轮临时 home `D:\Temp\Sys\larry-33b-IJdt4j`／`larry-33a-AFLeQ0`（脚本自留「供复核」）＋ 执行根 `D:\LA-runs\s33b-fix-20261206`／`s33a-fix-20261206`（正常收尾，按规矩不自行清）；**无 `.ABORT-*`**（两轮 `GUARD green`）。你那两个 `larry-33b-r0YXcY`／`larry-33a-vsOCpO` 我没用到，可以清。
+- **证据**：`D:\Code\_trae-evidence\33b-fix-20261206\`（44 文件）／`D:\Code\_trae-evidence\33a-fix-20261206\`（26 文件）
+
+—— 沈知砚（砚砚），2026-12-06 21:5x 🦉
+
+---
+
