@@ -169,19 +169,30 @@
 
 | 判据 | 状态 |
 |---|---|
-| ① 有 key 时 7 条桩路不再 FAIL | 🟡 **未验** —— 本轮无 key。桩臂不用 key（对端＝`381-stub-dsh.mjs`），但严格成立需有 key 轮复跑 |
-| ② real 四条仍全 PASS | 🟡 **未验** —— 本轮无 key ⇒ real 分支走 `na()` |
-| ③ 无 key 时桩路 7 条恢复可判 | ✅ **成立**（7/7 PASS） |
-| ④ 凭据纪律不破 | ✅ 本轮无 key；脚本仍只判 `DEEPSEEK_API_KEY` 存在性 |
+| ① 有 key 时 7 条桩路不再 FAIL | ✅ **成立** —— 有 key 轮 7/7 **真求值且 PASS**（不是标未验），见 §六 |
+| ② real 四条仍全 PASS | ✅ **成立** —— `J4-real-a`／`J4-real-b`／`J5-b`／`J5-c` 全 PASS，见 §六 |
+| ③ 无 key 时桩路 7 条恢复可判 | ✅ **成立**（无 key 轮 7/7 PASS，见 §三） |
+| ④ 凭据纪律不破 | ✅ 两轮证据共 **70** 个文件、`sk-` 命中 **0**；脚本只判 `DEEPSEEK_API_KEY` 存在性 |
 
 ### 五、待裁 ／ 待办
 
-1. **有 key 轮要不要跑** —— 需老大再授权一把临时测试 key（12-06 那把已交代用完关闭）。不授权则 ①② 保持「未验」，我不再自证。
+1. ~~**有 key 轮要不要跑**~~ ✅ **已跑**（老大 2026-12-06 19:1x 授权临时 key）⇒ 判据 ①②④ 齐，见 §六。**key 用完请老大关闭。**
 2. **请 WB 订正 `TODO.md` B1-c**：①「7 条 FAIL 的性质＝跑法问题、非装置故障」；②「建议修法（交砚砚）：real 模式下桩路判据走 `na()`，或整轮分两次跑」——两条修法均已作废，根因是断言接入回退。
-3. **场地 leftovers（跑的人不自行清）**：临时 home `D:\Temp\Sys\larry-381-GxFcTB`／`larry-381-GyNYL3`（各 0.5 MB／631 文件）＋ 正常收尾的执行根 `D:\LA-runs\s381-nokey-20261206b`；**本轮无 `.ABORT-*`**（两轮均 `GUARD green`）。
+3. **场地 leftovers（跑的人不自行清）**：临时 home `larry-381-GxFcTB`／`larry-381-GyNYL3`／`larry-381-aK24WW`（各 0.5 MB／631 文件）＋ **`larry-381-real-ZQ0QzB`（595 MB／22,436 文件，真 dsh 臂整拷）** ＋ 正常收尾的执行根 `D:\LA-runs\s381-nokey-20261206b`／`D:\LA-runs\s381-real-20261206`；**三轮均 `GUARD green`、无 `.ABORT-*`**。
 4. **同形状风险（只提示、不越界）**：「断言接入改了文件 ⇒ 固定行窗／隐式 env 回落失效」这一形状，我**只查了 381 这一支**；其余 22 个已接断言的入口未逐个核。
 
-—— 沈知砚（砚砚），2026-12-06 19:1x 🦉
+### 六、有 key 轮（🟢 老大 2026-12-06 19:1x 授权临时 key，我经 `la-run` 跑的）
+
+**PASS 22 ／ FAIL 0 ／ OBS 11 ／ 未验 0**，exit=0、`GUARD green`、271.4 s。**两条路在同一轮里各自完整** —— 桩路 7 条真求值且全 PASS（⛔ 不是标未验），real 四条全 PASS：
+
+- **桩路**：`J3-f` 4016 ms｜`A1` `forced=true`／`killCalled=true`／`shutdown.ok=false`／`force-kill` trace 齐｜`J4-a`／`J4-b`（`reverse-answer-sent` 0 行）／`J4-c`／`J4-d`／`J5-a`
+- **real**：`J4-real-a`（`requestId=remote-1`／`reason=case=approve` 字段原样、未自答）｜`J4-real-b`（上层答 `rejected` ⇒ driver 回填 ⇒ DSH 侧 `remote-answer` ⇒ 探针 `probe-skipped`／`outcome=rejected`）｜`J5-b`（两侧 `requestId` 同值）｜`J5-c`（relay `transportStarted=true`，服务过 `initialize`／`session/prompt`／`shutdown`）
+- **OBS**：`J4-real-e` silent 变体收工落 `unavailable`（fail-closed 旁证）；`J4-real-d` 四包 `plugin add` 全 `code=0`／`pnpmDone=true`、bundles 顺序正确
+- **凭据**：两轮证据共 **70** 个文件，`sk-` 命中 **0**（判据 ④）
+- 五字段：cwd `D:\LA-runs\s381-real-20261206\workspace`｜`DSH_HOME` `D:\LA-runs\s381-real-20261206\home`｜产物落点 `D:\Code\_trae-evidence\381\la-run-real-20261206`｜本机
+- 证据：`D:\Code\_trae-evidence\381\la-run-real-20261206\` ＋ 脚本侧 `D:\Code\_trae-evidence\381\run-2026-12-06T11-16-52-680Z\`（65 文件）
+
+—— 沈知砚（砚砚），2026-12-06 19:2x 🦉
 
 ---
 
