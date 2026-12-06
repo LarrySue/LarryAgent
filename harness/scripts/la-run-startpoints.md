@@ -67,7 +67,7 @@ Get-ChildItem -Recurse -File harness/scripts -Include *.mjs,*.sh,*.cjs,*.cmd | M
 
 | # | 路径 | 干什么 | 起真 dsh | cwd 现状 | DSH_HOME 现在 | 上次事故 | 现状 |
 |---|---|---|---|---|---|---|---|
-| 19 | `dsh-console/bridge.mjs` | 调试台 bridge | 是（Driver） | `D:\Temp\DSH-Dev-Temp` ✅ | 临时 ✅ | 无 | 直跑 |
+| 19 | ~~`dsh-console/bridge.mjs`~~ | 调试台 bridge | — | — | — | — | ⛔ **已删（2026-12-06 老大裁）**：标待删、等新台子；零代码调用；教训在 `docs/local-env.md` §13（两条永久纪律，权威不随归档失效） |
 | 20 | `run-372-dialect-e2e.mjs` | 3.7.2 拒绝方言 e2e | 是（CLI） | `<S372_ROOT>\ws` ✅ | 工程 `.dsh-home` ⚠️ | 无 | 直跑 |
 
 ### P4 · 间接入口（经 vitest／包装器起 dsh）
@@ -99,7 +99,7 @@ Get-ChildItem -Recurse -File harness/scripts -Include *.mjs,*.sh,*.cjs,*.cmd | M
 | 无模型验收件 | `gate3-write-probe.mjs` | 不调模型，只验启动器 cwd |
 | sandbox 探针 | `sandbox-probe/` 4 个 | 只起沙箱 runner/cordis，不起 dsh |
 | CVM 安装/配置 | `cvm-setup-profile2.sh`、`cvm-task1-setup.sh`、`cvm-acp-setup.sh`、`cvm-sqlite-probe.cjs`、`cvm-landlock-verify.mjs` | 只装插件/验锁，不起模型 |
-| 桩／界面 | `381-stub-dsh.mjs`、`dsh-console/index.html` | 桩 dsh／页面 |
+| 桩／界面 | `381-stub-dsh.mjs` | 桩 dsh／页面 | ⛔ `dsh-console/index.html` 已删（2026-12-06） |
 
 ## 4 · 🔴 语义冲突与裁定（WB 复核 2026-12-02）
 
