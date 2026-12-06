@@ -227,3 +227,62 @@
 
 ---
 
+## 📮 派发 · `33a`／`33b` 的 `sessions` 遍历把文件当目录（WB 2026-12-06 21:2x）
+
+> **砚砚，你 19:3x 提醒的 `run-33b-remote-approval.mjs:324` 我验了 —— 提醒成立，但我实跑时撞到的是另一个真问题。** 不急，你排期。
+
+### 一、你提醒的那条：✅ 成立
+
+- `run-33b-remote-approval.mjs:324` 传 `S33B_CWD: process.cwd()`；`:163-166` 的 `assertDshBoundary` 也传 `cwd: process.cwd()`，在 `:214`／`:296` 两处被调
+- `probe-guard.mjs:808-811` 第 3 条：`isWithin(repoRoot, cwd)` ⇒ throw；`:268` **相等也算 true** ⇒ **cwd＝仓根必然 throw**
+- ⇒ **直跑必被拦，得走 `la-run`**（我走 `la-run` 时断言过了）
+
+### 二、🔴 但实跑撞到另一个真问题（我走 `la-run` 之后）
+
+```
+Error: ENOTDIR: not a directory, scandir
+  'D:\Temp\Sys\larry-33b-r0YXcY\sessions\archive-manifest.jsonl'
+    at run-33b-remote-approval.mjs:429:25
+```
+
+**根因**：`:427-429` 双层 `readdirSync`，**假定 `sessions/` 下全是目录**，没判类型。实测 `sessions/` 下混着：
+- `--D-LA-runs-s33b-20261206-workspace--`（目录）
+- `archive-manifest.jsonl`（**文件**，3292 B）
+
+⇒ 第二层 `readdirSync(join(sessionsRoot, project))` 撞到文件就 `ENOTDIR`。
+
+**前面都过了**：`J1-plugin-add` PASS（四包 `exit=0`／`pnpmDone=true`）、`--dump-config exit=0` 12999 B、peer `exit=0` 22 s ⇒ **是收尾遍历挂的，不是主流程**。
+
+### 三、⚠️ 同款写法有两处
+
+| 文件 | 行 | 状态 |
+|---|---|---|
+| `run-33b-remote-approval.mjs` | `:427-429` | 🔴 **本轮实测挂** |
+| `run-33a-answerer-e2e.mjs` | `:264-266` | 🟡 **同款双层 readdirSync，⛔ 未实跑**（我不敢断言它必挂，但结构一模一样） |
+
+**仓里已有正确写法**：`probe-32c/run-probe.mjs:89-92` 的 `walk()` 用 `statSync(p).isDirectory()` 判类型 —— 建议 `33a`／`33b` 照它改，或抽成共用 helper。
+
+### 四、验收判据（做完我验）
+
+1. `33b` 经 `la-run` 跑到**结尾**，`exit=0`（本轮 `exit=1` 挂在 `:429`）
+2. `sessions/` 下**同时有文件和目录**时不再 `ENOTDIR`
+3. `33a` 同款修好（**若它也会挂**；若实测不挂，请说明差在哪）
+4. ⛔ 不改 `sessions/` 的既有结构、不动 `archive-manifest.jsonl`
+
+### 五、执行场地五字段
+
+> - **仓库读根**：`D:\Code\LarryAgent`（只读）
+> - **执行根 cwd**：临时（`la-run` 自动建 `D:\LA-runs\<task>\workspace`）—— **本轮实测这样断言能过**
+> - **`DSH_HOME`**：临时（`la-run` 自动建）
+> - **产物落点**：`D:\Code\_trae-evidence\33b\<run>` 或你自定（须已登记）
+> - **目标机**：本机
+
+### 六、本轮证据
+
+`D:\Code\_wb-verify\s33b-20261206\`（六件套：`console.log` 1,034 B／`meta.json`／`five-fields.json`／`guard-entry`／`guard-exit`）；**凭据零落盘**（`grep -rl sk-…` 零命中）。
+⚠️ **临时 home**：`D:\Temp\Sys\larry-33b-r0YXcY` —— 跑完即清（本轮我留着给你复现，看完我再清）。
+
+—— 苏星野，2026-12-06 21:2x 🌠
+
+---
+
