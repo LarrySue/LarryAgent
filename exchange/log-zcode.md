@@ -19,9 +19,9 @@
 
 ## 📥 分片审计 · backend（2026-12-07 开张单）
 
-> 老大令：审计岗开张，做一次分片项目审计。范围＝`backend/` 64 文件/11,070 行＋宣称面（README/TODO/docs 引用）；深度＝B 级（宣称↔事实＋静态自洽）；只读零修改，报告先落对话（2026-12-07），老大令落本 log。实测耗时 **30.7 秒**（老大秒表；3 轮工具调用）。
+> 老大令开张＋「做完善一些」：方案＝L0 宣称清点／L1 静态自洽／L2 动态验证／L3 白盒抽查／L4 治理漂移，共 19 项清单执行（执行中按情况裁剪并记录未跑项）。**只读零修改**；探针与读数落 `D:\Temp\zcode-audit-backend-20261207\`（不进仓）；证据分级照 `docs/ai-governance.md` §3.1。**动态实测**：pytest 全量 **201 passed / 3 skipped**（18.6s）；chunker 子进程探针 4 组（含 2 组死循环实锤）。总耗时约 6 轮工具调用（首轮静态版 30.7 秒为老大秒表读数）。
 
-### 发现（4 条待派发 ＋ 1 待核）
+### 发现（P0 1 条 ＋ 🟡 6 条 ＋ 核销 1 条）
 
 **F1 🟡 过期 TODO 与实现相反**（`backend/rag/chunker.py:30`、`:64`）
 `chunk_text()` 上方写「TODO: 实现真正的分块逻辑」、`semantic_chunk` 写「TODO: 实现语义分块」，但两处实现都已完整（固定切分＋分隔符优化＋overlap；段落切分＋超长降级）。注释与事实相反。复现：`grep -n "TODO" backend/rag/chunker.py`。建议：删 TODO，或改写成「已知限制」（如：语义分块未接入）。
@@ -32,16 +32,47 @@
 **F3 🟡 模块关系描述过时**（`backend/memory/engine.py:8-9`）
 docstring 写「被 api/chat.py 调用」，实际调用方是 `services/chat_service.py:37`（`api/chat.py` 只调 chat_service）。建议：改为「被 services/chat_service.py 调用」。
 
-**F4 🟡 `chunk_text` 无参数校验（潜在死循环）**（`backend/rag/chunker.py:46`）
-`start = end - chunk_overlap`——若 `chunk_overlap >= chunk_size`，start 不前进甚至倒退 ⇒ 死循环。默认 500/100 安全，低危（内部固定参数调用）。建议：入口钳制（`overlap = min(overlap, chunk_size//4)`）或 assert。
+**F4 🔴 P0 —— `chunk_text` 死循环实锤（升级自「潜在」）**（`backend/rag/chunker.py:46`）
+**静态**：`start = end - chunk_overlap`——当 `end == len(text)`（最后一块）时 `start = len - overlap` 永远 `< len`，`while start < len(text)` 永不退出；**任何 `len(text) > chunk_size` 且 `overlap > 0` 的输入都会无限循环**（不是「overlap ≥ chunk_size」才触发——那是更早的死法）。
+**动态证据（🟢 子进程实测）**：`chunk_text('a'*500)` 正常；`chunk_text('a'*501)` **5 秒超时挂死**；`chunk_text('a'*501, 500, 0)` 正常。
+**生产触发链（🟢 静态全链）**：`backend/config.yaml` 实测 `vector_store.enabled: true` → `memory/archiver.py:183` `chunks = chunk_text(summary)`（**同步调用**，非 `to_thread`）→ `summary` 来自 LLM（`max_tokens=2048`，无长度限制）⇒ **归档确认（POST /api/memory/archive/confirm）遇到 >500 字符摘要即挂死整个 asyncio 事件循环**（不是单请求超时，是服务全局无响应）。
+**测试盲区（🟢）**：`tests/` 无 chunker 边界测试；`test_chromadb_degradation` 还 mock 掉了 `chunk_text`（archiver.py 调用处 patch），把唯一可能踩雷的路径也遮住了。历史：`archive/qoder-work-historical-record.md:46` 8 月就建议给 chunker 补边界测试（「成本低收益高」），未落。
+**修复建议**：① `while` 末尾钳制 `start = max(start + 1, end - chunk_overlap)`（保底前进）；② 入口校验 `0 <= chunk_overlap < chunk_size`；③ 补 3 个边界测试（恰好 size／size+1／overlap 等于 size）。**严重度：P0（服务级挂死，生产配置已启用该路径）**。
 
 **F5 ✅ 核销（ZCode 自核完成，非偏差）**（`docs/product-positioning.md:280`）
 「相邻 chunk 合并（避免 LLM 看到被截断片段）」位于 2.4.4〈记忆保鲜与代谢〉的「**计划**（长期、按使用体感调）」列表内——**明标计划**，代码零承接（`grep -rn "合并\|merge" backend/rag backend/memory` 只命中 engine.py 的记忆上下文合并）属正常，非「已实现宣称」。不派发。
 
+**F6 🟡 requirements.txt 缺显式依赖**——代码直接 `import pydantic / starlette`（fastapi 的传递依赖），requirements.txt 未显式声明；当前可用，重装环境有版本漂移风险。建议补两行（或注明传递依赖约束）。交 Trae。
+
+**F7 🟡 测试隔离红线落成「设置」而非「断言」**（`backend/tests/conftest.py:131`）——ZCODE.md 红线 4 要求「测试运行前自动断言 DB 路径为临时库，指向真实库直接 fail」；conftest 实际是**主动设置** `LARRY_CONFIG`（实践上等效），但没有「断言当前配置路径＝临时库」的守卫——若被测代码绕过环境变量直读真实 config，测试不会 fail。建议加一条 session 级断言 fixture（如 `assert "larry_test_" in str(engine.url)`）。**观察项，非事故**；要不要补，交老大裁。
+
+**F8 🟡 迁移态说明（非缺陷，防误读）**：旧 backend 仍使用 `is_active` / `source_role` 字段（`db/memories.py`、`archiver.py` payload）——与 DSH 新口径（2.4.3「`is_active` 不迁」、2.4.5「`source_role` 裁删」）方向相反，但 `docs/product-positioning.md` 明写「旧接口代码本批未改，本条只记裁定方向」⇒ 属迁移边界内的历史态，**不派发**。登记防后人误判。
+
+### ✅ 核销与一致项（抽验通过）
+
+- 路由 18 条（chat×1、conversations×9、memory×4、roles×1、tools×2）与 5 个 API 模块一致，prefix 无冲突。
+- 异常体系：`LarryException` 子类齐（400/401/404/500/502），无裸 `raise HTTPException`；`except Exception` 均为「转 LarryException／降级 warn／调试序列化兜底」，未见静默吞业务错误。
+- token 截断＋累计告警（P3.3 系列）实现点齐全：`chat_service.py:146-200`、`token_counter.truncate_messages`。
+- 工具调用轮次上限：`config.tools.function_calling_max_iterations` → `_get_max_rounds()` → `for round_num in range(1, max_rounds+1)` ✅。
+- README:164「新增 provider 段零代码」属实：`config.py:148-150` 动态遍历 `raw["models"]` ✅。
+- config 模板 53 个叶子键 ↔ config.py dataclass 字段一致（models×3 段／server 3／database 1／vector_store 3／cot_archive 2／logging 1／embedding 7／roles×4×3／tools 5／search 5／llm 4／machine_id 1）；TODO:244「69=69」为含中间节点的递归键口径，现行一致。
+- CoT 归档已接线：`models/llm.py:34/403/509`（`start_call`／`archive_non_stream_call`）——docstring「被 llm.py 两处入口调用」属实 ✅（曾疑零接线，已证伪）。
+- git 账实：`backend/` 工作区干净；61 个 .py 全部入库（磁盘=索引）；`config.yaml`、`data/*.db*`、`data/chroma/` 均被 .gitignore 正确覆盖（真实 key 零入库）✅。
+- pytest 全量绿（201 passed / 3 skipped＝真实 API 集成显式开启项）✅。
+
+### 未跑项（如实记录）
+
+1. **端到端归档确认探针**——会挂死事件循环；最小复现已用子进程确认（`chunk_text('a'*501)` 超时），不再制造端到端事故。
+2. **真实 API 冒烟（--real-api）**——需真实 key，未跑（属「复验成立」级，不在本次分片范围）。
+3. **前端/客户端面**——不在 backend 分片。
+
 ### 移交建议（待老大签发）
-- **F1／F3 → Qoder**（文档/注释层，改法行号已给）
-- **F2／F4 → Trae**（代码层）
-- **F5 → 我先核完再定性**
+
+- **F4 → Trae（P0，优先）**：三处修复＋边界测试（含一条在 `vector_store.enabled=true` 临时配置下走通 archiver 全链）。
+- **F2/F6 → Trae**（代码层）。
+- **F1/F3 → Qoder**（注释/docstring 层，改法行号已给；F3 含 engine.py:10 ＋ db/memories.py:11 两处）。
+- **F7 → 老大裁**（红线 4 字面 vs 实践等效，要不要补断言）。
+- **F5 核销；F8 不派发**（迁移态说明）。
 
 ---
 
@@ -55,7 +86,7 @@ docstring 写「被 api/chat.py 调用」，实际调用方是 `services/chat_se
 
 ## ⏳ 未结项
 
-- **backend 审计 F1–F5 派发挂账（2026-12-07）**：F1/F3 → Qoder、F2/F4 → Trae、F5 → 月月自核。**销账条件**：对应提交/改法落地，或老大裁「不作」。签发前清单在本区〈📥 分片审计 · backend〉。
+- **backend 审计 F1–F8 派发挂账（2026-12-07）**：F4（P0）→ Trae 优先；F2/F6 → Trae；F1/F3 → Qoder；F7 → 老大裁；F5 核销、F8 登记不派发。**销账条件**：对应提交/改法落地，或老大裁「不作」。完整清单在本区〈📥 分片审计 · backend〉。
 - **KB 观察项（挂起，信号触发）**：exchange/ 讨论稿内容压正本排名（WB §三实测：否定式探针 top1/2 被 `discussion-time-context.md` 占）——「过程稿压正本导致误判」真发生一次再加排或降权（WB 倾向降权非排除），现在不动。
 
 ---
