@@ -12,7 +12,36 @@
 |---|---|---|---|---|
 | 探针 ⑤ · `OLD_HOME` 依赖面独立复核 | ZCode | `harness/scripts/embed-probe/p222-injection-visible-probe.mjs` ＋ `harness/node_modules` | ✅ **2026-12-01 完成**：旧件解析自 `harness/node_modules/.pnpm`（⛔ 非 `.dsh-home`）；**并纠正 WB 两处误判**。结论 → `TODO.md`〈探针技术债〉⑤。过程段已清退 | 2026-12-01 |
 | **B1-c 前置 gate 审计** | ZCode | `TODO.md` B1-c 前置段＋启动器 commit＋证据目录 | ✅ **2026-12-01 完成：`PASS`**（允许迁移 7 点）。附操作层缺口（`.ABORT` 现场被人工清理）→ 已进 B1-c checklist。过程段已清退 | 2026-12-01 |
+| **backend 分片审计（开张单）** | ZCode | `backend/` 64 文件/11,070 行＋宣称面（README/TODO/docs 引用） | ✅ **2026-12-07 完成**：4 条待派发（F1/F3→Qoder，F2/F4→Trae）＋1 待核（F5）；**实测 30.7 秒（老大秒表）**。发现清单见本区〈📥 分片审计 · backend〉 | 2026-12-07 |
 | — | — | — | ⚠️ 本区当前无在飞任务。已闭环项见〈🗂 已清理段落〉与〈⏳ 未结项〉，原文回溯 `git log -p -- exchange/log-zcode.md`。 |
+
+---
+
+## 📥 分片审计 · backend（2026-12-07 开张单）
+
+> 老大令：审计岗开张，做一次分片项目审计。范围＝`backend/` 64 文件/11,070 行＋宣称面（README/TODO/docs 引用）；深度＝B 级（宣称↔事实＋静态自洽）；只读零修改，报告先落对话（2026-12-07），老大令落本 log。实测耗时 **30.7 秒**（老大秒表；3 轮工具调用）。
+
+### 发现（4 条待派发 ＋ 1 待核）
+
+**F1 🟡 过期 TODO 与实现相反**（`backend/rag/chunker.py:30`、`:64`）
+`chunk_text()` 上方写「TODO: 实现真正的分块逻辑」、`semantic_chunk` 写「TODO: 实现语义分块」，但两处实现都已完整（固定切分＋分隔符优化＋overlap；段落切分＋超长降级）。注释与事实相反。复现：`grep -n "TODO" backend/rag/chunker.py`。建议：删 TODO，或改写成「已知限制」（如：语义分块未接入）。
+
+**F2 🟡 `semantic_chunk` 死代码**（`backend/rag/chunker.py:53`）
+全仓唯一引用是定义本身（`grep -rn "semantic_chunk" backend --include=*.py` 只命中该行）；实际调用方 `memory/archiver.py:183` 只用 `chunk_text`。docstring 宣称「支持固定大小和语义分块两种策略」——一半是空的。建议：接入 archiver 或标注「未接入，备用」。
+
+**F3 🟡 模块关系描述过时**（`backend/memory/engine.py:8-9`）
+docstring 写「被 api/chat.py 调用」，实际调用方是 `services/chat_service.py:37`（`api/chat.py` 只调 chat_service）。建议：改为「被 services/chat_service.py 调用」。
+
+**F4 🟡 `chunk_text` 无参数校验（潜在死循环）**（`backend/rag/chunker.py:46`）
+`start = end - chunk_overlap`——若 `chunk_overlap >= chunk_size`，start 不前进甚至倒退 ⇒ 死循环。默认 500/100 安全，低危（内部固定参数调用）。建议：入口钳制（`overlap = min(overlap, chunk_size//4)`）或 assert。
+
+**F5 🟡 文档宣称待核（ZCode 自核中）**（`docs/product-positioning.md:280`）
+「相邻 chunk 合并（避免 LLM 看到被截断片段）」在代码零承接（`grep -rn "合并\|merge" backend/rag backend/memory` 只命中 engine.py 的记忆上下文合并）。需回读上下文确认：是「方案描述」还是「已实现宣称」——先标 🟡 不升格。
+
+### 移交建议（待老大签发）
+- **F1／F3 → Qoder**（文档/注释层，改法行号已给）
+- **F2／F4 → Trae**（代码层）
+- **F5 → 我先核完再定性**
 
 ---
 
@@ -26,6 +55,7 @@
 
 ## ⏳ 未结项
 
+- **backend 审计 F1–F5 派发挂账（2026-12-07）**：F1/F3 → Qoder、F2/F4 → Trae、F5 → 月月自核。**销账条件**：对应提交/改法落地，或老大裁「不作」。签发前清单在本区〈📥 分片审计 · backend〉。
 - **KB 观察项（挂起，信号触发）**：exchange/ 讨论稿内容压正本排名（WB §三实测：否定式探针 top1/2 被 `discussion-time-context.md` 占）——「过程稿压正本导致误判」真发生一次再加排或降权（WB 倾向降权非排除），现在不动。
 
 ---
