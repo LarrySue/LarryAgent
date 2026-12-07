@@ -35,8 +35,8 @@ docstring 写「被 api/chat.py 调用」，实际调用方是 `services/chat_se
 **F4 🟡 `chunk_text` 无参数校验（潜在死循环）**（`backend/rag/chunker.py:46`）
 `start = end - chunk_overlap`——若 `chunk_overlap >= chunk_size`，start 不前进甚至倒退 ⇒ 死循环。默认 500/100 安全，低危（内部固定参数调用）。建议：入口钳制（`overlap = min(overlap, chunk_size//4)`）或 assert。
 
-**F5 🟡 文档宣称待核（ZCode 自核中）**（`docs/product-positioning.md:280`）
-「相邻 chunk 合并（避免 LLM 看到被截断片段）」在代码零承接（`grep -rn "合并\|merge" backend/rag backend/memory` 只命中 engine.py 的记忆上下文合并）。需回读上下文确认：是「方案描述」还是「已实现宣称」——先标 🟡 不升格。
+**F5 ✅ 核销（ZCode 自核完成，非偏差）**（`docs/product-positioning.md:280`）
+「相邻 chunk 合并（避免 LLM 看到被截断片段）」位于 2.4.4〈记忆保鲜与代谢〉的「**计划**（长期、按使用体感调）」列表内——**明标计划**，代码零承接（`grep -rn "合并\|merge" backend/rag backend/memory` 只命中 engine.py 的记忆上下文合并）属正常，非「已实现宣称」。不派发。
 
 ### 移交建议（待老大签发）
 - **F1／F3 → Qoder**（文档/注释层，改法行号已给）
