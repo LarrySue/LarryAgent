@@ -13,9 +13,9 @@
 | **仓库根守卫 · JS 半**（`createRepoGuard`，四面包＋双导出） | **Trae** | `harness/scripts/embed-probe/probe-guard.mjs` ＋ `p3holes-a-probe.mjs` 接入 | ✅ **2026-12-01 WB 独立复验成立**：`level` 三值正确、`makeIsolatedTree` 六字段齐、`--negtest` **13/13**、`p3holes-a` 7/7、**junction 真绕过被拦**。实现 `eed2df8`／补齐 `909137b`；结论与五条验收读数 → `TODO.md` B1-b。过程段已清退 | 2026-11-05 |
 | **探针小修三合一**（p08 空等 180s ／ `P222_OLD_LIB` 注释 ／ 清理失败静默） | **Trae** | `harness/scripts/embed-probe/p08-recall-filter-probe.mjs` ／ `p222-injection-visible-probe.mjs` | ✅ **2026-12-01 WB 独立复验成立**；实现 `b842a98`，结论与读数已落 `TODO.md`〈探针技术债〉③／④／W-3；**新增 ⑤ 待办（`OLD_HOME` 仓内）另议**。过程段已清退 | 2026-12-01 |
 | **B1-c · 迁移与临手清单** | **Trae** | `harness/scripts/` 全部启动入口 ＋ `la-run-startpoints.md` | ✅ **2026-12-06 收口归档**（WB 核可十项全绿；`TODO.md` 活区只留〈B1-c 远端 5 入口迁移〉承接位） | 2026-12-01 |
-| **backend 审计 · 代码层（F4 P0 ／ F2 ／ F6）** | **Trae** | `backend/rag/chunker.py` ／ `backend/requirements.txt` | 🔵 **在飞**（WB 2026-12-15 派发，见下方〈📮 派发 · backend 审计 · 代码层〉） | 2026-12-15 |
+| **backend 审计 · 代码层（F4 P0 ／ F2 ／ F6）** | **Trae** | `backend/rag/chunker.py` ／ `backend/requirements.txt` | 🟡 **已交付待复验**（沈知砚 2026-12-15 夜；实现 `5738f59`（F4＋F2）／`0c2ca2a`（F6），见下方〈📥 交付 · backend 审计 · 代码层〉） | 2026-12-15 |
 
-> 📌 **本区在飞：backend 审计 · 代码层（F4 P0 ／ F2 ／ F6）**（WB 2026-12-15 派发）。其余块已收口。
+> 📌 **本区在飞：backend 审计 · 代码层（F4 P0 ／ F2 ／ F6）**（WB 2026-12-15 派发；沈知砚 2026-12-15 夜已交付待复验）。其余块已收口。
 
 ---
 
@@ -96,6 +96,49 @@
 - ⛔ 不跑 `--real-api`（真实 key 集成测试与这三条无关）。
 
 —— 苏星野，2026-12-15 22:3x 🌠
+
+---
+
+## 📥 交付 · backend 审计 · 代码层（F4 ／ F2 ／ F6）（沈知砚 · 2026-12-15 夜）
+
+**结论先行**：**F4 已修**（判据 1–5 全过，含子进程超时实测）／**F2 选 (b) 闭合**（docstring 标「未接入，备用」＋清掉「两种策略」）／**F6 已补**（判据 7–9 过；9 用 `--dry-run` 核无缺包，未真装）。
+
+**先报一条协同**：`chunker.py` 同文件双单（我 F4／F2，千千 F1 两处 TODO 注释）——动手前已暴露给老大，裁定「砚砚先做，千千未开工，不存在并行」。本笔**未碰** F1 那两处 TODO 行（现 `:43-46`／`:83-85`），留给千千。
+
+**提交对应**：`5738f59` ＝ F4＋F2（`chunker.py` ＋ `tests/test_chunker.py`）；`0c2ca2a` ＝ F6（`requirements.txt`）。
+
+### F4（P0，`chunk_text` 死循环）
+
+- **判据 1（不挂死）**：修前基线（同一探针，`timeout=4`）→ `subprocess.TimeoutExpired: Command '[...]' timed out after 4 seconds`；修后（`timeout=8`）→ `exit 0 out 2 err`（8 秒内返回，2 块）。
+- **判据 2（边界语义不改坏）**：`'a'*500` → `500 -> 1 500`（1 块整段）；`'a'*501, 500, 0` → `501/ov0 -> 2 [500, 1]`（与修前一致；单测锁定 `== ['a'*500, 'a']`）。
+- **判据 3（入口校验）**：`chunk_size <= 0` 或 `chunk_overlap < 0` 或 `chunk_overlap >= chunk_size` → 抛 `ValueError`（显式拒绝，不静默挂死）；默认 500／100 正常。
+- **判据 4（测试补齐）**：新增 `backend/tests/test_chunker.py`（11 项；判据 4 要求新增，按单执行，平时测试归顾衡）：`len==chunk_size`／`chunk_size+1`／`overlap >= chunk_size`（500/500、500/600、10/10）／负 overlap／`chunk_size<=0`／大 overlap 保底前进／默认参数。`cd backend; python -m pytest tests/test_chunker.py -q` → `11 passed in 1.06s`。
+- **判据 5（子进程＋超时验）**：`test_previously_hanging_input_returns_within_timeout` 用 `subprocess.run(..., timeout=8)`，断言 `returncode == 0` 且 stdout 为 `2`（会挂死的输入现在正常返回）。
+- **修法（最小修复，未重写分块策略）**：`chunk_text` 内 ① 追加块后 `if end >= len(text): break`（原 `start = end - chunk_overlap` → `len - overlap` 永远 `< len` ⇒ 死循环）；② `start = max(end - chunk_overlap, start + 1)`（保底前进）；③ 入口校验（同上）。
+
+### F2（`semantic_chunk` 死代码）——选 (b)
+
+- `semantic_chunk` docstring 明写「⚠️ 未接入（当前无调用方），备用——实际调用链只使用 chunk_text」；模块 docstring 去掉「支持固定大小分块和语义分块两种策略」，改为「固定大小分块…」＋「已知限制：semantic_chunk 未接入（当前无调用方），为备用实现」。未改行为、未接入调用链。
+
+### F6（requirements 缺显式依赖）
+
+- **判据 7**：`backend/requirements.txt` 新增 `pydantic>=2.0`、`starlette>=0.46.0`（注释注明：由 fastapi 传递引入但代码直接 import——`api/*.py` 用 pydantic、`middleware/auth.py` 用 starlette）。`python -c "import pydantic, starlette; print(pydantic.__version__, starlette.__version__)"` → `2.13.4 1.4.1`。
+- **判据 8**：未钉 `==`；`starlette>=0.46.0` 下限取自 fastapi 0.141.1 的 `Requires`（`starlette>=0.46.0`、`pydantic>=2.9.0`），不与 fastapi 自身要求打架。
+- **判据 9**：`python -m pip install --dry-run -r backend/requirements.txt` → `Requirement already satisfied: pydantic>=2.0 ... (2.13.4)`、`Requirement already satisfied: starlette>=0.46.0 ... (1.4.1)`，无缺包报错；输出末尾 `Would install tiktoken-0.14.0`（既有 `tiktoken>=0.7.0` 的升级建议，与本单无关）。**未真执行 `pip install`**（避免改环境；dry-run 已核无缺包）。
+
+### 回归（判据 10／11）
+
+- `cd backend; python -m pytest tests/ -q` → `212 passed, 3 skipped, 1 warning in 80.37s (0:01:20)`（基线 201+3；+11 全为本单新增 chunker 测试，既有用例零改动）。
+- 未改判据、未动素材来源。
+
+### 未闭合项
+
+无。
+
+### 自曝
+
+- `semantic_chunk` docstring 写「超长的块会被强制再切」，实现里超长段落（`current` 为空时）实际不会强制再切——既有注释与实现的小偏差。本单选 (b) 只标「未接入」，未改该句与行为；留给后续或千千 F1 一并看。
+- 全量 pytest 本机 80.37s，比派发里的「~30 s」慢，但全绿，未判失败。
 
 ---
 
