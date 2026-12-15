@@ -8,7 +8,7 @@
 
 ## 📮 在飞任务（状态区）
 
-> 🔵 **在飞（WB 2026-12-15 派发）**：DSH 3.0 能力测绘（轻量双轨跟随）—— 见下方〈📮 派发 · DSH 3.0 能力测绘（轻量双轨跟随）〉。
+> 📤 **已回报 · 待 WB 复验（Qoder 2026-12-15）**：DSH 3.0 能力测绘（轻量双轨跟随）—— 见下方〈📤 回报 · DSH 3.0 能力测绘（轻量双轨跟随）〉。
 > ✅ **WB 2026-12-15 复验成立**：backend 审计 · 注释层 F1／F3（`002e4c5`）—— 结论 → `TODO.md`〈backend 审计 F1–F8〉；过程段已清退。
 > ✅ **docs 同步交接已核（Qoder 2026-12-15）**：F4／F2／F6 落 docs 面 —— 全量扫 `docs/` 零处需同步、零改动（当时回报段已随复验清退，回溯 `git log -p -- exchange/log-qoder.md`）；F1／F3 已复验成立（见上行）。
 > ✅ **本区无未闭环（2026-12-05）**：B1-d 文档落点五条判据全过（WB `6cd9aa6`；TODO 已标完成）；015 判据 3 三条全过（WB `a1d5aa9`），§18 已同步 015 改 A 类（`d223f9b`）。
@@ -95,6 +95,146 @@
 - ⛔ 不 checkout/不写 `ref/dsh-bare`（裸仓只读）。
 
 —— 苏星野，2026-12-15 23:4x 🌠
+
+---
+
+## 📤 回报 · DSH 3.0 能力测绘（轻量双轨跟随）（Qoder 2026-12-15）
+
+### 结论先行
+
+- 按 `dsh-v0.3.0-rc.2` 重判 31 子项：**🟢 13 ／ 🟡 15 ／ 🔴 3**（1.5 为 🟢 12 ／ 🟡 15 ／ 🔴 4）。
+- **升成 🟢 1 项**：2.3.2 对话体验（🟡→🟢；⚠️ 主因是我方 2026-12-02 客户端形态已改 DSH 官方客户端＋插件式定制，非纯 3.0 新增能力，见〈自曝〉）。
+- **🔴→🟡 1 项**：2.9.1 时间感知（3.0 新增 `time-context` ＋ `latest-reminder` 时钟/日期注入）。
+- **其余 29 项档位不变、降级 0 项**；其中多项底座有增强（不改档，见差量表）。
+- **「轻量承接」候选 10 项**：2.3.1、2.3.2、2.3.3、2.3.4、2.3.5、2.8.3、2.9.1、2.9.2、2.10.1、2.10.2（逐项建议见 §2）。
+- 档位语言沿用 `dsh-015-capability-mapping.md` §1（🟢🟡🔴⚪⛔⬜；派单里写的「🔀 无对应对手」在 §1 实为「⬜ 无对手侧」，本次无条目用到）。
+
+### 1 · 差量表（31 子项全覆盖；依据均引自 `dsh-v0.3.0-rc.2`，路径相对 `docs/subsystems/` 除注明外）
+
+| 子项 | 1.5 | 3.0 | 变了没 | 3.0 依据 | 候选 |
+|---|---|---|---|---|---|
+| 2.3.1 会话生命周期 | 🟡 | 🟡 | 未变档・底座增强 | `workspace.md:142`（Archive admission）/`:175`（archiveAllSessions）/`:476`（unarchiveSession）；`session.md:811`（Fork）；回收站（软删/硬删）仍无对应 | ★ |
+| 2.3.2 对话体验 | 🟡 | 🟢 | ⬆ 升档（🟡→🟢） | `web-client.md:79`（Reconnection）/`:93`（未读态）；`conversation.md:11`（live-chunk）；`slots.md:1`＋`client-modules.md:1`（插件式 UI）；前提＝`product-positioning.md:171` 客户端形态已改 | ★ |
+| 2.3.3 会话级作用域 | 🟡 | 🟡 | 未变档・底座增强 | `working-directory.md:1`；`worktrees.md:1`（实验）；`sandbox.md:63`（additionalWritableRoots）/`:80`（当前 workspace root 边界）；隔离语义仍自做 | ★ |
+| 2.3.4 多模态输入 | 🟡 | 🟡 | 未变档・面更宽 | `attachment.md:59`（上限 50 MiB／65535px）/`:178`（retention-neutral，GC deferred）；`voice-input.md:1`、`read-aloud.md:1`、`translation.md:1`、`office-kit.md:1`、`computer-use.md:1`、`browser-use.md:1` | ★ |
+| 2.3.5 主动触达 | 🟡 | 🟡 | 未变档・底座大升级 | `schedule.md:1`（Host-wide・7 时序）/`:85`（3 目标）/`:105`（history）；`im.md:1`＋`:31`（IM 入站＋出站，实验 connector）；`jobs.md:1` | ★ |
+| 2.4.1 短期记忆 | 🟢 | 🟢 | 未变・增强 | `session.md:5`（append-only log）；`compaction.md:1` | — |
+| 2.4.2 长期记忆闭环 | 🟡 | 🟡 | 未变 | `storage.md:1`（仍 KV）；`session-query.md:1`；无 vector／embedding 子系统 | — |
+| 2.4.3 记忆可管理 | 🔴 | 🔴 | 未变 | 74 篇子系统页无记忆管理页（`grep -rli "memory" docs/subsystems/*.md`（去 zh）命中均为 in-memory 等无关词） | — |
+| 2.4.4 记忆保鲜与代谢 | 🟡 仅设计 | 🟡 仅设计 | 未变 | `session-query.md:15`（fold `current`/`shadowed`/`log-only` 仍在）；无记忆语义 | — |
+| 2.4.5 用户画像 | 🔴 | 🔴 | 未变 | `packages/identity/README.md:12`（anonymous id，不识别用户）；`boot.md:1` 是 DSH profile／插件管理，非用户画像 | — |
+| 2.4.6 知识库 | 🟡 | 🟡 | 未变 | `storage.md:1`、`session-query.md:1`；无知识库／向量子系统（`office-kit.md:1` 是 Office 文档渲染/转换） | — |
+| 2.5.1 多模型切换 | 🟢 | 🟢 | 未变・增强 | `llm-streaming.md:811`（Session model selection）/`:441`（model catalog）；`core.md:510`；`packages/llm/` 增 `llm-deepseek-account`／`llm-deepseek-api-key` | — |
+| 2.5.2 工具挂载 | 🟢 | 🟢 | 未变・增强 | `tools.md:256`／`:363`（注册表／执行流水线重构）；`web.md:140`（`web_fetch` 仍默认放行、无 per-call 确认）；新工具族 browser-use／computer-use／office-kit／deliverables | — |
+| 2.5.3 扩展性 / MCP | 🟢 | 🟢 | 未变・增强 | `mcp.md:7`（新增 resources＋server instructions）/`:105`（prompts／elicitation／tasks 仍不支持）；`packages/connector/`（飞书／钉钉／WeCom／腾讯文档／腾讯会议／Linear／Notion）；`claude-code-mods.md:1` | — |
+| 2.6.1 角色切换 | 🟢 | 🟢 | 未变 | `core.md:553`（ctx.agentPresets）；`system-prompt.md:46`（PERSONA 前后缀 sections）；`packages/preset/` 重组 | — |
+| 2.6.2 自动路由 | 🔴 | 🔴 | 未变 | 74 篇无路由／意图子系统（`grep -rn -i "router\|intent\|classif" docs/subsystems/*.md` 命中均为无关词） | — |
+| 2.7.1 行为安全硬护栏 | 🟢 | 🟢 | 未变・增强 | `sandbox.md:162-164`（fail-closed 维持）/`:63`（additionalWritableRoots）；`permission-presets.md:47`（Auto 注册） | — |
+| 2.7.2 边界透明与用户决策权 | 🟢 | 🟢 | 未变・增强 | `user-questions.md:25`（plan-review／approval intent）/`:123`（timed wait）；`permission-presets.md:47` | — |
+| 2.7.3 凭据与密钥边界 | 🟢 | 🟢 | 未变・增强 | `credentials.md:135`（store 优先于 ambient fallback）/`:37`（masked preview）；`account.md:1`（DeepSeek 账号登录）；**§5.1 redact fail-open 已修**：`packages/settings/settings/src/redact.ts:87-90`（3.0 起 union／intersect／transform 也走保守清除，1.5 的 TODO 源码零命中） | — |
+| 2.7.4 成本约束 | 🟡 | 🟡 | 未变 | `token-meter.md:56`（ContextPressureProjection）/`:70`（仍非计费／闸门）；仍无预算／限额／累计 | — |
+| 2.7.5 数据主权与出境边界 | 🟡 | 🟡 | 未变 | `session-telemetry.md:142`／`:187`（redact waterfall）；`product-telemetry.md:1`（显式选择事件）；`otel.md:1`；`packages/util/http-proxy` 仍在 | — |
+| 2.7.6 数据可恢复与可迁移 | 🟡 | 🟡 | 未变 | `persistence.md:338`（deepseekChatImport，owner-only 新增）/`:116`（SessionLocation）；仍无整体备份／跨库一致性 | — |
+| 2.8.1 沉淀信息可见与可管理 | 🟡 | 🟡 | 未变 | `session-projection.md:9`（ProjectionHandle）；`sidebar-right.md:1`；记忆来源仍自做 | — |
+| 2.8.2 AI 行为可见 | 🟢 | 🟢 | 未变・增强 | `feedback.md:5`（逐条消息反馈 put/delete）；`session-query.md` 不变；`session-reference.md` 文件引用；`web-client.md:93` 未读态 | — |
+| 2.8.3 资源消耗可见 | 🟡 | 🟡 | 未变・增强 | `token-meter.md:56`（ContextPressureProjection）；`packages/experimental/client-ui-stats/README.md:12`（实验：每轮 token／缓存命中／首字延迟面板） | ★ |
+| 2.9.1 时间感知 | 🔴 | 🟡 | ⬆ 升档（🔴→🟡） | `packages/context/time-context/README.md:12,32`（当前时间／browser zone／elapsed 注入）；`packages/context/latest-reminder/README.md:12,32`（日期／星期／平台／语言）；upgrade-guide `v0.2.2-rc.5/sdk-prompt-time-zone`、`v0.2.3-alpha.2/time-context-reminder` | ★ |
+| 2.9.2 超长会话一致性 | 🟢 | 🟢 | 未变・增强 | `compaction.md:26`（Image offload）/`:101`（pressure 自动触发）/`:107`（tool-result pruning）；`toolResultPruner` 仍在 | ★ |
+| 2.9.3 降级与韧性 | 🟢 | 🟢 | 未变 | `packages/guard/`（timeout-policy／repeat-tool-reminder 同名在）；`subprocess.md:1`；`packages/llm/llm-retry` 在 | — |
+| 2.10.1 云端部署多端使用 | 🟡 | 🟡 | 未变・增强 | `web-server.md:5`（HTTP/TLS 监听）/`:53`（auth 准入）/`:114`（禁通配绑定）；`ssh.md:1`；`liveshare.md:1`（实验）；仍无多用户／租户 | ★ |
+| 2.10.2 端侧能力保留 | 🟡 | 🟡 | 未变・底座加强 | `ssh.md:1`（远端 fs／process／sandbox 世界）；`exec-host.md:1`（执行宿主注册表，`packages/experimental/exec-host`）；端侧落地仍自做 | ★ |
+| 2.10.3 单人单实例 | 🟢 | 🟢 | 未变 | `packages/identity/README.md:12`（anonymous）；`account.md:1`（可选 DeepSeek 账号）；`liveshare.md:1`（opt-in viewer，非多租户） | — |
+
+### 2 · 「轻量承接」候选（10 项）＋ 建议
+
+> 口径＝3.0 已明确具有 ＋ 我方仍在打算自研／参考社区（我方状态取 `product-positioning.md` §2 的非 ✅ 项）。
+
+| 子项 | 3.0 现成件 | 最低要做 | 不做什么 |
+|---|---|---|---|
+| 2.3.1 会话生命周期 | `archiveSession`／`archiveAllSessions`／`unarchiveSession`＋官方客户端 ArchivedFilter／恢复入口＋fork | 直接接 3.0 归档／批量归档／取消归档 | 不自造批量归档状态机；回收站（软删／硬删）3.0 无对应，维持自做（可暂缓） |
+| 2.3.2 对话体验 | 官方 web client＋slots／client-modules＋重连／live-chunk／未读态 | 以官方客户端为壳，用 slots 做少量定制（如时间戳展示） | 不自造重连／流式恢复／banner，不维护自研客户端 |
+| 2.3.3 会话级作用域 | workspace＋working-directory＋sandbox（additionalWritableRoots）＋worktrees（实验） | 挂这三件做「会话↔目录」绑定＋写边界；worktrees 可不接 | 不自造目录级隔离框架／多沙盒后端；隔离策略仍我方 |
+| 2.3.4 多模态输入 | attachment（上限已内建）＋官方可选件 voice-input／read-aloud／translation／office-kit／browser-use／computer-use | 复用 attachment 与所需官方组件 | 不自造上传／图片缩放管线；GC＋2.4.6 升级通道仅留最小钩子（上游 deferred） |
+| 2.3.5 主动触达 | Host-wide schedule（7 时序・3 目标・history）＋IM connectors（实验：lark／qq／telegram 等）＋jobs | 用 schedule 做定时／触发；触达通道挑一个官方 IM connector 或最小自建 | 不自造调度器／catch-up 逻辑；审批与打扰策略（我方语义）照做 |
+| 2.8.3 资源消耗可见 | token-meter ContextPressureProjection＋实验 client-ui-stats 面板 | 挂 stats 面板＋压力投影 | 不自造统计 UI；累计入库／预算 3.0 仍无（按原计划低优先级） |
+| 2.9.1 时间感知 | dsh-time-context（当前时间／browser zone／elapsed）＋dsh-latest-reminder（日期等）＋prompt time zone | 挂两个插件即得时钟注入 | 不自造时钟／时区注入；只自做记忆时间锚点语义（occurred_at／本地日历日差／UTC 写） |
+| 2.9.2 超长会话一致性 | compaction seam（image offload／pressure 自动触发／toolResultPruner） | 挂默认 compaction-basic、只配阈值 | 不自造压缩／摘要策略插件（保真度不达标再议） |
+| 2.10.1 云端部署多端 | web-server TLS＋token Peer 认证＋trustedHosts；ssh；liveshare（实验） | TLS＋单用户 token 认证＋反代 | 不自造鉴权／多用户／租户；SSH／LiveShare（实验）不列首版 |
+| 2.10.2 端侧能力保留 | ssh 执行世界（远端 fs／subprocess／sandbox）＋exec-host（实验） | 用官方 SSH／exec-host 作端侧／远端执行通道 | 不自造端侧执行器本体；本地能力下沉三件（鉴权／注入加固／POSIX 杀组）是否保留自做待裁 |
+
+### 3 · 前置核对（3.0 文件／包差，WB 前置的订正）
+
+- **子系统英文页 54→74：新增 22、删 2**（删：`code-runtime.md`→`ptc-runtime`；`invariants.md`→包移除）。新增 22＝account, boot, browser-use, claude-code-mods, computer-use, deliverables, exec-host, forge, im, liveshare, mcp, office-kit, otel, product-telemetry, ptc-runtime, read-aloud, shared-texture, ssh, translation, voice-input, working-directory, worktrees。⚠️ WB 前置写「新增 23 个英文章节」实为 22；「162→222」是含 `.zh.md`／`.i18n.yaml` 的目录总文件数。
+- **顶层包 50→56**（新增 11：account, browser-use, computer-use, connector, deliverables, document, ptc-runtime, shared-texture, ssh, team, telemetry；删 5 去向已核）：
+  - `hooks` → `packages/experimental/hook-protocol`、`hooks-claude-code`、`hooks-codex`
+  - `webhook` → `packages/experimental/webhook`（＋`webhook-github`）
+  - `code-runtime` → 更名／重构为 `ptc-runtime`（`docs/subsystems/ptc-runtime.md:1` 同职责 seam：跑模型写程序＋host bindings）
+  - `runtime-diagnostics` → 移除：`docs/upgrade-guide/v0.2.0-rc.2/remove-runtime-invariants/guide.md`（`invariants` 包与全部 `./invariant` 子路径删除）
+  - `e2b` → 3.0 包树零命中（`git -C ref/dsh-bare ls-tree -r --name-only dsh-v0.3.0-rc.2 packages | grep -i e2b` → 空）
+- **3.0 明确新增、不在 31 项内的能力族**（只列名，未评产品含金量）：browser-use、computer-use、forge（PR 面板，实验）、im＋connector（飞书／钉钉／WeCom／腾讯文档／腾讯会议／Linear／Notion）、deliverables（`present` 工具＋workspace changes）、office-kit/document、voice-input、read-aloud、translation、worktrees、liveshare、ssh＋exec-host、account（DeepSeek 账号登录）、shared-texture、team；`ptc-runtime` 承 `code-runtime`。
+
+### 4 · 风险面变化（对应 mapping §5 三条）
+
+- **§5.1 凭据脱敏 fail-open → 3.0 已修（读源码级）**：`packages/settings/settings/src/redact.ts:87-90` 新增 `union`／`intersect`／`transform` case 并保守清除（注释 `:99`「visits every union branch, conservatively removing…」）；1.5 的 `TODO(settings-wire-redaction): Fail closed instead` 在 3.0 源码零命中。⚠️ 未构造用例复跑。
+- **§5.2 cookie 未标 Secure／无登出 → 3.0 改善（读源码/文档级）**：`packages/client/connection/README.md:45-47`（Cookie 签名含 `https:` scheme／TLS 属性）；`docs/subsystems/web-server.md:204,221`（`registerLogoutProvider`／`requestLogout`）。⚠️ 未实测。
+- **§5.3 `web_fetch` 默认放行 → 仍成立**：`docs/subsystems/web.md:140` 原文未变（「expose web_fetch in every sandbox and approval mode without per-call confirmation」）。
+
+### 5 · 对 `product-positioning.md`「对手侧（DSH 0.1.5）」标记的建议（⛔ 未改，列清单）
+
+实测 `grep -c "对手侧（DSH 0.1.5）" docs/product-positioning.md` → **31**（非 32；另有 1 处模板行 `:129` 是「对手侧（DSH <版本>）」不计）。**建议：要随 3.0 更新，另开下一单**（全部 31 行均为 1.5 口径；其中 1 行改判＋1 行前提已变需重估）。逐行清单（现档行号）：
+
+| 行 | 子项 | 建议 |
+|---|---|---|
+| 157 | 2.3.1 | 换版＋补 archive／unarchive／archiveAll＋fork |
+| 171 | 2.3.2 | 换版＋重估档位（前提已变→🟢） |
+| 184 | 2.3.3 | 换版＋补 working-directory／worktrees／additionalWritableRoots |
+| 199 | 2.3.4 | 换版＋补附件上限变化＋新输入件 |
+| 209 | 2.3.5 | 换版＋补 Host-wide schedule／IM |
+| 232 | 2.4.1 | 换版（无实质变化） |
+| 238 | 2.4.2 | 换版（无实质变化） |
+| 259 | 2.4.3 | 换版（无实质变化） |
+| 276 | 2.4.4 | 换版（无实质变化） |
+| 290 | 2.4.5 | 换版（无实质变化） |
+| 304 | 2.4.6 | 换版（无实质变化） |
+| 328 | 2.5.1 | 换版＋补 session model selection／reasoning effort |
+| 334 | 2.5.2 | 换版＋补 tools 流水线重构／新工具族；保留 web_fetch 默认放行句（仍成立） |
+| 348 | 2.5.3 | 换版＋补 MCP resources／instructions／manager；保留「prompts 无消费方」（仍不支持） |
+| 367 | 2.6.1 | 换版（preset 包重组，措辞可微调） |
+| 375 | 2.6.2 | 换版（无变化） |
+| 387 | 2.7.1 | 换版＋补 additionalWritableRoots |
+| 399 | 2.7.2 | 换版＋补 user-questions 扩展／Auto |
+| 412 | 2.7.3 | 换版＋补 account／masked preview；可注 §5.1 redact 已修 |
+| 418 | 2.7.4 | 换版（无实质变化） |
+| 429 | 2.7.5 | 换版（无实质变化） |
+| 439 | 2.7.6 | 换版（无实质变化；可注 deepseekChatImport） |
+| 455 | 2.8.1 | 换版（无实质变化） |
+| 465 | 2.8.2 | 换版＋补逐条消息反馈 |
+| 474 | 2.8.3 | 换版＋补 ContextPressureProjection／实验 stats |
+| 488 | 2.9.1 | **改判 🔴→🟡**＋重写〈对手侧〉行（time-context／latest-reminder） |
+| 494 | 2.9.2 | 换版＋补 image offload／pressure 自动 |
+| 507 | 2.9.3 | 换版（无实质变化） |
+| 522 | 2.10.1 | 换版＋补 TLS／Peer 认证／ssh／liveshare |
+| 533 | 2.10.2 | 换版＋补 ssh／exec-host |
+| 543 | 2.10.3 | 换版（无实质变化） |
+
+另：正文头 `:1` 标题「DSH 0.1.5 能力树映射」与 `:9`「基线 = `dsh-v0.1.5-rc.2`」同属 015 表本身，下一单若改 docs 要连带（本单未动）。
+
+### 6 · 未覆盖项
+
+- `docs/upgrade-guide/` 全量 280 篇 guide.md **未逐篇读**：只读了 3.0 三个版本目录（alpha.1／rc.1／rc.2）＋关键词命中的 `sdk-prompt-time-zone`／`time-context-reminder`／`remove-runtime-invariants`；其余靠 3.0 子系统页与包树对照。可能有小变更未纳入（对档位影响低，未验）。
+- 全部判定取自 3.0 文档／源码**文本**：未启 DSH、未跑任何运行时实测；⚪「须实测后定」本单未用到任何一项。
+- 未读 `.zh.md` 译文页（以英文页为准）；未逐项通读 3.0 源码（仅抽读 redact.ts、time-context 等）。
+- 3.0 新增 12 族（见 §3）对 31 项之外的能力树冲击未评估（仅列名）。
+
+### 7 · 自曝
+
+- **2.3.2 升 🟢 带主观成分**：推升的两条依据 = 我方 2026-12-02 客户端形态已改官方客户端（`product-positioning.md:171` 自己写着「承接口径待重估」）＋ 3.0 客户端扩展面更完整。若只看 3.0 能力增量、不认前提变更，它仍应停在 🟡（1.5 原判理由是「保留 Vue／Tauri」）。请 WB 复核是同意升 🟢 还是先标 ⚪／待重估。
+- **「轻量承接候选」10 项带判断成分**：「3.0 已明确具有」我按 3.0 官方子系统文档／包存在性判（文本级、未实测）；标实验的（worktrees／IM connector／exec-host／client-ui-stats／liveshare）仍在候选里但已注「实验」。
+- **时间感知的证据不在 `docs/subsystems/`**：`time-context`／`latest-reminder` 没有子系统页，证据取自 `packages/context/*/README.md` 与 upgrade-guide；引用路径已逐条注明。
+- WB 前置里的小出入（已写进 §3／§5）：新增英文页 **22** 非 23；「对手侧（DSH 0.1.5）」**31** 处非 32；派单的「🔀」在 §1 实为「⬜」。
+- 排名／轻重未按老大口径排：候选表按子项号序，未按优先级。
+
+—— 千绪（Qoder），2026-12-15 23:5x
 
 ---
 ## 📥 WB 补充 · 未裁三条（2026-10-31 20:22 提出／23:45 压缩 —— 已消费部分清退）
