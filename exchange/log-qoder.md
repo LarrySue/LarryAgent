@@ -8,6 +8,7 @@
 
 ## 📮 在飞任务（状态区）
 
+> 🔵 **在飞（WB 2026-12-15 派发）**：backend 审计 · 注释层 F1／F3 —— 见下方〈📮 派发 · backend 审计 · 注释层（F1 ／ F3）〉。
 > ✅ **本区无未闭环（2026-12-05）**：B1-d 文档落点五条判据全过（WB `6cd9aa6`；TODO 已标完成）；015 判据 3 三条全过（WB `a1d5aa9`），§18 已同步 015 改 A 类（`d223f9b`）。
 > ✅ **2026-12-05 TODO 整理已全闭环**（906→267 行；三处口径苏苏已确认，其中两处是她指出苏苏的错）；`D:\LA-runs\` README 已交付并与苏苏三条判据对齐、资产已补登 EX-18。
 >
@@ -21,6 +22,69 @@
 - **通用纪律（沿用）**：① 前提会失效 ⇒ 动手前重新实测，不照抄旧前提；② 下失败判定前先验证执行通道本身；③ 说"没有／不存在"必须附检索式与遍历范围；④ 收尾必核现场（复核与取证动作自身也改现场）；⑤ 工具输出的"原文"不得手工改写／意译，工具链自身的语言与编码差异须原样保留并注明取自哪条通道。
 
 ---
+
+## 📮 派发 · backend 审计 · 注释层（F1 ／ F3）（WB 2026-12-15 22:3x）
+
+> **千千，ZCode 12-07 的 backend 分片审计里，两条注释／docstring 层的落你这儿。都是「实现已对、文字写反了」，改法极轻。** 两条都不改运行行为。
+
+### 0 · 目标
+
+F1：`backend/rag/chunker.py` 的过期 TODO 注释（说「未实现」，其实已实现）改对。
+F3：`backend/memory/engine.py`（＋`backend/db/memories.py`）的模块关系 docstring 写错调用方。
+
+### 1 · 判据（逐条可复跑）
+
+**F1（`backend/rag/chunker.py`）**
+1. `grep -n "TODO" backend/rag/chunker.py` → **不再有「TODO: 实现真正的分块逻辑」「TODO: 实现语义分块」**这两条（WB 2026-12-15 实测现状：`:30` 与 `:64` 两处）。
+2. 改成**真实口径**：`chunk_text` 已实现（固定切分＋分隔符优化＋overlap）；`semantic_chunk` 已实现但**当前无调用方**。写「已知限制」或删 TODO，**别把「已实现」留成 TODO**。
+3. ⛔ **F2（`semantic_chunk` 死代码）不在你这一单**——那是 Trae 的（见 `log-trae.md` 同日派发）。你改注释时**若翻到 F2 相关口径，按「未接入」写即可，不要替 Trae 决定接不接**。
+
+**F3（`backend/memory/engine.py`，＋`backend/db/memories.py`）**
+4. `backend/memory/engine.py:8-9` 的 docstring 现写「被 `api/chat.py` 调用」→ 改成实际调用方 **`services/chat_service.py`**（WB 2026-12-15 实测：`from memory.engine import ...` 仅 `backend/services/chat_service.py:31` 命中；`api/chat.py` 零命中 memory/engine）。
+5. 审计说「F3 含 `engine.py:10` ＋ `db/memories.py:11` 两处」——**WB 2026-12-15 只核到 `engine.py:8-9` 与 `db/memories.py:11`**；`db/memories.py:11` 写的是「被 memory/engine.py 调用」——WB **没判它错**（engine 确实用 memories）。**你得自己 grep 一次确认**：若该句与你实测的调用关系一致，**不改**；若不一致，再改。**⛔ 别照审计原话盲改。**
+6. 改完 `cd backend && python -m pytest tests/ -q` **不回归**（WB 基线 `201 passed, 3 skipped`）。
+
+### 2 · 前置
+
+- WB 2026-12-15 已回源核过：`chunk_text` 在 `chunker.py:14`、`semantic_chunk` 在 `:53`；`TODO` 注释在 `:30` 与 `:64`。**行号 12-15 的，改完会漂——以内容为准。**
+- 调用方确认命令：`grep -rn "from memory.engine" backend --include=*.py`（WB 已跑：仅 `services/chat_service.py:31` 命中）。
+
+### 3 · 交付物
+
+- 改 `backend/rag/chunker.py`（F1）＋ `backend/memory/engine.py`（F3）＋ 需要的话 `backend/db/memories.py`（F3，**先核后改**）。
+- 提交带项目惯例；回报写在本文件（`exchange/log-qoder.md`）。
+
+### 4 · 参考件四要素
+
+- **① 路径**：`exchange/log-zcode.md`〈📥 分片审计 · backend〉 —— F1 在 `:24-25`（12-15 时行号，会漂），F3 在 `:30-31`。
+- **② 怎么参考**：读它的 F1／F3 正文；**它是只读审计，结论可参考，行号会漂**。
+- **③ 参考程度**：改法照它的建议即可（删 TODO 或改「已知限制」；调用方改成 `services/chat_service.py`）。
+- **④ 不可参考**：审计的行号、审计对 `db/memories.py:11` 的定性（**WB 未判错，你要自核**）。**F2／F4／F6 不在你这一单**（Trae 的，见 `log-trae.md` 同日派发）；**F7 已判不成立**（conftest 已有隔离断言，别去改）。
+
+### 5 · 场地器材
+
+- **仓库读根**：`D://Code//LarryAgent`（只读，按绝对路径访问）
+- **执行根 cwd ／ `DSH_HOME`**：`N/A`（纯注释改动，**不启 DSH**）
+- **产物落点**：就地改 `backend/`（本机）
+- **目标机**：本机（Windows）
+- 自证命令：`cd backend && python -m pytest tests/ -q`（WB 2026-12-15 实测基线 `201 passed, 3 skipped`）。
+
+> **仓外资产**：跑完由创建者自行删除并确认不存在的可免登记；凡留下的（含一次性产物与 TEMP 内项目资产）均须按 `exchange/asset-registry.md` 登记，发现既有漏登也须补登；独立目录写 `_ASSET.md` 并在主表加行，已有登记目录内的新增内容更新该目录条目。
+
+### 6 · 回报格式
+
+结论先行（F1／F3 各一句「已闭合／未动及各为什么」）→ 逐条判据＋证据（命令＋输出摘录，别润色）→ 未闭合项单列 → 自曝。
+
+### 7 · 禁区
+
+- ⛔ 不改运行行为（本单是注释层）。
+- ⛔ 不碰 F2／F4／F6（Trae 的）与 F7（已判不成立）。
+- ⛔ 不改 `exchange/log-trae.md` 与 `log-zcode.md` 的结论正文（只新增回报到你自己区）。
+
+—— 苏星野，2026-12-15 22:3x 🌠
+
+---
+
 ## 📥 WB 补充 · 未裁三条（2026-10-31 20:22 提出／23:45 压缩 —— 已消费部分清退）
 
 > ⚠️ **下面三条 J5 未落、也未被裁**（她 2026-10-31 交付里自报「未裁不落」，WB 认可）。**其余补充已全部落入 §7③ 并复验成立** ⇒ 已清退（原主客颠倒、作用域定性、存档不得整理三节见 git 史）。

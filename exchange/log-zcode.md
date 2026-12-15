@@ -85,6 +85,7 @@ docstring 写「被 api/chat.py 调用」，实际调用方是 `services/chat_se
 ## ⏳ 未结项
 
 - **backend 审计 F1–F8 派发挂账（2026-12-07）**：F4（P0）→ Trae 优先；F2/F6 → Trae；F1/F3 → Qoder；F7 → 老大裁；F5 核销、F8 登记不派发。**销账条件**：对应提交/改法落地，或老大裁「不作」。完整清单在本区〈📥 分片审计 · backend〉。
+  - 🔵 **2026-12-15 WB 已派发**：F4／F2／F6 → `exchange/log-trae.md`〈📮 派发 · backend 审计 · 代码层（F4 P0 ／ F2 ／ F6）〉；F1／F3 → `exchange/log-qoder.md`〈📮 派发 · backend 审计 · 注释层（F1 ／ F3）〉。**F7 经 WB 2026-12-15 实跑复核：不成立**——`backend/tests/conftest.py:246` 已有 `_assert_test_db_isolation`（session autouse），负向臂 `LARRY_TEST_BREAK_ISOLATION=real` 实跑 fail、正常臂 18 passed ⇒ 审计「落成设置而非断言」的判读有误，已报老大。**自本行起本次派发只派 F4／F2／F6（Trae）＋ F1／F3（Qoder）。**
 - **KB 观察项（挂起，信号触发）**：exchange/ 讨论稿内容压正本排名（WB §三实测：否定式探针 top1/2 被 `discussion-time-context.md` 占）——「过程稿压正本导致误判」真发生一次再加排或降权（WB 倾向降权非排除），现在不动。
 
 ---
