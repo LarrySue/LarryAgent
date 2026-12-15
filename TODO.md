@@ -229,7 +229,7 @@
 
 - [ ] 🔵 **执行边界政策：仓内开发、仓外运行**（老大 2026-11-23 拍板；**政策正文在 `docs/ai-governance.md` §3.4（`:145`）**；实施未开派）⚠️ **WB 2026-12-06 订正（千千巡检转办）**：原写「政策与 A1–A6 已落 §3.4；§8.2 全部已裁」—— **A1–A6 与 §8.2 在 `docs/` 零载体**（实测 `grep` 全 0）：两者编号出自**已退役讨论稿** `execution-boundary-decision.md`（千千 `fa5b9eb` 已删、仅存 git 史）。⇒ **现行权威只认 `docs/ai-governance.md` §3.4**；⛔ 别再按「A1–A6」「§8.2」定位（无载体可查）
   - **已落**：`dispatch-ai-task` v1.8.3 铁律 23 与提交前校验（五字段：仓库读根／执行根 cwd／`DSH_HOME`／产物落点／目标机，缺一不发）；WB 复验两面一致（`055b845`／`8c8b3e9`）。
-  - **B1-a 启动器（la-run，owner 待派）**：建仓外根→入口守卫→注入 `LA_REPO_ROOT`／`PYTHONPATH=<仓根>/backend`→以 `<根>\workspace` 为 cwd 起命令→出口守卫→证据转存→打印五字段＋`pwd -P`；直跑打 `UNGUARDED`；入口 ≤1s；Windows `.sh`／`.cmd` 共用一份。⛔ 不做全树 hash、不自动修红、不替代沙箱／权限。
+  - ✅ **B1-a 启动器（la-run）已闭环**（2026-12-01 WB 复验成立，`da6c077`／`7d7f1ca`；实现见 `harness/scripts/la-run.mjs`，文档 `docs/local-env.md` §17）：建仓外根→入口守卫→注入 `LA_REPO_ROOT`／`PYTHONPATH=<仓根>/backend`→以 `<根>\workspace` 为 cwd 起命令→出口守卫→证据转存→打印五字段＋`pwd -P`；直跑打 `UNGUARDED`；入口 ≤1s；Windows `.sh`／`.cmd` 共用一份。⛔ 不做全树 hash、不自动修红、不替代沙箱／权限。
   - ✅ **B1-b 守卫已闭环（2026-12-01）**：`probe-guard.mjs` 四面包（仓根／祖先链／执行根与 `DSH_HOME` 内部约定名／私有目录执行上下文），双导出 `createRepoGuard()`／`makeIsolatedTree()`（⛔ 不新建独立 helper 模块，隔离树并入守卫件）；`--negtest` 13/13；私有目录判定以执行上下文路径为准、仓根顶层豁免。守卫是事后比对＋隔离，⛔ 非运行时门禁（产品级门禁见〈延后 · D 门禁〉）。
   - ✅ **B1-c 迁移（2026-12-06 收口归档）**：完成态快照见 `archive/roadmap-history.md`〈B1-c 迁移 · 执行边界政策〉；活区判据正本＝`docs/local-env.md` §18 附一／附二（a-1″ 播种硬约束、P1 证据元数据）＋`docs/ai-governance.md:186`（`.ABORT` 永久保留）。活区只留远端承接位（下条）。
     - [ ] **B1-c 远端 5 入口迁移（本轮不迁 · 承接位）**：`cvm-step0.sh`／`cvm-task1-probe.sh`／`cvm-task1-verify.sh`／`cvm-acp-probe.mjs`／`cvm-acp-resume.mjs`（`harness/scripts/la-run-startpoints.md:86-90`）——原文「本轮不迁」＝范围外、非已完成，实测确未接断言；⛔ 勿随归档视为已办，另立项重估。
@@ -239,9 +239,7 @@
     - ⭐ **超出派单的地方**：千绪在节首先把「实跑所得／读源码所得／读文档所得」**逐行标注来源**（我派单只要求区分两类）⇒ **将来怀疑某条可直接回源，不必重跑全部**。此写法已作为后续文档节的参照。
   - **依赖**：B1-a 先于 B1-c／B1-d；B1-c 另等 gate（已 PASS）。
 
-- [ ] **仓根卫生守卫 · 剩余两件**（pytest 半已落，见 DSH-6）
-  - [ ] **JS 侧探针守卫**（封「事中」；与 pytest 半互为事后／事中兜底）。
-  - [ ] **docs 落地**：`docs/local-env.md` 与 §15 并列（六要素：性质／本体路径／判据三级／为什么／新探针要求／相关层次；吸收旧 G-1～G-3）。
+- ~~**仓根卫生守卫 · 剩余两件**~~（pytest 半已落，见 DSH-6）——✅ **2026-12-15 订正：两件均已闭环、被 B1-b／B1-d 吸收**（JS 侧探针守卫＝B1-b `probe-guard.mjs`；docs 落地＝`docs/local-env.md` §17／§18）⇒ 本条作废，勿再当待办。
 
 - ✅ **dev 环境 `server.api_key` 上锁；客户端配发钥匙**（2026-10-29 闭环）——完成态快照见 `archive/roadmap-history.md`〈2026-10-29 办结〉；定案正本 `docs/deployment-architecture.md`。
 - ✅ **`client/chat.html` 退役**（2026-10-29 闭环）：删除＋路由摘除＋404 判据成立。两条原则已成文 `HUMAN.md` 第 9 条（调试页永不阻碍产品设计；前端只许一个出口）。⚠️ `/health` 永不鉴权（`client/src-tauri/src/main.rs:143` 手写解析，若加 HTTPS／反代须重估）。
