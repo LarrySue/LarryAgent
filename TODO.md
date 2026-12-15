@@ -200,11 +200,10 @@
 
 > 本段语义＝**「该派但还没派」**（待裁／等触发／等上游里程碑）；已派出的归所属阶段段。⚠️ 无专属阶段段的零碎债务，派发后留此列并标 🔵，复验成立再勾 `[x]`。
 
-- [ ] 🔵 **backend 审计 F1–F8（ZCode 12-07 分片；WB 2026-12-15 已派发，复验后勾）**：正本 `exchange/log-zcode.md`〈📥 分片审计 · backend〉。
-  - **已派**：F4（P0 `chunk_text` 死循环）／F2（`semantic_chunk` 死代码）／F6（requirements 缺显式依赖）→ `exchange/log-trae.md`〈📮 派发 · backend 审计 · 代码层〉；F1（过期 TODO 注释）／F3（engine.py 调用方 docstring 过时）→ `exchange/log-qoder.md`〈📮 派发 · backend 审计 · 注释层〉。
-  - **WB 2026-12-15 复核订正**：**F7 不成立**（`backend/tests/conftest.py:246` 已有 `_assert_test_db_isolation` session autouse 断言；负向臂 `LARRY_TEST_BREAK_ISOLATION=real` 实跑 fail、正常臂 18 passed）⇒ **不派**。F5 核销、F8 登记不派发。
-  - **待复验**：F4／F2／F6 → Trae 回报后；F1／F3 → Qoder 回报后。
-
+- [x] ✅ **backend 审计 F1–F8（ZCode 12-07 分片；WB 2026-12-15 复验：F4/F2/F6 成立，F1/F3 待 Qoder 回报）**：正本 `exchange/log-zcode.md`〈📥 分片审计 · backend〉。
+  - **F4/F2/F6 已复验成立（WB 2026-12-15）**：实现 `5738f59`（F4＋F2）／`0c2ca2a`（F6）。**F4**：`chunk_text('a'*501)` 8s 内返回 2 块（修前 exit 124 挂死）；`'a'*500`=1 块、`501,500,0` 正常；入口校验 `chunk_size<=0` / `overlap<0` / `overlap>=chunk_size` 全抛 ValueError；新增 `tests/test_chunker.py` 11 passed；全量 `212 passed, 3 skipped`。**F2**：docstring 已标「未接入，备用」（全仓零调用方复核实证）。**F6**：`requirements.txt` 显式 `pydantic>=2.0` / `starlette>=0.46.0`。
+  - **WB 复核订正：F7 不成立**（`backend/tests/conftest.py:246` 已有 `_assert_test_db_isolation` session autouse；负向臂 `LARRY_TEST_BREAK_ISOLATION=real` 实跑 fail、正常臂 18 passed）⇒ 不派。F5 核销、F8 不派。
+  - **F1/F3 → Qoder（2026-12-15 派发，待回报）**：`exchange/log-qoder.md`〈📮 派发 · backend 审计 · 注释层（F1 ／ F3）〉。
 - [ ] 🔒 **L2 · harness 探针运行时隔离（`DSH_HOME` 临时根）**（老大 2026-11-06；⏸ 只挂未派｜建议 Trae）
   - **现状**：L1 pytest 已封（`conftest.py` 会话级 `LARRY_CONFIG`＋双断言）；L3 取证制度已立（`exchange/asset-registry.md`）；L2＝harness 探针／真链路未封（`probe-guard` 只事后 diff、默认盯 2 个文件；`sessions/` 帧会被重新加载进上下文）。
   - **判据**：① 执行清单内全部探针默认 `DSH_HOME` 指临时根，真实 `~/.dsh` 的 `larry-memory.db` 与 `sessions/` 指纹零变化（`fingerprintPath`，含 `absent` 三态）；② `DEFAULT_WATCHED` 扩到 `sessions/`（含 zstd）／`profiles/`／`storages/`，`--negtest` 补「真实 home 被写必须变红」负证；③ 清单内探针全绿，⛔ 不改判据与素材来源。⚠️ 清单不写死数量，派单前现场重建。
