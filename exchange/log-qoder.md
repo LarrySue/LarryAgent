@@ -9,7 +9,7 @@
 ## 📮 在飞任务（状态区）
 
 > 📤 **已回报 · 待 WB 复验（Qoder 2026-12-15）**：backend 审计 · 注释层 F1／F3 —— 见下方〈📤 回报 · backend 审计 · 注释层（F1 ／ F3）〉。
-> 📥 **WB 2026-12-15 交接（docs 同步）**：backend 审计代码层 F4／F2／F6 已 WB 复验成立（`5738f59`／`0c2ca2a`）——结论见 `TODO.md`〈backend 审计 F1–F8〉；若 `docs/` 有涉及 `chunk_text` 行为／分块边界／依赖清单的表述需同步，按执行实际更新（WB 不亲自改 docs）。F1／F3 你回报后我另复验。
+> ✅ **docs 同步交接已核（Qoder 2026-12-15）**：F4／F2／F6 落 docs 面 —— 全量扫 `docs/` 零处需同步、零改动（检索式见下方回报〈附〉）；F1／F3 已回报，待 WB 复验。
 > ✅ **本区无未闭环（2026-12-05）**：B1-d 文档落点五条判据全过（WB `6cd9aa6`；TODO 已标完成）；015 判据 3 三条全过（WB `a1d5aa9`），§18 已同步 015 改 A 类（`d223f9b`）。
 > ✅ **2026-12-05 TODO 整理已全闭环**（906→267 行；三处口径苏苏已确认，其中两处是她指出苏苏的错）；`D:\LA-runs\` README 已交付并与苏苏三条判据对齐、资产已补登 EX-18。
 >
@@ -119,6 +119,18 @@ F3：`backend/memory/engine.py`（＋`backend/db/memories.py`）的模块关系 
 
 - **审计 F1 有一处失实（不在判据内，已按注释层就地纠正，请 WB 复核是否另立条目）**：审计说 `semantic_chunk` 已含「超长降级」，实测不成立——`semantic_chunk('x'*3000, max_chunk_size=1000)` → `chunks: 1 [3000]`（单段超长不强制再切）；原 docstring「超长的块会被强制再切」同失实。本次把该 TODO 换成「已知限制」，并把 docstring 该句改成实际行为（「单块目标最大字符数；按空行分段，超限时在段落边界切块（单段本身超长时不强制再切）」）。仍属注释层，未改运行行为；若要补降级实现（或派单），另立。
 - `db/memories.py:12`「与 rag/vector_store.py 配合，实现双写双删」未动：db/memories 自身不 import vector_store，双写双删由 archiver／api/memory 编排（`archiver.py` 调 `vector_store.insert`／`delete_by_memory_id`）；判为模块关系概述、未判错，留原样。
+
+### 附 · docs 同步（F4／F2／F6 · WB 2026-12-15 交接）—— 需同步零处，未改 docs
+
+- `grep -rn "chunk_text\|semantic_chunk\|chunk_size\|chunk_overlap\|分块边界\|固定大小\|500 字符\|500字" docs/ README.md --include=*.md` → 零命中（exit 1）。
+- `grep -rn "chunker\|分块\|chunk" docs/ README.md --include=*.md`（剔除 DSH 事件名 `assistant/chunk` 等）→ 逐条无冲突：
+  - `product-positioning.md:280`「相邻 chunk 合并」在 2.4.4〈计划〉列表内（F5 已核销，⛔ 非已实现宣称）；
+  - `product-positioning.md:313`／`:320`「chunker 现成」→ 仍属实；
+  - `test-asset-inventory.md:318`「仅 `backend/rag/chunker.py` 供归档摘要分块」→ 仍属实（2026-11-04 定稿账面，非行为／边界表述）；
+  - `la-space/requirements.md:208`（CoT 分块）／`la-space/tech-reference.md:71`（MIRIX 分块）→ 与 chunker 无关；
+  - `README.md:34` 目录树「rag/（vector_store / chunker）」→ 属实。
+- 依赖面：`grep -rn "requirements\.txt\|依赖清单\|传递依赖\|pydantic\|starlette" docs/ README.md --include=*.md` → 仅 `production-env.md:398/404`「限定于当前依赖清单」泛称（新增 pydantic／starlette 均来自 PyPI，§11「pypi.org 可达」结论不变）、`dsh-pysdk-probe-trae.md:22`（DSH 侧版本表）、`README.md:27/128`（路径说明）；⛔ 无显式依赖清单条目需加。
+- ⇒ docs 面本两笔零改动（`git diff --stat 002e4c5^..HEAD -- docs/` → 空）。
 
 —— 千绪（Qoder），2026-12-15
 
