@@ -4,6 +4,9 @@
 # Web 框架
 fastapi>=0.110.0
 uvicorn[standard]>=0.29.0
+# 虽由 fastapi 传递引入，但代码直接 import（api/*.py 用 pydantic、middleware/auth.py 用 starlette）
+pydantic>=2.0
+starlette>=0.46.0
 
 # 配置管理
 pyyaml>=6.0
