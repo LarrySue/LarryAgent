@@ -19,11 +19,6 @@
 
 - `asset-registry.md` — **仓外资产登记表（正本）**：EX 编号 ／ `_ASSET.md` 规则 ／ 反向校验（`scripts/verify-assets.py`）／TEMP 类不登记口径；登记时点＝建目录当场，状态与处置必须分列
 
-**给 WB 的记忆系统改造参考**（2026-12-07 建，未定案；只写做法、不含各方记忆条目）：
-
-- `wb-memory-redesign.md` — ZCode 侧做法（执笔＝白月璃，2026-12-07；指针见 `log-workbuddy.md`）
-- `wb-memory-redesign-qoder.md` — Qoder 侧做法（执笔＝千绪，2026-12-07；机制实况＋可移植做法＋坑；指针同上）
-
 **讨论稿 / 草案**（尚未定稿，定稿后回 `docs/`）——**主持：Qoder**（归属表见 `../docs/ai-governance.md` §3） ｜ **流程**：所有 AI（**含主持人**）在本区发言 → 主持与老大讨论吸收 → **其他 AI 无异议即定稿** → 文字层面梳理、**去掉讨论痕迹** → 移入 `docs/`。
 
 - `discussion-ai-constraints.md` — AI 的约束清单讨论稿（2026-10-30 苏苏起草，**待老大过目**；含〈前置 · 老大原话照录〉，落位建议见稿末）
