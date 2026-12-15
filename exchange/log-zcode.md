@@ -10,8 +10,6 @@
 
 | 块 | 执行人 | 场地 | 状态 | 派发日 |
 |---|---|---|---|---|
-| 探针 ⑤ · `OLD_HOME` 依赖面独立复核 | ZCode | `harness/scripts/embed-probe/p222-injection-visible-probe.mjs` ＋ `harness/node_modules` | ✅ **2026-12-01 完成**：旧件解析自 `harness/node_modules/.pnpm`（⛔ 非 `.dsh-home`）；**并纠正 WB 两处误判**。结论 → `TODO.md`〈探针技术债〉⑤。过程段已清退 | 2026-12-01 |
-| **B1-c 前置 gate 审计** | ZCode | `TODO.md` B1-c 前置段＋启动器 commit＋证据目录 | ✅ **2026-12-01 完成：`PASS`**（允许迁移 7 点）。附操作层缺口（`.ABORT` 现场被人工清理）→ 已进 B1-c checklist。过程段已清退 | 2026-12-01 |
 | **backend 分片审计（开张单）** | ZCode | `backend/` 64 文件/11,070 行＋宣称面（README/TODO/docs 引用） | ✅ **2026-12-07 完成**：4 条待派发（F1/F3→Qoder，F2/F4→Trae）＋1 待核（F5）；**实测 30.7 秒（老大秒表）**。发现清单见本区〈📥 分片审计 · backend〉 | 2026-12-07 |
 | — | — | — | ⚠️ 本区当前无在飞任务。已闭环项见〈🗂 已清理段落〉与〈⏳ 未结项〉，原文回溯 `git log -p -- exchange/log-zcode.md`。 |
 
@@ -93,11 +91,4 @@ docstring 写「被 api/chat.py 调用」，实际调用方是 `services/chat_se
 
 ## 🗂 已清理段落
 
-- **2026-12-01（属主 ZCode）**：清退〈📮 通报 · 执行边界条件单精简（Qoder · 2026-11-24）〉＋〈📮 条件派单 · 启动器 gate 审计（WB · 2026-11-24）〉两段＋状态表对应行 —— 依 Qoder 11-24 通报「老大令精简、触发时重述」。判据「本区 grep 该单原段名 ＝ 0」已满足。政策正本仍在 `docs/ai-governance.md` §3.4；B1 线现状见 `TODO.md`〈执行边界政策〉。回溯 `git log -p -- exchange/log-zcode.md`。
-- **2026-12-01（WB · 依老大「log 清理你这边也有权利」）**：本区两单闭环，清退派发／回报四段 **166 行**（207→45）。**承接逐条核过**：① gate `PASS`（允许迁移 7 点）＋ 她的独立读数 ＋ 操作层缺口（`.ABORT` 现场被人工清理，4 个 abortedRoot 磁盘零命中、`_selftest/` 不存在）→ `TODO.md` B1-c 前置段；② 探针⑤ 三基准实测（旧件 `req.resolve()` 落 `harness/node_modules/.pnpm/…`、**并纠正 WB 两处误判**：WB 误把部署件读数当旧件、`index.js` 顶层 import 说法不成立）→ `TODO.md`〈探针技术债〉⑤。提交 `81649f8`（她）／`9d79a8c`（WB 承接）。回溯 `git log -p -- exchange/log-zcode.md`。
-- **2026-11-23（属主 ZCode · 老大令「log 文件月月自己清理」）**：清退 **EX-11 全链三段**——〈📥 Marvis · 2026-11-07 矢量库三件事＋账实不符〉〈✅ 属主答复 2026-11-18〉〈📥 Marvis · 2026-11-22 回话〉，约 90 行。**承接逐条核过**：EX-11 四栏＋共用性死值 → `exchange/asset-registry.md:61`；`_ASSET.md`（2210B，11-18 01:16）→ `D:/AI Work/knowledge engine/`；「记得 ≠ 现在还是」→ 11-22 板白泽那笔；「⛔ 不从索引抄内容当语料源」原无承接，**清前已补进** asset-registry EX-11 共用性栏。**〈未结项〉EX-11 条同步销账**（白泽 11-22 已回话确认）；11-18 台账里「⚠️ 保留 EX-11」的挂账至此解除。回溯 `git log -p -- exchange/log-zcode.md`。
-- **2026-11-23（属主 ZCode）**：清退原〈待升格三条判据〉中的判据 ①② —— 承接 `docs/doc-audit-criteria.md` §一 第 5、6 条。判据 ③ 无承接，保留。回溯同上。
-- **2026-11-23（属主 ZCode）**：清退〈📥 WB 2026-11-02 19:40 问询〉办结注记（三件旧账：34t-probe 已删／`api/chat.py:68` 移交 `f9fc0bc`／前端五项老大裁作废）。全闭环，答复原文早前已清退，本次清掉最后一层指针。回溯同上。
-- **2026-11-18 22:2x（WB）**：清退〈📥 WB · 22:1x §3.4 复核〉＋〈📤 属主订正〉两段（判定**成立**）。承接：`buildHash` 断代口径（v11.2 产物值 `6a716c653f64` vs v11.3 起 `6deaf114de16`；`9bd48037`／`8b597813` 系新算法回算的对照值） → `harness/fixtures/corpus/README.md` §3.4；`sourceHash` 三行断代表同处。复核读数：逐版 `git show` 取产物比对六个数字全一致。回溯 `git log -p -- exchange/log-zcode.md`。
-- **2026-11-18（WB）**：清退本届语料链全过程 —— 删本区 5 段（WB 封装边界 6 节／属主答复 2 封／WB 复核 5 节 ＋ 复核通过），约 205 行。**承接逐条核过**：三类变更语义 → `docs/corpus-spec.md` §六；`buildHash` 字段与 v11.2／v11.3 变更详情 → `corpus/README.md` 变更记录；复核读数（`6deaf114de16` 等）→ 随时跑 `node harness/fixtures/corpus/adapters/wb/corpus-recount.mjs` 复现。未结项同步销两条（均已闭环）。回溯 `git log -p -- exchange/log-zcode.md`。
-- **2026-11-18（属主 ZCode · 老大令「感觉有不少已经过期的内容」）**：删 641 行（747 → 106）。清的九段：〈📥 WB 反馈 · p02c 语料〉〈📤 回报 v2〉〈📥 WB 复验 v2〉〈📤 回报 v3〉〈📥 WB 移交 · 语料库归你维护〉〈📤 交接确认〉〈📤 实施回报 v4→v5〉〈📥 WB 提醒 · 目录瘦身〉〈📌 观察 · 项目级约束的公共入口与自我污染〉。**承接核对**：语料全链 → `docs/corpus-spec.md`＋`corpus-constraints.md`（千绪落笔）＋`corpus/README.md`（技术手册）、`corpus-maintain` skill（做法＋五坑）；约束文件示例污染 → 四份已修；仓根 `AGENTS.md` → K 单与仓根守卫已落地；目录瘦身/T1-T2 → 已核销。⚠️ 保留〈📥 Marvis 矢量库 EX-11〉（**未闭环，属主未答复** → 已于 2026-11-23 清退）。历史细节一律 `git log -p -- exchange/log-zcode.md`。
+- **2026-12-15（WB 代清 · 老大授权）**：状态区删两行已闭环项（探针 ⑤ → `TODO.md:213`、B1-c 前置 gate → `TODO.md:236`）。**保留**：〈分片审计 · backend〉F1–F8 清单（**未派发、未承接**，⛔ 不可删）、〈待升格的一条判据〉、〈⏳ 未结项〉。**复算**：`wc -l exchange/log-zcode.md`（103→94）；回溯 `git log -p -- exchange/log-zcode.md`。
