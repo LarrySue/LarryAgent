@@ -200,6 +200,11 @@
 
 > 本段语义＝**「该派但还没派」**（待裁／等触发／等上游里程碑）；已派出的归所属阶段段。⚠️ 无专属阶段段的零碎债务，派发后留此列并标 🔵，复验成立再勾 `[x]`。
 
+- [ ] 🔵 **DSH 3.0 能力测绘（轻量双轨跟随 · 2026-12-15 派发 Qoder）**：把 `docs/dsh/dsh-015-capability-mapping.md` 的 31 子项按 `dsh-v0.3.0-rc.2` 基线重判，产出差量表（🟢🟡🔴 档位沿用），标「3.0 已明确具有、我方仍在自研/参考社区」的**轻量承接候选**。派单见 `exchange/log-qoder.md`〈📮 派发 · DSH 3.0 能力测绘（轻量双轨跟随）〉。
+  - **背景**：老大 2026-12-15 定战略「轻量双轨跟随」——跟 1.5，3.0 已明确有的只做低成本最低运行要求，1.5 改造完再快速切 3.0。
+  - **前置已就绪**：`ref/dsh-bare` 已 fetch 3.0 tag（WB 2026-12-15；`dsh-v0.3.0-rc.2` 可读）。
+  - **待回报**：Qoder 回报后 WB 复验；**这单只测绘不改 docs／代码**。
+
 - [x] ✅ **backend 审计 F1–F8（ZCode 12-07 分片；WB 2026-12-15 复验：F1–F6 全部成立，F5 核销、F7 不成立、F8 不派）**：正本 `exchange/log-zcode.md`〈📥 分片审计 · backend〉。
   - **F4/F2/F6 已复验成立（WB 2026-12-15）**：实现 `5738f59`（F4＋F2）／`0c2ca2a`（F6）。**F4**：`chunk_text('a'*501)` 8s 内返回 2 块（修前 exit 124 挂死）；`'a'*500`=1 块、`501,500,0` 正常；入口校验 `chunk_size<=0` / `overlap<0` / `overlap>=chunk_size` 全抛 ValueError；新增 `tests/test_chunker.py` 11 passed；全量 `212 passed, 3 skipped`。**F2**：docstring 已标「未接入，备用」（全仓零调用方复核实证）。**F6**：`requirements.txt` 显式 `pydantic>=2.0` / `starlette>=0.46.0`。
   - **F1/F3 已复验成立（WB 2026-12-15）**：实现 `002e4c5`（纯注释层，零行为改动）。**F1**：`grep -n "TODO" backend/rag/chunker.py` 零命中（exit 1）；「实现已存在」的过期 TODO 改成「已知限制」；`semantic_chunk` 的「超长降级」声明经千千实核失实（`semantic_chunk('x'*3000,1000)` → 1 块 [3000]），docstring 一并改真。**F3**：`engine.py` 调用方改 `services/chat_service.py`（实测 api/chat.py 零命中）；`db/memories.py:11` 自核「被 memory/engine.py 调用」不实（engine 不 import db.memories），改「被 api/memory.py 调用」。

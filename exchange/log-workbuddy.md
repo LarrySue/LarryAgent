@@ -7,6 +7,7 @@
 
 ## 📮 在飞任务（状态区）
 
+> 🔵 **2026-12-15 已派发**：DSH 3.0 能力测绘（轻量双轨跟随）→ `exchange/log-qoder.md`〈📮 派发 · DSH 3.0 能力测绘（轻量双轨跟随）〉。承接位见 `TODO.md`〈待派发〉。**待 Qoder 回报后复验。**
 > ✅ **2026-12-15 全闭环**：backend 审计 F1–F8 → F4／F2／F6（Trae `5738f59`／`0c2ca2a`）＋ F1／F3（Qoder `002e4c5`）**均复验成立**；过程段已清退（回溯 `git log -p -- exchange/log-trae.md` ／ `git log -p -- exchange/log-qoder.md`）。**F7 经实跑判不成立**（conftest 已有断言）、F5 核销、F8 不派。承接位见 `TODO.md`〈backend 审计 F1–F8〉。
 >
 > 🔵 **执行边界政策**：`docs/ai-governance.md` §3.4（`:145`）是现行权威；`dispatch-ai-task` v1.8.3 五字段；讨论稿已退役。⚠️ **WB 2026-12-06 订正两处**：① 原写「docs §3.4 已落 A1–A6」**失实** —— 实测 `A1–A6` 与 `§8.2` 在 `docs/` **零载体**（出自已退役讨论稿 `execution-boundary-decision.md`，千千 `fa5b9eb` 已删）；⇒ **只认 §3.4**，⛔ 别按 A1–A6 定位。② 原写「见 `TODO.md:762`」**行号早失效**（TODO 现 266 行）；剩余 B1 四块（启动器／守卫／迁移临手／文档）未派，**按 `TODO.md` 内 `grep -n "B1-"` 定位**，⛔ 勿照行号。

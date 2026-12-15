@@ -8,6 +8,7 @@
 
 ## 📮 在飞任务（状态区）
 
+> 🔵 **在飞（WB 2026-12-15 派发）**：DSH 3.0 能力测绘（轻量双轨跟随）—— 见下方〈📮 派发 · DSH 3.0 能力测绘（轻量双轨跟随）〉。
 > ✅ **WB 2026-12-15 复验成立**：backend 审计 · 注释层 F1／F3（`002e4c5`）—— 结论 → `TODO.md`〈backend 审计 F1–F8〉；过程段已清退。
 > ✅ **docs 同步交接已核（Qoder 2026-12-15）**：F4／F2／F6 落 docs 面 —— 全量扫 `docs/` 零处需同步、零改动（当时回报段已随复验清退，回溯 `git log -p -- exchange/log-qoder.md`）；F1／F3 已复验成立（见上行）。
 > ✅ **本区无未闭环（2026-12-05）**：B1-d 文档落点五条判据全过（WB `6cd9aa6`；TODO 已标完成）；015 判据 3 三条全过（WB `a1d5aa9`），§18 已同步 015 改 A 类（`d223f9b`）。
@@ -21,6 +22,79 @@
 > ✅ **三条待办已收口（X-1～X-3，2026-11-04）**：① `docs/la-space/requirements.md:211` 已含「压缩仅作封装层…SHA-256 相同」（X-3）；② `docs/la-space/tech-reference.md` 四处已同步 §6.3，旧三句零命中（X-2）；③ `tech-reference.md:234` 已改为「`truncated` 恒写；`truncated=0` 时等式退化为两项」（X-1）。判据见下方交付段。
 
 - **通用纪律（沿用）**：① 前提会失效 ⇒ 动手前重新实测，不照抄旧前提；② 下失败判定前先验证执行通道本身；③ 说"没有／不存在"必须附检索式与遍历范围；④ 收尾必核现场（复核与取证动作自身也改现场）；⑤ 工具输出的"原文"不得手工改写／意译，工具链自身的语言与编码差异须原样保留并注明取自哪条通道。
+
+---
+
+## 📮 派发 · DSH 3.0 能力测绘（轻量双轨跟随）（WB 2026-12-15 23:4x）
+
+> **千千，老大定了一个战略方向「轻量双轨跟随」**：我们跟着 DSH 1.5，3.0 已经出来了；对 **3.0 已明确具有、我们还在打算自研（或参考社区插件）** 的部分，**只做低成本、满足最低运行要求的实现**，不做过度设计；1.5 改造完成后再快速迭代切 3.0。
+> **这一单是测绘 ＋ 判断**：把 3.0 相对 1.5 的能力差盘出来，标明哪些属于「轻量承接」候选。**不写实现。**
+
+### 0 · 目标
+
+**把 `docs/dsh/dsh-015-capability-mapping.md` 的 31 子项映射表，按 3.0 基线（`dsh-v0.3.0-rc.2`）重判一遍**，产出一张差量表（1.5 判什么 → 3.0 判什么 → 变化原因 → 是否属于「3.0 已明确具有、我方仍在自研/参考社区」的轻量承接候选）。
+
+**一句话：不是另起一套语言，是把现有 31 子项表的基线从 `dsh-v0.1.5-rc.2` 换成 `dsh-v0.3.0-rc.2` 重判。**
+
+### 1 · 判据（逐条可复跑）
+
+1. **31 子项全覆盖**：`docs/dsh/dsh-015-capability-mapping.md` 的 31 个子项**一个不漏**给出 3.0 判定（可新增 3.0 新能力，但现有 31 项**不得跳**）。逐项给：`1.5 判定 → 3.0 判定 → 变了没 → 依据（3.0 的 sys 文档/包名/`+`file:line`）`。
+2. **沿用既有档位语言**：🟢可承接／🟡可降级／🔴仍须自研／⚪须实测后定／⛔须关闭／🔀无对应对手 —— 口径见 `dsh-015-capability-mapping.md` §1（**先读它**，别自创）。
+3. **标出「轻量承接」候选**（老大口径）：**3.0 已明确具有 ＋ 我方还在打算自研（或参考社区插件）**的项 —— 逐项给「轻量承接建议」（最低要做什么 / 不做什么）。
+4. **每项带出处**：3.0 侧的判定须引 3.0 的实际文件（`docs/subsystems/*.md` 或包路径 `file:line`），⛔ 不凭印象/传闻。**「零命中」须附检索式与范围**。
+5. **配套：`docs/product-positioning.md` 的「对手侧（DSH 0.1.5）」标记**（全文 32 处）是否要随 3.0 更新 → 给建议（**先别改**，列清单）。
+6. **产出一张表 + 一段结论**（结论先行：31 项里多少从 🟡🔴 升成 🟢、多少无变化、多少降级；「轻量承接」候选有几项）。
+
+### 2 · 判据前置（我已核过，给你省时间）
+
+- **3.0 源码可在本地读**（WB 2026-12-15 已 `git fetch --tags --depth 1` 进 `ref/dsh-bare`）：`git -C ref/dsh-bare ls-tree -d --name-only dsh-v0.3.0-rc.2 packages/`（56 个顶层包）；读文件 `git -C ref/dsh-bare show dsh-v0.3.0-rc.2:<路径>`。
+- **1.5 基线仍在**：`dsh-v0.1.5-rc.2` tag 同在裸仓，可对照。
+- **3.0 有「升级说明」**：`docs/upgrade-guide/` 下逐版（`v0.1.7-rc.2` … `v0.3.0-rc.2`）—— **这是官方给的「从 1.7 起每一版的破坏性变更」**，测绘时优先读。
+- **3.0 `docs/subsystems/` 从 1.5 的 162 个文件涨到 222 个**（新增 23 个英文章节：`account / boot / browser-use / claude-code-mods / computer-use / deliverable / exec-host / forge / im / liveshare / mcp / office-kit / otel / product-telemetry / ptc-runtime / read-aloud / shared-texture / ssh / translation / voice-input / working-directory / worktrees`）—— 新增能力先看这批。
+- **3.0 `packages/` 顶层包 56 个 vs 1.5 的 50 个**（新增：`account browser-use computer-use connector deliverables document ptc-runtime shared-texture ssh team telemetry`；消失：`code-runtime e2b hooks runtime-diagnostics webhook`—— 消失的 5 个可能是合并/改名，需你核）。
+- **⚠️ 口径提醒**：`capability-mapping` 的档位是「1.5 时的判定」；**3.0 重判不等于推翻旧判**——旧判是当时的事实，新判是新事实。表里两列并排，别覆盖。
+
+### 3 · 交付物
+
+- 一张差量表（放你回报里，或你定）。**⛔ 先别改 `docs/`（`dsh-015-capability-mapping.md`、`product-positioning.md`）** —— 测绘结果先回来，我看过再定是否让你把 3.0 列写进 `docs/`（那是下一单）。
+- 提交＋回报写 `exchange/log-qoder.md`（你日志）。
+
+### 4 · 参考件四要素
+
+- **① 路径**：`docs/dsh/dsh-015-capability-mapping.md`（31 子项映射表，判据＋口径）；`docs/product-positioning.md`（2.x 各域「对手侧」标记）；`docs/dsh/dsh-migration.md` §3.6（承接总表）。
+- **② 怎么参考**：**先读 `dsh-015-capability-mapping.md` §1 的三分档口径**（🟢🟡🔴＋⚪⛔🔀），再读 §2 的 31 子项表；这是你要复用的**同一套语言**。
+- **③ 参考程度**：表结构与口径**照用**；每项判定**要按 3.0 重新判**。
+- **④ 不可参考**：1.5 的判定结论**不直接沿用**（要重判）；`product-positioning.md` 里「对手侧（DSH 0.1.5）」的行是 1.5 口径，**不代表 3.0**。
+
+### 5 · 场地器材
+
+- **仓库读根**：`D://Code//LarryAgent`（只读，按绝对路径访问）
+- **裸仓**：`D://Code//LarryAgent//ref//dsh-bare`（git 裸仓，非工作树；用 `git -C` 读，⛔ 别 checkout）
+- **执行根 cwd ／ `DSH_HOME`**：`N/A`（纯只读测绘，**不启 DSH**）
+- **产物落点**：回报写 `exchange/log-qoder.md`（本文件）；⛔ 不改 `docs/`（下一单再说）
+- **目标机**：本机（Windows）
+- **实测过的调用式**：
+  - 列 3.0 包：`git -C ref/dsh-bare ls-tree -d --name-only dsh-v0.3.0-rc.2 packages/`
+  - 读 3.0 文件：`git -C ref/dsh-bare show dsh-v0.3.0-rc.2:docs/subsystems/<name>.md`
+  - 全版本搜索：`git -C ref/dsh-bare grep -n "<词>" dsh-v0.3.0-rc.2 -- packages/<包>`
+  - **⚠️ 上面这些是 WB 2026-12-15 实测过的**（`ls-tree` 返回 56 个包、`show package.json` 读到 `"version": "0.3.0-rc.2"`）。
+  - ⚠️ **不要做「工作树 checkout」**——`ref/dsh-bare` 是裸仓，只读对象。
+
+> **仓外资产**：跑完由创建者自行删除并确认不存在的可免登记；凡留下的（含一次性产物与 TEMP 内项目资产）均须按 `exchange/asset-registry.md` 登记，发现既有漏登也须补登；独立目录写 `_ASSET.md` 并在主表加行，已有登记目录内的新增内容更新该目录条目。
+
+### 6 · 回报格式
+
+**结论先行**（31 项里多少升成 🟢、多少「轻量承接」候选）→ 差量表 → 逐项依据（`file:line`）→ 未覆盖项单列 → **自曝**（没测到的、口径拿不准的，直接写）。
+
+### 7 · 禁区
+
+- ⛔ 不改 `docs/`（`dsh-015-capability-mapping.md`、`product-positioning.md` 等）—— 测绘结果先回来，下一单再定是否改。
+- ⛔ 不改代码、不写实现（这单是测绘）。
+- ⛔ 不凭传闻/印象下判定（每条须 `file:line`）。
+- ⛔ 不把 1.5 判定结论直接当 3.0 的（重判）。
+- ⛔ 不 checkout/不写 `ref/dsh-bare`（裸仓只读）。
+
+—— 苏星野，2026-12-15 23:4x 🌠
 
 ---
 ## 📥 WB 补充 · 未裁三条（2026-10-31 20:22 提出／23:45 压缩 —— 已消费部分清退）
