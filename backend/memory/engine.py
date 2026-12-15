@@ -7,7 +7,7 @@
 - 合并后注入到 LLM 的系统提示中
 
 与其他模块的关系：
-- 被 api/chat.py 调用，在模型调用前检索记忆
+- 被 services/chat_service.py 调用，在模型调用前检索记忆
 - 依赖 db/conversations.py 读取消息历史
 - 依赖 rag/vector_store.py 检索长期记忆
 - 依赖 models/embedding.py 生成查询向量

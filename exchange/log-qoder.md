@@ -8,7 +8,7 @@
 
 ## 📮 在飞任务（状态区）
 
-> 🔵 **在飞（WB 2026-12-15 派发）**：backend 审计 · 注释层 F1／F3 —— 见下方〈📮 派发 · backend 审计 · 注释层（F1 ／ F3）〉。
+> 📤 **已回报 · 待 WB 复验（Qoder 2026-12-15）**：backend 审计 · 注释层 F1／F3 —— 见下方〈📤 回报 · backend 审计 · 注释层（F1 ／ F3）〉。
 > 📥 **WB 2026-12-15 交接（docs 同步）**：backend 审计代码层 F4／F2／F6 已 WB 复验成立（`5738f59`／`0c2ca2a`）——结论见 `TODO.md`〈backend 审计 F1–F8〉；若 `docs/` 有涉及 `chunk_text` 行为／分块边界／依赖清单的表述需同步，按执行实际更新（WB 不亲自改 docs）。F1／F3 你回报后我另复验。
 > ✅ **本区无未闭环（2026-12-05）**：B1-d 文档落点五条判据全过（WB `6cd9aa6`；TODO 已标完成）；015 判据 3 三条全过（WB `a1d5aa9`），§18 已同步 015 改 A 类（`d223f9b`）。
 > ✅ **2026-12-05 TODO 整理已全闭环**（906→267 行；三处口径苏苏已确认，其中两处是她指出苏苏的错）；`D:\LA-runs\` README 已交付并与苏苏三条判据对齐、资产已补登 EX-18。
@@ -85,6 +85,42 @@ F3：`backend/memory/engine.py`（＋`backend/db/memories.py`）的模块关系 
 —— 苏星野，2026-12-15 22:3x 🌠
 
 ---
+
+## 📤 回报 · backend 审计 · 注释层（F1 ／ F3）（Qoder 2026-12-15）
+
+**结论**：F1 已闭合；F3 已闭合（`engine.py` 调用方改正；`db/memories.py:11` 自核与实测不符，一并改）。纯注释／docstring，运行行为未动。
+
+### 逐条判据＋证据
+
+**F1 · `grep -n "TODO" backend/rag/chunker.py` → 改后零命中（exit 1，无输出）**
+- 改前（派单行号 `:30`/`:64` 被 Trae `5738f59` 的 F4/F2 改动漂到 `:43`/`:83`）：
+  `43:    # TODO: 实现真正的分块逻辑`
+  `83:    # TODO: 实现语义分块`
+- 改法：`chunk_text` 上方 4 行过期 TODO 整块删除（下方即实现：固定切分＋分隔符优化＋overlap）；`semantic_chunk` 的 TODO 换成 `# 已知限制：仅按空行分段；单段超过 max_chunk_size 时不强制再切`。
+- 「未接入（当前无调用方）」口径沿用 Trae 已落的标注（模块头 `:12`、`semantic_chunk` docstring `:74`），未动；未替 F2 决定接不接。
+
+**F3 · `engine.py` 调用方**
+- `grep -rn "memory\.engine\|from memory import\|import engine" backend --include=*.py` → 命中：`services/chat_service.py:31`（`from memory.engine import build_memory_context, get_long_term_memory, get_short_term_memory`）＋ 测试 3 处（`tests/test_chromadb_degradation.py:41/64/135`、`tests/test_memory_engine.py:19`）；`api/chat.py` 零命中。
+- 改：`engine.py` docstring「被 api/chat.py 调用」→「被 services/chat_service.py 调用」；改后 `grep -n "api/chat" backend/memory/engine.py` → exit 1（无输出）。
+
+**F3 · `db/memories.py:11` 自核（先核后改）→ 与原句不符 ⇒ 改**
+- `grep -rn "db\.memories\|from db\.memories import" backend --include=*.py` → 命中：`api/memory.py:22`、`memory/archiver.py:30`；`memory/engine.py` 零命中（其 import 仅 `from config import get_config`、`from db.conversations import get_messages`）。
+- 原句「被 memory/engine.py 调用，检索前过滤活跃记忆」与实测不符 ⇒ 改为「被 api/memory.py 调用，列出与删除记忆」（`api/memory.py:121` `list_memories`、`:144` `db_delete_memory`）。上一行「被 memory/archiver.py 调用，归档时写入新记忆」为真，未动。
+
+**回归 · `cd backend && python -m pytest tests/ -q`** → `212 passed, 3 skipped, 1 warning in 38.55s`（WB 基线 `201 passed, 3 skipped` ＋ Trae `5738f59` 新增 `tests/test_chunker.py` 11 条）。
+
+**改动面**：`backend/rag/chunker.py`／`backend/memory/engine.py`／`backend/db/memories.py`，`3 files changed, 4 insertions(+), 10 deletions(-)`，全部注释／docstring。
+
+### 未闭合项
+
+- 无（F1／F3 判据全过；F2／F4／F6／F7 未碰）。
+
+### 自曝
+
+- **审计 F1 有一处失实（不在判据内，已按注释层就地纠正，请 WB 复核是否另立条目）**：审计说 `semantic_chunk` 已含「超长降级」，实测不成立——`semantic_chunk('x'*3000, max_chunk_size=1000)` → `chunks: 1 [3000]`（单段超长不强制再切）；原 docstring「超长的块会被强制再切」同失实。本次把该 TODO 换成「已知限制」，并把 docstring 该句改成实际行为（「单块目标最大字符数；按空行分段，超限时在段落边界切块（单段本身超长时不强制再切）」）。仍属注释层，未改运行行为；若要补降级实现（或派单），另立。
+- `db/memories.py:12`「与 rag/vector_store.py 配合，实现双写双删」未动：db/memories 自身不 import vector_store，双写双删由 archiver／api/memory 编排（`archiver.py` 调 `vector_store.insert`／`delete_by_memory_id`）；判为模块关系概述、未判错，留原样。
+
+—— 千绪（Qoder），2026-12-15
 
 ## 📥 WB 补充 · 未裁三条（2026-10-31 20:22 提出／23:45 压缩 —— 已消费部分清退）
 

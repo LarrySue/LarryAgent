@@ -8,7 +8,7 @@
 
 与其他模块的关系：
 - 被 memory/archiver.py 调用，归档时写入新记忆
-- 被 memory/engine.py 调用，检索前过滤活跃记忆
+- 被 api/memory.py 调用，列出与删除记忆
 - 与 rag/vector_store.py 配合，实现双写双删
 """
 

@@ -40,10 +40,6 @@ def chunk_text(
             f"当前 chunk_size={chunk_size}, chunk_overlap={chunk_overlap}"
         )
 
-    # TODO: 实现真正的分块逻辑
-    #   - 按 chunk_size 切分
-    #   - 尽量在句子边界（句号、换行）处断开
-    #   - 块之间保留 overlap 字符的重复
     if len(text) <= chunk_size:
         return [text]
 
@@ -75,14 +71,12 @@ def semantic_chunk(text: str, max_chunk_size: int = 1000) -> list[str]:
 
     Args:
         text: 输入文本
-        max_chunk_size: 单块最大字符数，超长的块会被强制再切
+        max_chunk_size: 单块目标最大字符数；按空行分段，超限时在段落边界切块（单段本身超长时不强制再切）
 
     Returns:
         文本块列表
     """
-    # TODO: 实现语义分块
-    #   - 优先按双换行（段落）切分
-    #   - 段落过长时降级为固定大小切分
+    # 已知限制：仅按空行分段；单段超过 max_chunk_size 时不强制再切
     paragraphs = text.split("\n\n")
     chunks = []
     current = ""
