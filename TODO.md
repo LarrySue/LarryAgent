@@ -57,8 +57,8 @@
 - ✅ **P1 ③ 写入＋人审（③.1／③.2a／③.2b／③.2c／③.3）已闭环**（明细见 archive；约束见 docs DSH-4）：归属看「谁确认的」，不看「谁起草的」（`requirements.md:52`）。
 - ⛔ **人格角色机制**：老大 2026-11-22 裁砍——不按场合换人格提示词，居住者人格稳定；将来只调工具／上下文／权限／流程，不替换「我是谁」，不另立系统。
 
-- [ ] **④.1 记忆迁移 ＋ 召回等价性验收**：无需全量重嵌（漂移 `2.2e-7`；硬前提＝预处理严格对齐，任一项不对齐会产生 0.77 级假漂移，须写成判据）＋ 迁移前后召回抽样比对。⚠️ P8 已覆盖部分不重演（`embedding` 列／54 行 id·content sha／回填=54，`b07b65f`）；③.3 三字段均不在本期迁移；旧 Chroma「只能重灌」约束已解除。
-  - 🔵 **已派发（WB 2026-12-16 18:3x → Trae，待回报）**：派单见 `exchange/log-trae.md`〈📮 派发 · DSH-4 ④.1 记忆迁移 ＋ 召回等价性验收〉。判据：迁到位（逐行 id+content sha）／不重嵌漂移读数／预处理四项逐条判据／召回等价抽样／可重跑幂等／不重演 P8／③.3 不迁／回归 212 passed。⚠️ 源/目标/条数现场核（`.dsh-home/larry-memory.db` 现 53 行·无 kind 列，54 是 P8 旧读数）。
+- [x] ✅ **④.1 记忆迁移 ＋ 召回等价性验收**（Trae `88e9f9c`，WB 2026-12-16 19:5x 复验成立）：无需全量重嵌（漂移 `2.2e-7`；硬前提＝预处理严格对齐，任一项不对齐会产生 0.77 级假漂移，须写成判据）＋ 迁移前后召回抽样比对。⚠️ P8 已覆盖部分不重演（`embedding` 列／54 行 id·content sha／回填=54，`b07b65f`）；③.3 三字段均不在本期迁移；旧 Chroma「只能重灌」约束已解除。
+  - **复验（WB 2026-12-16 19:5x）**：交付 `harness/scripts/migrate-backend-memories.mjs` ＋ `p41-migrate-equivalence-probe.mjs` / `p41-python-embed.py`；**WB 独立复跑 p41 → PASS=15 FAIL=0**；pytest `212 passed, 3 skipped`。现场：后端 `larry.db:memories` **0 行**、老 Chroma **0 向量** ⇒ 实库 **0→0**（无存量可迁）；`.dsh-home/larry-memory.db` 53 行无 kind ＝ transcript 流水（非摘要）。合成源 160 条：迁到位 160/160（id|content sha）、幂等（重跑 0 迁 160 sk）、dry-run 零写；漂移 N=176 cosine min 0.9999999999995641 / maxAbsDiff 1.69e-7；**预处理四项逐条判据过**（lowercase / CLS pooling / L2 normalize / max_length 512）；召回等价 Q=16 → top-1 16/16、top-5 16/16、排序 16/16。**接受**：`session_id='legacy-backend'`、`source_event_seq`=源 id 两个语义决定；**P-4 边界（超长文本 SEP 缺 1 token → cos 0.9994）本轮不动**（留观测）。
 - [ ] **向量召回 · 大数据量语义命中臂**：20+ 条库中相关条不在最近 N 内仍能捞出；现库仅测试数据，随真实使用／全量存档推进时验（判据口径见 tech-reference §6.3）。
 - [ ] **2.7.2 边界透明 → TS answerer 插件**（B1 通道已实测可行；退路＝permission-preset 白名单）
   - ⛔ 执行前置：`preset` 服务要求会 confinement 的 `ctx.shell`（`sandboxMode === undefined` ⇒ load throw）；patch 整行替换非 merge（`docs/dsh/dsh-015-capability-mapping.md` §3.1）。
@@ -211,7 +211,7 @@
   - ✅ **删 product-positioning 2.3.2〈计划〉两条（2026-12-16 16:3x 派发 Qoder；WB 2026-12-16 17:5x 复验成立，`565e24c`）**：`docs/product-positioning.md` 仅 -2 行（SSE 中断恢复／常驻 banner 两条含标注整行已删）；另两条〈计划〉保留；`SSE 中断恢复` 0 命中、`是否删除待老大裁` 0 命中。**⚠️ 判据 2 口径订正**：原判据「`常驻 banner` 全档 0 命中」与禁区「不动〈对手侧〉行」冲突 → 裁为「2.3.2 **〈计划〉段内**零命中」（现成立）；〈对手侧〉行 `:171` 的 1 命中属正常（「…不再自做」句），不改。**老大已裁删、文本在 `HUMAN_NOTE.md` 待删区（`d0c2a65`）留半个记录。**
 
 
-- [ ] 🔵 **3.0 契约点清单（切换预备 · 2026-12-16 18:3x 派发 Qoder，待回报）**：grep 我方对 DSH 的依赖面（`ctx.*` / `session/*` 事件 / config key / `cordis.patch.yml` 行 / 插件包名），逐条对 `dsh-v0.3.0-rc.2` 核「还在不在、形变没变」，出表＋结论（多少点受影响、哪些「会崩」级）。read-only 测绘，不改代码。派单见 `exchange/log-qoder.md`〈📮 派发 · 3.0 契约点清单（切换预备）〉。
+- [x] ✅ **3.0 契约点清单（切换预备 · 2026-12-16 18:3x 派发 Qoder，WB 2026-12-16 19:5x 复验成立）**（`365a843`）：五类依赖面（`ctx.*` 约 24 点／事件 11／config 5 组／`cordis.patch.yml` 9 份／包名 11）逐条对 `dsh-v0.3.0-rc.2` 核。**受影响 7 条**：**会崩 2**（`ctx.root` 移除 → `plugin-sdk-relay:92`、`plugin-approval-remote-answerer:276` 拿 `ctx.root`；`dsh-session-persistence-jsonl` 默认导出移除 → `scripts/321-lease-child.mjs:66`）＋**静默变 5**（`user/message` 的 `source.kind` plugin→runtime-context → `plugin-s4-memory:572/592/744` 的 `=== 'plugin'` 过滤失效；`ctx.subagents.start/list`→`startActivation`；`ctx.sandbox.confine` 同步→异步；`ctx.sessions.create` 移除；SDK server 复制体漂移）。**WB 抽验过**（ctx.root／jsonl 导出／source.kind／startActivation／confine／sessions.create 全对）。→ 切 3.0 时按此清单改。
 
 - [x] ✅ **backend 审计 F1–F8（ZCode 12-07 分片；WB 2026-12-15 复验：F1–F6 全部成立，F5 核销、F7 不成立、F8 不派）**：正本 `exchange/log-zcode.md`〈📥 分片审计 · backend〉。
   - **F4/F2/F6 已复验成立（WB 2026-12-15）**：实现 `5738f59`（F4＋F2）／`0c2ca2a`（F6）。**F4**：`chunk_text('a'*501)` 8s 内返回 2 块（修前 exit 124 挂死）；`'a'*500`=1 块、`501,500,0` 正常；入口校验 `chunk_size<=0` / `overlap<0` / `overlap>=chunk_size` 全抛 ValueError；新增 `tests/test_chunker.py` 11 passed；全量 `212 passed, 3 skipped`。**F2**：docstring 已标「未接入，备用」（全仓零调用方复核实证）。**F6**：`requirements.txt` 显式 `pydantic>=2.0` / `starlette>=0.46.0`。
