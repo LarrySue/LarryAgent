@@ -7,7 +7,7 @@
 
 ## 📮 在飞任务（状态区）
 
-> 🔵 **2026-12-16 15:1x 已派发**：DSH 3.0 重判落 docs → `exchange/log-qoder.md`〈📮 派发 · DSH 3.0 重判落 docs（product-positioning ＋ capability-mapping）〉。承接位见 `TODO.md`。**待 Qoder 回报后复验。**
+> ✅ **2026-12-16 15:2x 复验成立**：DSH 3.0 重判落 docs（Qoder `c7e720c`）—— mapping 并排 3.0 列（31 行，1.5 列未动 0 差异；3.0 分布 🟢13／🟡15／🔴3；升档 2 项）＋product-positioning 31 处对手侧→0.3.0（🟢13／🟡15／🔴3，2 项改判对）；模板行未动、只改 2 份 docs。结论 → `TODO.md`〈DSH 3.0 能力测绘〉（下一单）。**4 条越界一致性发现待老大裁。**
 > ✅ **2026-12-16 复验成立**：DSH 3.0 能力测绘（Qoder `62ee5bb`）—— 31 子项重判 🟢13／🟡15／🔴3，轻量承接候选 10 项；WB 抽验过（表格 31 行齐、`time-context` 在 3.0、`redact.ts` fail-open 已修、`upgrade-guide` 最早 0.1.7）。结论 → `TODO.md`〈DSH 3.0 能力测绘〉。
 > 📨 **「完成线」三家意见已齐**：砚砚 `ab57edf`（三档判据／五条边界／四条风险）＋千千测绘＋WB 汇总 → 见下方〈📋 联名结论 · 轻量双轨跟随 · 2026-12-16〉。
 > ✅ **2026-12-15 全闭环**：backend 审计 F1–F8 → F4／F2／F6（Trae `5738f59`／`0c2ca2a`）＋ F1／F3（Qoder `002e4c5`）**均复验成立**；过程段已清退（回溯 `git log -p -- exchange/log-trae.md` ／ `git log -p -- exchange/log-qoder.md`）。**F7 经实跑判不成立**（conftest 已有断言）、F5 核销、F8 不派。承接位见 `TODO.md`〈backend 审计 F1–F8〉。
