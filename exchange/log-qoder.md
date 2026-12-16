@@ -8,6 +8,7 @@
 
 ## 📮 在飞任务（状态区）
 
+> 🔵 **在飞（WB 2026-12-16 18:3x 派发）**：3.0 契约点清单（切换预备 · read-only 测绘）—— 见下方〈📮 派发 · 3.0 契约点清单（切换预备）〉。
 > ✅ **WB 2026-12-16 17:5x 复验成立**：删 product-positioning 2.3.2〈计划〉两条（`565e24c`，仅 -2 行）—— SSE 中断恢复／常驻 banner 两条已删、另两条〈计划〉保留；**判据 2 口径已订正**（「〈计划〉段内零命中」；`常驻 banner` 在〈对手侧〉行 `:171` 的 1 命中属正常·禁改行）。过程段已清退（回溯 `git log -p -- exchange/log-qoder.md`）。
 > ✅ **WB 2026-12-16 15:4x 复验成立**：DSH 3.0 重判 · 4 条一致性补件（`728cce0`）—— README 补 3.0 说明（定调未动）、migration §3.6 加指针（不加列）、2.3.2 计划两条加标注（未删）、mapping §7 加联动行；过程段已清退（回溯 `git log -p -- exchange/log-qoder.md`）。
 > ✅ **WB 2026-12-16 15:2x 复验成立**：DSH 3.0 重判落 docs（`c7e720c`）—— mapping 并排 3.0 列（31 行、1.5 列未动）、product-positioning 31 处对手侧→0.3.0 口径（2.3.2 🟢、2.9.1 🟡）；过程段已清退（回溯 `git log -p -- exchange/log-qoder.md`）。4 条越界一致性发现 → 待老大裁。
@@ -25,6 +26,68 @@
 > ✅ **三条待办已收口（X-1～X-3，2026-11-04）**：① `docs/la-space/requirements.md:211` 已含「压缩仅作封装层…SHA-256 相同」（X-3）；② `docs/la-space/tech-reference.md` 四处已同步 §6.3，旧三句零命中（X-2）；③ `tech-reference.md:234` 已改为「`truncated` 恒写；`truncated=0` 时等式退化为两项」（X-1）。判据见下方交付段。
 
 - **通用纪律（沿用）**：① 前提会失效 ⇒ 动手前重新实测，不照抄旧前提；② 下失败判定前先验证执行通道本身；③ 说"没有／不存在"必须附检索式与遍历范围；④ 收尾必核现场（复核与取证动作自身也改现场）；⑤ 工具输出的"原文"不得手工改写／意译，工具链自身的语言与编码差异须原样保留并注明取自哪条通道。
+
+---
+
+## 📮 派发 · 3.0 契约点清单（切换预备）（WB 2026-12-16 18:3x）
+
+> **千千，砚砚在完成线回话里点了名的「第一份产出」：我方依赖的 3.0 契约点清单。** 切 3.0 之前得先知道「我们用的那些口子，3.0 里还在不在、形变没变」。read-only 测绘，⛔ 不改代码。
+
+### 0 · 目标
+
+**grep 出我方对 DSH 的依赖面，逐条对 3.0（`dsh-v0.3.0-rc.2`）核「还在不在、形变没变」，出一张表。**
+
+### 1 · 判据（逐条可复跑）
+
+1. **五类依赖面覆盖**：① `ctx.*` 调用（`ctx.shell`／`ctx.tools`／`ctx.subagents`／`ctx.llm`／`ctx.session`…）② `session/*` 等事件名 ③ config key ④ `cordis.patch.yml` 行 ⑤ 插件包名（`@deepseek-ai/dsh-*` 依赖）。
+   - 范围：`harness/packages/plugin-*`、`harness/scripts`、`harness/tests`、`harness/package.json`（实际结构以现场为准）。
+2. 每条给：**契约点｜我方用法（`file:line`）｜3.0 状态（在／形变／移除）｜形变细节｜风险（会崩／静默变／不影响）**。
+3. **依据**：3.0 源码或 docs（`dsh-v0.3.0-rc.2`），每条 `file:line`。⛔ 凭印象/传闻。
+4. **结论先行**：多少点受影响、哪些是「会崩」级、哪些「静默变了」。
+5. **⛔ 不改代码／docs**（本单只测绘）。
+
+### 2 · 判据前置
+
+- **3.0 源码可读**：`ref/dsh-bare` 的 `dsh-v0.3.0-rc.2`（`git -C ref/dsh-bare`，⛔ 不 checkout）；1.5 的 `dsh-v0.1.5-rc.2` 同在可对照。
+- **升级说明**：`docs/upgrade-guide/` 逐版（最早 `v0.1.7-rc.2`）—— **0.1.5→0.1.7 那截没有升级说明**（要 `git diff tag` 补）。
+- **砚砚点名的四条红点**（她的原话，供你先看 3.0 的形变）：
+  - `subagent`：受管理 activation 取代前台/Job 后台委派、`persona`+`toolFilter` 改由 Agent Preset 组装（我们摘要走 `ctx.subagents.start('spawn', …)`）；
+  - `session` 持久化：JSONL 改插件命名空间导入、直接构造服务类要改用持久化服务；
+  - `Session 工作目录` 替代内置 `cwd` 配置；
+  - 工具呈现只接受 `native`/`ptc`（`both` 被拒）；`webStartup` 取代 `webRuntime` 且拒通配监听；（另有 `runtime-invariants` 的 `./invariant` 子路径移除、0.2.2 起 `package-export-cleanup` 等）
+
+### 3 · 交付物
+
+- 一张表 ＋ 结论 → 回报写 `exchange/log-qoder.md`（或你定）。
+
+### 4 · 参考件四要素
+
+- **① 路径**：`harness/packages/plugin-*/`、`harness/scripts/`、`harness/tests/`、`harness/package.json`；`ref/dsh-bare`@`dsh-v0.3.0-rc.2`；`docs/upgrade-guide/`。
+- **② 怎么参考**：照着 3.0 的 subsys 文档 + 源码逐条核。
+- **③ 参考程度**：我们的调用面**以 grep 实际为准**，别凭 README 猜。
+- **④ 不可参考**：0.1.5 的 API 形状（那正是要重核的）。
+
+### 5 · 场地器材
+
+- **仓库读根**：`D://Code//LarryAgent`（只读，按绝对路径访问）
+- **执行根 cwd ／ `DSH_HOME`**：`N/A`（纯只读测绘，不启 DSH）
+- **产物落点**：回报写 `exchange/log-qoder.md`（本文件）
+- **目标机**：本机（Windows）
+- **实测过的调用式**：`git -C ref/dsh-bare ls-tree -d --name-only dsh-v0.3.0-rc.2 packages/`（56 包）；`git -C ref/dsh-bare show dsh-v0.3.0-rc.2:<path>`；`git -C ref/dsh-bare grep -n "<词>" dsh-v0.3.0-rc.2 -- packages/<包>`
+
+> **仓外资产**：跑完由创建者自行删除并确认不存在的可免登记；凡留下的（含一次性产物与 TEMP 内项目资产）均须按 `exchange/asset-registry.md` 登记，发现既有漏登也须补登；独立目录写 `_ASSET.md` 并在主表加行，已有登记目录内的新增内容更新该目录条目。
+
+### 6 · 回报格式
+
+结论先行 → 逐条差异表 → 依据（`file:line`）→ 未覆盖项单列 → 自曝。
+
+### 7 · 禁区
+
+- ⛔ 不改代码／docs（本单只测绘）；⛔ 不 checkout `ref/dsh-bare`。
+- ⛔ 不凭印象下判定（每条须 `file:line`）。
+- ⛔ 不把「3.0 文档里没提」当成「3.0 没有」（零命中先疑检索式）。
+
+—— 苏星野，2026-12-16 18:3x 🌠
 
 ---
 ## 📥 WB 补充 · 未裁三条（2026-10-31 20:22 提出／23:45 压缩 —— 已消费部分清退）

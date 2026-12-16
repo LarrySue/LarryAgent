@@ -58,6 +58,7 @@
 - ⛔ **人格角色机制**：老大 2026-11-22 裁砍——不按场合换人格提示词，居住者人格稳定；将来只调工具／上下文／权限／流程，不替换「我是谁」，不另立系统。
 
 - [ ] **④.1 记忆迁移 ＋ 召回等价性验收**：无需全量重嵌（漂移 `2.2e-7`；硬前提＝预处理严格对齐，任一项不对齐会产生 0.77 级假漂移，须写成判据）＋ 迁移前后召回抽样比对。⚠️ P8 已覆盖部分不重演（`embedding` 列／54 行 id·content sha／回填=54，`b07b65f`）；③.3 三字段均不在本期迁移；旧 Chroma「只能重灌」约束已解除。
+  - 🔵 **已派发（WB 2026-12-16 18:3x → Trae，待回报）**：派单见 `exchange/log-trae.md`〈📮 派发 · DSH-4 ④.1 记忆迁移 ＋ 召回等价性验收〉。判据：迁到位（逐行 id+content sha）／不重嵌漂移读数／预处理四项逐条判据／召回等价抽样／可重跑幂等／不重演 P8／③.3 不迁／回归 212 passed。⚠️ 源/目标/条数现场核（`.dsh-home/larry-memory.db` 现 53 行·无 kind 列，54 是 P8 旧读数）。
 - [ ] **向量召回 · 大数据量语义命中臂**：20+ 条库中相关条不在最近 N 内仍能捞出；现库仅测试数据，随真实使用／全量存档推进时验（判据口径见 tech-reference §6.3）。
 - [ ] **2.7.2 边界透明 → TS answerer 插件**（B1 通道已实测可行；退路＝permission-preset 白名单）
   - ⛔ 执行前置：`preset` 服务要求会 confinement 的 `ctx.shell`（`sandboxMode === undefined` ⇒ load throw）；patch 整行替换非 merge（`docs/dsh/dsh-015-capability-mapping.md` §3.1）。
@@ -208,6 +209,9 @@
   - ✅ **下一单（2026-12-16 15:1x 派发 Qoder）已复验成立**（`c7e720c`，WB 2026-12-16 15:2x 抽验）：`docs/dsh/dsh-015-capability-mapping.md` 并排加 3.0 列（31 行，1.5 列原样未动、0 差异；3.0 分布 🟢13／🟡15／🔴3；升档 2 项 2.3.2→🟢、2.9.1→🟡；§2.1 变化点＋§2.2 轻量承接候选 10 项标「未定案」）；`docs/product-positioning.md` 31 处「对手侧（DSH 0.1.5）」→ 0、**「对手侧（DSH 0.3.0）」= 31**（🟢13／🟡15／🔴3，2 项改判对）；模板行 `:129` 未动；`c7e720c` 只动 2 份 docs。**Qoder 另报 4 条越界一致性发现（未改）→ 待老大裁**。
   - ✅ **DSH 3.0 重判 · 4 条一致性补件（2026-12-16 15:2x 派发 Qoder；WB 2026-12-16 15:4x 复验成立，`728cce0`）**：① `docs/dsh/README.md` 补「能力映射另含 3.0 列」说明（**不改**「上游基线=0.1.5」定调）；② `docs/dsh/dsh-migration.md:1488` §3.6 表头加「3.0 重判指针」（评估**不加列**；31 行表零改动）；③ `docs/product-positioning.md:178-179` 2.3.2 计划两条加「3.0 官方已提供；是否删除待老大裁」标注（原条目未删）；④ `docs/dsh/dsh-015-capability-mapping.md:329` §7 联动表加一行。4 files +6/-4。**③ 的「是否删〈计划〉条目」留老大裁。**
   - ✅ **删 product-positioning 2.3.2〈计划〉两条（2026-12-16 16:3x 派发 Qoder；WB 2026-12-16 17:5x 复验成立，`565e24c`）**：`docs/product-positioning.md` 仅 -2 行（SSE 中断恢复／常驻 banner 两条含标注整行已删）；另两条〈计划〉保留；`SSE 中断恢复` 0 命中、`是否删除待老大裁` 0 命中。**⚠️ 判据 2 口径订正**：原判据「`常驻 banner` 全档 0 命中」与禁区「不动〈对手侧〉行」冲突 → 裁为「2.3.2 **〈计划〉段内**零命中」（现成立）；〈对手侧〉行 `:171` 的 1 命中属正常（「…不再自做」句），不改。**老大已裁删、文本在 `HUMAN_NOTE.md` 待删区（`d0c2a65`）留半个记录。**
+
+
+- [ ] 🔵 **3.0 契约点清单（切换预备 · 2026-12-16 18:3x 派发 Qoder，待回报）**：grep 我方对 DSH 的依赖面（`ctx.*` / `session/*` 事件 / config key / `cordis.patch.yml` 行 / 插件包名），逐条对 `dsh-v0.3.0-rc.2` 核「还在不在、形变没变」，出表＋结论（多少点受影响、哪些「会崩」级）。read-only 测绘，不改代码。派单见 `exchange/log-qoder.md`〈📮 派发 · 3.0 契约点清单（切换预备）〉。
 
 - [x] ✅ **backend 审计 F1–F8（ZCode 12-07 分片；WB 2026-12-15 复验：F1–F6 全部成立，F5 核销、F7 不成立、F8 不派）**：正本 `exchange/log-zcode.md`〈📥 分片审计 · backend〉。
   - **F4/F2/F6 已复验成立（WB 2026-12-15）**：实现 `5738f59`（F4＋F2）／`0c2ca2a`（F6）。**F4**：`chunk_text('a'*501)` 8s 内返回 2 块（修前 exit 124 挂死）；`'a'*500`=1 块、`501,500,0` 正常；入口校验 `chunk_size<=0` / `overlap<0` / `overlap>=chunk_size` 全抛 ValueError；新增 `tests/test_chunker.py` 11 passed；全量 `212 passed, 3 skipped`。**F2**：docstring 已标「未接入，备用」（全仓零调用方复核实证）。**F6**：`requirements.txt` 显式 `pydantic>=2.0` / `starlette>=0.46.0`。
