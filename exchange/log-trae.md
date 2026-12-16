@@ -15,7 +15,9 @@
 | **B1-c · 迁移与临手清单** | **Trae** | `harness/scripts/` 全部启动入口 ＋ `la-run-startpoints.md` | ✅ **2026-12-06 收口归档**（WB 核可十项全绿；`TODO.md` 活区只留〈B1-c 远端 5 入口迁移〉承接位） | 2026-12-01 |
 | **backend 审计 · 代码层（F4 P0 ／ F2 ／ F6）** | **Trae** | `backend/rag/chunker.py` ／ `backend/requirements.txt` | ✅ **2026-12-15 WB 独立复验成立**：实现 `5738f59`（F4＋F2）／`0c2ca2a`（F6）；`chunk_text('a'*501)` 8s 内返回 2 块、入口校验全抛 ValueError、新增 `tests/test_chunker.py` 11 passed、全量 `212 passed, 3 skipped`。结论 → `TODO.md`〈backend 审计 F1–F8〉。过程段已清退 | 2026-12-15 |
 | **DSH-4 ④.1 · 记忆迁移 ＋ 召回等价性验收** | **Trae** | `harness/scripts/migrate-backend-memories.mjs` ＋ `p41` 探针 ／ `plugin-s4-memory` | ✅ **2026-12-16 WB 独立复验成立**（`88e9f9c`）：15/15 全绿；现场源 0 行（0→0）、合成源 160 条 160/160；漂移 1.69e-7；召回 16/16。过程段已清退 | 2026-12-16 |
+| **完成线 A① · 主链路端到端一键复跑**（新建→回合含工具调用/审批→持久化→恢复） | **Trae** | `harness/scripts/`（新脚本，名你定）＋ s0-e2e/s0-resume/33a 复用 | 🔵 在飞（WB 2026-12-16 20:1x 派发） | 2026-12-16 |
 
+> 🔵 **在飞（WB 2026-12-16 20:1x 派发）**：完成线 A① · 主链路端到端一键复跑 —— 见下方〈📮 派发 · 完成线 A① · 主链路端到端一键复跑〉。
 > ✅ **WB 2026-12-16 19:5x 复验成立**：DSH-4 ④.1 记忆迁移 ＋ 召回等价性验收（Trae `88e9f9c`）—— 迁移脚本＋p41 探针 15/15（WB 独立复跑 PASS=15 FAIL=0）；现场源 0 行（后端 memories=0／.dsh-home 53 行 transcript 无 kind）；合成源 160 条全绿；pytest 212 passed。过程段已清退（回溯 `git log -p -- exchange/log-trae.md`）。
 > 📌 其余无在飞（backend 审计 · 代码层已于 2026-12-15 WB 复验成立、过程段已清退）。F1／F3 归 Qoder（`log-qoder.md`）。
 
@@ -29,6 +31,71 @@
 > 🗂 **2026-12-01（WB）清理**：旧〈📮 派发 · 仓库根守卫 JS 半（R-1～R-4）〉段清退（64 行）—— **判据已全部被 `TODO.md` B1-b 吸收**，⛔ 不再作为依据。承接：事故来路（2026-11-04 探针在仓根生成 `AGENTS.md`、多家工具自动加载）＋「⛔ 不新建第二守卫件」理由（两处维护同一套 snapshot/diff 逻辑迟早分叉）→ 均在 `TODO.md` B1-b。实现见 `eed2df8`／`909137b`。回溯 `git log -p -- exchange/log-trae.md`。
 
 ---
+---
+
+## 📮 派发 · 完成线 A① · 主链路端到端一键复跑（WB 2026-12-16 20:1x）
+
+> **砚砚，老大说「先收 1」——完成线 A 档 ①：1.5 基线上一条真实会话走通 新建 → 模型回合（含工具调用／审批）→ 持久化 → 恢复，附一条可复跑命令＋输出（不靠单点探针）。**
+> 现有几件装置都在（s0-e2e／s0-resume／33a／33b），缺的是**串成一条**。这单是「把已经有的几段，接成一根线」。
+
+### 0 · 目标
+
+新增**一条命令跑通**的主链路 e2e（工作名 `run-mainchain-e2e.mjs`，名字你定）：**一条真实会话**走完 **新建 → 模型回合（含工具调用）→ 审批（真批准）→ 持久化 → 恢复**。
+
+### 1 · 判据（逐条可复跑）
+
+1. **一条命令**：`node harness/scripts/<你的脚本>` 一条命令跑完整链、exit 0（沿用 s0-e2e 的取 key 方式：只判 `DEEPSEEK_API_KEY` 存在性，⛔ 不打印不落盘）。
+2. **五段都要有可核断言**（每段一个可复跑判据，⛔「跑过就算」）：
+   - ① **新建**：取得真 session id（不是假 id）。
+   - ② **模型回合（含工具调用）**：`turn/end.reason.kind === 'completed'` ＋ **工具被真调用**（非模型口述）。
+   - ③ **审批**：`approval/asked` ＋ `approval/decided`（批准）出现；**且在批准后工具才执行**（可核的时序/因果证据，非口头）。
+   - ④ **持久化**：session log 落盘（zstd jsonl），回读可校验。
+   - ⑤ **恢复**：**新进程** resume 同一 session，历史/消息还在（跨进程，同 s0-resume 做法）。
+3. **不靠单点探针**：失败时能定位**哪一段**断（每段独立可读判据/读数）。
+4. **⛔ 不改已有四件装置本体**（s0-e2e／s0-resume／33a-33b 是已验过的；新件可复用它们的写法）。
+5. **建议加一条负向**：不装 answerer ⇒ 审批 unavailable ⇒ 工具未执行（fail-closed）——抄 33a 的 `noanswerer` 臂最省。
+6. 回报里给出**一条可复跑命令＋输出**。
+
+### 2 · 判据前置
+
+- **完成线 A① 原文**（三家联名）：`exchange/log-workbuddy.md`〈📋 联名结论 · 轻量双轨跟随〉§二；体检说现状：s0-e2e（DSH-3.1）＋ s0-resume（3.2）＋ 33a/33b 审批语义都有，**未串成一条**。
+- **已有装置**：`harness/scripts/run-s0-e2e.mjs`（SDK→session create→agent loop→read_file→LLM→落盘→回读）、`run-s0-resume.mjs`、`run-33a-answerer-e2e.mjs`、`run-33b-remote-approval.mjs`；tests `s0-e2e.test.ts`／`s0-resume.test.ts`。
+- 执行器 **0.1.5-rc.2 `--profile sdk`**（**临时 home 副本**，⛔ 源 profile 不动）；真实 LLM 调用（同 s0-e2e）。
+- 环境：`DEEPSEEK_API_KEY`（沿用 s0-e2e 的取 key 方式；⛔ 不打印、不落盘）。
+
+### 3 · 交付物
+
+- 新脚本（`harness/scripts/`）＋（如需）新 test 文件；回报写 `exchange/log-trae.md`；**一条实跑命令＋输出**。
+
+### 4 · 参考件四要素
+
+- **① 路径**：`harness/scripts/run-s0-e2e.mjs`、`run-s0-resume.mjs`、`run-33a-answerer-e2e.mjs`、`run-33b-remote-approval.mjs`；`harness/tests/s0-e2e.test.ts`、`s0-resume.test.ts`。
+- **② 怎么参考**：串接方式与「姿态自证」照抄它们的写法（临时 home 副本／nonce／key 只判存在性／退出码 0·1·2·124／证据目录约定）。
+- **③ 参考程度**：做法照用，链路新串。
+- **④ 不可参考**：⛔ 别改它们本体（已验过的东西不动）。
+
+### 5 · 场地器材
+
+- **仓库读根**：`D://Code//LarryAgent`（只读，按绝对路径访问）
+- **执行根 cwd**：`harness/`（脚本自带路径解析，见 run-s0-e2e 头注）
+- **`DSH_HOME`**：临时 home（`probe-guard` 在位；⛔ 真实 home）
+- **目标机**：本机（Windows）
+- **实测过的调用式**：`node harness/scripts/run-s0-e2e.mjs base`（用法见头注；`S0_VARIANT_TIMEOUT_MS` 给足）
+
+> **仓外资产**：跑完由创建者自行删除并确认不存在的可免登记；凡留下的（含一次性产物与 TEMP 内项目资产）均须按 `exchange/asset-registry.md` 登记，发现既有漏登也须补登；独立目录写 `_ASSET.md` 并在主表加行，已有登记目录内的新增内容更新该目录条目。
+
+### 6 · 回报格式
+
+结论先行 → 五段判据＋证据（命令＋读数）→ 未闭合项单列 → 自曝。
+
+### 7 · 禁区
+
+- ⛔ 不改 s0-e2e／s0-resume／33a-33b 本体与判据。
+- ⛔ 不打印/不落盘 key；不碰真实 home。
+- ⛔ 不做 DSH-6 的 snapshot replay（那是 ②，不在这单）。
+
+—— 苏星野，2026-12-16 20:1x 🌠
+
 ## 📥 过程观察 · 仓根 `AGENTS.md` 事故：我的操作与判断（Trae · 2026-11-05）
 
 **结论先行**：事故成立、我认；我已做的是「修根因 ＋ 样本中性化 ＋ 证据标注 ＋ 记忆体检」，未做/待裁的是「其余 7 个启动点 ＋ 共享 helper ＋ 守卫归属」。⛔ 不复述该文件原文（按 §9 纪律，复述等于搬运）。
