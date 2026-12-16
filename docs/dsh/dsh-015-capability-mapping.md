@@ -1,4 +1,4 @@
-# DSH 0.1.5 能力树映射（31 子项 × 可承接 / 可降级 / 仍须自做）
+# DSH 能力树映射：0.1.5 → 0.3.0（31 子项 × 可承接 / 可降级 / 仍须自做）
 
 > 产出：WB ｜ 2026-09-15 ｜ 性质：✅ **判定稿**（2026-09-15 判定落定，由 `exchange/` 移入本区）
 > 用途：`dsh-migration.md` **§3.6 承接总表的逐条依据**（31 子项 × 上游 53 篇子系统规格）—— 二者同源，**任一侧变更须同步另一侧**。
@@ -7,6 +7,7 @@
 > - `dsh-015-upstream-inventory.md` — 两张只读表（上游「**做完了什么 / 自己承认还差什么**」）
 > - `dsh-agents-md.md` — AGENTS.md 参考件 + 机制判读
 > 方法：以 **`docs/subsystems/` 的 53 篇正式规格**（上游对自身能力的权威描述）为主料，对照 31 子项逐条判定。**基线 = `dsh-v0.1.5-rc.2`。**
+> **基线更新（2026-12-16 补）**：1.5 判定（2026-09-15，`dsh-v0.1.5-rc.2`）原样保留 → 补 **3.0 列**（`dsh-v0.3.0-rc.2`；测绘 `62ee5bb`，WB 复验成立）——两列并排，⛔ 不覆盖 1.5 旧判（旧判是当时事实，新判是新事实）。
 > ⚠️ 本稿只回答「**DSH 侧给了什么 / 我方自做范围怎么变**」，**不替代能力树自身的重议**（那要回到产品定位层，见 §6）。
 > 本稿原为 `exchange/` 讨论稿；判定落定后移入本区，**§7 联动清单已转为执行状态表**（见 §7）。
 
@@ -26,6 +27,8 @@
 | 合计 | 31 | 31 |
 
 ⚠️ **口径警告（防误读）**：「可承接」≠零成本（仍要配置 + 适配 + 验收）；「可降级」≠自做减少**已经发生**（只是**范围可以收窄**，收窄多少要老大定）。本稿不含任何「所以不用做了」的结论。
+
+**3.0 重判（2026-12-16 补，基线 `dsh-v0.3.0-rc.2`）**：🟢 **13** ／ 🟡 **15** ／ 🔴 **3**（1.5 为 🟢12／🟡15／🔴4）——**升档 2 项**（2.3.2 🟡→🟢、2.9.1 🔴→🟡，见 §2.1）、**其余 29 项档位不变、降级 0**；「轻量承接」候选 10 项见 §2.2。
 
 ---
 
@@ -51,78 +54,105 @@
 ## 2. 映射总表（31 子项）
 
 > **判定列**：🟢 可承接 ／ 🟡 可降级 ／ 🔴 仍须自做。**「DSH 侧」列全部取自 53 篇子系统规格原文**（路径：`ref/dsh-bare` @ `dsh-v0.1.5-rc.2`，`docs/subsystems/<名>.md`）。
+> **判定（3.0）列**（2026-12-16 补）：取自 `dsh-v0.3.0-rc.2`（英文子系统页 74 篇 ＋ `docs/upgrade-guide/` ＋ 包树）——**1.5 列（判定＋DSH 侧＋自做部分）原文未动**；3.0 依据与变化点见 §2.1。
 > ⭐ = 与现行承接总表相比有**实质变化**的条目。
 
 ### 域一 交互与会话
 
-| 子项 | 判定 | DSH 侧（子系统 / 契约） | 自做部分（收窄后） |
-|---|---|---|---|
-| 2.3.1 会话生命周期 | 🟡 可降级 | `session-title`（durable latest-wins 标题）+ `workspace`（会话有序账户）+ `session-query`（跨语料列表 / 过滤 / 分页）+ `persistence`（durability seam，5 个 handle 方法） | **回收站（软删 + 恢复）无对应**——append-only 事件流的语义下要自做；批量归档同上 |
-| 2.3.2 对话体验 | 🟡 可降级 | 我方**保留 Vue/Tauri** ⇒ DSH 的 React 客户端（`ui-conversation` / `slots` / `client-resources` / 38 篇 UI 笔记）**不直接承接**；但 `continuous-client-recovery`（Host 恢复后 3s 警告 / 15s 中止的**持续重连**）、`pinned-scroll-delivery-before-layout` 等设计可借鉴 | 流式 / 中断恢复 / 常驻 banner 的实现（设计可抄） |
-| ⭐ 2.3.3 会话级作用域（沙盒）| 🟡 可降级 | **`workspace`**（会话↔目录归属：稳定 id + 规范路径 + 有序 session 账户；**membership = id 在账户内 且 session header 的 cwd 等于 workspace path**）+ `scope`（per-agent 可见性 / 生命周期归属）+ `sandbox`/`permission-presets`（执行策略） | **隔离语义**——`workspace` 只做分组，**不提供文件访问隔离**（`workspace-files` 原文明说 root「只是相对路径基准、**不是读边界**」）⇒ 隔离策略自做 |
-| 2.3.4 多模态输入 | 🟡 可降级 | **`attachment`**（内容寻址、图片与文件分存储、共用有序附件列表）+ `client/file-upload`（015 新增：**非图片不限类型 / 不限大小、byte-for-byte 存**） | **上限 + GC + 2.4.6 升级通道**——上游原文「Attachments are **never deleted**」，且无类型 / 大小限制 |
-| 2.3.5 主动触达 | 🟡 可降级 | **`schedule`**（`after`/`at`/`every`，最小 5 分钟；严格时区纪律；**catch-up 只补最近一次、不枚举不重放**；**不打断当前回合**，等 Agent idle；at-least-once 而非 exactly-once）+ **`webhook`**（认证外部投递 → 按需创建 root Session）+ `jobs`（长任务运行时） | ⭐ **触达通道**——`ScheduleDeliveryMode = 'session-local'`，上游明确「**no external notification channel or cold-session scheduler exists**」⇒ 推到用户设备那一段全自做 |
+| 子项 | 判定（1.5） | 判定（3.0） | DSH 侧（子系统 / 契约） | 自做部分（收窄后） |
+|---|---|---|---|---|
+| 2.3.1 会话生命周期 | 🟡 可降级 | 🟡 可降级 | `session-title`（durable latest-wins 标题）+ `workspace`（会话有序账户）+ `session-query`（跨语料列表 / 过滤 / 分页）+ `persistence`（durability seam，5 个 handle 方法） | **回收站（软删 + 恢复）无对应**——append-only 事件流的语义下要自做；批量归档同上 |
+| 2.3.2 对话体验 | 🟡 可降级 | 🟢 可承接 ⬆ | 我方**保留 Vue/Tauri** ⇒ DSH 的 React 客户端（`ui-conversation` / `slots` / `client-resources` / 38 篇 UI 笔记）**不直接承接**；但 `continuous-client-recovery`（Host 恢复后 3s 警告 / 15s 中止的**持续重连**）、`pinned-scroll-delivery-before-layout` 等设计可借鉴 | 流式 / 中断恢复 / 常驻 banner 的实现（设计可抄） |
+| ⭐ 2.3.3 会话级作用域（沙盒）| 🟡 可降级 | 🟡 可降级 | **`workspace`**（会话↔目录归属：稳定 id + 规范路径 + 有序 session 账户；**membership = id 在账户内 且 session header 的 cwd 等于 workspace path**）+ `scope`（per-agent 可见性 / 生命周期归属）+ `sandbox`/`permission-presets`（执行策略） | **隔离语义**——`workspace` 只做分组，**不提供文件访问隔离**（`workspace-files` 原文明说 root「只是相对路径基准、**不是读边界**」）⇒ 隔离策略自做 |
+| 2.3.4 多模态输入 | 🟡 可降级 | 🟡 可降级 | **`attachment`**（内容寻址、图片与文件分存储、共用有序附件列表）+ `client/file-upload`（015 新增：**非图片不限类型 / 不限大小、byte-for-byte 存**） | **上限 + GC + 2.4.6 升级通道**——上游原文「Attachments are **never deleted**」，且无类型 / 大小限制 |
+| 2.3.5 主动触达 | 🟡 可降级 | 🟡 可降级 | **`schedule`**（`after`/`at`/`every`，最小 5 分钟；严格时区纪律；**catch-up 只补最近一次、不枚举不重放**；**不打断当前回合**，等 Agent idle；at-least-once 而非 exactly-once）+ **`webhook`**（认证外部投递 → 按需创建 root Session）+ `jobs`（长任务运行时） | ⭐ **触达通道**——`ScheduleDeliveryMode = 'session-local'`，上游明确「**no external notification channel or cold-session scheduler exists**」⇒ 推到用户设备那一段全自做 |
 
 ### 域二 记忆与知识
 
-| 子项 | 判定 | DSH 侧 | 自做部分 |
-|---|---|---|---|
-| 2.4.1 短期记忆 | 🟢 可承接 | `session`（append-only log 为唯一真相源，**LLM message history 是 derived、从不单独存**）+ `compaction` 取代截断 | 配置阈值 / 验收 |
-| 2.4.2 长期记忆闭环 | 🟡 可降级 | **`storage`** domain form：`defineDomain(spec)`（zod schema + version + `layout: single/per-record` + `compatibleVersions` + `invalidRecords: backup-and-skip`）、`KvTable`（`get`/`entries`/`put`/`delete`/`update`）、写后 `domain/changed` 事件。**DSH-2.5① 已实测 storage-sqlite 可外接任意绝对路径** ✅ | ⚠️ **`storage` 只有 KV**（唯一 shipped facet），**无向量、无 FTS** ⇒ 元数据可承接，**向量召回 + 语义层（人审 / 矛盾检测 / 保鲜）自做** |
-| 2.4.3 记忆可管理 | 🔴 仍须自做 | 产品语义已裁定（硬删、不建回收站），DSH 无对应 | 全部。⚠️ **但见 §3.4 前提澄清** |
-| 2.4.4 记忆保鲜与代谢 | 🟡 可降级（**仅设计**）| DSH 无记忆语义；但 `session-query` 的 `surface: current / shadowed / log-only` fold 语义 + proposed `Recallable compaction`（index checkpoints / state checkpoint / in-session history recall）可作设计参照 | 全部实现（设计可借鉴） |
-| 2.4.5 用户画像 | 🔴 仍须自做 | `identity/` 自我描述 = **anonymous**，「one anonymous id per harness home… **without identifying the user**」（两版仅 README 改动，`diff --stat` 已确认）| 全部 |
-| 2.4.6 知识库 | 🟡 可降级 | `storage`（KV 底座可挂）+ `session-query`（FTS 索引生命周期 / cursor 分页 / filter 代数**可作设计参照**）+ proposed `Domain KV storage capability seam and the workspace entity`（329 行，其设计源）| 混合检索 / 元数据 schema / 引用体系全自做；**底座可复用** |
+| 子项 | 判定（1.5） | 判定（3.0） | DSH 侧 | 自做部分 |
+|---|---|---|---|---|
+| 2.4.1 短期记忆 | 🟢 可承接 | 🟢 可承接 | `session`（append-only log 为唯一真相源，**LLM message history 是 derived、从不单独存**）+ `compaction` 取代截断 | 配置阈值 / 验收 |
+| 2.4.2 长期记忆闭环 | 🟡 可降级 | 🟡 可降级 | **`storage`** domain form：`defineDomain(spec)`（zod schema + version + `layout: single/per-record` + `compatibleVersions` + `invalidRecords: backup-and-skip`）、`KvTable`（`get`/`entries`/`put`/`delete`/`update`）、写后 `domain/changed` 事件。**DSH-2.5① 已实测 storage-sqlite 可外接任意绝对路径** ✅ | ⚠️ **`storage` 只有 KV**（唯一 shipped facet），**无向量、无 FTS** ⇒ 元数据可承接，**向量召回 + 语义层（人审 / 矛盾检测 / 保鲜）自做** |
+| 2.4.3 记忆可管理 | 🔴 仍须自做 | 🔴 仍须自做 | 产品语义已裁定（硬删、不建回收站），DSH 无对应 | 全部。⚠️ **但见 §3.4 前提澄清** |
+| 2.4.4 记忆保鲜与代谢 | 🟡 可降级（**仅设计**）| 🟡 可降级（仅设计） | DSH 无记忆语义；但 `session-query` 的 `surface: current / shadowed / log-only` fold 语义 + proposed `Recallable compaction`（index checkpoints / state checkpoint / in-session history recall）可作设计参照 | 全部实现（设计可借鉴） |
+| 2.4.5 用户画像 | 🔴 仍须自做 | 🔴 仍须自做 | `identity/` 自我描述 = **anonymous**，「one anonymous id per harness home… **without identifying the user**」（两版仅 README 改动，`diff --stat` 已确认）| 全部 |
+| 2.4.6 知识库 | 🟡 可降级 | 🟡 可降级 | `storage`（KV 底座可挂）+ `session-query`（FTS 索引生命周期 / cursor 分页 / filter 代数**可作设计参照**）+ proposed `Domain KV storage capability seam and the workspace entity`（329 行，其设计源）| 混合检索 / 元数据 schema / 引用体系全自做；**底座可复用** |
 
 ### 域三 能力扩展
 
-| 子项 | 判定 | DSH 侧 | 自做部分 |
-|---|---|---|---|
-| 2.5.1 多模型切换 | 🟢 可承接 | `llm` seam + providers（llm-deepseek / llm-pi-ai 等）+ `llm-retry` | 配置。⚠️ `llm` 组 **52 条**欠账（含 `llm-pi-ai` 17 条）⇒ 承接但在演化 |
-| ⭐ 2.5.2 工具挂载 | 🟢 可承接 | `tools` 管道 + `shell`/`fs`/`subprocess` seam。⭐⭐ **`web` seam 含 search 与 fetch 两个操作**，且 `web-fetch-http` 已内建：**只允许 HTTP(S)、拒绝携带凭据、每个 hostname 只解析一次、拒绝任何含非公网 IPv4/IPv6 的解析结果集（含 NAT64 活动前缀）、把连接钉在已校验地址上、逐跳同源重定向复查、对重定向数 / 字节 / 字符 / 时间全部封顶** | 工具插件本身。⭐ **范围可重估**：见 §4.1 |
-| 2.5.3 扩展性 / MCP | 🟢 可承接 | `mcp-client` + `extensions`（agent 定义并运行版本化 Cordis 包，可在写码前查询已批准元数据）+ `self-modification/` | 配置。⚠️ MCP **只消费 tools**——`acp` 原文「MCP resources and prompts have no DSH consumer」 |
+| 子项 | 判定（1.5） | 判定（3.0） | DSH 侧 | 自做部分 |
+|---|---|---|---|---|
+| 2.5.1 多模型切换 | 🟢 可承接 | 🟢 可承接 | `llm` seam + providers（llm-deepseek / llm-pi-ai 等）+ `llm-retry` | 配置。⚠️ `llm` 组 **52 条**欠账（含 `llm-pi-ai` 17 条）⇒ 承接但在演化 |
+| ⭐ 2.5.2 工具挂载 | 🟢 可承接 | 🟢 可承接 | `tools` 管道 + `shell`/`fs`/`subprocess` seam。⭐⭐ **`web` seam 含 search 与 fetch 两个操作**，且 `web-fetch-http` 已内建：**只允许 HTTP(S)、拒绝携带凭据、每个 hostname 只解析一次、拒绝任何含非公网 IPv4/IPv6 的解析结果集（含 NAT64 活动前缀）、把连接钉在已校验地址上、逐跳同源重定向复查、对重定向数 / 字节 / 字符 / 时间全部封顶** | 工具插件本身。⭐ **范围可重估**：见 §4.1 |
+| 2.5.3 扩展性 / MCP | 🟢 可承接 | 🟢 可承接 | `mcp-client` + `extensions`（agent 定义并运行版本化 Cordis 包，可在写码前查询已批准元数据）+ `self-modification/` | 配置。⚠️ MCP **只消费 tools**——`acp` 原文「MCP resources and prompts have no DSH consumer」 |
 
 ### 域四 角色与路由
 
-| 子项 | 判定 | DSH 侧 | 自做部分 |
-|---|---|---|---|
-| 2.6.1 角色切换 | 🟢 可承接 | `preset/`（agent-presets + persona）；`preset/persona` 本体 `inject = ['systemPrompt']`，带 `complete`（完全替换 system prompt）/ `includeRuntimeContext` 选项 ⇒ **角色机制 = 官方 preset，公开面可达** | cordis.yml 承接 config 角色。⚠️ 0.1.5 **persona 前后缀拆分**（破坏性）⇒ 旧配置要适配 |
-| 2.6.2 自动路由 | 🔴 仍须自做 | **无路由子系统**（53 篇全列表无对应页）；`scope` 只提供 per-agent 可见性载体 | 全部（含"意图 → 角色 + 上下文源 + 工具集"的联合路由）|
+| 子项 | 判定（1.5） | 判定（3.0） | DSH 侧 | 自做部分 |
+|---|---|---|---|---|
+| 2.6.1 角色切换 | 🟢 可承接 | 🟢 可承接 | `preset/`（agent-presets + persona）；`preset/persona` 本体 `inject = ['systemPrompt']`，带 `complete`（完全替换 system prompt）/ `includeRuntimeContext` 选项 ⇒ **角色机制 = 官方 preset，公开面可达** | cordis.yml 承接 config 角色。⚠️ 0.1.5 **persona 前后缀拆分**（破坏性）⇒ 旧配置要适配 |
+| 2.6.2 自动路由 | 🔴 仍须自做 | 🔴 仍须自做 | **无路由子系统**（53 篇全列表无对应页）；`scope` 只提供 per-agent 可见性载体 | 全部（含"意图 → 角色 + 上下文源 + 工具集"的联合路由）|
 
 ### 域五 边界与约束
 
-| 子项 | 判定 | DSH 侧 | 自做部分 |
-|---|---|---|---|
-| 2.7.1 行为安全硬护栏 | 🟢 可承接 | `sandbox`（bwrap/Landlock/Seatbelt/Windows restricted token；`sandbox-local` **fail-closed**——无 runner 报 `SANDBOX_UNAVAILABLE`，**命令绝不静默裸跑**）+ `permission-presets`（三档：`workspace-write`+`ask` ↔ `danger-full-access`+`never`）| 策略内容。⚠️ 上限：**同世界隔离**，不防恶意代码 |
-| ⭐⭐ 2.7.2 边界透明与用户决策权 | 🟢 **可承接**（**改判**）| `approval`（**closed + fail-closed** 结果集 `allowed-once`/`rejected`/`cancelled`/`unavailable`；「缺失 / 非属主 / 抛错 / 不合规的答者一律成为 `unavailable`，**而不是打开闸门**」；`approval/asked`·`approval/decided` **log-only 审计对**）+ `permission-presets`（**preset 表可配置**，客户端渲染成选择器）+ `user-questions`（瀑布 listener **可中继到已连接的客户端**）| **只剩策略内容**：哪些操作要问 / 默认低打扰 / 审批聚合。**可先用官方两档 preset 零代码起步** |
-| 2.7.3 凭据与密钥边界 | 🟢 可承接 | `credentials`：**reference 化**（settings / cordis.yml 只存环境变量名）；四层 source（`env`/`file`/`project-env`/`user-env`）；**每次操作重解析**（热更新，轮换 key 下一请求即生效）；`describe()` 的视图**没有能承载值的槽位** ⇒「读半边可整体跨 Remote wire」；**空值即 absent**；对"被进程环境遮蔽"的引用报 `writable: false`（写会假装成功但解析仍返回遮蔽值，故 seam 直接拒绝）| 配置。⚠️⚠️ **红字风险见 §5.1** |
-| 2.7.4 成本约束 | 🟡 可降级 | **`token-meter`**：detached replay 快照（`logRevision` / `baseline` / `surfaceDeltaTokens` / `totalTokens` / `surfaceTokens` / **逐节点定价 `TokenSurfaceNode`**），按 route 声明定价（图像按视觉 token 计价）；原文明写「**Trigger, retention, and range selection all read this price**」 | ⚠️ **无预算 / 限额 / 累计**（是"当前请求压力"快照，不是账户消费）⇒ 计量承接，**累计入库 + 预算 / 告警自做**（与 2.8.3 同底座）|
-| 2.7.5 数据主权与出境边界 | 🟡 可降级 | `util/http-proxy`（**015 新增**：在任何 entry mount **之前**装 global dispatcher，覆盖 9 个调用点及未来全部）+ `session-telemetry`（`session-telemetry/record` redaction；**只有显式反馈事件才授权上传**，base 对所有用户与 provider 挂 OTel `FEEDBACK_ONLY`）| 出境的**事实本身不变**；处置口径仍归用户（我方裁定不变）。⚠️ `api/gateway` 转发事件**不脱敏、重连不重放** |
-| 2.7.6 数据可恢复与可迁移 | 🟡 可降级 | `SessionPersistence.export(id)` → **raw artifact**（parsed header + 逻辑文件名 + 解码后逐字文本）；apiproxy **ZIP 下载**，且区分 `501`（后端不支持）/ `404`（会话不存在）| **单会话导出已给**；**整体备份 / 导出 / 迁移仍自做** |
+| 子项 | 判定（1.5） | 判定（3.0） | DSH 侧 | 自做部分 |
+|---|---|---|---|---|
+| 2.7.1 行为安全硬护栏 | 🟢 可承接 | 🟢 可承接 | `sandbox`（bwrap/Landlock/Seatbelt/Windows restricted token；`sandbox-local` **fail-closed**——无 runner 报 `SANDBOX_UNAVAILABLE`，**命令绝不静默裸跑**）+ `permission-presets`（三档：`workspace-write`+`ask` ↔ `danger-full-access`+`never`）| 策略内容。⚠️ 上限：**同世界隔离**，不防恶意代码 |
+| ⭐⭐ 2.7.2 边界透明与用户决策权 | 🟢 **可承接**（**改判**）| 🟢 可承接 | `approval`（**closed + fail-closed** 结果集 `allowed-once`/`rejected`/`cancelled`/`unavailable`；「缺失 / 非属主 / 抛错 / 不合规的答者一律成为 `unavailable`，**而不是打开闸门**」；`approval/asked`·`approval/decided` **log-only 审计对**）+ `permission-presets`（**preset 表可配置**，客户端渲染成选择器）+ `user-questions`（瀑布 listener **可中继到已连接的客户端**）| **只剩策略内容**：哪些操作要问 / 默认低打扰 / 审批聚合。**可先用官方两档 preset 零代码起步** |
+| 2.7.3 凭据与密钥边界 | 🟢 可承接 | 🟢 可承接 | `credentials`：**reference 化**（settings / cordis.yml 只存环境变量名）；四层 source（`env`/`file`/`project-env`/`user-env`）；**每次操作重解析**（热更新，轮换 key 下一请求即生效）；`describe()` 的视图**没有能承载值的槽位** ⇒「读半边可整体跨 Remote wire」；**空值即 absent**；对"被进程环境遮蔽"的引用报 `writable: false`（写会假装成功但解析仍返回遮蔽值，故 seam 直接拒绝）| 配置。⚠️⚠️ **红字风险见 §5.1** |
+| 2.7.4 成本约束 | 🟡 可降级 | 🟡 可降级 | **`token-meter`**：detached replay 快照（`logRevision` / `baseline` / `surfaceDeltaTokens` / `totalTokens` / `surfaceTokens` / **逐节点定价 `TokenSurfaceNode`**），按 route 声明定价（图像按视觉 token 计价）；原文明写「**Trigger, retention, and range selection all read this price**」 | ⚠️ **无预算 / 限额 / 累计**（是"当前请求压力"快照，不是账户消费）⇒ 计量承接，**累计入库 + 预算 / 告警自做**（与 2.8.3 同底座）|
+| 2.7.5 数据主权与出境边界 | 🟡 可降级 | 🟡 可降级 | `util/http-proxy`（**015 新增**：在任何 entry mount **之前**装 global dispatcher，覆盖 9 个调用点及未来全部）+ `session-telemetry`（`session-telemetry/record` redaction；**只有显式反馈事件才授权上传**，base 对所有用户与 provider 挂 OTel `FEEDBACK_ONLY`）| 出境的**事实本身不变**；处置口径仍归用户（我方裁定不变）。⚠️ `api/gateway` 转发事件**不脱敏、重连不重放** |
+| 2.7.6 数据可恢复与可迁移 | 🟡 可降级 | 🟡 可降级 | `SessionPersistence.export(id)` → **raw artifact**（parsed header + 逻辑文件名 + 解码后逐字文本）；apiproxy **ZIP 下载**，且区分 `501`（后端不支持）/ `404`（会话不存在）| **单会话导出已给**；**整体备份 / 导出 / 迁移仍自做** |
 
 ### 域六 可见性与掌控
 
-| 子项 | 判定 | DSH 侧 | 自做部分 |
-|---|---|---|---|
-| 2.8.1 沉淀信息可见与可管理 | 🟡 可降级 | `session-projection`（把 log 派生状态**整体当前值**送到 client carrier）+ `client-resources`（`dsh-resource://` 地址 → provider → 帧流）+ `sidebar-right`（每会话 docking 面）| **展示机制可承接**；**记忆来源**（我们的库）与其 schema 自做 |
-| 2.8.2 AI 行为可见 | 🟢 可承接 | **`session-query`**：跨会话全文检索（`searchSessions`/`searchEvents`，cursor 分页）+ **事件关系追溯**（`replacedBy` / `replacementChain` / `replacedEventSeqs` / `sourceEventSeqs` / `derivedEventSeqs`）+ **会话家谱**（`SessionLineageTrace`：ancestors / descendants / complete 判别）+ bounded event reads + `session-projection` + `feedback`（log-only）| 渲染层。✅ 维持且**增强**——关系追溯是我们原先没有的 |
-| 2.8.3 资源消耗可见 | 🟡 可降级 | 同 2.7.4（`token-meter`）| **用户侧展示 + 入库自做**（改造路径依赖不变：需先建表 + 回填）|
+| 子项 | 判定（1.5） | 判定（3.0） | DSH 侧 | 自做部分 |
+|---|---|---|---|---|
+| 2.8.1 沉淀信息可见与可管理 | 🟡 可降级 | 🟡 可降级 | `session-projection`（把 log 派生状态**整体当前值**送到 client carrier）+ `client-resources`（`dsh-resource://` 地址 → provider → 帧流）+ `sidebar-right`（每会话 docking 面）| **展示机制可承接**；**记忆来源**（我们的库）与其 schema 自做 |
+| 2.8.2 AI 行为可见 | 🟢 可承接 | 🟢 可承接 | **`session-query`**：跨会话全文检索（`searchSessions`/`searchEvents`，cursor 分页）+ **事件关系追溯**（`replacedBy` / `replacementChain` / `replacedEventSeqs` / `sourceEventSeqs` / `derivedEventSeqs`）+ **会话家谱**（`SessionLineageTrace`：ancestors / descendants / complete 判别）+ bounded event reads + `session-projection` + `feedback`（log-only）| 渲染层。✅ 维持且**增强**——关系追溯是我们原先没有的 |
+| 2.8.3 资源消耗可见 | 🟡 可降级 | 🟡 可降级 | 同 2.7.4（`token-meter`）| **用户侧展示 + 入库自做**（改造路径依赖不变：需先建表 + 回填）|
 
 ### 域七 质量与可靠性
 
-| 子项 | 判定 | DSH 侧 | 自做部分 |
-|---|---|---|---|
-| 2.9.1 时间感知 | 🔴 仍须自做 | **无时间感知子系统**。可借的只有 `schedule` 的**时区纪律**（必须显式给 offset 或 `time_zone`；**绝不读浏览器 / 会话 / 进程 / 模型上下文**；DST gap 拒绝、overlap 取较早瞬间）+ 笔记 `environment-prompt-suffix`（环境事实后置以保 provider prefix cache）| 全部实现（但上面两条应作为**设计约束**抄进 2.9.1 稿）|
-| ⭐ 2.9.2 超长会话一致性 | 🟢 可承接 | `compaction` seam（`ctx.compaction` + `compaction-basic` provider）+ ⭐⭐ **`compaction-tool-result-pruner`**——**官方默认路径**：`compaction-basic` 在「range selection **之前**」调它（原文：`invokes optional ctx.toolResultPruner before range selection`），且可"在不做摘要的情况下推进 surface" ⇒ 产品树 §2.9.2 说的「**①工具结果遮蔽 = 最划算的第一步**」**正好就是官方默认顺序**。另 `toolPairingBalancedBefore/After` 实现「工具调用与结果同存同弃」| 阈值 / 保留尾部策略（`compaction-basic` 拥有，可配）；⚠️ **保真度档位**（产品树量化：生成式摘要 37% vs 逐字 ~98%）若不达标 ⇒ 自做策略插件 |
-| 2.9.3 降级与韧性 | 🟢 可承接 | `guard/`（loop-hygiene + tool-timeout）+ `llm-retry` + `subprocess-native-containment`（逃逸子孙进程 containment：Linux 临时 user-systemd scope / Windows kill-on-close Job；不支持则降级并给一次警告）| `LarryException` 统一出口自做 |
+| 子项 | 判定（1.5） | 判定（3.0） | DSH 侧 | 自做部分 |
+|---|---|---|---|---|
+| 2.9.1 时间感知 | 🔴 仍须自做 | 🟡 可降级 ⬆ | **无时间感知子系统**。可借的只有 `schedule` 的**时区纪律**（必须显式给 offset 或 `time_zone`；**绝不读浏览器 / 会话 / 进程 / 模型上下文**；DST gap 拒绝、overlap 取较早瞬间）+ 笔记 `environment-prompt-suffix`（环境事实后置以保 provider prefix cache）| 全部实现（但上面两条应作为**设计约束**抄进 2.9.1 稿）|
+| ⭐ 2.9.2 超长会话一致性 | 🟢 可承接 | 🟢 可承接 | `compaction` seam（`ctx.compaction` + `compaction-basic` provider）+ ⭐⭐ **`compaction-tool-result-pruner`**——**官方默认路径**：`compaction-basic` 在「range selection **之前**」调它（原文：`invokes optional ctx.toolResultPruner before range selection`），且可"在不做摘要的情况下推进 surface" ⇒ 产品树 §2.9.2 说的「**①工具结果遮蔽 = 最划算的第一步**」**正好就是官方默认顺序**。另 `toolPairingBalancedBefore/After` 实现「工具调用与结果同存同弃」| 阈值 / 保留尾部策略（`compaction-basic` 拥有，可配）；⚠️ **保真度档位**（产品树量化：生成式摘要 37% vs 逐字 ~98%）若不达标 ⇒ 自做策略插件 |
+| 2.9.3 降级与韧性 | 🟢 可承接 | 🟢 可承接 | `guard/`（loop-hygiene + tool-timeout）+ `llm-retry` + `subprocess-native-containment`（逃逸子孙进程 containment：Linux 临时 user-systemd scope / Windows kill-on-close Job；不支持则降级并给一次警告）| `LarryException` 统一出口自做 |
 
 ### 域八 形态与部署
 
-| 子项 | 判定 | DSH 侧 | 自做部分 |
+| 子项 | 判定（1.5） | 判定（3.0） | DSH 侧 | 自做部分 |
+|---|---|---|---|---|
+| 2.10.1 云端部署多端使用 | 🟡 可降级 | 🟡 可降级 | 出厂形态 = **本机 loopback 浏览器客户端**（cookie 未标 `Secure`、无登出、`store` 只落浏览器 localStorage）。**但远程形态已有完整实现**：`workspace-files-service`（原文 *"from a browser that **may not be on the Host machine**"*）+ `/api/file` 认证路由 + **持续重连** + Electron 壳走 `dsh-app://`（不开监听端口）；`web-server`（`ctx.webServer`：named-route registry / gzip / index.html transform / fallback handler）+ `api-gateway` + `client-connection` + `api-remotes` | 云侧部署 + **多用户 / 租户语义**（`identity` 仍是 anonymous）。⚠️ 出厂**无登出 + cookie 不 Secure** ⇒ 上公网须自补（见 §5.2）|
+| ⭐ 2.10.2 端侧能力保留 | 🟡 可降级 | 🟡 可降级 | ⭐ **capability seam 模型**（Service Definition + Service Provider）**天然支持"同一能力、不同位置、不同 provider"** ⇒ 「下沉」不必对抗框架，而是**给它写一个端侧 Provider**。已有先例：`sandbox-local` 三平台后端并列、`subagent` 多家 provider 共存、`shell` 的 local/sandbox 双 provider、`e2b/`（云沙箱 POC，反向位置的同类）| 端侧执行器本体 + shell 鉴权重构（IP 白名单 → API Key）。**架构路径已由上游证明可行** |
+| 2.10.3 单人单实例 | 🟢 可承接 | 🟢 可承接 | `identity` = anonymous（**无用户维度**）⇒ 与「单人」同向 | 形态事实，无需动作 |
+
+### 2.1 3.0 重判要点（2026-12-16 补；基线 `dsh-v0.3.0-rc.2`）
+
+- **统计**：🟢 **13** ／ 🟡 **15** ／ 🔴 **3**（1.5：🟢12／🟡15／🔴4）——**升档 2 项**（下述）、**其余 29 项档位不变、降级 0**；3.0 底座增强（例：workspace 归档／批量归档／取消归档、Host-wide Schedule、MCP resources＋instructions、sandbox `additionalWritableRoots`、user-questions 多 intent、feedback 逐条消息反馈、compaction image offload、`ssh`／`exec-host`、web-server TLS＋Peer 认证、token-meter `ContextPressureProjection`）不逐条改档，详见测绘回报（`git show 62ee5bb -- exchange/log-qoder.md`）。
+- **2.3.2 对话体验 🟡 → 🟢**：我方客户端形态 2026-12-02 已改 **DSH 官方客户端＋插件式定制**（弃 Tauri；`../product-positioning.md` 2.3.2）⇒ 1.5 时「保留 Vue/Tauri ⇒ 不直接承接」的前提失效。3.0 依据：官方 web client 重连（`docs/subsystems/web-client.md:79`）、live-chunk（`conversation.md:11`）、未读态（`web-client.md:93`）、slots／client-modules 插件扩展面（`slots.md:1`、`client-modules.md:1`）。
+- **2.9.1 时间感知 🔴 → 🟡**：3.0 新增 `dsh-time-context`（当前时间／browser zone／elapsed，`packages/context/time-context/README.md:12,32`）＋`dsh-latest-reminder`（日期／星期／平台／语言，`packages/context/latest-reminder/README.md:12,32`）＋ prompt 时区（upgrade-guide `v0.2.2-rc.5/sdk-prompt-time-zone`、`v0.2.3-alpha.2/time-context-reminder`）⇒ 从「连设计参照都没有」变为有可挂插件；记忆时间锚点语义（`occurred_at`／本地日历日差等）仍自做。
+- **风险面变化**：§5.1 凭据脱敏 fail-open **3.0 已修**（`packages/settings/settings/src/redact.ts:87-90` 对 union／intersect／transform 保守清除；源码级、未构造用例复跑）；§5.2 cookie／登出改善（`packages/client/connection/README.md:45-47`、`docs/subsystems/web-server.md:204,221`）；§5.3 `web_fetch` 默认放行仍成立（`docs/subsystems/web.md:140`）。
+- **3.0 能力面变化**：英文子系统页 54→74（新增 22、删 2：`code-runtime`→`ptc-runtime`、`invariants`→移除）；顶层包 50→56（新增 account／browser-use／computer-use／connector／deliverables／document／ptc-runtime／shared-texture／ssh／team／telemetry；`hooks`／`webhook` 移 `experimental`、`e2b` 移除）。全量清单见测绘回报 §3。
+
+### 2.2 「轻量承接」候选 10 项（测绘产品建议 · ⛔ 未定案）
+
+> **性质：2026-12-15 测绘（`62ee5bb`，WB 复验成立）给的产品建议，不是已决定做**——选哪些／何时做由老大裁（`../TODO.md`〈DSH 3.0 能力测绘〉）。
+> 口径＝3.0 已明确具有 ＋ 我方仍在打算自研／参考社区（`../product-positioning.md` §2 非 ✅ 项）。
+
+| 子项 | 3.0 现成件 | 最低要做 | 不做什么 |
 |---|---|---|---|
-| 2.10.1 云端部署多端使用 | 🟡 可降级 | 出厂形态 = **本机 loopback 浏览器客户端**（cookie 未标 `Secure`、无登出、`store` 只落浏览器 localStorage）。**但远程形态已有完整实现**：`workspace-files-service`（原文 *"from a browser that **may not be on the Host machine**"*）+ `/api/file` 认证路由 + **持续重连** + Electron 壳走 `dsh-app://`（不开监听端口）；`web-server`（`ctx.webServer`：named-route registry / gzip / index.html transform / fallback handler）+ `api-gateway` + `client-connection` + `api-remotes` | 云侧部署 + **多用户 / 租户语义**（`identity` 仍是 anonymous）。⚠️ 出厂**无登出 + cookie 不 Secure** ⇒ 上公网须自补（见 §5.2）|
-| ⭐ 2.10.2 端侧能力保留 | 🟡 可降级 | ⭐ **capability seam 模型**（Service Definition + Service Provider）**天然支持"同一能力、不同位置、不同 provider"** ⇒ 「下沉」不必对抗框架，而是**给它写一个端侧 Provider**。已有先例：`sandbox-local` 三平台后端并列、`subagent` 多家 provider 共存、`shell` 的 local/sandbox 双 provider、`e2b/`（云沙箱 POC，反向位置的同类）| 端侧执行器本体 + shell 鉴权重构（IP 白名单 → API Key）。**架构路径已由上游证明可行** |
-| 2.10.3 单人单实例 | 🟢 可承接 | `identity` = anonymous（**无用户维度**）⇒ 与「单人」同向 | 形态事实，无需动作 |
+| 2.3.1 | `archiveSession`／`archiveAllSessions`／`unarchiveSession`＋官方客户端归档入口 | 直接接归档／批量归档／取消归档 | 不自造批量归档；回收站（软删／硬删）3.0 无对应、维持自做可暂缓 |
+| 2.3.2 | 官方 web client＋slots／client-modules＋重连／live-chunk／未读态 | 官方客户端为壳，slots 少量定制 | 不自造重连／流式恢复；不维护自研客户端 |
+| 2.3.3 | workspace＋working-directory＋sandbox（additionalWritableRoots）＋worktrees（实验） | 挂这三件做「会话↔目录」＋写边界 | 不自造隔离框架；worktrees 可不接 |
+| 2.3.4 | attachment（上限内建）＋voice-input／read-aloud／translation／office-kit／browser-use／computer-use | 复用 attachment 与所需官方组件 | 不自造上传／缩放管线；GC 与升级通道只留最小钩子 |
+| 2.3.5 | Host-wide schedule＋IM connectors（实验）＋jobs | schedule 做定时；触达通道挑一个官方 IM connector 或最小自建 | 不自造调度器／catch-up；审批与打扰策略照做 |
+| 2.8.3 | token-meter `ContextPressureProjection`＋实验 client-ui-stats | 挂 stats 面板＋压力投影 | 不自造统计 UI；累计入库／预算仍无上游对应 |
+| 2.9.1 | `dsh-time-context`＋`dsh-latest-reminder`＋prompt 时区 | 挂两个插件即得时钟注入 | 不自造时钟／时区注入；只自做记忆时间锚点语义 |
+| 2.9.2 | compaction seam（image offload／pressure 自动／toolResultPruner） | 挂默认 compaction-basic、只配阈值 | 不自造压缩／摘要策略插件（保真度不达标再议） |
+| 2.10.1 | web-server TLS＋token Peer 认证＋trustedHosts；ssh；liveshare（实验） | TLS＋单用户 token 认证＋反代 | 不自造鉴权／多用户／租户；SSH／LiveShare 不列首版 |
+| 2.10.2 | ssh 执行世界＋exec-host（实验） | 官方 SSH／exec-host 作端侧／远端通道 | 不自造端侧执行器本体；下沉三件是否保留自做待裁 |
 
 ---
 

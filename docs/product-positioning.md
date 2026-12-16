@@ -117,7 +117,7 @@
 | 🔴 | **仍须自做** —— 上游与社区均无对应语义，也无同题设计 | 从设计到实现全自做 |
 | ⚪ | **须实测后定** —— 契约 / 实现存在但未验，或结论依赖运行时行为 | 跑一次实测 ⇒ 转 🟢 / 🟡 / 🔴 之一 |
 | ⛔ | **须关闭** —— 承接后必须显式关掉的上游默认行为 | 写进「迁移必关清单」，不属承接判定 |
-| ⬜ | **无对手侧** —— 上游无对应子系统页也无包（如记忆产品化、用户画像、自动路由、时间感知） | 与 🔴 同义，但强调「连参考都没有」 |
+| ⬜ | **无对手侧** —— 上游无对应子系统页也无包（如记忆产品化、用户画像、自动路由） | 与 🔴 同义，但强调「连参考都没有」 |
 
 > **⛔ 三条准入（防垃圾桶化）**：① 上游明确不做且我们也不需要；② 承接它违反红线；③ 承接成本 > 自做成本，且收益 < 一条已列风险。**不满足任一条不得入此档。**
 > **⛔ 为何单列**：「须关闭」是**迁移动作**不是**承接判定**（一条能力同时是「可承接」和「须关闭」是常态），故单列一张清单（挂 `dsh/dsh-migration.md` §3.6「迁移必关清单」），不混进分类里。〔**✅ 已落地**：该清单**已存在于 §3.6**（6 行，随 DSH-4 验收）；老大 2026-09-30 裁「按现状」—— **不另建、不再单列**。〕
@@ -129,7 +129,7 @@
 **对手侧（DSH <版本>）**：<档位 emoji> <一句话状态> ｜ <我方剩余动作>
 ```
 
-**必须带版本号**（上游高速演化，不带版本号的记录下次无法判断是否仍成立）。**判定出处** = `dsh/dsh-015-capability-mapping.md` §2（31 子项映射总表），**二者冲突时以该稿为准**；基线变更时随扫描更新。
+**必须带版本号**（上游高速演化，不带版本号的记录下次无法判断是否仍成立）。**判定出处** = `dsh/dsh-015-capability-mapping.md` §2（31 子项映射总表；**现行基线 = 3.0 列 `dsh-v0.3.0-rc.2`**，2026-12-16 补，1.5 列保留作对照），**二者冲突时以该稿为准**；基线变更时随扫描更新。
 
 **分工**：本行只作**速览**（档位 ＋ 一句话状态 ＋ 我方剩余动作），论证与细节归各子项正文；同一事实不在两处各写一遍。
 
@@ -154,7 +154,7 @@
 
 #### 2.3.1 会话生命周期管理 🚧
 
-**对手侧（DSH 0.1.5）**：🟡 `session-title` + `workspace`（会话有序账户）+ `session-query`（跨语料列表/过滤/分页）+ `persistence` ｜ 回收站（软删 + 恢复）与批量归档自做——append-only 事件流语义下无对应
+**对手侧（DSH 0.3.0）**：🟡 `session-title` + `workspace`（会话有序账户；0.3.0 增 Archive admission：单条／全量归档与取消归档 + 活跃会话守卫）+ `session-query`（跨语料列表/过滤/分页）+ `persistence` + `session` fork ｜ 回收站（软删 + 恢复）自做；批量归档可承接 3.0
 
 **已做**
 - 会话 CRUD、重命名、归档（`GET /conversations?archived=`）
@@ -168,7 +168,7 @@
 
 #### 2.3.2 对话体验 🚧
 
-**对手侧（DSH 0.1.5）**：🟡 客户端形态 2026-12-02 已改 DSH 官方客户端＋插件式定制（弃 Tauri；见根 `README.md`〈客户端形态〉）⇒ 本行原判「不直接承接」的前提（保留 Vue/Tauri）已失效，承接口径待重估；`continuous-client-recovery`（恢复后 3s 警告 / 15s 中止的持续重连）等设计可借鉴 ｜ 流式 / 中断恢复 / 常驻 banner 自做（设计可抄）
+**对手侧（DSH 0.3.0）**：🟢 客户端形态 2026-12-02 已改 DSH 官方客户端＋插件式定制（弃 Tauri；见根 `README.md`〈客户端形态〉）⇒ 1.5 时「保留 Vue/Tauri ⇒ 不直接承接」的前提失效，按 0.3.0 重判为 🟢；官方 web client 带重连（`web-client.md:79`）／live-chunk（`conversation.md:11`）／未读态（`web-client.md:93`）＋ slots／client-modules 插件扩展面 ｜ 适配＋插件式定制；流式／中断恢复／常驻 banner 不再自做
 
 **已做**
 - SSE 流式输出 + 停止生成（P3 核心交付）
@@ -181,7 +181,7 @@
 
 #### 2.3.3 会话级作用域（沙盒） 🗣️
 
-**对手侧（DSH 0.1.5）**：🟡 `workspace` 即官方「会话↔目录」数据模型（稳定 id + 规范路径 + membership 规则；**运行时行为已实测成立 ✅**，J1–J6 见下注）+ `scope` + `sandbox`/`permission-presets` ｜ 隔离语义自做——`workspace` root 原文明确「不是读边界」
+**对手侧（DSH 0.3.0）**：🟡 `workspace` 即官方「会话↔目录」数据模型（稳定 id + 规范路径 + membership 规则；**运行时行为已实测成立 ✅**，J1–J6 见下注）+ `scope` + `sandbox`/`permission-presets`（0.3.0 增 `additionalWritableRoots`／当前 workspace root 边界）+ `working-directory`（会话活动目录）＋ `worktrees`（实验） ｜ 隔离语义自做——`workspace` root 原文明确「不是读边界」
 
 **老大意向**（无方案、无排期）：**会话可指定工作空间，类似每个会话有一个沙盒；未指定工作空间的会话单独创建一个沙盒**（具体实现逻辑待细化）。TODO 无条目、无设计稿。
 
@@ -196,7 +196,7 @@
 
 #### 2.3.4 多模态输入 🗣️
 
-**对手侧（DSH 0.1.5）**：🟡 `attachment`（内容寻址、图片与文件分存储）+ `client/file-upload`（015 新增：非图片不限类型/大小、byte-for-byte 存） ｜ 上限 + GC + 2.4.6 升级通道自做——上游原文「attachments are never deleted」
+**对手侧（DSH 0.3.0）**：🟡 `attachment`（内容寻址、图片与文件分存储；0.3.0 上限提至单源 50 MiB／65535px，仍 retention-neutral⇒GC deferred）+ `client/file-upload` ＋ 0.3.0 可选件 `voice-input`／`read-aloud`／`translation`／`office-kit`／`browser-use`／`computer-use` ｜ 上限 + GC + 2.4.6 升级通道自做
 
 **老大裁定**：**占一个位置，优先级中**。当前无实现、无设计、无排期；具体方案未定（会话内上传文件 / 图片的处理链路、与 2.4.6 知识库的关系、上下文注入方式均未定案）。
 
@@ -206,7 +206,7 @@
 
 #### 2.3.5 主动触达 🗣️
 
-**对手侧（DSH 0.1.5）**：🟡 `schedule`（catch-up 只补最近一次、不枚举不重放；不打断当前回合；at-least-once）+ `webhook` + `jobs` ｜ 触达通道自做——上游明言「no external notification channel or cold-session scheduler exists」
+**对手侧（DSH 0.3.0）**：🟡 `schedule` 升为 **Host-wide**（7 时序 `after`/`at`/`every`/`daily`/`weekly`/`cron`/`rrule`；3 目标 session／new_once／new；`history`；catch-up 仍只补最近一次、不打断当前回合）+ `webhook` + `jobs` ＋ 0.3.0 `im`（IM 入站＋出站发布，实验 connector） ｜ 触达通道自做——0.3.0 仅实验级 IM 出站，审批／打扰策略仍我方
 
 **老大裁定**：**偏向做，优先级低**
 
@@ -229,13 +229,13 @@
 
 #### 2.4.1 短期记忆 ✅
 
-**对手侧（DSH 0.1.5）**：🟢 `session`（append-only log 为唯一真相源，message history 是 derived）+ `compaction` 取代截断 ｜ 配置阈值 / 验收
+**对手侧（DSH 0.3.0）**：🟢 `session`（append-only log 为唯一真相源，message history 是 derived）+ `compaction` 取代截断 ｜ 配置阈值 / 验收
 
 会话内消息历史，超长按 `llm.max_input_tokens` 截断旧消息（见 2.9.2 — 该机制本身是一致性问题的根源）。
 
 #### 2.4.2 长期记忆闭环 ✅
 
-**对手侧（DSH 0.1.5）**：🟡 `storage` domain form（`defineDomain` / `KvTable` / `domain/changed`；已实测可外接任意绝对路径 ✅） ｜ 向量召回 + 语义层（人审 / 矛盾检测 / 保鲜）自做——`storage` 只有 KV，无向量无 FTS
+**对手侧（DSH 0.3.0）**：🟡 `storage` domain form（`defineDomain` / `KvTable` / `domain/changed`；已实测可外接任意绝对路径 ✅） ｜ 向量召回 + 语义层（人审 / 矛盾检测 / 保鲜）自做——`storage` 只有 KV，无向量无 FTS
 
 - **提取**：`memory/archiver.py::generate_summary` — 归档时 LLM 生成摘要（`POST /api/memory/archive`）
 - **人审**：`POST /api/memory/archive/confirm` → `confirm_and_store`，**确认（可编辑）后才入库**
@@ -256,7 +256,7 @@
 
 #### 2.4.3 记忆可管理 🚧
 
-**对手侧（DSH 0.1.5）**：🔴 产品语义已裁定（硬删、不建回收站），DSH 无对应 ｜ 全部自做
+**对手侧（DSH 0.3.0）**：🔴 产品语义已裁定（硬删、不建回收站），DSH 无对应 ｜ 全部自做
 
 **已做（用户可达）**：`GET /api/memory` 列表可查；`DELETE /api/memory/{id}` 删除（**硬删，不可恢复**）；编辑发生在 `archive/confirm` 入库前（入库前可编辑）。
 
@@ -273,7 +273,7 @@
 
 #### 2.4.4 记忆保鲜与代谢 📐
 
-**对手侧（DSH 0.1.5）**：🟡（**仅设计**）`session-query` 的 fold 语义（`current`/`shadowed`/`log-only`）+ proposed `Recallable compaction` 可作设计参照 ｜ 全部实现（设计可借鉴）
+**对手侧（DSH 0.3.0）**：🟡（**仅设计**）`session-query` 的 fold 语义（`current`/`shadowed`/`log-only`）可作设计参照 ｜ 全部实现（设计可借鉴）
 
 **计划**（`../HUMAN_NOTE.md`〈记忆系统调优〉段，长期、按使用体感调）
 - 检索参数调优（`score_threshold` / `top_k` / 分级阈值）
@@ -287,7 +287,7 @@
 
 #### 2.4.5 用户画像 📐
 
-**对手侧（DSH 0.1.5）**：🔴 `identity/` 自我描述 = anonymous（"without identifying the user"） ｜ 全部自做
+**对手侧（DSH 0.3.0）**：🔴 `identity/` 自我描述 = anonymous（"without identifying the user"） ｜ 全部自做
 
 **计划**（`../HUMAN_NOTE.md`〈多场景 AI 架构〉段，标「长期」）：从记忆中提炼结构化用户画像，注入 system prompt。⚠️ 原「落地手段含长期记忆按 `source_role` 加权（软隔离）」**已作废**（见下方裁定块）；画像提炼本身仍为长期计划。
 
@@ -301,7 +301,7 @@
 
 #### 2.4.6 知识库 🗣️
 
-**对手侧（DSH 0.1.5）**：🟡 `storage`（KV 底座可挂）+ `session-query`（FTS 索引生命周期 / cursor 分页 / filter 代数可参照） ｜ 混合检索 / 元数据 schema / 引用体系自做；底座可复用
+**对手侧（DSH 0.3.0）**：🟡 `storage`（KV 底座可挂）+ `session-query`（FTS 索引生命周期 / cursor 分页 / filter 代数可参照） ｜ 混合检索 / 元数据 schema / 引用体系自做；底座可复用
 
 **老大裁定：知识库是必要的，非常必要**；同日补充「**知识库可以考虑带有知识引擎**」。当前无方案、无排期，待立项（TODO 无条目、`exchange/` 无讨论稿、无设计）。
 
@@ -325,13 +325,13 @@
 
 #### 2.5.1 多模型按需切换 ✅
 
-**对手侧（DSH 0.1.5）**：🟢 `llm` seam + providers（`llm-deepseek` / `llm-pi-ai` 等）+ `llm-retry` ｜ 配置。⚠️ `llm` 组 52 条欠账 ⇒ 承接但在演化
+**对手侧（DSH 0.3.0）**：🟢 `llm` seam + providers（`llm-deepseek` / `llm-pi-ai` 等；0.3.0 拆 `llm-deepseek-account`／`llm-deepseek-api-key`）+ `llm-retry`＋0.3.0 Session 级模型选择／reasoning effort／model catalog ｜ 配置。⚠️ 承接但在演化
 
 `config.yaml` 的 `models.<name>`：**新增 provider 段零代码**（`config.py` 自动解析）；**新增具体模型需登记一行映射**（`backend/models/llm.py::_MODEL_PROVIDER_MAP`）。当前为手动指定，无自动路由。
 
 #### 2.5.2 工具挂载 ✅
 
-**对手侧（DSH 0.1.5）**：🟢 `tools` 管道 + `shell`/`fs`/`subprocess` seam；`web` seam 含 search 与 fetch（`web-fetch-http` 内建 SSRF 防护与逐跳封顶） ｜ 工具插件本体。⚠️ 本条**范围重估已暂缓**，只记档位，不在产品定位层预判
+**对手侧（DSH 0.3.0）**：🟢 `tools` 管道 + `shell`/`fs`/`subprocess` seam；`web` seam 含 search 与 fetch（`web-fetch-http` 内建 SSRF 防护与逐跳封顶；仍默认放行、无 per-call 确认 `web.md:140`）；0.3.0 工具注册表／执行流水线重构＋新工具族（browser-use／computer-use／office-kit／deliverables） ｜ 工具插件本体。⚠️ 本条**范围重估已暂缓**，只记档位，不在产品定位层预判
 
 **已做**
 - 框架：`tools/base.py`（BaseTool 护栏基类：超时强制 / 错误归一 ToolError / 执行日志）+ `registry.py` 注册 + `config.yaml` `enabled_tools` 开关
@@ -345,7 +345,7 @@
 
 #### 2.5.3 扩展性与零代码接入 ✅
 
-**对手侧（DSH 0.1.5）**：🟢 `mcp-client` + `extensions`（版本化 Cordis 包）+ `self-modification/` ｜ 配置。⚠️ MCP 只消费 tools（上游原文：resources / prompts 无 DSH 消费方）
+**对手侧（DSH 0.3.0）**：🟢 `mcp-client` + `extensions`（版本化 Cordis 包）；0.3.0 MCP 新增 resources＋server instructions＋manager／OAuth（`mcp.md:7`），prompts／elicitation／tasks 仍不支持（`mcp.md:105`）；新 `connector/` 应用插件族（飞书／钉钉／WeCom／腾讯文档／腾讯会议／Linear／Notion） ｜ 配置
 
 - 加模型 → **provider** config 加段 ＋ **模型名登记一行映射**（2.5.1）
 - 加工具 → 写类 + 登记（2.5.2）；第三方挂载契约已留接口
@@ -364,7 +364,7 @@
 
 #### 2.6.1 角色切换 ✅
 
-**对手侧（DSH 0.1.5）**：🟢 `preset/`（agent-presets + persona，`inject = ['systemPrompt']`，公开面可达） ｜ cordis.yml 承接 config 角色。⚠️ 0.1.5 persona 前后缀拆分属**破坏性变更**，旧配置须适配
+**对手侧（DSH 0.3.0）**：🟢 `preset/`（`agent-preset-registry` + `agent-preset` + `persona`；persona 前后缀为 system prompt sections，`system-prompt.md:46`，公开面可达） ｜ cordis.yml 承接 config 角色
 
 `config.yaml` `roles` 段 + `GET /api/roles` 动态下发 + 前端动态渲染（2026-09-03 改造，加角色零前端改动）。当前角色：default / code / health / finance / science。
 
@@ -372,7 +372,7 @@
 
 #### 2.6.2 自动路由（意图识别） 📐
 
-**对手侧（DSH 0.1.5）**：🔴 无路由子系统（53 篇子系统页无对应）；`scope` 只提供 per-agent 可见性载体 ｜ 全部自做（含「意图 → 角色 + 上下文源 + 工具集」的联合路由）
+**对手侧（DSH 0.3.0）**：🔴 无路由子系统（74 篇子系统页无对应）；`scope` 只提供 per-agent 可见性载体 ｜ 全部自做（含「意图 → 角色 + 上下文源 + 工具集」的联合路由）
 
 **计划**（`../HUMAN_NOTE.md`〈多场景 AI 架构〉段，标「长期」）：对话开头快速分类意图、自动切换角色。同段另有「根据记忆向量空间分析自动建议新角色」。
 
@@ -384,7 +384,7 @@
 
 #### 2.7.1 行为安全硬护栏 ✅
 
-**对手侧（DSH 0.1.5）**：🟢 `sandbox`（bwrap/Landlock/Seatbelt/Windows restricted token；`sandbox-local` **fail-closed**，无 runner 报 `SANDBOX_UNAVAILABLE`，命令绝不静默裸跑）+ `permission-presets` 三档 ｜ 策略内容。⚠️ 上限：同世界隔离，不防恶意代码
+**对手侧（DSH 0.3.0）**：🟢 `sandbox`（bwrap/Landlock/Seatbelt/Windows restricted token；`sandbox-local` **fail-closed**，无 runner 报 `SANDBOX_UNAVAILABLE`，命令绝不静默裸跑；0.3.0 增 `additionalWritableRoots`）+ `permission-presets` 三档 ｜ 策略内容。⚠️ 上限：同世界隔离，不防恶意代码
 
 - `file_ops`：工作目录 `file_ops_workspace` 限制读写范围；文件不覆盖
 - `shell`：命令黑名单 + IP 白名单 `shell_allowed_ips`
@@ -396,7 +396,7 @@
 
 #### 2.7.2 边界透明与用户决策权 ✅
 
-**对手侧（DSH 0.1.5）**：🟢 **（改判）** `approval`（closed + fail-closed：缺失 / 非属主 / 抛错 / 不合规一律 `unavailable`，**不打开闸门**；`asked`·`decided` 审计对）+ `permission-presets`（表可配置）+ `user-questions`（可中继到已连接客户端） ｜ 只剩策略内容；可先用官方两档 preset **零代码**起步
+**对手侧（DSH 0.3.0）**：🟢 **（改判）** `approval`（closed + fail-closed：缺失 / 非属主 / 抛错 / 不合规一律 `unavailable`，**不打开闸门**；`asked`·`decided` 审计对）+ `permission-presets`（表可配置＋0.3.0 Auto 注册）+ `user-questions`（可中继到已连接客户端；0.3.0 增 plan-review／approval intent＋timed wait） ｜ 只剩策略内容；可先用官方两档 preset **零代码**起步
 
 按 `../HUMAN.md`〈本项目需要坚持的原则〉「明确安全边界，而非控制安全边界」条（意即边界由用户决策、不由系统替用户管控）：边界交给用户决策，**工具开关与 shell 的 IP 白名单／超时均 config 可调**（`tools.enabled_tools` ／ `tools.shell_allowed_ips` ／ `tools.shell_timeout` ／ `tools.file_ops_workspace`）；⚠️ **命令黑名单 `_blocked_patterns`（`backend/tools/shell.py:51-56`）是硬编码类常量、不可调** ⇒ 不属用户可调边界（做成可调属代码层事项）。工具调用过程以 ToolCallCard 展示（见 2.8.2）。
 
@@ -409,13 +409,13 @@
 
 #### 2.7.3 凭据与密钥边界 ✅
 
-**对手侧（DSH 0.1.5）**：🟢 `credentials`：reference 化（settings / cordis.yml 只存环境变量名）、四层 source、每次操作重解析（热轮换）、`describe()` 无可承载值的槽位、空值即 absent ｜ 配置。⚠️ 红字风险见 mapping 稿 §5.1
+**对手侧（DSH 0.3.0）**：🟢 `credentials`：reference 化（settings / cordis.yml 只存环境变量名）、四层 source、每次操作重解析（热轮换）、`describe()` 无完整值槽位（0.3.0 增可选 masked preview）、空值即 absent；0.3.0 store 优先于 ambient fallback、增 DeepSeek 账号登录（`account.md`） ｜ 配置。⚠️ 1.5 的 §5.1 脱敏 fail-open 已于 3.0 修复（`redact.ts:87-90`）
 
 `config.yaml` 含真实 key 且不入库（`.gitignore` 保护）、`config.example.yaml` 占位符；测试默认占位符、涉 key 路径需显式 `--real-api`；异常统一出口不泄漏内部信息；临时目录用后清理。
 
 #### 2.7.4 成本约束 🚧
 
-**对手侧（DSH 0.1.5）**：🟡 `token-meter`（detached replay 快照 + 逐节点定价 `TokenSurfaceNode`，按 route 声明定价） ｜ 累计入库 + 预算 / 告警自做——上游**无预算 / 限额 / 累计**（是「当前请求压力」快照）
+**对手侧（DSH 0.3.0）**：🟡 `token-meter`（detached replay 快照 + 逐节点定价 `TokenSurfaceNode`，按 route 声明定价；0.3.0 增 `ContextPressureProjection` 显示投影，仍非计费／闸门） ｜ 累计入库 + 预算 / 告警自做——上游**无预算 / 限额 / 累计**
 
 **已做**：`token_counter` 统计（**落日志，未入库**）+ `max_input_tokens` 截断 + 工具轮次上限，目前实质上的成本约束由老大在web search API和LLM API的服务商控制台操作和管控。
 
@@ -426,7 +426,7 @@
 
 #### 2.7.5 数据主权与出境边界 📐
 
-**对手侧（DSH 0.1.5）**：🟡 `util/http-proxy`（015 新增：entry mount 之前装 global dispatcher，覆盖 9 个调用点及未来全部）+ `session-telemetry`（redaction；**仅显式反馈事件才授权上传**） ｜ 出境事实不变，处置口径仍归用户。⚠️ `api/gateway` 转发事件不脱敏、重连不重放
+**对手侧（DSH 0.3.0）**：🟡 `util/http-proxy`（entry mount 之前装 global dispatcher，覆盖 9 个调用点及未来全部）+ `session-telemetry`（`session-telemetry/record` redact waterfall；**仅显式反馈事件才授权上传**）；0.3.0 增 `product-telemetry`（显式事件）／`otel` ｜ 出境事实不变，处置口径仍归用户。⚠️ `api/gateway` 转发事件不脱敏、重连不重放
 
 **计划**（`deployment-architecture.md` ＋ `../HUMAN_NOTE.md`〈部署调试试运行〉段）
 - 数据落云厂商磁盘；Embedding 在自有服务器跑
@@ -436,7 +436,7 @@
 
 #### 2.7.6 数据可恢复与可迁移 🚧
 
-**对手侧（DSH 0.1.5）**：🟡 `SessionPersistence.export(id)` → raw artifact + apiproxy ZIP 下载（区分 `501` 后端不支持 / `404` 会话不存在） ｜ 整体备份 / 导出 / 迁移自做。⚠️ 别把「DSH 有导出」读成「DSH 有备份」——粒度是单会话 raw artifact，不覆盖跨库一致性（SQLite ↔ ChromaDB）
+**对手侧（DSH 0.3.0）**：🟡 `SessionPersistence.export(id)` → raw artifact + apiproxy ZIP 下载（区分 `501` 后端不支持 / `404` 会话不存在）；0.3.0 增 `deepseekChatImport`（owner-only 导入） ｜ 整体备份 / 导出 / 迁移自做。⚠️ 别把「DSH 有导出」读成「DSH 有备份」——粒度是单会话 raw artifact，不覆盖跨库一致性（SQLite ↔ ChromaDB）
 
 **已做（技术事实，未作产品承诺）**：SQLite 为真相源、ChromaDB 可重建 → 数据不绑架于向量库；**会话**为软删除 + 回收站可恢复（2.3.1）。
 
@@ -452,7 +452,7 @@
 
 #### 2.8.1 沉淀信息可见与可管理 🚧
 
-**对手侧（DSH 0.1.5）**：🟡 `session-projection`（把 log 派生状态整体当前值送 client）+ `client-resources`（`dsh-resource://`）+ `sidebar-right` ｜ 展示机制可承接；**记忆来源**（我方库）与其 schema 自做
+**对手侧（DSH 0.3.0）**：🟡 `session-projection`（把 log 派生状态整体当前值送 client；0.3.0 增 ProjectionHandle）+ `client-resources`（`dsh-resource://`）+ `sidebar-right` ｜ 展示机制可承接；**记忆来源**（我方库）与其 schema 自做
 
 本条为 2.4.3 的产品表述，**档位以 2.4.3 为准**（全树只保留一份，避免双写漂移）。
 
@@ -462,7 +462,7 @@
 
 #### 2.8.2 AI 行为可见 ✅
 
-**对手侧（DSH 0.1.5）**：🟢 `session-query`（跨会话全文检索 + 事件关系追溯 `replacedBy`/`replacementChain`/`sourceEventSeqs` + 会话家谱 `SessionLineageTrace`）+ `session-projection` + `feedback` ｜ 渲染层。✅ **维持且增强**——关系追溯原先是空白
+**对手侧（DSH 0.3.0）**：🟢 `session-query`（跨会话全文检索 + 事件关系追溯 `replacedBy`/`replacementChain`/`sourceEventSeqs` + 会话家谱 `SessionLineageTrace`）+ `session-projection` + `feedback`（0.3.0 增逐条消息反馈 put/delete；`feedback.md:5`） ｜ 渲染层。✅ **维持且增强**——关系追溯原先是空白
 
 - **P4.4 ToolCallCard**：工具调用过程与结果在对话中展开
 - **降级提示**：搜索失败如实告知「未能联网核实」，不静默
@@ -471,7 +471,7 @@
 
 #### 2.8.3 资源消耗（成本）可见 🚧
 
-**对手侧（DSH 0.1.5）**：🟡 同 2.7.4（`token-meter`） ｜ 用户侧展示 + 入库自做（需先建表 + 回填）
+**对手侧（DSH 0.3.0）**：🟡 同 2.7.4（`token-meter`；0.3.0 增 `ContextPressureProjection` ＋ 实验 `client-ui-stats` 面板） ｜ 用户侧展示 + 入库自做（需先建表 + 回填）
 
 **已做**：token 用量**日志**（`llm.py::_log_token_usage`）+ 请求内累计（`chat_service.accumulated_usage`，请求结束即弃）。**未入库**——无 token / usage 字段，P3.3 定的「只做记录告警、DB 表留待后续」至今未补。
 
@@ -485,13 +485,13 @@
 
 #### 2.9.1 时间感知 📐
 
-**对手侧（DSH 0.1.5）**：🔴 无时间感知子系统。可借只有 `schedule` 的时区纪律（必须显式给 offset / `time_zone`，绝不读浏览器 / 会话 / 进程 / 模型上下文；DST gap 拒绝、overlap 取较早）+ 笔记 `environment-prompt-suffix` ｜ 全部实现；上述两条作为**本条的设计约束**
+**对手侧（DSH 0.3.0）**：🟡 `dsh-time-context`（当前时间／browser zone／elapsed 注入，`packages/context/time-context/README.md:12`）＋ `dsh-latest-reminder`（日期／星期／平台／语言，`packages/context/latest-reminder/README.md:12`）＋ prompt 时区；仍无时间感知子系统页 ｜ 记忆时间锚点语义（occurred_at／本地日历日差等）自做；`schedule` 时区纪律仍作**设计约束**
 
 专题讨论中：`../exchange/discussion-time-context.md`（结论区 + 讨论区两段式）。当前第 2 轮——首轮意见已综合进结论区；⚠️ **定稿时机挂起**：该稿〈二〉〈三〉两节的实现锚点属**迁移前 Python 形态**（压缩已归 DSH 底座 → 本树 2.9.2、记忆闭环归 DSH-3.6 → 2.4.2），须待 **DSH-3.6 收口后按实况重写**再定稿（老大 2026-10-14 裁，取三案中的 b）。**需求层结论现即有效**：时间锚点取舍、「距上次 X 天」＝本地日历日差非 elapsed/24h、**发生时刻 ≠ 归档时刻**、UTC 写入防退化、四条边界红线。**TODO 无条目**，落地方案以该稿结论区为准（受上述形态基准限定）——**讨论稿不是排期源**：该专题定稿后须落 `../TODO.md` 条目，否则本条会永远停在 📐。
 
 #### 2.9.2 超长会话一致性 🚧
 
-**对手侧（DSH 0.1.5）**：🟢 `compaction` seam + `compaction-tool-result-pruner`——官方默认在「range selection **之前**」调它 ⇒ 本条「①工具结果遮蔽 = 最划算第一步」**正好就是官方默认顺序** ｜ 阈值 / 保留尾部策略（可配）。⚠️ 保真度档位不达标则自做策略插件
+**对手侧（DSH 0.3.0）**：🟢 `compaction` seam + `compaction-tool-result-pruner`——官方默认在「range selection **之前**」调它 ⇒ 本条「①工具结果遮蔽 = 最划算第一步」**正好就是官方默认顺序**；0.3.0 增 Image offload 与 pressure 自动触发（`compaction.md:26,101`） ｜ 阈值 / 保留尾部策略（可配）。⚠️ 保真度档位不达标则自做策略插件
 
 **现状**：`max_input_tokens` 截断旧消息 —— **机制方向是反的**（是丢弃，不是压缩）。这不是「做得不够好」，是方向做反。
 
@@ -504,7 +504,7 @@
 
 #### 2.9.3 降级与韧性 ✅
 
-**对手侧（DSH 0.1.5）**：🟢 `guard/`（loop-hygiene + tool-timeout）+ `llm-retry` + `subprocess-native-containment`（逃逸子孙进程 containment） ｜ `LarryException` 统一出口自做
+**对手侧（DSH 0.3.0）**：🟢 `guard/`（loop-hygiene + tool-timeout）+ `llm-retry` + `subprocess` 进程收容（逃逸子孙进程 containment） ｜ `LarryException` 统一出口自做
 
 - ChromaDB 不可用 → 静默降级，不阻塞
 - `web_search` 失败 / 限流 → 指数退避 → 降级为正常回答 + 「未能联网核实」，不报错不中断（2026-09-04 关梯子单边挂真机实测通过）
@@ -519,7 +519,7 @@
 
 #### 2.10.1 云端部署、多端使用 📐
 
-**对手侧（DSH 0.1.5）**：🟡 出厂 = 本机 loopback 客户端（cookie 未标 `Secure`、无登出）；**但远程形态已有完整实现**（`workspace-files-service` 原文 "from a browser that may not be on the Host machine" + `/api/file` 认证路由 + 持续重连 + Electron 壳走 `dsh-app://`）+ `web-server` / `api-gateway` / `client-connection` / `api-remotes` ｜ 云侧部署 + **多用户 / 租户语义**自做——`identity` 仍 anonymous
+**对手侧（DSH 0.3.0）**：🟡 0.3.0 `web-server` 支持 HTTP／TLS 监听＋路由 auth 准入（token Peer，禁通配绑定 `web-server.md:5,53,114`）＋ logout providers；**远程形态已有完整实现**（`workspace-files-service` 原文 "from a browser that may not be on the Host machine" + `/api/file` 认证路由 + 持续重连）+ `web-server` / `api-gateway` / `client-connection` / `api-remotes`；0.3.0 增 `ssh`／`liveshare`（实验） ｜ 云侧部署 + **多用户 / 租户语义**自做——`identity` 仍 anonymous
 
 **计划**：`deployment-architecture.md`（2026-10-29 定稿入本区，🔒 目标态逐条见其 §八）；`../HUMAN_NOTE.md`〈部署调试试运行〉段：Nginx 脚本示例 / 部署文档 + 安全加固 / 租 VPS 跑 backend + SQLite + 小模型；〈移动端开发〉段：响应式 UI 或独立 `mobile/index.html`、PWA（可选）。
 
@@ -530,7 +530,7 @@
 
 #### 2.10.2 端侧能力保留（本地副作用工具在端上） 📐
 
-**对手侧（DSH 0.1.5）**：🟡 capability seam 模型（Service Definition + Provider）天然支持「同一能力、不同位置、不同 provider」；已有先例（`sandbox-local` 三平台后端、`subagent` 多 provider、`e2b/` 云沙箱） ｜ 端侧执行器本体 + shell 鉴权重构（IP 白名单 → API Key）；架构路径已由上游证明可行
+**对手侧（DSH 0.3.0）**：🟡 capability seam 模型（Service Definition + Provider）天然支持「同一能力、不同位置、不同 provider」；0.3.0 增 `ssh`（远端 fs／process／sandbox 执行世界，`ssh.md:1`）＋ `exec-host`（执行宿主注册表，实验，`exec-host.md:1`）＋ sandbox-local 三平台后端／subagent 多 provider ｜ 端侧执行器本体 + shell 鉴权重构（IP 白名单 → API Key）；架构路径已由上游证明可行
 
 **计划**（`../HUMAN_NOTE.md`〈部署调试试运行〉段，单独立项、不与云部署捆绑）：云端 backend 不注册 `shell` / `file_ops`，由本地执行器承接。**下沉时一并完成项以同段「本地能力下沉」条为唯一清单**（现三项：鉴权重构／命令注入加固／POSIX 侧超时杀进程组），本档不复述细节，免两处各写一遍必漂。⚠️ **本处「唯一清单」＝以老大备忘为*依据*（⛔ 非钩子），与 §2.1 通则② 相悖——老大 2026-10-18 裁：保持原样，属人类折衷**（DSH 迁移完成后本处即消失，治理成本 > 收益；**腐化空间已知并接受**，依据 `../HUMAN.md`〈本项目需要坚持的原则〉「文档是我的武器，不是我的城堡」条）。⇒ ⛔ 后续巡检不得再报此点。
 
@@ -540,7 +540,7 @@
 
 #### 2.10.3 单人单实例 ✅
 
-**对手侧（DSH 0.1.5）**：🟢 `identity` = anonymous（无用户维度）⇒ 与「单人」同向 ｜ 形态事实，无需动作
+**对手侧（DSH 0.3.0）**：🟢 `identity` = anonymous（无用户维度）⇒ 与「单人」同向；0.3.0 增可选 DeepSeek 账号登录＋opt-in LiveShare viewer（不构成多租户） ｜ 形态事实，无需动作
 
 形态事实（非能力）：不考虑多用户、并发、权限。这是决定无数设计的首要形态事实。
 
@@ -600,6 +600,7 @@
 | 2026-10-30（**J4 · P0① 关闭后同步**） | §2.4.2 末块「会话层」一条：**未成结论 → 不成立（WB 判定：属测试环境问题、不属产品问题）**，依据老大原话「出现并行会话是很偶尔的情况，比如测试」；三候选降为沿革、⛔ 不得据以重启讨论；`la-space` §9「接什么才算还是我」明确为**语义层另一问题**。同块「现状 ＝ 记忆无归属边界」**原文未删**，仅行末追加定性更新指针。**未动档位与其余结论** | Qoder |
 | 2026-11-22 | **§2.4.2 已定块随 ③.4 读侧分流同步实现事实**（WB 派单；交付 `b9e3734`、WB 同日复验成立）：召回口径由「语义路及降级路均排除本会话」补全为「**均只取人审摘要 `kind='memory'` 并排除本会话**」；写侧「逐条用户消息入库」明确为原文流水 `kind='transcript'`、不混入召回。实现事实正本在 `la-space/tech-reference.md` §6.3〈双写现状〉（同笔更新）。**未动 2.4.2 档位（仍 ✅）、取值与任何产品承诺** | Qoder |
 | 2026-11-22 | **③.3 字段与记忆维护裁定同步**（WB 派单；老大 2026-11-22 裁）：`source_role`／`is_active` **删除不迁**、人格角色切换机制裁砍。落点：2.4.3 补 `is_active` 裁删裁定（旧 backend 软删现状保留、代码本批未改）；2.4.4 补 `last_hit_at` 仍待裁 ＋**记忆维护新口径**（DSH 不承接手动删单条、AI 按整代版本／快照全量更新、删除意图须进重建规则）；2.4.5 补裁定块（`source_role` 加权作废、归属改居住者独立库＋物理隔离、单 profile 原型 ⛔ 误称分库已完成），旧「软隔离／四作用域 schema」两注标历史口径；2.4.6 基座层 `source_role` 归属轻标作废。`terminology.md` role／source_role 条与停用条承接现状改「已裁删除」、挂接项字段落点表收窄至 `last_hit_at`。⛔ 未做全局字符串替换，区分人格角色／居住者归属／旧 API 现状／未来方向；**未动 2.4.3 硬删档位、会话软删（2.3.1）与任何代码** | Qoder |
+| 2026-12-16 | **DSH 3.0 重判落 docs**（WB 派单；测绘 `62ee5bb`、WB 复验成立）：31 处〈对手侧〉版本行由 0.1.5 换 0.3.0（DSH 0.3.0 口径）＋补 3.0 依据；**2.3.2 对话体验 🟡→🟢**（前提＝客户端已改官方客户端）／**2.9.1 时间感知 🔴→🟡**（3.0 `time-context`＋`latest-reminder`）；其余 29 项档位不变；同步 §2.1 状态口径示例（⬜ 例去「时间感知」）、判定出处注（现行基线＝3.0 列）。**未动任何我方状态档位（✅/🚧/🗣️/📐）与产品承诺** | Qoder |
 
 ## 5 附：决策追溯记录
 
