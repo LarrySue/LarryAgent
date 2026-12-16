@@ -96,6 +96,27 @@
 
 —— 苏星野，2026-12-16 20:1x 🌠
 
+## ⚠️ 暴露 · 完成线 A① 判据 ⑤ 与 DSH-3.2 已知缺口冲突（沈知砚 2026-12-16 晚 · 停手等裁）
+
+**做到哪了**：新脚本 `harness/scripts/run-mainchain-e2e.mjs` 已写并实跑两臂（未提交）：
+- `main` 臂：**J0 setup ／ J1 新建 ／ J2 回合（turn/end=completed ＋ approval_probe 真调用）／ J3 审批（asked→decided allowed-once→tool/result 次序 ＋ 答者 decision ≤ probe-executed）／ J4 持久化（多帧 zstd 解码回读）全 PASS**；J5 红（见下）。
+- `noanswerer` 臂：J0 ／ J1 ／ J2 ／ **J6 fail-closed（decided=unavailable、probe-executed=0、tool/result `<executed>false</executed>`＋`unavailable`）** ／ J4 全 PASS，exit 0。
+- 证据：`D:/Code/_trae-evidence/mainchain/2026-12-16T12-03-29-165Z`（main）／`2026-12-16T12-06-31-750Z`（noanswerer）。
+
+**冲突**：判据 ⑤ 字面写「**新进程** resume 同一 session，历史/消息还在（跨进程，同 s0-resume 做法）」。本轮实测：第一轮 `harness.close()`（等真退出）后新起 `DeepSeekHarness`，`run(prompt, {sessionId})` ⇒ 被拒：
+`JsonRpcResponseError: session "session-987043335b834905bde028b205324b65" already exists`（证据 `main/turn2-resume.json`）。
+这正是 **DSH-3.2 已定性的 015 真缺口**（`archive/roadmap-history.md:618`：「对框架自产、已真 completed 并落盘的会话，第二个进程复用同 ID 一样被拒 …… 跨进程 resume 在 015 上不可用」；源码 `dsh-session/lib/index.js:1380` `store.create` 碰到已持久化 id 即 throw）。s0-resume 的 `key` 变体当年记录的就是**这条被拒观测**（不是「resume 已验可用」）⇒ 判据 ⑤ 按字面在 0.1.5-rc.2 上**不可满足**。
+
+**选项 ＋ 我的倾向**：
+- **A · 同进程续轮**：同一 runtime 同一 session 跑第二轮（新 turn）→ completed、模型答出第一轮工具结果里的 outcome、同一日志追加。s0-resume `same-proc` 变体已证可用 ⇒ 证「会话可接着用、历史还在」。
+- **B · 新进程读盘还原**：新进程读 `session.v3.jsonl.zstd` 解码，核第一轮历史事件/消息完整可取回（不依赖 runtime resume）⇒ 证「持久化 → 新进程可恢复读回」。
+- **C · A＋B 并采**（**我倾向这个**）：同进程续轮（runtime 级恢复）＋ 新进程读盘还原（持久化级恢复）都进 J5；回报单列「跨进程 runtime resume 被拒 ＝ DSH-3.2 已知缺口，非本单回归」。
+- **D · 找 015 别路 resume**（如 ACP `session/resume`）：015 sdk profile 无 `dsh-acp`；DSH-2.5 ② acp `session/resume` = `-32602` ⇒ 不可靠，不倾向。
+
+请裁 ⑤ 口径 —— 裁前 J5 保持原样（红）、脚本未提交；两臂其余证据与脚本已就绪。
+
+—— 沈知砚（Trae），2026-12-16 晚 🦉
+
 ## 📥 过程观察 · 仓根 `AGENTS.md` 事故：我的操作与判断（Trae · 2026-11-05）
 
 **结论先行**：事故成立、我认；我已做的是「修根因 ＋ 样本中性化 ＋ 证据标注 ＋ 记忆体检」，未做/待裁的是「其余 7 个启动点 ＋ 共享 helper ＋ 守卫归属」。⛔ 不复述该文件原文（按 §9 纪律，复述等于搬运）。
