@@ -59,6 +59,7 @@
 
 - [x] ✅ **④.1 记忆迁移 ＋ 召回等价性验收**（Trae `88e9f9c`，WB 2026-12-16 19:5x 复验成立）：无需全量重嵌（漂移 `2.2e-7`；硬前提＝预处理严格对齐，任一项不对齐会产生 0.77 级假漂移，须写成判据）＋ 迁移前后召回抽样比对。⚠️ P8 已覆盖部分不重演（`embedding` 列／54 行 id·content sha／回填=54，`b07b65f`）；③.3 三字段均不在本期迁移；旧 Chroma「只能重灌」约束已解除。
   - **复验（WB 2026-12-16 19:5x）**：交付 `harness/scripts/migrate-backend-memories.mjs` ＋ `p41-migrate-equivalence-probe.mjs` / `p41-python-embed.py`；**WB 独立复跑 p41 → PASS=15 FAIL=0**；pytest `212 passed, 3 skipped`。现场：后端 `larry.db:memories` **0 行**、老 Chroma **0 向量** ⇒ 实库 **0→0**（无存量可迁）；`.dsh-home/larry-memory.db` 53 行无 kind ＝ transcript 流水（非摘要）。合成源 160 条：迁到位 160/160（id|content sha）、幂等（重跑 0 迁 160 sk）、dry-run 零写；漂移 N=176 cosine min 0.9999999999995641 / maxAbsDiff 1.69e-7；**预处理四项逐条判据过**（lowercase / CLS pooling / L2 normalize / max_length 512）；召回等价 Q=16 → top-1 16/16、top-5 16/16、排序 16/16。**接受**：`session_id='legacy-backend'`、`source_event_seq`=源 id 两个语义决定；**P-4 边界（超长文本 SEP 缺 1 token → cos 0.9994）本轮不动**（留观测）。
+  - ⚠️ **老大 2026-12-16 19:55 评**：迁移意义不大 —— 目前纯测试数据（memories 0 行），还没真实数据迁入。本单交付（迁移脚本＋p41 探针）**仅作将来有存量时的备用件，不计完成线功劳**；A 档 ③ 实为「空集」（无活资产可迁）。
 - [ ] **向量召回 · 大数据量语义命中臂**：20+ 条库中相关条不在最近 N 内仍能捞出；现库仅测试数据，随真实使用／全量存档推进时验（判据口径见 tech-reference §6.3）。
 - [ ] **2.7.2 边界透明 → TS answerer 插件**（B1 通道已实测可行；退路＝permission-preset 白名单）
   - ⛔ 执行前置：`preset` 服务要求会 confinement 的 `ctx.shell`（`sandboxMode === undefined` ⇒ load throw）；patch 整行替换非 merge（`docs/dsh/dsh-015-capability-mapping.md` §3.1）。
