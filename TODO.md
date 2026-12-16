@@ -205,6 +205,7 @@
   - **结论（千绪 `62ee5bb`，WB 2026-12-16 抽验）**：31 项重判 🟢13／🟡15／🔴3（1.5 为 🟢12／🟡15／🔴4）——升 🟢 1 项（2.3.2 对话体验，主因我方客户端形态已改）、🔴→🟡 1 项（2.9.1 时间感知，3.0 新增 `time-context`+`latest-reminder`）、其余 29 项档位不变、降级 0。**「轻量承接」候选 10 项**：2.3.1、2.3.2、2.3.3、2.3.4、2.3.5、2.8.3、2.9.1、2.9.2、2.10.1、2.10.2。
   - **WB 抽验过**：表格 31 行齐、档位分布与自述一致；`time-context` 在 3.0 确有；`redact.ts` 1.5 的 fail-open TODO 在 3.0 已修（源码级）；`upgrade-guide` 最早只到 `v0.1.7-rc.2`（0.1.5→0.1.7 无升级说明，砚砚那条成立）；`product-positioning` 的「对手侧（DSH 0.1.5）」是 **31 处**（WB 派单原写 32 有误，千千订正）。
   - **未改 docs／代码**（本单只测绘）；`product-positioning` 31 行逐行清单与 3.0 重判的 docs 更新 → **待下单一**。
+  - 🔵 **下一单（2026-12-16 15:1x 派发 Qoder）**：把 3.0 重判落 docs —— `docs/dsh/dsh-015-capability-mapping.md` 加 3.0 列（并排，不覆盖 1.5）、`docs/product-positioning.md` 31 处「对手侧（DSH 0.1.5）」→ 3.0 口径（2.3.2 改 🟢、2.9.1 改 🟡）。派单见 `exchange/log-qoder.md`〈📮 派发 · DSH 3.0 重判落 docs〉。**待 Qoder 回报后复验。**
 
 - [x] ✅ **backend 审计 F1–F8（ZCode 12-07 分片；WB 2026-12-15 复验：F1–F6 全部成立，F5 核销、F7 不成立、F8 不派）**：正本 `exchange/log-zcode.md`〈📥 分片审计 · backend〉。
   - **F4/F2/F6 已复验成立（WB 2026-12-15）**：实现 `5738f59`（F4＋F2）／`0c2ca2a`（F6）。**F4**：`chunk_text('a'*501)` 8s 内返回 2 块（修前 exit 124 挂死）；`'a'*500`=1 块、`501,500,0` 正常；入口校验 `chunk_size<=0` / `overlap<0` / `overlap>=chunk_size` 全抛 ValueError；新增 `tests/test_chunker.py` 11 passed；全量 `212 passed, 3 skipped`。**F2**：docstring 已标「未接入，备用」（全仓零调用方复核实证）。**F6**：`requirements.txt` 显式 `pydantic>=2.0` / `starlette>=0.46.0`。
