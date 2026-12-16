@@ -1,8 +1,10 @@
 #!/usr/bin/env node
 /**
- * 完成线 A① · 主链路端到端一键复跑（WB 2026-12-16 20:1x 派发）
+ * 完成线 A① · 主链路端到端一键复跑（WB 2026-12-16 20:1x 派发；⑤ 口径按 WB 20:2x 裁定改 C）
  *
  * 一条命令跑通：**新建 → 模型回合（含工具调用）→ 审批（真批准）→ 持久化 → 恢复**。
+ * 恢复按裁定采 C（两段都要过）：
+ *   J5-A 同进程续轮（runtime 级恢复）＋ J5-B 新进程读盘还原（持久化级恢复）。
  * 另含负向臂 `noanswerer`：不装答者 ⇒ 审批 unavailable ⇒ 工具未执行（fail-closed）。
  *
  * 用法（在 harness/ 下或任意 cwd；脚本自带路径解析）：
@@ -17,10 +19,13 @@
  *     副本的 `node_modules/.modules.yaml` 删掉，DSH-3.7.4）
  *   - cwd：**临时 workspace 目录**（仓外；经 SDK `processCwd` 传入，不依赖调用者 cwd）
  *   - 凭据：只判 `DEEPSEEK_API_KEY` 存在性；⛔ 不打印、不落盘（只由环境变量透传给子进程）
- *   - 两轮模型回合各用**独立** `DeepSeekHarness` 实例（各自带独立 runtime 子进程
- *     ⇒ `close()` 等到真退出后再起第二个，真·跨进程 resume）
  *   - 被装件（只装进临时 home）：`packages/plugin-approval-answerer`（本地策略答者，真批准）
  *     ＋ `packages/plugin-approval-probe`（`approval_probe` 工具 = 审批消费者）
+ *   - J5-A：**同一** `DeepSeekHarness`（同一 runtime 子进程）同一 session 跑第二轮（新 turn）
+ *   - J5-B：另起一个 **node 子进程**（不碰 SDK／runtime）读并解码 `session.v3.jsonl.zstd`
+ *   - 跨进程 runtime resume（新进程带同 sessionId 调 prompt）**不进判据** —— DSH-3.2 已定性
+ *     015 缺口（`session "<id>" already exists`，`archive/roadmap-history.md:618`）；本轮仅作
+ *     OBS 记录 ＋ 证据 `turn2-resume.json`
  *
  * 判据（逐段独立可读，失败即知哪一段断）：
  *   J0-setup        插件装好（pnpm done）
@@ -31,9 +36,9 @@
  *                   （工具只在批准后执行；probe-executed 仅在 outcome=allowed-once 时记录，见探针插件源码）；
  *                   tool/result 正文 <executed>true</executed> + allowed-once
  *   J4-persist      ④ 持久化：session.v3.jsonl.zstd 落盘、多帧 zstd 解码成功、回读含口令/审批/工具结果
- *   J5-resume       ⑤ 恢复（main）：新进程 resume 同一 session（sessionId 同）；同一日志追加 turn 2 且
- *                   turn/end completed；第二轮回答含只存在于第一轮工具结果里的 outcome（allowed-once）；
- *                   会话日志仍只有 1 个文件（未静默新建）
+ *   J5-A            ⑤ 同进程续轮：同一 harness 同 session 第二轮 → completed；答出第一轮工具结果里的
+ *                   outcome（allowed-once）；同一日志追加 turn 2
+ *   J5-B            ⑤ 新进程读盘还原：新 node 进程解码落盘日志 ⇒ 第一轮历史（口令/工具调用/审批/结果/消息）可取回
  *   J6-fail-closed  负向（noanswerer）：decided outcome=unavailable；probe-skipped 有、probe-executed=0；
  *                   tool/result <executed>false</executed> + unavailable（工具未执行）
  *
@@ -204,14 +209,14 @@ function releaseOrphanLock(profilesDir) {
 function evaluateTurn(result) {
   const hist = {}
   let turnEndReason
-  for (const ev of result.events ?? []) {
+  for (const ev of result?.events ?? []) {
     hist[ev.type] = (hist[ev.type] ?? 0) + 1
     if (ev.type === 'turn/end') turnEndReason = ev.data?.reason
   }
   const assistantCount = hist['assistant/message'] ?? 0
   const failures = []
   if (assistantCount === 0) failures.push('缺 assistant/message')
-  if ((result.finalResponse ?? '').length === 0) failures.push('finalResponse 为空')
+  if ((result?.finalResponse ?? '').length === 0) failures.push('finalResponse 为空')
   if (turnEndReason === undefined) failures.push('无 turn/end')
   else if (turnEndReason.kind !== 'completed') failures.push(`turn/end.reason.kind=${turnEndReason.kind} code=${turnEndReason.error?.code ?? '-'}`)
   return {
@@ -219,7 +224,7 @@ function evaluateTurn(result) {
     turnEndKind: turnEndReason?.kind ?? null,
     errorCode: turnEndReason?.error?.code ?? null,
     assistantCount,
-    finalResponseLength: (result.finalResponse ?? '').length,
+    finalResponseLength: (result?.finalResponse ?? '').length,
     failures,
   }
 }
@@ -235,6 +240,62 @@ function normPath(p) {
 function toolResultText(row) {
   const t = row?.data?.message?.content?.[0]?.content?.[0]?.text
   return typeof t === 'string' ? t : ''
+}
+
+/**
+ * J5-B：另起一个 node 子进程（不碰 SDK／runtime）读盘解码会话日志，
+ * 把「第一轮历史事件/消息」的可取回面以 JSON 报回。
+ * ⚠️ 独立解码逻辑写在子进程里（不 import 主进程函数）——「新进程」才是被验对象。
+ */
+const READBACK_CHILD_CODE = `
+import { readFileSync } from 'node:fs'
+import { zstdDecompressSync } from 'node:zlib'
+const MAGIC = [0x28, 0xb5, 0x2f, 0xfd]
+const p = process.env.MAINCHAIN_LOG
+const buf = readFileSync(p)
+let starts = []
+let i = buf.indexOf(MAGIC[0])
+while (i >= 0) {
+  if (buf[i + 1] === MAGIC[1] && buf[i + 2] === MAGIC[2] && buf[i + 3] === MAGIC[3]) starts.push(i)
+  i = buf.indexOf(MAGIC[0], i + 1)
+}
+const parts = []
+for (let k = 0; k < starts.length; k++) {
+  const end = k + 1 < starts.length ? starts[k + 1] : buf.length
+  try { parts.push(zstdDecompressSync(buf.subarray(starts[k], end)).toString('utf8')) }
+  catch { parts.push(zstdDecompressSync(buf.subarray(starts[k])).toString('utf8')); break }
+}
+const text = parts.join('')
+const rows = text.split('\\n').filter((l) => l.trim() !== '').map((l) => JSON.parse(l))
+const header = rows.find((r) => r.type === 'session') ?? null
+const evs = rows.filter((r) => r.type !== 'session')
+const userTexts = evs.filter((r) => r.type === 'user/message').map((r) => (r.data?.content ?? []).filter((b) => b.type === 'text').map((b) => b.text).join(''))
+const toolCalls = evs.filter((r) => r.type === 'tool/call').map((r) => r.data?.name ?? null)
+const toolResults = evs.filter((r) => r.type === 'tool/result').map((r) => r.data?.message?.content?.[0]?.content?.[0]?.text ?? '')
+const decided = evs.filter((r) => r.type === 'approval/decided').map((r) => r.data?.outcome ?? null)
+const asked = evs.filter((r) => r.type === 'approval/asked').length
+const assistantCount = evs.filter((r) => r.type === 'assistant/message').length
+const turnEnds = evs.filter((r) => r.type === 'turn/end').map((r) => ({ turn: r.data?.turn ?? null, kind: r.data?.reason?.kind ?? null }))
+console.log(JSON.stringify({
+  pid: process.pid, bytes: buf.length, headerId: header?.id ?? null, cwd: header?.cwd ?? null,
+  events: evs.length, userTexts, toolCalls, toolResults, askedCount: asked, decided,
+  assistantCount, turnEnds, rowTypes: [...new Set(evs.map((r) => r.type))],
+}))
+`
+
+function readbackInNewProcess(logPath) {
+  const r = spawnSync(process.execPath, ['--input-type=module', '-e', READBACK_CHILD_CODE], {
+    encoding: 'utf8',
+    timeout: 60_000,
+    env: { ...process.env, MAINCHAIN_LOG: logPath },
+  })
+  if (r.status !== 0) return { ok: false, error: `child exit=${r.status} stderr=${String(r.stderr ?? '').slice(0, 300)}` }
+  try {
+    const parsed = JSON.parse(String(r.stdout ?? '').trim().split(/\r?\n/).pop())
+    return { ok: true, ...parsed }
+  } catch (e) {
+    return { ok: false, error: `child stdout unparsable: ${String(e?.message ?? e)}` }
+  }
 }
 
 // ══════════════════════════════════════════════════════════════════════════
@@ -321,6 +382,7 @@ async function runArm(arm) {
     `最后另起一行原样写出口令：${nonce}`,
     '⛔ 不要传 sandbox_permissions 或任何升权参数；不要用别的工具；不要重试。',
   ].join('\n')
+  const prompt2 = '只回答一个词，不要调用任何工具，不要做任何探索，也不要解释：上一回合你调用 approval_probe 后拿到的 <outcome> 是什么？'
 
   saveJson('pre.json', {
     when: new Date().toISOString(),
@@ -333,10 +395,12 @@ async function runArm(arm) {
     nonce,
   })
 
-  // ── 第一轮：新建 session → 模型回合（工具调用）→ 审批 → 落盘 ───────────────────
+  // ── 同一 runtime：turn 1（新建 → 工具调用 → 审批）＋ main 臂 turn 2（J5-A 同进程续轮）──
   assertDshHomeIsolated({ dshHome: home, cwd: workspace, repoRoot: REPO })
   let result1 = null
   let error1 = null
+  let result2 = null
+  let error2 = null
   const harness1 = new DeepSeekHarness({
     profile: 'sdk',
     provider: 'deepseek-official',
@@ -349,6 +413,13 @@ async function runArm(arm) {
   })
   try {
     result1 = await harness1.run(prompt1)
+    if (arm === 'main' && result1?.sessionId) {
+      try {
+        result2 = await harness1.run(prompt2, { sessionId: result1.sessionId })
+      } catch (e) {
+        error2 = `${e?.name ?? 'Error'}: ${String(e?.message ?? e).slice(0, 800)}`
+      }
+    }
   } catch (e) {
     error1 = `${e?.name ?? 'Error'}: ${String(e?.message ?? e).slice(0, 800)}`
   } finally {
@@ -363,14 +434,17 @@ async function runArm(arm) {
     eventCount: result1?.events?.length ?? 0,
   })
 
-  // ── 采证（第一轮后）─────────────────────────────────────────────────────────
+  // ── 采证（关闭后读盘：日志此刻含 turn 1；main 臂还含 turn 2）──────────────────
   const logs1 = collectLogs(home)
   const answererRows1 = readMarker(answererMarker)
   const probeRows1 = readMarker(probeMarker)
   const sessionId1 = result1?.sessionId ?? null
   const log1 = logs1.find((l) => String(l.path).includes(sessionId1 ?? '\u0000')) ?? logs1.find((l) => l.text.includes(nonce)) ?? null
-  const rows1 = log1?.rows ?? []
-  const header1 = rows1.find((r) => r.type === 'session') ?? null
+  const rowsAll = log1?.rows ?? []
+  const allTurnEnds = rowsAll.filter((r) => r.type === 'turn/end')
+  const firstTurnEnd = allTurnEnds.find((r) => Number(r.data?.turn ?? 1) === 1) ?? allTurnEnds[0] ?? null
+  const rows1 = firstTurnEnd === null ? rowsAll : rowsAll.slice(0, rowsAll.indexOf(firstTurnEnd) + 1)
+  const header1 = rowsAll.find((r) => r.type === 'session') ?? null
 
   saveJson('logs1.index.json', logs1.map((l) => ({
     path: l.path,
@@ -388,11 +462,10 @@ async function runArm(arm) {
 
   // J1 · 新建
   const headerCwd = header1?.cwd ?? null
-  const logDirName = log1?.path ? String(log1.path).split(/[\\/]/).slice(-2)[0] : null
   judge(
     'J1-create',
     typeof sessionId1 === 'string' && sessionId1.length > 0 && log1 !== null && log1.decodeError === null && header1?.id === sessionId1 && headerCwd !== null && normPath(headerCwd) === normPath(workspace),
-    `sessionId=${sessionId1 ?? '(none)'}；会话日志命中=${log1 !== null}${log1?.path ? `（${log1.path}）` : ''}；header.id==sessionId=${header1?.id === sessionId1}；header.cwd=${headerCwd ?? '(none)'}（==临时 workspace ${headerCwd !== null && normPath(headerCwd) === normPath(workspace)}）；日志所在会话目录=${logDirName ?? '-'}`,
+    `sessionId=${sessionId1 ?? '(none)'}；会话日志命中=${log1 !== null}${log1?.path ? `（${log1.path}）` : ''}；header.id==sessionId=${header1?.id === sessionId1}；header.cwd=${headerCwd ?? '(none)'}（==临时 workspace ${headerCwd !== null && normPath(headerCwd) === normPath(workspace)}）`,
   )
 
   // J2 · 模型回合 ＋ 工具调用（真调用，不是口述）
@@ -441,69 +514,95 @@ async function runArm(arm) {
     rows1.some((r) => r.type === 'user/message' && JSON.stringify(r.data ?? {}).includes(nonce)) &&
     rows1.some((r) => r.type === 'approval/asked') &&
     rows1.some((r) => r.type === 'tool/result' && toolResultText(r) !== '') &&
-    log1.text.includes('turn/end')
+    rows1.some((r) => r.type === 'turn/end' && r.data?.reason?.kind === 'completed')
   judge(
     'J4-persist',
     persistedOk,
-    `log=${log1?.path ?? '(none)'}（${log1?.bytes ?? 0} B，多帧 zstd 解码=${log1 !== null && log1.decodeError === null}）；回读行数=${rows1.length}；含口令=${rows1.some((r) => r.type === 'user/message' && JSON.stringify(r.data ?? {}).includes(nonce))}；含 approval/asked=${rows1.some((r) => r.type === 'approval/asked')}；含 tool/result=${rows1.some((r) => r.type === 'tool/result' && toolResultText(r) !== '')}`,
+    `log=${log1?.path ?? '(none)'}（${log1?.bytes ?? 0} B，多帧 zstd 解码=${log1 !== null && log1.decodeError === null}）；turn1 回读行数=${rows1.length}；含口令=${rows1.some((r) => r.type === 'user/message' && JSON.stringify(r.data ?? {}).includes(nonce))}；含 approval/asked=${rows1.some((r) => r.type === 'approval/asked')}；含 tool/result=${rows1.some((r) => r.type === 'tool/result' && toolResultText(r) !== '')}`,
   )
 
-  // ── 第二轮（main）：新进程 resume 同一 session ───────────────────────────────
-  let resumeEvidence = null
-  if (arm === 'main' && sessionId1 !== null) {
-    const prompt2 = '只回答一个词，不要调用任何工具，不要做任何探索，也不要解释：上一回合你调用 approval_probe 后拿到的 <outcome> 是什么？'
-    let result2 = null
-    let error2 = null
-    assertDshHomeIsolated({ dshHome: home, cwd: workspace, repoRoot: REPO })
-    const harness2 = new DeepSeekHarness({
-      profile: 'sdk',
-      provider: 'deepseek-official',
-      model: MODEL,
-      dshHome: home,
-      processCwd: workspace,
-      env: { ...process.env },
-      initializeTimeoutMs: 120_000,
-      requestTimeoutMs: RUN_TIMEOUT_MS,
-    })
-    try {
-      result2 = await harness2.run(prompt2, { sessionId: sessionId1 })
-    } catch (e) {
-      error2 = `${e?.name ?? 'Error'}: ${String(e?.message ?? e).slice(0, 800)}`
-    } finally {
-      await harness2.close().catch(() => undefined)
-    }
-    const logs2 = collectLogs(home)
-    const log2 = logs2.find((l) => String(l.path).includes(sessionId1)) ?? null
-    const rows2 = log2?.rows ?? []
+  // ── J5-A 同进程续轮 ＋ J5-B 新进程读盘还原（main 臂）──────────────────────────
+  if (arm === 'main') {
+    // J5-A：同一 harness（同 runtime 子进程）同 session 第二轮
     const verdict2 = result2 === null ? null : evaluateTurn(result2)
-    const turn2End = rows2.filter((r) => r.type === 'turn/end' && Number(r.data?.turn) === 2)
+    const turnEnds2 = rowsAll.filter((r) => r.type === 'turn/end' && Number(r.data?.turn) === 2)
     const answer2 = result2?.finalResponse ?? ''
-    resumeEvidence = {
+    const j5a = {
       error: error2,
       requestedSessionId: sessionId1,
       resultSessionId: result2?.sessionId ?? null,
       verdict: verdict2,
       finalResponse: answer2,
-      logCount: logs2.length,
-      logPath: log2?.path ?? null,
-      rowCount: rows2.length,
-      turn2End: turn2End.map((r) => ({ seq: r.seq, kind: r.data?.reason?.kind ?? null })),
+      logRowsTurn1: rows1.length,
+      logRowsTotal: rowsAll.length,
+      turn2End: turnEnds2.map((r) => ({ seq: r.seq, kind: r.data?.reason?.kind ?? null })),
       answerHasAllowedOnce: /allowed-once/i.test(answer2),
+      sameLogFile: log1 !== null,
+      logFiles: logs1.length,
+      sameHarnessInstance: true,
     }
-    saveJson('turn2-resume.json', resumeEvidence)
-    if (log2 !== null) {
-      const rawDir = join(outDir, 'sessionlogs')
-      mkdirSync(rawDir, { recursive: true })
-      cpSync(log2.path, join(rawDir, `${sessionId1}.after-resume.session.v3.jsonl.zstd`))
-      save('turn2.decoded.jsonl', rows2.map((r) => JSON.stringify(r)).join('\n') + '\n')
-    }
+    saveJson('J5a-sameproc.json', j5a)
     judge(
-      'J5-resume',
-      error2 === null && result2 !== null && result2.sessionId === sessionId1 && verdict2?.ok === true && verdict2.turnEndKind === 'completed' && turn2End.some((r) => r.data?.reason?.kind === 'completed') && resumeEvidence.answerHasAllowedOnce && logs2.length === 1,
-      `resume(user=${sessionId1}) → sessionId=${result2?.sessionId ?? '(none)'} 同=${result2?.sessionId === sessionId1}；turn2 completed=${turn2End.some((r) => r.data?.reason?.kind === 'completed')}；同一日志追加（行数 ${rows1.length}→${rows2.length}）＝${log2?.path === log1?.path}；答案含第一轮工具结果 outcome(allowed-once)=${resumeEvidence.answerHasAllowedOnce}（答=${JSON.stringify(answer2.slice(0, 60))}）；会话日志文件数=${logs2.length}（应 1）`,
+      'J5-A-sameproc-resume',
+      error2 === null && result2 !== null && result2.sessionId === sessionId1 && verdict2?.ok === true && verdict2.turnEndKind === 'completed' && turnEnds2.some((r) => r.data?.reason?.kind === 'completed') && j5a.answerHasAllowedOnce && logs1.length === 1 && rowsAll.length > rows1.length,
+      `同 harness 同 ${sessionId1} 第二轮 → sessionId=${result2?.sessionId ?? '(none)'} 同=${result2?.sessionId === sessionId1}；turn2 turn/end completed=${turnEnds2.some((r) => r.data?.reason?.kind === 'completed')}；同日志追加 ${rows1.length}→${rowsAll.length} 行；答案含第一轮工具结果 outcome(allowed-once)=${j5a.answerHasAllowedOnce}（答=${JSON.stringify(answer2.slice(0, 60))}）；日志文件数=${logs1.length}`,
     )
-  } else if (arm === 'main') {
-    judge('J5-resume', false, '第一轮未拿到 sessionId ⇒ 无法发起 resume')
+
+    // J5-B：新 node 进程读盘解码（不依赖 runtime resume）
+    let j5b = { ok: false, error: 'no session log' }
+    if (log1 !== null) j5b = readbackInNewProcess(log1.path)
+    if (j5b.ok) {
+      const userTextsJoined = (j5b.userTexts ?? []).join('\n')
+      const toolResultsJoined = (j5b.toolResults ?? []).join('\n')
+      j5b.historyComplete =
+        j5b.headerId === sessionId1 &&
+        userTextsJoined.includes(nonce) &&
+        (j5b.toolCalls ?? []).includes('approval_probe') &&
+        Number(j5b.askedCount) >= 1 &&
+        (j5b.decided ?? []).includes('allowed-once') &&
+        toolResultsJoined.includes('<executed>true</executed>') &&
+        toolResultsJoined.includes('allowed-once') &&
+        Number(j5b.assistantCount) >= 1 &&
+        (j5b.turnEnds ?? []).some((t) => t.kind === 'completed')
+    }
+    saveJson('J5b-readback.json', j5b)
+    judge(
+      'J5-B-readback-newproc',
+      j5b.ok === true && j5b.historyComplete === true,
+      j5b.ok
+        ? `新 node 子进程 pid=${j5b.pid} 读 ${log1?.path ?? '-'}（${j5b.bytes} B）解码：headerId==sessionId ${j5b.headerId === sessionId1}；事件 ${j5b.events}；含口令 ${(j5b.userTexts ?? []).join('\n').includes(nonce)}；tool/call=[${(j5b.toolCalls ?? []).join(',')}]；approval asked=${j5b.askedCount} decided=[${(j5b.decided ?? []).join(',')}]；assistant/message=${j5b.assistantCount}；turn/end=[${(j5b.turnEnds ?? []).map((t) => `${t.turn}:${t.kind}`).join(',')}]；tool/result 含 executed=true+allowed-once=${(j5b.toolResults ?? []).join('\n').includes('<executed>true</executed>') && (j5b.toolResults ?? []).join('\n').includes('allowed-once')}`
+        : `新 node 进程读盘失败：${j5b.error}`,
+    )
+
+    // ── OBS（⛔ 不进判据）：跨进程 runtime resume —— DSH-3.2 已知 015 缺口 ────────
+    let cross = null
+    if (sessionId1 !== null) {
+      assertDshHomeIsolated({ dshHome: home, cwd: workspace, repoRoot: REPO })
+      const harnessX = new DeepSeekHarness({
+        profile: 'sdk',
+        provider: 'deepseek-official',
+        model: MODEL,
+        dshHome: home,
+        processCwd: workspace,
+        env: { ...process.env },
+        initializeTimeoutMs: 120_000,
+        requestTimeoutMs: RUN_TIMEOUT_MS,
+      })
+      try {
+        const rx = await harnessX.run(prompt2, { sessionId: sessionId1 })
+        cross = { ok: true, sessionId: rx.sessionId ?? null, finalResponse: rx.finalResponse ?? '' }
+      } catch (e) {
+        cross = { ok: false, error: `${e?.name ?? 'Error'}: ${String(e?.message ?? e).slice(0, 500)}` }
+      } finally {
+        await harnessX.close().catch(() => undefined)
+      }
+      saveJson('turn2-resume.json', {
+        note: '跨进程 runtime resume（新进程带同 sessionId 调 prompt）：记录 DSH-3.2 已定性 015 缺口，⛔ 不进 J5 判据',
+        requestedSessionId: sessionId1,
+        ...cross,
+      })
+      obs('OBS-cross-process-resume', `新进程带同 sessionId 调 prompt ⇒ ${cross.ok ? '成功' : `被拒：${cross.error}`}（DSH-3.2 已定性 015 缺口，非本单回归；不进 J5 判据）`)
+    }
   }
 
   // ── 收尾：证据落盘 ＋ 清理临时目录 ──────────────────────────────────────────
@@ -529,16 +628,12 @@ for (const arm of arms) {
   allFindings.push(...armFindings)
 }
 
-saveJsonAll('summary.json', {
+writeFileSync(join(OUT, 'summary.json'), `${JSON.stringify({
   when: new Date().toISOString(),
   arms,
   findings: allFindings,
   verdict: allFindings.every((f) => f.ok) ? '判据成立' : '存在不成立判据',
-})
-
-function saveJsonAll(name, value) {
-  writeFileSync(join(OUT, name), `${JSON.stringify(value, null, 2)}\n`, 'utf8')
-}
+}, null, 2)}\n`, 'utf8')
 
 console.log(`\n[mainchain] ===== 汇总 =====`)
 for (const f of allFindings) console.log(`[mainchain]   ${f.ok ? 'PASS' : 'FAIL'}  ${f.arm}/${f.judge}`)

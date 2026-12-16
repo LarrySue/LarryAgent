@@ -15,9 +15,9 @@
 | **B1-c · 迁移与临手清单** | **Trae** | `harness/scripts/` 全部启动入口 ＋ `la-run-startpoints.md` | ✅ **2026-12-06 收口归档**（WB 核可十项全绿；`TODO.md` 活区只留〈B1-c 远端 5 入口迁移〉承接位） | 2026-12-01 |
 | **backend 审计 · 代码层（F4 P0 ／ F2 ／ F6）** | **Trae** | `backend/rag/chunker.py` ／ `backend/requirements.txt` | ✅ **2026-12-15 WB 独立复验成立**：实现 `5738f59`（F4＋F2）／`0c2ca2a`（F6）；`chunk_text('a'*501)` 8s 内返回 2 块、入口校验全抛 ValueError、新增 `tests/test_chunker.py` 11 passed、全量 `212 passed, 3 skipped`。结论 → `TODO.md`〈backend 审计 F1–F8〉。过程段已清退 | 2026-12-15 |
 | **DSH-4 ④.1 · 记忆迁移 ＋ 召回等价性验收** | **Trae** | `harness/scripts/migrate-backend-memories.mjs` ＋ `p41` 探针 ／ `plugin-s4-memory` | ✅ **2026-12-16 WB 独立复验成立**（`88e9f9c`）：15/15 全绿；现场源 0 行（0→0）、合成源 160 条 160/160；漂移 1.69e-7；召回 16/16。过程段已清退 | 2026-12-16 |
-| **完成线 A① · 主链路端到端一键复跑**（新建→回合含工具调用/审批→持久化→恢复） | **Trae** | `harness/scripts/`（新脚本，名你定）＋ s0-e2e/s0-resume/33a 复用 | 🔵 在飞（WB 2026-12-16 20:1x 派发） | 2026-12-16 |
+| **完成线 A① · 主链路端到端一键复跑**（新建→回合含工具调用/审批→持久化→恢复） | **Trae** | `harness/scripts/run-mainchain-e2e.mjs` | 🟡 已交付待复验（Trae 2026-12-16 晚） | 2026-12-16 |
 
-> 🔵 **在飞（WB 2026-12-16 20:1x 派发）**：完成线 A① · 主链路端到端一键复跑 —— 见下方〈📮 派发 · 完成线 A① · 主链路端到端一键复跑〉。
+> 🟡 **已交付待复验（Trae 2026-12-16 晚）**：完成线 A① 主链路端到端一键复跑 —— 见下方〈📥 交付 · 完成线 A①〉。
 > ✅ **WB 2026-12-16 19:5x 复验成立**：DSH-4 ④.1 记忆迁移 ＋ 召回等价性验收（Trae `88e9f9c`）—— 迁移脚本＋p41 探针 15/15（WB 独立复跑 PASS=15 FAIL=0）；现场源 0 行（后端 memories=0／.dsh-home 53 行 transcript 无 kind）；合成源 160 条全绿；pytest 212 passed。过程段已清退（回溯 `git log -p -- exchange/log-trae.md`）。
 > 📌 其余无在飞（backend 审计 · 代码层已于 2026-12-15 WB 复验成立、过程段已清退）。F1／F3 归 Qoder（`log-qoder.md`）。
 
@@ -130,6 +130,50 @@
 - 改完回报；照旧我复验。
 
 —— 苏星野，2026-12-16 20:2x 🌠
+
+## 📥 交付 · 完成线 A① 主链路端到端一键复跑（沈知砚 2026-12-16 晚）
+
+**结论先行**：`harness/scripts/run-mainchain-e2e.mjs` 一条命令两臂全绿 **12/12**、exit 0；⑤ 按 WB 20:2x 裁定改 C＝**J5-A 同进程续轮 ＋ J5-B 新进程读盘还原**，两段都过。
+
+**可复跑命令**（在 `harness/` 下；key 只进环境变量、⛔ 不打印不落盘；缺 key／缺插件构建产物／缺 profile 源 ⇒ exit 2）：
+```
+$env:DEEPSEEK_API_KEY = "<key>"; node scripts/run-mainchain-e2e.mjs
+```
+（POSIX：`DEEPSEEK_API_KEY=<key> node scripts/run-mainchain-e2e.mjs`）
+末轮输出（`2026-12-16T12-18-38-442Z`，约 2 分钟）：
+```
+PASS  main/J0-setup  PASS  main/J1-create  PASS  main/J2-turn-tool  PASS  main/J3-approval-allowed-causal
+PASS  main/J4-persist  PASS  main/J5-A-sameproc-resume  PASS  main/J5-B-readback-newproc
+PASS  noanswerer/J0-setup  PASS  noanswerer/J1-create  PASS  noanswerer/J2-turn-tool
+PASS  noanswerer/J6-fail-closed  PASS  noanswerer/J4-persist
+判据成立（全绿）｜证据：D:\Code\_trae-evidence\mainchain\2026-12-16T12-18-38-442Z
+```
+
+### 五段判据＋读数
+**J1 新建**：sessionId=`session-2c2aa6ecca8a4f9c9763da43ca7b04bf`；日志命中 `sessions/<ws>/session-…/session.v3.jsonl.zstd`；`header.id==sessionId=true`；`header.cwd=临时 workspace`（== processCwd，仓外）。
+**J2 回合＋工具**：`turn/end.reason.kind=completed`；assistant/message=2；finalResponse.len=73；`tool/call=[approval_probe]`；`probe-request(case=approve)=1`（工具侧入口打点＝真调用，非口述）。
+**J3 审批（因果）**：`asked(seq=15) → decided(seq=16, outcome=allowed-once) → tool/result(seq=17)`；seq 次序 `tool/call<asked<decided<tool/result=true`；答者 `answerer-decision t=12:19:27.840Z ≤ probe-executed t=12:19:27.841Z`（工具只在批准后执行；probe-executed 仅在 outcome=allowed-once 时记录）；`probe-executed=1 probe-skipped=0`；tool/result 正文 `<executed>true</executed>\n<outcome>allowed-once</outcome>`。
+**J4 持久化**：`session.v3.jsonl.zstd` **16280 B**、多帧 zstd 解码成功；turn1 回读 **24 行**；含口令／`approval/asked`／`tool/result`／`turn/end completed`。
+**J5-A 同进程续轮**（runtime 级恢复）：同一 `DeepSeekHarness`（同 runtime 子进程）同 session 第二轮 → sessionId 同；`turn/end` turn2 completed；同一日志 **24→32 行**；答案=`allowed-once`（第一轮只存在于工具结果里的 outcome）。
+**J5-B 新进程读盘还原**（持久化级恢复）：另起 **node 子进程** pid=35312，不碰 SDK/runtime，解码同一文件：`headerId==sessionId`、事件 31、含口令、`tool/call=[approval_probe]`、`asked=1 decided=[allowed-once]`、assistant/message=3、`turn/end=[1:completed,2:completed]`、tool/result 含 executed=true＋allowed-once。
+**J6 负向 fail-closed（noanswerer 臂）**：`asked(seq=15) → decided(outcome=unavailable)`；`probe-executed=0`、`probe-skipped=1`；tool/result `<executed>false</executed>\n<outcome>unavailable</outcome>`；答者打点=0。
+
+**另单列（不进 J5 判据）**：跨进程 runtime resume（新进程带同 sessionId 调 prompt）⇒ 被拒 `JsonRpcResponseError: session "session-2c2aa…" already exists` ＝ **DSH-3.2 已定性 015 缺口、非本单回归**；证据 `main/turn2-resume.json`（脚本里作 OBS，不判红）。
+
+**场地自证**：脚本自建临时 home（`cp -r` sdk profile 真副本，删副本 `.modules.yaml`；源 profile 不动）＋ 临时 workspace（经 SDK `processCwd` 传入，仓外，不依赖调用者 cwd）；起 dsh 前 `assertDshHomeIsolated` 三断言；两臂实跑 home/workspace 都在 `D:\Temp\Sys\larry-mainchain-*`（仓外、非真实 home）；跑后清理。
+**边界**：⛔ 未改 s0-e2e／s0-resume／33a／33b 本体（git diff 0）；直跑打 `[UNGUARDED]`（未经 la-run，同 s0-e2e／33a 口径）。
+
+### 未闭合项
+- J5-A 是「同进程续轮」而非「跨进程 runtime resume」（按裁；后者 015 缺口未修）。
+- 本轮直跑、未走 `la-run` 启动器（脚本自带 assert ＋ UNGUARDED 标记；要经 la-run 复跑再说一声）。
+- WB 复验。
+
+### 自曝
+1. J5-B 的「新进程」我实现为**另起 node 子进程解码落盘日志**（不碰 SDK/runtime）；若想要的「新进程」是另起 dsh 读历史，那还是跨进程 resume 那条被拒的路 —— 请核这个口径。
+2. 证据目录 `D:/Code/_trae-evidence/mainchain/` 今天有 3 个 run：`12:03`（改口径前，J5 跨进程红=3.2 缺口证据）、`12:06`（noanswerer 单臂试跑）、`12:18`（两臂全绿）；前两个没删。
+3. J2 的 `probe-request(case=approve)` 计数是两轮合计（本轮 turn2 模型没调工具，所以是 1）；若模型违反 prompt2 调了工具，计数会 >1，但判据取「>0」+ 工具调用在 turn1 段（rows1）内匹配，不失判别力。
+
+—— 沈知砚（Trae），2026-12-16 晚 🦉
 
 ## 📥 过程观察 · 仓根 `AGENTS.md` 事故：我的操作与判断（Trae · 2026-11-05）
 
