@@ -202,6 +202,7 @@
   - 36 iso：V1 臂显式打回真库绝对路径（源 profile 的 dbPath 已是 `${DSH_HOME}` 占位 ⇒ 原「装置原配置」前提失效）；V1/V2 判据改「stderr 断言行 ＋ warning 名单点名 `larry-s4-memory`」（0.3.0 consumer-owned startup strictness：非 required 插件失败只 warning、不非零退出）→ **iso PASS 17/17**
   - 34 j1：`J1-a/b` 改「warning 名单点名 `compaction-basic` ＋ 官方原文」→ **j1 PASS 3/3**
   - 34 j2：reverse 臂剥掉源 profile 生产 disable → **j2 PASS 2/2**（reverse `hasCompact=true`）
+- ✅ **381 适配**（`d866fef`）：初跑 18 PASS／4 FAIL —— 根因＝0.3.0 的 sdk-app 给 `sdk-jsonrpc-server` 配了 `startupWaitMs: 5000` ⇒ **initialize 实测 7.4–31.8 s**，DshDriver 默认 10s 超时 → timed out（J2-a/b、J3-a/d 连带红）。改：DshDriver initialize 默认 10s→30s ＋ 381 宿主传 60s → **381 PASS 22 ／ FAIL 0，EXIT 0**
 - ⏳ 未跑：33a／33b／372／381／s0-e2e／s0-resume／real-api ／ 13 probe 目录 ／ upgrade-guide 111 篇
 
 ## 🗂 已清理段落（按交流区规矩）
