@@ -9,6 +9,7 @@
 ## 📮 在飞任务（状态区）
 
 > 🔵 **在飞（WB 2026-12-17 10:0x 派发）**：`memories` 数据契约 **v1 定稿 → 落 docs**（老大已裁 A＋最小三列＋created_at 偏移）—— 见下方〈📮 派发 · memories 数据契约 v1 定稿 → 落 docs〉。
+> 📎 **追加（WB 10:3x）**：本单顺带一条 docs 同步 —— `docs/la-space/tech-reference.md:231` 的「`recallMinTop` 是预留键、当前不生效」已过时（Trae `0cdf26f` 已把它落成**绝对下限**：阈值 `max(top1−recallDelta, recallMinTop)`；**默认 0 不生效**；`top1 < minTop` ⇒ **整轮不注入**）。改这一句即可。
 > ✅ **WB 2026-12-17 09:2x 复验成立**：名录补 Antigravity 3 处 ＋ `memories` 数据契约 v0 讨论稿（Qoder `2327e2e`）—— ai-governance §3 ／ exchange/README ／ 根 README 各 1 行（只加不改）；`exchange/discussion-memories-contract.md`（v0 · 未定案 · 待老大拍）。**待裁 6 问** → `TODO.md`。过程段已清退（回溯 `git log -p -- exchange/log-qoder.md`）。
 > ✅ **WB 2026-12-16 19:5x 复验成立**：3.0 契约点清单（切换预备，Qoder `365a843`）—— 五类依赖面清点；**受影响 7 条**：会崩 2（`ctx.root` 移除／`dsh-session-persistence-jsonl` 默认导出移除）＋ 静默变 5（`user/message` source.kind `plugin`→`runtime-context`／`subagents.start`→`startActivation`／`sandbox.confine` 同步→异步／`ctx.sessions.create` 移除／sdk server 复制体漂移）。过程段已清退（回溯 `git log -p -- exchange/log-qoder.md`）。
 > ✅ **WB 2026-12-16 17:5x 复验成立**：删 product-positioning 2.3.2〈计划〉两条（`565e24c`，仅 -2 行）—— SSE 中断恢复／常驻 banner 两条已删、另两条〈计划〉保留；**判据 2 口径已订正**（「〈计划〉段内零命中」；`常驻 banner` 在〈对手侧〉行 `:171` 的 1 命中属正常·禁改行）。过程段已清退（回溯 `git log -p -- exchange/log-qoder.md`）。

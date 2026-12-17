@@ -7,9 +7,10 @@
 
 ## 📮 在飞任务（状态区）
 
+> ✅ **2026-12-17 10:2x 复验成立**：②.2.1 `recallMinTop` 绝对下限兜底（Trae `0cdf26f`）—— WB 复跑 p221b 12/12、p221 13/13、backend 212；默认 0 不生效；`noFallback` 拦兜底。**docs 待同步**（tech-reference:231）。
 > 🔵 **2026-12-17 10:0x 已派发**：`memories` 数据契约 **v1 定稿 → 落 docs** → `exchange/log-qoder.md`（Qoder）。**老大 10:02 裁定：A ／ 最小三列（uuid·provenance·deleted_at）／ created_at 带偏移；字段注释全列写清。** 待回报。
 > ✅ **2026-12-17 09:2x 复验成立**：名录补 Antigravity ＋ `memories` 数据契约 v0 讨论稿（Qoder `2327e2e`）—— 3 处名录各 1 行（只加不改）＋ `exchange/discussion-memories-contract.md`（v0·未定案）；**待裁 6 问** → TODO。
-> 🔵 **2026-12-17 09:0x 已派发（2 单）**：① ②.2.1 `recallMinTop` 绝对下限兜底 → `exchange/log-trae.md`（Trae）；② 名录补 Antigravity ＋ `memories` 数据契约 v0 讨论稿 → Qoder ✅ 09:2x 复验成立。**① 待 Trae 回报。**
+> ✅ **2026-12-17 09:0x 派 2 单**：① `recallMinTop` 兜底（Trae）✅ 10:2x 复验成立；② 名录＋契约 v0（Qoder）✅ 09:2x 复验成立。
 > 🧭 **2026-12-17 09:1x**：接 Antigravity 入队初审（`exchange/log-antigravity.md`）—— **升锚成本评估已出** → 见下方〈🧭 升锚成本评估〉。一句话：改代码小活（7 点／6 文件／几十行），验证大活（14 包＋14 测试＋11 脚本＋13 探针全量重跑；guide 280 篇筛 111 篇）。**建议先做 timeboxed「升锚 spike」再拍原路/新路。**
 > ✅ **2026-12-16 21:0x 复验成立**：完成线 A① 主链路端到端一键复跑（Trae `1fe9f6a`）—— **WB 带 key 独立跑 `run-mainchain-e2e.mjs` → EXIT 0，12/12 PASS**（J0–J4 ／J5-A 同进程续轮 ／J5-B 新进程读盘还原 ／J6 fail-closed）；跨进程 resume 被拒＝3.2 已定性 015 缺口（OBS）。过程段已清退。
 > ✅ **2026-12-16 19:5x 两单复验成立**：① DSH-4 ④.1 记忆迁移（Trae `88e9f9c`；p41 15/15 我复跑过；现场源 0 行→0→0）→ A 档 2/4；② 3.0 契约点清单（Qoder `365a843`；会崩 2／静默变 5）。过程段已清退。
