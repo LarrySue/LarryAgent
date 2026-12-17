@@ -220,10 +220,13 @@
 
 
 
+- [ ] ⚖️ **memories 数据契约 v0 待老大拍**（2026-12-17 · `exchange/discussion-memories-contract.md` · 千千起草）：**6 问** —— ① 方案 A（最小加列·千千倾向）还是 B（换 uuid 主键）；② 若 A：加哪些列（uuid／agent_id／provenance／valid_from·valid_to／tombstone 用 deleted_at 还是 is_deleted／domain·status）；③ uuid 生成规则（v4／v7？）与写入时机；④ `created_at` 偏移怎么处理（加列记偏移 or 导出记「偏移未知」）；⑤ `agent_id` 是否与 11-22「归属＝独立库＋物理隔离」裁定冲突；⑥ `memory_write_staging` 的三个字段是否也纳契约。**未定案前 ⛔ 不改代码 ⛔ 不进 docs。**
+
 - [ ] ⚖️ **升锚窗口（0.1.5-rc.2 → 0.3.0-rc.2）— 待老大拍**：Antigravity 入队初审提议「趁 e2e＋7 点契约刚齐、自研插件还少，现在升锚成本最低」。**WB 升锚成本评估已出**（`exchange/log-workbuddy.md`〈🧭 升锚成本评估〉）：改代码小活（7 点／6 文件／几十行）＋验证大活（14 包·14 测试·11 脚本·13 探针重跑；guide 280 篇筛 111 篇）。**WB 建议：先做 timeboxed 升锚 spike（装 0.3.0 → 按 7 点改 → 跑 mainchain e2e 看红面）再拍原路/新路**。⏸ 未拍前 ② DSH-6 挂起。
 
 - [ ] 🔵 **②.2.1 `recallMinTop` 绝对下限兜底（2026-12-17 09:0x 派发 Trae，待回报）**：Antigravity 初审点出（`recall.ts` 相对门 `score >= top1 − recallDelta` ⇒ top1 恒过门；`recallMinTop` 在 config 只声明零读取）→ 落成绝对下限 `max(top1 − recallDelta, recallMinTop)`；默认保守值写依据；正负实测＋不破现有。派单见 `exchange/log-trae.md`〈📮 派发 · ②.2.1 `recallMinTop` 绝对下限兜底〉。**（安）：对应 HUMAN.md「向量召回阈值危险预感」**。
-- [ ] 🔵 **名录补 Antigravity ＋ `memories` 数据契约 v0 讨论稿（2026-12-17 09:0x 派发 Qoder，待回报）**：A 名录 3 处（`docs/ai-governance.md` §3 ／ `exchange/README.md` ／ 根 `README.md`）；B `exchange/discussion-memories-contract.md`（现状 schema／缺口 uuid·agent_id·provenance·版本链·时区／tech-reference:238 代价／选项与推荐，未定案）。派单见 `exchange/log-qoder.md`〈📮 派发 · 名录补 Antigravity ＋ memories 数据契约 v0 讨论稿〉。
+- [x] ✅ **名录补 Antigravity ＋ `memories` 数据契约 v0 讨论稿（2026-12-17 09:0x 派发 Qoder；WB 09:2x 复验成立，`2327e2e`）**：A 名录 3 处（`docs/ai-governance.md` §3 ／ `exchange/README.md` ／ 根 `README.md`）；B `exchange/discussion-memories-contract.md`（现状 schema／缺口 uuid·agent_id·provenance·版本链·时区／tech-reference:238 代价／选项与推荐，未定案）。派单见 `exchange/log-qoder.md`〈📮 派发 · 名录补 Antigravity ＋ memories 数据契约 v0 讨论稿〉。
+  - **复验（WB 2026-12-17 09:2x）**：4 files +139/-0（只加不改）：`docs/ai-governance.md:64` ／ `exchange/README.md:16`（＋:27 讨论稿索引一行，自曝）／ 根 `README.md:230` 各 1 行；`exchange/discussion-memories-contract.md`（v0 · 未定案·待老大拍）：现状 schema（CREATE TABLE 原文＋embedding/kind 迁移＋两路 id 排序＋localtime 无偏移）→ 缺口 G1–G7 → 代价（tech-reference:238）→ **方案 A 最小加列（倾向）vs B 换 uuid 主键** → 待裁 6 问 → 对齐 requirements:199／move-in-plan:60。**待裁 6 问见〈⚖️ memories 契约 v0 待老大拍〉**。
 
 - [x] ✅ **backend 审计 F1–F8（ZCode 12-07 分片；WB 2026-12-15 复验：F1–F6 全部成立，F5 核销、F7 不成立、F8 不派）**：正本 `exchange/log-zcode.md`〈📥 分片审计 · backend〉。
   - **F4/F2/F6 已复验成立（WB 2026-12-15）**：实现 `5738f59`（F4＋F2）／`0c2ca2a`（F6）。**F4**：`chunk_text('a'*501)` 8s 内返回 2 块（修前 exit 124 挂死）；`'a'*500`=1 块、`501,500,0` 正常；入口校验 `chunk_size<=0` / `overlap<0` / `overlap>=chunk_size` 全抛 ValueError；新增 `tests/test_chunker.py` 11 passed；全量 `212 passed, 3 skipped`。**F2**：docstring 已标「未接入，备用」（全仓零调用方复核实证）。**F6**：`requirements.txt` 显式 `pydantic>=2.0` / `starlette>=0.46.0`。
