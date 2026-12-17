@@ -27,19 +27,30 @@
  * 姿态自证：
  *   - 执行器 = `harness/node_modules/@deepseek-ai/dsh`（`0.1.5-rc.2`）的 `--profile sdk`
  *   - 前导 = **无**（脚本直接起 SDK，不经 CLI 子命令）
- *   - home = `<repo>/.dsh-home`（**工程 home**，落盘生效面）；profile = `sdk`
+ *   - home = 临时 home 副本（a-1″ `seedProfileHome` 自源 `.dsh-home/profiles/sdk`；`S372_HOME` 可覆盖）
+ *     ⚠️ 2026-12-17（0.3.0 转正）：B1-c 断言禁止 DSH_HOME 落在仓库内 ⇒ 不再用仓内 `.dsh-home`
  *   - 凭据层 = **启动环境变量**（工程 home 无 `.credentials.yaml`；见 DSH-3.7.1 ③）
  *   - 工作区 = `<S372_ROOT>/ws`（= 子进程 cwd ⇒ session cwd ⇒ 沙箱 `workspaceRoot`）
  *   - 越界目标 = `<S372_ROOT>/outside/denied.txt`（工作区**外**）
  */
 import { spawn, spawnSync } from 'node:child_process'
-import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { homedir, tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
+import { seedProfileHome } from './embed-probe/probe-guard.mjs'
 
 const harnessDir = resolve(import.meta.dirname, '..')
 const repoRoot = resolve(harnessDir, '..')
-const HOME_DIR = resolve(repoRoot, '.dsh-home')
+// 0.3.0 转正（2026-12-17）：B1-c 断言（第1条）禁 DSH_HOME 落仓内 ⇒ 改「临时 home 副本」
+//   （a-1″ seedProfileHome：只 junction 只读项、@larryagent 实拷）；S372_HOME 可显式覆盖。
+const SRC_SDK_372 = join(repoRoot, '.dsh-home', 'profiles', 'sdk')
+const HOME_DIR = (() => {
+  const provided = process.env.S372_HOME
+  if (provided && provided.trim() !== '') return resolve(provided)
+  const tmp = mkdtempSync(join(tmpdir(), 'larry-372-'))
+  seedProfileHome({ dshHome: tmp, sourceProfile: SRC_SDK_372 })
+  return tmp
+})()
 const PROFILE = 'sdk'
 const PATCH_FILE = join(HOME_DIR, 'profiles', PROFILE, 'cordis.patch.yml')
 const DSH_BIN = join(harnessDir, 'node_modules', '@deepseek-ai', 'dsh', 'lib', 'bin.js')
