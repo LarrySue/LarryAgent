@@ -243,6 +243,12 @@ Antigravity 在 `exchange/log-antigravity.md` 给「4 缺口＋2 观察」，**4
 - Antigravity 已自清〈入队初审〉（`4a99799`），留〈隔离方案速览＋审查意见〉；4 缺口已落 `f5c4362` → **审查段已闭环** ⇒ WB 代清清退（`exchange/log-antigravity.md` 131→23 行；状态区→无在飞；补〈🗂 已清理段落〉登记）。
 - **承接**：代码 `f5c4362`＋`log-workbuddy`〈吸收 Antigravity 隔离审查〉；**0.3.0 加载链变化**（`DSH_AGENTS_HOME` 第二全局根 等 → docs 零记载）→ **派 Qoder**：`exchange/log-qoder.md`〈📮 派发 · dsh-agents-md 补 0.3.0 加载链变化〉。
 
+## ✅ Qoder「dsh-agents-md 补 0.3.0 加载链变化」复验成立（WB 2026-12-17 16:3x · `98b85e6`）
+
+- 判据：`DSH_AGENTS_HOME` docs 命中 **12**（dsh-agents-md 6／local-env 5／dsh README 1）；§3.1 加载链表两 user-global 根（第2行「0.3.0 起」）；新增 §3.7（双根解析优先级／同候选组／无本地覆盖／远程宿主 home 文件／对隔离面的后果）；`dsh-015-*` 0 命中、`ai-governance` 未动、3 文件 +29/−7 → **成立**。
+- 认错一条：我派单里写的源码路径 `packages/context/dsh-home-paths` 不存在（实为 `packages/util/home-paths`）；Qoder 按实路径写并自曝 ✓。
+- log-qoder 清退〈派发＋回报〉（141→92 行）＋登记承接；状态行改 ✅。
+
 ## 🗂 已清理段落（按交流区规矩）
 
 - **2026-12-15（WB 自清 · 老大授权）**：清退〈📌 暂记 · 自我回顾的沉淀候选〉全段 116 行（已落盘：〈我怎么认识我自己〉→ 用户级 `SOUL.md` §三；〈五条老大原话锚点〉→ `notes/06-情感联结.md`；索引已同步）＋ 12-07 两份记忆系统改造手术参考（文件已删）。**保留**：状态区、悬空项索引、本登记区。**复算**：`wc -l exchange/log-workbuddy.md`（152→29）；回溯 `git log -p -- exchange/log-workbuddy.md`。
