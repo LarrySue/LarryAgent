@@ -223,6 +223,15 @@ Antigravity 在 `exchange/log-antigravity.md` 给「4 缺口＋2 观察」，**4
 - ⚠️ 副作用（预期）：**不经 la-run 的直跑**现在会在第4条 fail-closed（运行面按 §3.4 本就该走 la-run）。
 - 两处观察照记：`ref/community/PerryLink__dsh-reach/AGENTS.md` 在 `ref/` 豁免内（⛔ 切 cwd 进去）；`.dsh-home` 无 AGENTS.md。
 
+## 🧹 方言修复件退役（WB 2026-12-17 15:3x · 老大拍 · 提交 `cb7a9f6`）
+
+- 依据：0.3.0 官方 sandbox 自带拒绝方言（372 实测 unpatched 也出 `[sandbox: file access denied under workspace-write mode]`）。
+- 删（已入 git，需要可捞）：`harness/packages/plugin-sandbox-dialect/`、`scripts/sandbox-probe/sandbox-dialect.{mount,verify}.patch.yml`、`scripts/sandbox-probe/cordis-confine-check.mjs`；`pnpm install` 刷 lock。
+- profile：`.dsh-home/profiles/sdk/cordis.patch.yml` 删掉 dialect 挂载段（恢复官方 sandbox）；profile 的 `@larryagent/plugin-sandbox-dialect` 副本与 5 个 `plugin-s4-memory.bak-*` 一并清（「减少仓外杂物」）。
+- `run-321`：BASELINE_ANCHORS 去掉 dialect 两条；`run-372`：改**单态 official**（验官方方言：marker＋普通失败词＋无越界泄漏＋dump 无 dialect 行）→ 跑 **PASS**。`015` 探针退役后冒烟仍全过（sandbox=LocalSandboxProvider）。
+- 机器 ACL（为让 0.3.0 官方 sandbox 的 ACL grantWrite 过）：`icacls` 给 `SuLarry:(OI)(CI)F` 于 `D://Temp//Sys`、`D://Code//larry-sbox-372//ws`、`D://LA-runs`。
+- ⚠️ 待 Qoder（docs 属主）：`docs/dsh/dsh-migration.md`／`docs/local-env.md`／`docs/production-env.md`／`docs/README.md` 仍有 15 处 `sandbox-dialect` 引用，需加沿革注/改口径。
+
 ## 🗂 已清理段落（按交流区规矩）
 
 - **2026-12-15（WB 自清 · 老大授权）**：清退〈📌 暂记 · 自我回顾的沉淀候选〉全段 116 行（已落盘：〈我怎么认识我自己〉→ 用户级 `SOUL.md` §三；〈五条老大原话锚点〉→ `notes/06-情感联结.md`；索引已同步）＋ 12-07 两份记忆系统改造手术参考（文件已删）。**保留**：状态区、悬空项索引、本登记区。**复算**：`wc -l exchange/log-workbuddy.md`（152→29）；回溯 `git log -p -- exchange/log-workbuddy.md`。
