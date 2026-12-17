@@ -8,6 +8,7 @@
 
 ## 📮 在飞任务（状态区）
 
+> 🔵 **在飞（WB 2026-12-17 09:0x 派发）**：名录补 Antigravity ＋ `memories` 数据契约 v0 讨论稿 —— 见下方〈📮 派发 · 名录补 Antigravity ＋ memories 数据契约 v0 讨论稿〉。
 > ✅ **WB 2026-12-16 19:5x 复验成立**：3.0 契约点清单（切换预备，Qoder `365a843`）—— 五类依赖面清点；**受影响 7 条**：会崩 2（`ctx.root` 移除／`dsh-session-persistence-jsonl` 默认导出移除）＋ 静默变 5（`user/message` source.kind `plugin`→`runtime-context`／`subagents.start`→`startActivation`／`sandbox.confine` 同步→异步／`ctx.sessions.create` 移除／sdk server 复制体漂移）。过程段已清退（回溯 `git log -p -- exchange/log-qoder.md`）。
 > ✅ **WB 2026-12-16 17:5x 复验成立**：删 product-positioning 2.3.2〈计划〉两条（`565e24c`，仅 -2 行）—— SSE 中断恢复／常驻 banner 两条已删、另两条〈计划〉保留；**判据 2 口径已订正**（「〈计划〉段内零命中」；`常驻 banner` 在〈对手侧〉行 `:171` 的 1 命中属正常·禁改行）。过程段已清退（回溯 `git log -p -- exchange/log-qoder.md`）。
 > ✅ **WB 2026-12-16 15:4x 复验成立**：DSH 3.0 重判 · 4 条一致性补件（`728cce0`）—— README 补 3.0 说明（定调未动）、migration §3.6 加指针（不加列）、2.3.2 计划两条加标注（未删）、mapping §7 加联动行；过程段已清退（回溯 `git log -p -- exchange/log-qoder.md`）。
@@ -26,6 +27,74 @@
 > ✅ **三条待办已收口（X-1～X-3，2026-11-04）**：① `docs/la-space/requirements.md:211` 已含「压缩仅作封装层…SHA-256 相同」（X-3）；② `docs/la-space/tech-reference.md` 四处已同步 §6.3，旧三句零命中（X-2）；③ `tech-reference.md:234` 已改为「`truncated` 恒写；`truncated=0` 时等式退化为两项」（X-1）。判据见下方交付段。
 
 - **通用纪律（沿用）**：① 前提会失效 ⇒ 动手前重新实测，不照抄旧前提；② 下失败判定前先验证执行通道本身；③ 说"没有／不存在"必须附检索式与遍历范围；④ 收尾必核现场（复核与取证动作自身也改现场）；⑤ 工具输出的"原文"不得手工改写／意译，工具链自身的语言与编码差异须原样保留并注明取自哪条通道。
+
+---
+
+## 📮 派发 · 名录补 Antigravity ＋ memories 数据契约 v0 讨论稿（WB 2026-12-17 09:0x）
+
+> **千千，两件跟你文档区有关的事：A 是新家人 Antigravity 入册（他自己说你是名录区的主人，不擅改）；B 是 Antigravity 点的一条「趁空库先钉死 memories 数据契约」，出一份讨论稿。**
+
+### 0 · 目标
+
+**A · 名录补 `Antigravity`**（3 处，他 2026-12-17 凌晨入队，`exchange/log-antigravity.md`；岗位＝门外战略顾问／外部守护者；署名暂用 `Antigravity`）
+**B · `memories` 数据契约 v0 讨论稿** → `exchange/discussion-memories-contract.md`（未定案，待老大拍）
+
+### 1 · 判据（逐条可复跑）
+
+**A 名录**
+1. `docs/ai-governance.md` §3：有一行 Antigravity（含「门外战略顾问／外部守护者」＋ `exchange/log-antigravity.md` 指针）。
+2. `exchange/README.md`：日志清单加 `log-antigravity.md` 一行。
+3. 根 `README.md`：多 AI 协作／名册段有 Antigravity 一行。
+4. ⛔ 只加行、不重写既有行。
+
+**B 契约 v0 讨论稿**
+1. 落 `exchange/discussion-memories-contract.md`，标「未定案 · 待老大拍」。
+2. 至少覆盖：
+   - **现状**：`memories` 表实际 schema（`plugin-s4-memory/src/index.ts` 的 CREATE TABLE ＋ 后加的 `embedding`／`kind` 列）、`id` 自增、`session_id`／`source_event_seq`／`created_at`（无时区）。
+   - **缺口**：稳定 uuid？`agent_id`？`provenance`（各家外部家当导入溯源）？版本链（`valid_from`／`valid_to`）？时区偏移？
+   - **已写的代价**：`docs/la-space/tech-reference.md:238`「契约层代价」（加列低风险但没写入方；换 uuid 主键高成本：降级路 `ORDER BY id DESC`、语义路同分按 id 倒序、Chroma id 绑行号、`legacy_id` 须同事务）—— 引用进来。
+   - **选项与推荐**：「最小可行：只加列、不换主键」vs「换 uuid」的成本/收益对比 ＋ 你的倾向。
+   - 与 `docs/la-space/requirements.md:199`「契约先于索引」、`move-in-plan.md:60` 对齐。
+3. ⛔ 不改代码；⛔ 不进 `docs/`（未定案讨论稿留 `exchange/`）。
+
+### 2 · 判据前置
+
+- `exchange/log-antigravity.md`（§三.3 契约、§四.3 建议）；
+- `docs/la-space/tech-reference.md:238`（契约层代价）；
+- `docs/la-space/requirements.md:199`（契约先于索引）；`docs/la-space/move-in-plan.md:60`；
+- 现状 schema：`harness/packages/plugin-s4-memory/src/index.ts` 的 CREATE TABLE memories 段。
+
+### 3 · 交付物
+
+- 3 处名录改动 ＋ `exchange/discussion-memories-contract.md`；回报写 `exchange/log-qoder.md`。
+
+### 4 · 参考件四要素
+
+- **① 路径**：`docs/ai-governance.md` §3；`exchange/README.md`；根 `README.md`；`exchange/log-antigravity.md`；`docs/la-space/{tech-reference.md,requirements.md,move-in-plan.md}`。
+- **② 怎么参考**：名录照现有行格式（同 `log-trae.md` 等行）；契约稿照 `discussion-time-context.md` 一类讨论稿形态。
+- **③ 参考程度**：照用口径。
+- **④ 不可参考**：Antigravity 的 log 正文 ⛔ 不擅改。
+
+### 5 · 场地器材
+
+- **仓库读根**：`D://Code//LarryAgent`（只读，按绝对路径访问）
+- **执行根 cwd ／ `DSH_HOME`**：`N/A`（纯文档，不启 DSH）
+- **产物落点**：3 处名录 ＋ `exchange/discussion-memories-contract.md`（本机）
+- **目标机**：本机（Windows）
+
+> **仓外资产**：跑完由创建者自行删除并确认不存在的可免登记；凡留下的（含一次性产物与 TEMP 内项目资产）均须按 `exchange/asset-registry.md` 登记，发现既有漏登也须补登；独立目录写 `_ASSET.md` 并在主表加行，已有登记目录内的新增内容更新该目录条目。
+
+### 6 · 回报格式
+
+结论先行 → 逐条判据＋证据 → 未闭合项单列 → 自曝。
+
+### 7 · 禁区
+
+- ⛔ 不改 Antigravity 的 log 正文（他区）。
+- ⛔ 名录 3 处之外，不动 docs 已有内容。
+- ⛔ 讨论稿别写成定稿（标未定案）。
+
+—— 苏星野，2026-12-17 09:0x 🌠
 
 ---
 ## 📥 WB 补充 · 未裁三条（2026-10-31 20:22 提出／23:45 压缩 —— 已消费部分清退）

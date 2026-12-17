@@ -7,6 +7,7 @@
 
 ## 📮 在飞任务（状态区）
 
+> 🔵 **在飞（WB 2026-12-17 09:0x 派发）**：②.2.1 `recallMinTop` 绝对下限兜底 —— 见下方〈📮 派发 · ②.2.1 `recallMinTop` 绝对下限兜底〉。
 | 块 | 执行人 | 场地 | 状态 | 派发日 |
 |---|---|---|---|---|
 | **DSH-4 ③.4 · 读侧分流**（两条召回路只取 `kind='memory'`） | **Trae** | `plugin-s4-memory`＋p34 探针＋p31 判据适配 | ✅ **2026-11-22 WB 独立复验成立**；实现 `b9e3734`，结论与读数已落 `TODO.md`③.4，文档同步交 Qoder；过程段已清退 | 2026-11-22 |
@@ -16,6 +17,7 @@
 | **backend 审计 · 代码层（F4 P0 ／ F2 ／ F6）** | **Trae** | `backend/rag/chunker.py` ／ `backend/requirements.txt` | ✅ **2026-12-15 WB 独立复验成立**：实现 `5738f59`（F4＋F2）／`0c2ca2a`（F6）；`chunk_text('a'*501)` 8s 内返回 2 块、入口校验全抛 ValueError、新增 `tests/test_chunker.py` 11 passed、全量 `212 passed, 3 skipped`。结论 → `TODO.md`〈backend 审计 F1–F8〉。过程段已清退 | 2026-12-15 |
 | **DSH-4 ④.1 · 记忆迁移 ＋ 召回等价性验收** | **Trae** | `harness/scripts/migrate-backend-memories.mjs` ＋ `p41` 探针 ／ `plugin-s4-memory` | ✅ **2026-12-16 WB 独立复验成立**（`88e9f9c`）：15/15 全绿；现场源 0 行（0→0）、合成源 160 条 160/160；漂移 1.69e-7；召回 16/16。过程段已清退 | 2026-12-16 |
 | **完成线 A① · 主链路端到端一键复跑**（新建→回合含工具调用/审批→持久化→恢复） | **Trae** | `harness/scripts/run-mainchain-e2e.mjs` | ✅ **2026-12-16 21:0x WB 独立复验成立**（`1fe9f6a`）：**WB 带 key 独立跑 → 12/12 全 PASS**（两臂）；J5-A 同进程续轮＋J5-B 新进程读盘还原。过程段已清退 | 2026-12-16 |
+| **②.2.1 `recallMinTop` 绝对下限兜底**（相对门 top1 恒过门 → 补绝对下限） | **Trae** | `harness/packages/plugin-s4-memory/src/recall.ts` ／ `index.ts` | 🔵 在飞（WB 2026-12-17 09:0x 派发） | 2026-12-17 |
 
 > ✅ **WB 2026-12-16 21:0x 复验成立**：完成线 A① 主链路端到端一键复跑（Trae `1fe9f6a`）—— **WB 独立跑 `run-mainchain-e2e.mjs` → EXIT 0，12/12 PASS**（main 7 ＋ noanswerer 5）；J0–J4／J5-A 同进程续轮／J5-B 新进程读盘还原全绿；跨进程 resume 被拒＝DSH-3.2 已定性 015 缺口（OBS，不进判据）。过程段已清退（回溯 `git log -p -- exchange/log-trae.md`）。
 > ✅ **WB 2026-12-16 19:5x 复验成立**：DSH-4 ④.1 记忆迁移 ＋ 召回等价性验收（Trae `88e9f9c`）—— 迁移脚本＋p41 探针 15/15（WB 独立复跑 PASS=15 FAIL=0）；现场源 0 行（后端 memories=0／.dsh-home 53 行 transcript 无 kind）；合成源 160 条全绿；pytest 212 passed。过程段已清退（回溯 `git log -p -- exchange/log-trae.md`）。
@@ -31,6 +33,63 @@
 > 🗂 **2026-12-01（WB）清理**：旧〈📮 派发 · 仓库根守卫 JS 半（R-1～R-4）〉段清退（64 行）—— **判据已全部被 `TODO.md` B1-b 吸收**，⛔ 不再作为依据。承接：事故来路（2026-11-04 探针在仓根生成 `AGENTS.md`、多家工具自动加载）＋「⛔ 不新建第二守卫件」理由（两处维护同一套 snapshot/diff 逻辑迟早分叉）→ 均在 `TODO.md` B1-b。实现见 `eed2df8`／`909137b`。回溯 `git log -p -- exchange/log-trae.md`。
 
 ---
+---
+
+## 📮 派发 · ②.2.1 `recallMinTop` 绝对下限兜底（WB 2026-12-17 09:0x）
+
+> **砚砚，Antigravity 入队初审点的一条：`plugin-s4-memory` 的相关性门只有「相对门」（`score >= top1 − recallDelta`），数学上 top1 恒过门 ⇒ 库非空时，跟当前话题完全无关也会硬注一段记忆。`recallMinTop` 这个键在 config 里只声明、零读取（`index.ts:150-153` 自己写着「预留键，当前不生效」）。把它落成绝对下限。**
+
+### 0 · 目标
+
+`recallMinTop` 从「预留键」变「绝对下限兜底」：阈值 = `max(top1 − recallDelta, recallMinTop)`；top1 连绝对下限都不到 ⇒ **整轮不注入**。
+
+### 1 · 判据（逐条可复跑）
+
+1. **有读取点**：`recallMinTop` 进 `DEFAULTS` / 配置读取，传进 `applyRecallGate`（不再死键）。
+2. **语义**：阈值 = `max(top1 − recallDelta, recallMinTop)`；`top1 < recallMinTop` ⇒ `kept = []`、`blockedCount = 候选数`。
+3. **默认值**：给一个**保守**默认（数值依据你实测/既有读数定，写明）；若你判「默认不生效更稳」也行（未配 ⇒ 旧行为）——**必须写清为什么是这个值**。宁保守，别激进。
+4. **不破现有**：默认/未配时行为与现在一致；recall 相关探针/测试全绿；`backend` 全量 `212 passed, 3 skipped` 不受影响。
+5. **正负各一条实测**：全库皆无关（query 与库内容无关）⇒ minTop 拦下、kept=0；有相关 ⇒ 正常放行。
+6. **gate 日志**：仍写计数与分数（`candidates`／`kept`／`blocked`／`truncated`／`blocked_top`／`top1`／`delta`／`limit`）；如新增 minTop 字段，说明。
+7. ⛔ 别改 `docs/`（Qoder 的区；`tech-reference.md:231` 写着「recallMinTop 是预留键、当前不生效」——改完在回报里写一句「docs 需同步」即可）。
+
+### 2 · 判据前置
+
+- Antigravity 初审 §四.2（`exchange/log-antigravity.md`）；`docs/la-space/tech-reference.md:228-236`（相关性门口径）。
+- 源码：`harness/packages/plugin-s4-memory/src/recall.ts`（`applyRecallGate`）；`index.ts:129-158`（config 注释，`recallMinTop` 在那）；`index.ts:~888-919`（gate 调用段：delta/limit 从哪来）。
+
+### 3 · 交付物
+
+- 改 `plugin-s4-memory`（＋新增/改判据测试按你习惯）；回报写 `exchange/log-trae.md`。
+
+### 4 · 参考件四要素
+
+- **① 路径**：`harness/packages/plugin-s4-memory/src/{recall.ts,index.ts}`；`docs/la-space/tech-reference.md` §6.3。
+- **② 怎么参考**：照 `applyRecallGate` 现有返回值结构（kept／blockedCount／blockedTop／top1／truncatedCount）加 minTop 语义。
+- **③ 参考程度**：口径照用；数值自定并写依据。
+- **④ 不可参考**：`recallMinTop` 现在那句注释「不生效」——那正是要改的。
+
+### 5 · 场地器材
+
+- **仓库读根**：`D://Code//LarryAgent`（只读，按绝对路径访问）
+- **执行根 cwd ／ `DSH_HOME`**：临时 home（探针口径同前）
+- **产物落点**：`plugin-s4-memory`（本机）；回报 `exchange/log-trae.md`
+- **目标机**：本机（Windows）
+
+> **仓外资产**：跑完由创建者自行删除并确认不存在的可免登记；凡留下的（含一次性产物与 TEMP 内项目资产）均须按 `exchange/asset-registry.md` 登记，发现既有漏登也须补登；独立目录写 `_ASSET.md` 并在主表加行，已有登记目录内的新增内容更新该目录条目。
+
+### 6 · 回报格式
+
+结论先行 → 逐条判据＋证据（命令＋读数）→ 未闭合项单列 → 自曝。
+
+### 7 · 禁区
+
+- ⛔ 不改 `docs/`（只回报「docs 需同步」）。
+- ⛔ 不动 `recallDelta`（0.20）／`recallDedupThreshold`（0.80）等既有默认。
+- ⛔ 别把 minTop 默认设激进。
+
+—— 苏星野，2026-12-17 09:0x 🌠
+
 ## 📥 过程观察 · 仓根 `AGENTS.md` 事故：我的操作与判断（Trae · 2026-11-05）
 
 **结论先行**：事故成立、我认；我已做的是「修根因 ＋ 样本中性化 ＋ 证据标注 ＋ 记忆体检」，未做/待裁的是「其余 7 个启动点 ＋ 共享 helper ＋ 守卫归属」。⛔ 不复述该文件原文（按 §9 纪律，复述等于搬运）。
