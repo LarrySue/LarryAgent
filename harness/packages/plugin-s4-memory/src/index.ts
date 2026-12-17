@@ -147,8 +147,15 @@ export interface Config {
    */
   recallDedupLogPath?: string
   /**
-   * ②.2.1 绝对下限 **预留键，当前不生效**：绝对下限（minTop）本期未实现，
-   * 全文件无读取点 —— 改它不会改变任何召回行为（假配置键，仅占位）。
+   * ②.2.1 绝对下限（minTop）：相关性门的绝对兜底。与相对门合成阈值
+   * `max(top1 - recallDelta, recallMinTop)`；`top1 < recallMinTop` ⇒ 整轮不注入
+   * （`kept=[]`，⛔ 不落回时间倒序兜底）。
+   * 语义：只有「有限且 > 0」的配置才生效；0 ／ 未配 ／ 非有限 ⇒ 不设绝对下限（旧行为）。
+   * ⭐ 默认 0（不生效）——为什么不是某个正数：既有读数里两条带是重叠的——
+   *   真命中：`p02b-score-dist.json` 分布扫描最低 top1 **0.3446**；旧 Python 侧「短 query 查长摘要真命中」约 **0.357**。
+   *   噪声：`p02b-score-dist.json` 噪声最高 **0.509**；旧 Python 侧「无关底噪可到 0.43~0.50」。
+   *   ⇒ 任何正数默认都可能（a）滤掉真命中 或（b）拦不住 0.43~0.50 的底噪 ⇒ 宁保守，默认关。
+   *   启用建议：从 0.30 起（只拦 `top1 < 0.30` 的「极低分」场景，低于已观测真命中最低 0.3446）。
    */
   recallMinTop?: number
   /**
@@ -180,12 +187,13 @@ export interface Config {
 }
 
 const DEFAULTS: Required<Pick<Config,
-  'embedModel' | 'modelCacheDir' | 'recallLimit' | 'recallDelta' | 'recallDedupThreshold' | 'collectionName' | 'injectSection' | 'injectContext' | 'manifestPath' | 'draftThreshold' | 'draftAuthor' | 'draftHistoryLimit'
+  'embedModel' | 'modelCacheDir' | 'recallLimit' | 'recallDelta' | 'recallMinTop' | 'recallDedupThreshold' | 'collectionName' | 'injectSection' | 'injectContext' | 'manifestPath' | 'draftThreshold' | 'draftAuthor' | 'draftHistoryLimit'
 >> = {
   embedModel: 'Xenova/bge-small-zh-v1.5',
   modelCacheDir: 'D:/Code/_models',
   recallLimit: 6,
   recallDelta: 0.20,
+  recallMinTop: 0, // ②.2.1：0 = 不设绝对下限（旧行为）。依据见 Config.recallMinTop 注释
   recallDedupThreshold: 0.80,
   collectionName: 'larry_memories',
   injectSection: false,
@@ -850,6 +858,11 @@ export function apply(ctx: Context, userConfig: Partial<Config> = {}): void {
     text: string
     /** 最终没有语义结果时的可区分原因（P8-d 日志用） */
     emptyReason?: string
+    /**
+     * ②.2.1 minTop：`true` ⇒ 本轮是「被绝对下限判定为整轮不注入」（emptyReason=all-below-gate），
+     * 装配侧 ⛔ 不得落回时间倒序兜底（那是把刚挡掉的无关记忆换个格式又注回去）。
+     */
+    noFallback?: boolean
   }
 
   /**
@@ -887,6 +900,9 @@ export function apply(ctx: Context, userConfig: Partial<Config> = {}): void {
       const rows = selectVectorRows.all(sessionId) as unknown as RecallVectorRow[]
       const delta = Number.isFinite(cfg.recallDelta) ? cfg.recallDelta : 0.20
       const limit = Number.isFinite(cfg.recallLimit) ? cfg.recallLimit : 6
+      // ②.2.1 minTop：有限且 > 0 才生效；0 ／ 未配 ／ 非有限 ⇒ 不设绝对下限（旧行为）
+      const minTopRaw = Number(cfg.recallMinTop)
+      const minTop = Number.isFinite(minTopRaw) && minTopRaw > 0 ? minTopRaw : 0
 
       if (rows.length === 0) {
         // ②.2.1 R-6：过滤后候选池为空 ⇒ 必写被挡记录；但**真空库**保持 P8-d 控制臂（不写）。
@@ -894,7 +910,7 @@ export function apply(ctx: Context, userConfig: Partial<Config> = {}): void {
         const anyRows = selectRecent.all(1) as unknown as RecallRow[]
         if (anyRows.length > 0) {
           writeGate(
-            `${RECALL_GATE_MARK} candidates=0 kept=0 blocked=0 truncated=0 blocked_top=none top1=none delta=${delta} limit=${limit} reason=no-cross-session-vectors sentinel=${P221_DEPLOY_SENTINEL} sentinel34=${P34_DEPLOY_SENTINEL}`,
+            `${RECALL_GATE_MARK} candidates=0 kept=0 blocked=0 truncated=0 blocked_top=none top1=none delta=${delta} limit=${limit} minTop=${minTop} reason=no-cross-session-vectors sentinel=${P221_DEPLOY_SENTINEL} sentinel34=${P34_DEPLOY_SENTINEL}`,
           )
         }
         return { text: '', emptyReason: 'no-cross-session-vectors' }
@@ -916,16 +932,18 @@ export function apply(ctx: Context, userConfig: Partial<Config> = {}): void {
         `${RECALL_DEDUP_MARK} candidates=${scoredAll.length} removed=${dedup.removedCount} threshold=${dedupThreshold} sentinel=${P223_DEPLOY_SENTINEL}`,
       )
 
-      const gate = applyRecallGate(dedup.kept, delta, limit)
+      const gate = applyRecallGate(dedup.kept, delta, limit, minTop)
       const blockedTopText = gate.blockedTop === null ? 'none' : gate.blockedTop.toFixed(6)
       const top1Text = gate.top1 === null ? 'none' : gate.top1.toFixed(6)
       // 每轮召回都写：被挡条数 ＋ 被挡最高分（⛔ 不写内容；全挡/空池也写）
       // ⚠️ candidates 记「进入门的条数」（= 去重后），保持 T-1b 恒等式
       // candidates == kept + blocked + truncated 在去重场景下仍成立。
+      // ②.2.1 minTop：gate 行新增 `minTop=` 字段（0 = 未设绝对下限）；已有字段与顺序不动。
       writeGate(
-        `${RECALL_GATE_MARK} candidates=${dedup.kept.length} kept=${gate.kept.length} blocked=${gate.blockedCount} truncated=${gate.truncatedCount} blocked_top=${blockedTopText} top1=${top1Text} delta=${delta} limit=${limit} reason=ok sentinel=${P221_DEPLOY_SENTINEL}`,
+        `${RECALL_GATE_MARK} candidates=${dedup.kept.length} kept=${gate.kept.length} blocked=${gate.blockedCount} truncated=${gate.truncatedCount} blocked_top=${blockedTopText} top1=${top1Text} delta=${delta} limit=${limit} minTop=${minTop} reason=ok sentinel=${P221_DEPLOY_SENTINEL}`,
       )
-      if (gate.kept.length === 0) return { text: '', emptyReason: 'all-below-gate' }
+      // ②.2.1 minTop：kept=0（top1 < minTop 全挡）⇒ 整轮不注入，noFallback 拦掉装配侧的时间倒序兜底
+      if (gate.kept.length === 0) return { text: '', emptyReason: 'all-below-gate', noFallback: true }
       return { text: formatRecall(gate.kept, true) }
     } catch (err: unknown) {
       const reason = (err instanceof Error ? err.message : String(err)).replace(/\s+/g, ' ')
@@ -952,7 +970,9 @@ export function apply(ctx: Context, userConfig: Partial<Config> = {}): void {
         const sessionId = sessionIdOf(context)
         if (!sessionId) return assembled
         const semantic = await semanticRecallText(context)
-        const finalText = semantic.text || fallbackRecallText(sessionId)
+        // ②.2.1 minTop：绝对下限判定「整轮不注入」（noFallback）时 ⛔ 不落回时间倒序兜底——
+        // 那些候选刚被 minTop 判为不够相关，落回兜底等于把无关记忆换格式又注进上下文。
+        const finalText = semantic.noFallback === true ? '' : (semantic.text || fallbackRecallText(sessionId))
         const sections = replace(assembled.sections, finalText)
         const contexts = replace(assembled.contexts, finalText)
         if (!sections.hit && !contexts.hit) return assembled

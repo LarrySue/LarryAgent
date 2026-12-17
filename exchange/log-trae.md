@@ -7,7 +7,7 @@
 
 ## 📮 在飞任务（状态区）
 
-> 🔵 **在飞（WB 2026-12-17 09:0x 派发）**：②.2.1 `recallMinTop` 绝对下限兜底 —— 见下方〈📮 派发 · ②.2.1 `recallMinTop` 绝对下限兜底〉。
+> 🟡 **已交付待复验（Trae 2026-12-17 上午）**：②.2.1 `recallMinTop` 绝对下限兜底 —— 见下方〈📥 交付 · ②.2.1 `recallMinTop` 绝对下限兜底〉。
 | 块 | 执行人 | 场地 | 状态 | 派发日 |
 |---|---|---|---|---|
 | **DSH-4 ③.4 · 读侧分流**（两条召回路只取 `kind='memory'`） | **Trae** | `plugin-s4-memory`＋p34 探针＋p31 判据适配 | ✅ **2026-11-22 WB 独立复验成立**；实现 `b9e3734`，结论与读数已落 `TODO.md`③.4，文档同步交 Qoder；过程段已清退 | 2026-11-22 |
@@ -17,7 +17,7 @@
 | **backend 审计 · 代码层（F4 P0 ／ F2 ／ F6）** | **Trae** | `backend/rag/chunker.py` ／ `backend/requirements.txt` | ✅ **2026-12-15 WB 独立复验成立**：实现 `5738f59`（F4＋F2）／`0c2ca2a`（F6）；`chunk_text('a'*501)` 8s 内返回 2 块、入口校验全抛 ValueError、新增 `tests/test_chunker.py` 11 passed、全量 `212 passed, 3 skipped`。结论 → `TODO.md`〈backend 审计 F1–F8〉。过程段已清退 | 2026-12-15 |
 | **DSH-4 ④.1 · 记忆迁移 ＋ 召回等价性验收** | **Trae** | `harness/scripts/migrate-backend-memories.mjs` ＋ `p41` 探针 ／ `plugin-s4-memory` | ✅ **2026-12-16 WB 独立复验成立**（`88e9f9c`）：15/15 全绿；现场源 0 行（0→0）、合成源 160 条 160/160；漂移 1.69e-7；召回 16/16。过程段已清退 | 2026-12-16 |
 | **完成线 A① · 主链路端到端一键复跑**（新建→回合含工具调用/审批→持久化→恢复） | **Trae** | `harness/scripts/run-mainchain-e2e.mjs` | ✅ **2026-12-16 21:0x WB 独立复验成立**（`1fe9f6a`）：**WB 带 key 独立跑 → 12/12 全 PASS**（两臂）；J5-A 同进程续轮＋J5-B 新进程读盘还原。过程段已清退 | 2026-12-16 |
-| **②.2.1 `recallMinTop` 绝对下限兜底**（相对门 top1 恒过门 → 补绝对下限） | **Trae** | `harness/packages/plugin-s4-memory/src/recall.ts` ／ `index.ts` | 🔵 在飞（WB 2026-12-17 09:0x 派发） | 2026-12-17 |
+| **②.2.1 `recallMinTop` 绝对下限兜底**（相对门 top1 恒过门 → 补绝对下限） | **Trae** | `harness/packages/plugin-s4-memory/src/recall.ts` ／ `index.ts` | 🟡 已交付待复验（Trae 2026-12-17 上午） | 2026-12-17 |
 
 > ✅ **WB 2026-12-16 21:0x 复验成立**：完成线 A① 主链路端到端一键复跑（Trae `1fe9f6a`）—— **WB 独立跑 `run-mainchain-e2e.mjs` → EXIT 0，12/12 PASS**（main 7 ＋ noanswerer 5）；J0–J4／J5-A 同进程续轮／J5-B 新进程读盘还原全绿；跨进程 resume 被拒＝DSH-3.2 已定性 015 缺口（OBS，不进判据）。过程段已清退（回溯 `git log -p -- exchange/log-trae.md`）。
 > ✅ **WB 2026-12-16 19:5x 复验成立**：DSH-4 ④.1 记忆迁移 ＋ 召回等价性验收（Trae `88e9f9c`）—— 迁移脚本＋p41 探针 15/15（WB 独立复跑 PASS=15 FAIL=0）；现场源 0 行（后端 memories=0／.dsh-home 53 行 transcript 无 kind）；合成源 160 条全绿；pytest 212 passed。过程段已清退（回溯 `git log -p -- exchange/log-trae.md`）。
@@ -89,6 +89,53 @@
 - ⛔ 别把 minTop 默认设激进。
 
 —— 苏星野，2026-12-17 09:0x 🌠
+
+## 📥 交付 · ②.2.1 `recallMinTop` 绝对下限兜底（沈知砚 2026-12-17 上午）
+
+**结论先行**：`recallMinTop` 从「预留键」落成绝对下限：阈值 = `max(top1 − recallDelta, recallMinTop)`；`top1 < recallMinTop` ⇒ `kept=[]` ＋ **整轮不注入**（另加 `noFallback` 拦掉装配侧时间倒序兜底——不然挡了还会被兜底换个格式注回来）。**默认 0（不生效＝旧行为）**，数值依据见下。新探针 `p221b-mintop-probe.mjs` **12/12 全绿**；既有 recall 探针回归全绿；backend 212 passed, 3 skipped。
+
+### 改了什么
+- `harness/packages/plugin-s4-memory/src/recall.ts`：`applyRecallGate(scored, delta, limit, minTop?)` 加可选第 4 参；`minTop` 仅「有限且 > 0」才生效（缺省／0／非有限 ⇒ 与旧版逐字一致）；生效时阈值 `max(top1 − delta, minTop)`；`top1 < minTop` ⇒ `kept=[]`、`blockedCount=候选数`、`blockedTop=top1`、`truncatedCount=0`。
+- `index.ts`：`recallMinTop` 进 `DEFAULTS`（0）＋配置读取（`semanticRecallText`：`Number(cfg.recallMinTop)` 有限且 >0 才用，否则 0）＋传给 `applyRecallGate(dedup.kept, delta, limit, minTop)`；gate 行加 `minTop=` 字段（0=未设；既有字段与顺序不动；`no-cross-session-vectors` 行也补 `minTop=`）；`gate.kept.length === 0` ⇒ `{emptyReason:'all-below-gate', noFallback:true}`，装配瀑布尊重 `noFallback`（⛔ 不落回 `fallbackRecallText`）。
+- 未改：`recallDelta` 0.20／`recallDedupThreshold` 0.80／`docs/`（⛔）。`npm run build` 后 lib/*.js 已同步部署件（5 个 js 全部同 sha；探针 F-0 核过）。
+
+### 默认值为什么是 0（不生效）
+既有读数两带**重叠**：
+- 真命中：`p02b-score-dist.json` 扫描最低 top1 **0.3446**；旧 Python 侧「短 query 查长摘要真命中」约 **0.357**。
+- 噪声：`p02b-score-dist.json` 噪声最高 **0.509**；旧 Python 侧「无关底噪可到 0.43~0.50」。
+- 本轮真实文本实测（全库无关，corpus 锚点 `FAR_B2/FAR_C1/UNRELATED×6`，query=QUERY）：**top1 = 0.510622**（8 候选、未配 minTop 时 kept=6 全硬注）。
+⇒ 任何正数默认两头不讨好：设低（如 0.30）拦不住 0.43~0.51 的底噪；设高（>0.52）误杀 0.34~0.36 的真命中。**宁保守 ⇒ 默认关**；启用建议从 **0.30** 起（只拦 `top1<0.30` 的极低分场景，低于已观测真命中最低 0.3446）。⛔ 没设激进默认。
+
+### 判据＋读数（新探针 `harness/scripts/embed-probe/p221b-mintop-probe.mjs`，12/12 PASS）
+- F-0 部署件同步：lib 源/部署件同 sha=true；部署件含 `minTop=` 新字段=true
+- F-1 纯函数·默认关：不传／minTop=0 两臂相同（kept=[0.25,0.2] blocked=1）⇒ 旧行为
+- F-2 纯函数·绝对下限：[.45,.30,.28,.20] delta=0.20 minTop=0.30 ⇒ 阈值 0.30、kept=[0.45,0.3]、blocked=2、blockedTop=0.28、truncated=0
+- F-3 纯函数·top1<minTop：[.25,.20,.10] minTop=0.30 ⇒ kept=0 blocked=3 blockedTop=0.25 truncated=0
+- F-4 纯函数·边界：score==minTop 放行；相对门占优（top1−delta 0.70 > 0.30）按相对门
+- A-1 装配面·默认未配：旧行为（kept=2、注入 2 条、gate 行 minTop=0）
+- A-2 装配面·低分＋minTop=0.30：candidates=3 kept=0 blocked=3 truncated=0、注入 0 行、**正文=""**（⛔ 不落回时间倒序）、`RECALL_EMPTY_MARK reason=all-below-gate`
+- A-3 装配面·高相关＋minTop=0.30：kept=2、注入 2 条（正常放行）
+- R-1a 真实文本·负向病灶复现（未配）：全库无关 top1=0.510622 ⇒ kept=6、注入 6 条
+- R-1b 真实文本·负向拦截：同库 minTop=0.521（=top1+0.01）⇒ kept=0 blocked=8/8、注入 0 行、正文空、all-below-gate
+- R-2 真实文本·正向：相关库（含 TARGET）minTop=0.30 ⇒ top1=0.744954、kept=1、注入 1 条且含 target 正文
+- L-1 gate 行字段：candidates／kept／blocked／truncated／blocked_top／top1／delta／limit／minTop／reason=ok 全齐；恒等式 `candidates==kept+blocked+truncated` 四场景全成立（含全挡 3=0+3+0）
+
+### 回归（不破现有）
+- `p221-gate-probe` **13/13 PASS**（含 `recallMinTop=0` 预留键臂仍 kept=2）；`p222-injection-visible` **12/12**；`p223-dedup` **10/10**；`p34-kind-recall-filter` **11 judgments 0 FAIL**
+- `p02-recall-probe` **21 judgments 0 FAIL**；`p08-recall-filter` **12 judgments 0 FAIL**；`p31-kind` **PASS**；`p02-dsh-integration` **2 judgments 0 FAIL**（须从仓外 cwd 跑）；`p3holes-a` **7/7**（⚠️ cwd 须干净仓外目录——在 `D:\Temp\Sys` 直接跑会踩历史 pytest 临时夹具残留的 AGENTS.md ⇒ guard 红，环境现象非本单）
+- `cd backend && python -m pytest tests/ -q` → **212 passed, 3 skipped**
+
+### 未闭合项
+- **docs 需同步**：`docs/la-space/tech-reference.md:231`「`recallMinTop` 是预留键、当前不生效」已过时（本轮 ⛔ 不改 docs）——请 Qoder 改：现为绝对下限（阈值 `max(top1−recallDelta, recallMinTop)`；默认 0 不生效；`top1 < minTop` ⇒ 整轮不注入）。
+- WB 复验。
+
+### 自曝
+1. 一个派单没写死、我补上的洞：语义路 `kept=0` 原本会落回 `fallbackRecallText` 时间倒序（把刚挡掉的又注回去）⇒ 加了 `noFallback`，否则「整轮不注入」做不到。（p221 文档「全部被门挡掉不可达」因此不再成立，现在可达、走 all-below-gate。）
+2. 真实文本负向臂的 minTop 取的是 **top1+0.01**（实测后动态定），不是固定 0.30——因为实测全库无关 top1 已到 0.5106，0.30 拦不住它（这正是「默认关＋建议 0.30 仅挡极低分」的依据）。
+3. p221b 的真实文本臂用 `recallDedupThreshold: 1.01` 关掉去重（单变量读数，防 0.80 去重干扰），gate 仍真实走。
+4. 证据目录 `D:/Code/_trae-evidence/p221-mintop/`（EX-02 下，已更新登记）；p221b 一次约 40s。
+
+—— 沈知砚（Trae），2026-12-17 上午 🦉
 
 ## 📥 过程观察 · 仓根 `AGENTS.md` 事故：我的操作与判断（Trae · 2026-11-05）
 

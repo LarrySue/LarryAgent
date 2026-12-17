@@ -101,19 +101,24 @@ export interface RecallGateResult {
 }
 
 /**
- * ②.2.1 相关性门：只保留 score >= top1 - delta，再截到 k。
+ * ②.2.1 相关性门：只保留 score >= max(top1 - delta, minTop)，再截到 k。
  *
  * ⭐ k 是**上限不是目标**：门内不足 k 条就返回实际条数，⛔ 不拿低分条凑数。
- * ⚠️ minTop（绝对下限）本期不实现；这里刻意没有绝对阈值参数。
- * 数学性质：top1 自身必然过门（delta >= 0 ⇒ top1 >= top1 - delta），
- * 所以「全部被门挡掉」不可达——R-6 因此改为「候选池为空」的判据。
+ * ⭐ minTop（绝对下限，可选第 4 参）：仅当传入「有限且 > 0」时生效；
+ *   缺省 / 0 / 非有限值 ⇒ 不设绝对下限，行为与旧版逐字一致（纯相对门）。
+ *   生效时阈值 = max(top1 - delta, minTop)：
+ *     - top1 >= minTop：相对门之外再兜一层绝对底——低于 minTop 的候选一律被挡；
+ *     - top1 <  minTop：「全部被挡」⇒ kept=[]、blockedCount=候选数、truncatedCount=0。
+ *       ⚠️ 相对门下这条不可达（top1 自身恒过门）；minTop 让它可达 —— 调用侧须按
+ *       「整轮不注入」处理，⛔ 不可落回时间倒序兜底（否则等于把刚挡掉的又注回去）。
  */
-export function applyRecallGate(scored: ScoredRecall[], delta: number, limit: number): RecallGateResult {
+export function applyRecallGate(scored: ScoredRecall[], delta: number, limit: number, minTop?: number): RecallGateResult {
   if (scored.length === 0) {
     return { kept: [], blockedCount: 0, blockedTop: null, top1: null, truncatedCount: 0 }
   }
   const top1 = scored[0].score
-  const threshold = top1 - delta
+  const hasMinTop = typeof minTop === 'number' && Number.isFinite(minTop) && minTop > 0
+  const threshold = hasMinTop ? Math.max(top1 - delta, minTop) : top1 - delta
   const blocked = scored.filter((entry) => entry.score < threshold)
   const passed = scored.filter((entry) => entry.score >= threshold)
   const kept = passed.slice(0, Math.max(0, limit))
