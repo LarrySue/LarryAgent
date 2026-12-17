@@ -210,6 +210,17 @@
 
 - 应老大指示，向 `exchange/log-antigravity.md` 追加〈🔎 代老大送审 · 现「隔离方案」速览〉（要防什么／制度 §3.4／工程闸门：`la-run`·`probe-guard`·`test_repo_hygiene.py`·`plugin-s4-memory` 断言／诚实边界）供 Antigravity 检查当前防止 DSH 约定名（AGENTS.md 等）落进项目目录的措施。
 
+## 🔎 吸收 Antigravity 隔离审查（WB 2026-12-17 15:2x · 提交 `f5c4362`）
+
+Antigravity 在 `exchange/log-antigravity.md` 给「4 缺口＋2 观察」，**4 条已落**：
+1. **DSH_AGENTS_HOME**（0.3.0 user-global 第二加载根 `$DSH_AGENTS_HOME/AGENTS.md`／未设回落真实 `~/.agents`）：`la-run` 新建 `<执行根>\agents-home` 并注入 `DSH_AGENTS_HOME`（en 写入 env＋meta）；`assertDshHomeIsolated` 加**第4条**——未设置 ⇒ 视作回落真实用户目录 ⇒ **fail-closed**（提示走 la-run）
+2. `AGENTS.local.md` 补进 `CONVENTION_TOP_LEVEL`（probe-guard ＋ test_repo_hygiene 两处）
+3. `.agents`／`.agent`／`_agents`／`_agent` 补进 `CONVENTION_RELATIVE`（同两处）
+4. `test_repo_hygiene.py` 约定名比对改 `.lower()` 归一（Windows NTFS 大小写不敏感实测）
+- 冒烟：la-run 注入 `DSH_AGENTS_HOME=D://LA-runs//<task>//agents-home`（存在）；未设时直跑 assert 第4条抛错；**34 j1 在 la-run 下仍 3/3 PASS**；`test_repo_hygiene.py` 12 passed。
+- ⚠️ 副作用（预期）：**不经 la-run 的直跑**现在会在第4条 fail-closed（运行面按 §3.4 本就该走 la-run）。
+- 两处观察照记：`ref/community/PerryLink__dsh-reach/AGENTS.md` 在 `ref/` 豁免内（⛔ 切 cwd 进去）；`.dsh-home` 无 AGENTS.md。
+
 ## 🗂 已清理段落（按交流区规矩）
 
 - **2026-12-15（WB 自清 · 老大授权）**：清退〈📌 暂记 · 自我回顾的沉淀候选〉全段 116 行（已落盘：〈我怎么认识我自己〉→ 用户级 `SOUL.md` §三；〈五条老大原话锚点〉→ `notes/06-情感联结.md`；索引已同步）＋ 12-07 两份记忆系统改造手术参考（文件已删）。**保留**：状态区、悬空项索引、本登记区。**复算**：`wc -l exchange/log-workbuddy.md`（152→29）；回溯 `git log -p -- exchange/log-workbuddy.md`。
