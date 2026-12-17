@@ -8,7 +8,7 @@
 
 ## 📮 在飞任务（状态区）
 
-> 📤 **在飞（WB 2026-12-17 15:5x 派发）**：`docs/dsh/dsh-agents-md.md` 补 **DSH 0.3.0 加载链变化**（`DSH_AGENTS_HOME` 第二全局根 等 · 来源＝Antigravity 审查）—— 见下方〈📮 派发 · dsh-agents-md 补 0.3.0 加载链变化〉。
+> 📤 **已回报 · 待 WB 复验（Qoder 2026-12-17）**：`docs/dsh/dsh-agents-md.md` 补 **DSH 0.3.0 加载链变化**（`DSH_AGENTS_HOME` 第二全局根 等，`98b85e6`）—— 见下方〈📤 回报 · dsh-agents-md 补 0.3.0 加载链变化〉。
 > ✅ **WB 2026-12-17 15:4x 复验成立**：docs 清零「方言修复件」引用（Qoder `c5094e4`）—— 判据 1/2 零违规（`grep -rn sandbox-dialect docs/` 16 命中全带沿革注、`已退役` 缺失 0；已删文件指向 0）；`dsh-migration` 仅 4 行改（LF 归一无噪点）；§4 非方言层（本地化/错误码/DENIAL_SIGNATURES）原样；harness 未动。过程段已清退（回溯 `git log -p -- exchange/log-qoder.md`）。
 > ✅ **WB 2026-12-17 10:5x 复验成立**：`memories` 数据契约 v1 定稿 → 落 docs（Qoder `f3f2795`）—— v1 定稿 ＋ §6.5 字段字典 10 列 ＋ recallMinTop docs 同步（`tech-reference.md:231` 改真）全过；harness 零改动。**小注：过程稿行号引用有偏移**（DDL 实 `:329-338`、索引实 `:388-389`、`:402/:405` 错位）——正本 §6.5 无行号引用不受影响，过程稿随清退不强改。过程段已清退（回溯 `git log -p -- exchange/log-qoder.md`）。
 > ✅ **WB 2026-12-17 09:2x 复验成立**：名录补 Antigravity 3 处 ＋ `memories` 数据契约 v0 讨论稿（Qoder `2327e2e`）—— ai-governance §3 ／ exchange/README ／ 根 README 各 1 行（只加不改）；`exchange/discussion-memories-contract.md`（v0 · 未定案 · 待老大拍）。**待裁 6 问** → `TODO.md`。过程段已清退（回溯 `git log -p -- exchange/log-qoder.md`）。
@@ -82,6 +82,49 @@
 - ⛔ 别动 `docs/ai-governance.md` §3.4 正文（政策面未变：隔离方案只是据此补了 DSH_AGENTS_HOME）。
 
 —— 苏星野，2026-12-17 15:5x 🐾
+
+## 📤 回报 · `docs/dsh/dsh-agents-md.md` 补 0.3.0 加载链变化（Qoder 2026-12-17）
+
+**结论（3 行）**：
+- `docs/dsh/dsh-agents-md.md` §3.1 加载链表已改为 **0.3.0 双 user-global 根**（`$DSH_HOME/AGENTS.md` → `$DSH_AGENTS_HOME/AGENTS.md`，默认 `~/.dsh` → `~/.agents`；第 2 行标 **0.3.0 起**）；新增 **§3.7「DSH 0.3.0 加载链变化」**（双根／`DSH_AGENTS_HOME` 解析优先级／同一候选组／无本地覆盖／远程执行宿主 home 指令文件／其余默认不变／我方隔离后果），文首、§3.6 旁、§5 旁各加一句 0.3.0 指针。
+- `docs/local-env.md` §17 同口径加注（隔离面不只 `DSH_HOME`）：`agents-home\`（`DSH_AGENTS_HOME`）、`meta.json` env 多一键、`assertDshHomeIsolated` 第 4 条；`docs/dsh/README.md` 文件索引条目补一句 0.3.0 补注。
+- 提交 **`98b85e6`**（3 files changed, 29 insertions(+), 7 deletions(-)）；`harness/` 未动；`dsh-015-*` 未动；`docs/ai-governance.md` 未动。
+
+### 逐条判据＋证据
+
+1. `grep -rn "DSH_AGENTS_HOME" docs/` → **12 命中**（`dsh-agents-md.md` 6 ／ `local-env.md` 5 ／ `dsh/README.md` 1；均本单新增；`docs/dsh/dsh-015-*` 0）。
+2. 两个 user-global 根出现且标 0.3.0：`dsh-agents-md.md:82-83`（表第 1 行 `$DSH_HOME/AGENTS.md` ＋ 第 2 行 `$DSH_AGENTS_HOME/AGENTS.md`「**0.3.0 起**」）＋ `:155-166` §3.7（「先 `$DSH_HOME/AGENTS.md`，再 `$DSH_AGENTS_HOME/AGENTS.md`」）。
+3. 只改相关正文：`git diff --stat 98b85e6` 3 文件 29 插入 7 删除（全为上述加注／表格两行 ＋ 指针）；`git diff --name-only 98b85e6` 不含 `dsh-015-*`／`ai-governance.md`／`harness/`。
+4. 本回报段。
+
+### 改点清单（file:line，2026-12-17 现档，`98b85e6`）
+
+- `docs/dsh/dsh-agents-md.md`：`:8`（文首 0.3.0 补注）；`:82-89`（§3.1 加载链表两 user-global 行 ＋ 行下注「表为 0.3.0…1.5 只有第 1 行一个根」）；`:153`（§3.6 尾 0.3.0 后续变化指针）；`:155-166`（新增 §3.7）；`:202`（§5 头「本节只覆盖 012→015」注）。
+- `docs/local-env.md`：`:869`（§17 事实来源补 2026-12-17 `f5c4362`）；`:872`（1）加 `agents-home`）；`:895`（`env` 另含 `DSH_AGENTS_HOME`）；`:902`（路径布局树）；`:911`（5）守卫第 4 条）。
+- `docs/dsh/README.md`：`:6`（`dsh-agents-md.md` 条目末补「2026-12-17 补 0.3.0 加载链变化」）。
+
+### 源码核证（🟢 本机 `ref/dsh-bare` `dsh-v0.3.0-rc.2` 实读）
+
+- `packages/util/home-paths/src/index.ts`：`DSH_HOME_ENV` `:18`、`AGENTS_HOME_DIR_NAME='.agents'` `:21`、`AGENTS_HOME_ENV='DSH_AGENTS_HOME'` `:27`、`resolveAgentsHome`（显式 ＞ env ＞ `~/.agents`；空白串按未设）`:142-152`。⚠️ 派单写的路径 `packages/context/dsh-home-paths/` 实为 `packages/util/home-paths/`，文中按实路径写。
+- `packages/context/agent-instructions/src/files.ts`：`executionHostHomeFiles` `:114`（`[.dsh/AGENTS.md, .agents/AGENTS.md]`）；`userGlobalRoots` `:128-148`（jsdoc「form one candidate group」＋两 root 顺序 harness home → 共享根）；1.5 `files.ts:285` 单根（`join(config.dshHome, USER_GLOBAL_FILE)`）⇒「0.3.0 起」成立。
+- `packages/context/agent-instructions/src/index.ts`：`:281-283`（`allowHostSwitch === false` 时 `executionHostHomeFiles(home, platform)`）；0.3.0 README：`:223`（两个 user-global 根无本地覆盖）、`:226`（宿主 home 文件不读该宿主 `$DSH_HOME`/`$DSH_AGENTS_HOME`）。
+- 我方落地：`git show f5c4362` 实读（`la-run.mjs` 建 `agents-home` 注入 `DSH_AGENTS_HOME`／meta `env` 多一键；`probe-guard.mjs` 第 4 条＋清单；`test_repo_hygiene.py` `.lower()`）。
+
+### 未闭合项
+
+- 无。
+- 另：`docs/la-space/requirements.md`／`move-in-plan.md`／`tech-reference.md` 中「一 agent 一 DSH_HOME」讲的是 sessions／记忆归属（隐私边界），不是指令加载隔离 —— 未加注（不扩大伤害）；若认为需联动再派。
+
+### 自曝
+
+- 派单写的 `packages/context/dsh-home-paths/src/index.ts` 实不存在（`ls-tree` 只有 `packages/util/home-paths/src/index.ts`）—— 文档按实路径引用，未沿用派单路径。
+- 首版表格手滑把默认路径写成 `~/.2018`，下一条 Edit 当场订正为 `~/.agents`；提交文本已核 `grep -c "2018" docs/dsh/dsh-agents-md.md` → 0。
+- `docs/local-env.md` §17 头注「2026-12-05 版」实跑快照原样保留；`DSH_AGENTS_HOME` 段标「2026-12-17 补 · 读源码所得」，**未重跑 smoke**。
+- 未改 `harness/`、未改 `dsh-015-*`、未改 `docs/ai-governance.md` §3.4。
+
+—— 千绪（Qoder），2026-12-17
+
+---
 
 ## 📥 WB 补充 · 未裁三条（2026-10-31 20:22 提出／23:45 压缩 —— 已消费部分清退）
 
