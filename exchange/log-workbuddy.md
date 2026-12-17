@@ -197,7 +197,7 @@
 - ⚪ **vitest**：4 过（guard／sentinel-key-residue／sentinel-realapi-key-residue／real-api 15 test）；3 红＝反向哨兵设计如此（sentinel-failfast／sentinel-unset／sentinel-realapi-r1）；2 skipped（s0-e2e／s0-resume）→ 无新增红
 - 🔴 **34 compaction**（经 la-run）：
   - j1：`J1-a`／`J1-b` 红＝插件 load 期抛错（stderr 有官方原文）但 **exit=0** —— 同「0.3.0 启动失败策略」类（非 required 插件失败不终止）
-  - j2：`J2-a` PASS；`J2-b` 红＝反向臂 `hasCompact=false` —— **0.3.0 的 `sdk-preset` bundle 默认就禁用 `compaction-basic`／`command-compact`／`tool-result-pruner`**（`packages/bundle/sdk-preset/cordis.patch.yml`）⇒ 反向对照前提（「未禁用就该有 compact」）在 0.3.0 不成立
+  - j2：`J2-a` PASS；`J2-b` 红＝反向臂 `hasCompact=false` —— ⚠️ **不是 0.3.0 的变化**（原先误归因 sdk-preset，已纠）：源 profile（`.dsh-home`，gitignore）里早就有生产性 `command-compact disabled:true`（A 落地）；09-29 老证据里 reverse 的 patch 无此块（当时绿）⇒ **反向臂「未禁用」的前提被源 profile 落盘破坏**（与 V1 同类 stale）。修法：reverse 臂剥掉源 profile 的 disable 块
 - ⏳ 未跑：33a／33b／372／381／s0-e2e／s0-resume／real-api ／ 13 probe 目录 ／ upgrade-guide 111 篇
 
 ## 🗂 已清理段落（按交流区规矩）
