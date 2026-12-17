@@ -416,6 +416,9 @@ async function mainGuarded(opts) {
   const root = resolve(base, taskId)
   const workspace = join(root, 'workspace')
   const home = join(root, 'home')
+  // dsh 0.3.0 起 user-global 第二加载根 = `$DSH_AGENTS_HOME/AGENTS.md`（未设 ⇒ 回落真实 ~/.agents）
+  // ⇒ 执行根内单给一个隔离目录并注入（Antigravity 2026-12-17 审出）
+  const agentsHome = join(root, 'agents-home')
 
   assertOutsideRepo(root, repoRoot, '执行根')
   assertCleanAncestors(root)
@@ -437,10 +440,12 @@ async function mainGuarded(opts) {
 
   mkdirSync(workspace, { recursive: true })
   mkdirSync(home, { recursive: true })
+  mkdirSync(agentsHome, { recursive: true })
 
   const canonicalRepo = canonicalTarget(repoRoot)
   const canonicalWorkspace = canonicalTarget(workspace)
   const canonicalHome = canonicalTarget(home)
+  const canonicalAgentsHome = canonicalTarget(agentsHome)
   const canonicalEvidence = canonicalTarget(evidence)
   const startedAt = new Date()
 
@@ -492,6 +497,7 @@ async function mainGuarded(opts) {
     LA_REPO_ROOT: canonicalRepo,
     PYTHONPATH: join(canonicalRepo, 'backend'),
     DSH_HOME: canonicalHome,
+    DSH_AGENTS_HOME: canonicalAgentsHome,
     LA_RUN_ROOT: root,
     LA_RUN_TASK: taskId,
     LA_RUN_GUARDED: '1',
@@ -507,6 +513,7 @@ async function mainGuarded(opts) {
       LA_REPO_ROOT: env.LA_REPO_ROOT,
       PYTHONPATH: env.PYTHONPATH,
       DSH_HOME: env.DSH_HOME,
+      DSH_AGENTS_HOME: env.DSH_AGENTS_HOME,
     },
   })
 

@@ -94,6 +94,8 @@ export const DEFAULT_WATCHED = ['larry-memory.db', join('sessions', 'archive-man
 export const CONVENTION_TOP_LEVEL = Object.freeze([
   'AGENTS.md',
   'AGENT.md',
+  // Antigravity 2026-12-17 审：DSH 0.3.0 本地覆盖候选含 AGENTS.local.md，旧表漏了它
+  'AGENTS.local.md',
   'CLAUDE.md',
   'CLAUDE.local.md',
   'GEMINI.md',
@@ -108,6 +110,11 @@ export const CONVENTION_TOP_LEVEL = Object.freeze([
 export const CONVENTION_RELATIVE = Object.freeze([
   '.cursor/rules',
   '.github/copilot-instructions.md',
+  // Antigravity 2026-12-17 审：其原生平台会在项目内从 cwd 向上到 .git 根自动发现这几个目录
+  '.agents',
+  '.agent',
+  '_agents',
+  '_agent',
 ])
 
 /** 各家 AI 的私有工作目录（仓根顶层豁免；出现在执行上下文路径上则红） */
@@ -807,6 +814,26 @@ export function assertDshHomeIsolated({ dshHome, cwd, repoRoot } = {}) {
   // ③ cwd 在仓库根之外
   if (isWithin(canonicalRepo, canonicalCwd)) {
     throw new Error(`【第3条】cwd 落在仓库根之下：${canonicalCwd}（repoRoot=${canonicalRepo}）`)
+  }
+
+  // ④ DSH_AGENTS_HOME（dsh 0.3.0 起 user-global 的第二加载根：`$DSH_AGENTS_HOME/AGENTS.md`；
+  //    未设置 ⇒ 静默回落真实 `~/.agents/AGENTS.md`）。只隔离 DSH_HOME 不再够 —— Antigravity 2026-12-17 审。
+  //    未设置 ⇒ 视作回落 ~/.agents（在真实用户目录下）⇒ fail-closed。
+  const rawAgentsHome = (typeof process.env.DSH_AGENTS_HOME === 'string' && process.env.DSH_AGENTS_HOME.trim() !== '')
+    ? process.env.DSH_AGENTS_HOME.trim()
+    : join(realHomeRaw, '.agents')
+  const canonicalAgentsHome = canonicalPath(rawAgentsHome)
+  if (!canonicalAgentsHome) {
+    throw new Error(`【第4条】DSH_AGENTS_HOME 无法归一：${rawAgentsHome}`)
+  }
+  if (isWithin(canonicalRepo, canonicalAgentsHome)) {
+    throw new Error(`【第4条】DSH_AGENTS_HOME 落在仓库根之下：${canonicalAgentsHome}（repoRoot=${canonicalRepo}）`)
+  }
+  if (isWithin(canonicalRealHome, canonicalAgentsHome)) {
+    throw new Error(
+      `【第4条】DSH_AGENTS_HOME ${process.env.DSH_AGENTS_HOME && process.env.DSH_AGENTS_HOME.trim() !== '' ? '指向' : '未设置 ⇒ 回落'}真实用户目录之下：${canonicalAgentsHome}（realHome=${canonicalRealHome}）`
+      + ' —— dsh 0.3.0 会读 $DSH_AGENTS_HOME/AGENTS.md 作全局指令；请走 la-run（会注入隔离的 DSH_AGENTS_HOME）或显式设为仓外独立目录',
+    )
   }
 }
 

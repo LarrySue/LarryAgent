@@ -97,6 +97,7 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 CONVENTION_TOP_LEVEL = (
     "AGENTS.md",          # 通用 agent 约定（本仓 2026-10-15 已撤出，见 ai-governance:58）
     "AGENT.md",           # 同上的单数变体
+    "AGENTS.local.md",    # DSH/通用本地覆盖层（Antigravity 2026-12-17 审：旧表漏了它）
     "CLAUDE.md",          # Claude Code 项目级
     "CLAUDE.local.md",    # 同上（本地覆盖层）
     "GEMINI.md",          # Gemini CLI 项目级
@@ -111,6 +112,11 @@ CONVENTION_TOP_LEVEL = (
 CONVENTION_RELATIVE = (
     ".cursor/rules",                        # Cursor 新版（目录）
     ".github/copilot-instructions.md",      # GitHub Copilot
+    # Antigravity 2026-12-17 审：其原生平台会从 cwd 向上到 .git 根自动发现这几个目录
+    ".agents",
+    ".agent",
+    "_agents",
+    "_agent",
 )
 
 # 泛化层的触发条件：仓根 + 未跟踪 + 未被忽略 + 这些扩展名
@@ -133,6 +139,9 @@ CONVENTION_ANYWHERE = (
     "CLAUDE.md", "CLAUDE.local.md",
     "GEMINI.md", "QWEN.md",
 )
+# Windows NTFS 大小写不敏感：小写 `agents.md` 也会被 DSH 读到（Antigravity 2026-12-17 实测）
+# ⇒ 名字比对统一走小写归一（Linux 上也照此比 —— 宁严勿漏）
+CONVENTION_ANYWHERE_LOWER = {n.lower() for n in CONVENTION_ANYWHERE}
 # 合法豁免：各家 AI 的**私有目录**。这些是工具自己的正当代谢路径
 # （10-15 起定的架构：角色自述放各家目录，仓根不放通用约定名）。
 PRIVATE_DIR_PREFIXES = (
@@ -166,7 +175,7 @@ def find_convention_files_anywhere(root: Path):
             and d not in {"node_modules", ".git", "__pycache__", "target"}
         ]
         for name in filenames:
-            if name in CONVENTION_ANYWHERE:
+            if name.lower() in CONVENTION_ANYWHERE_LOWER:
                 hits.append((rel_dir + name) if rel_dir else name)
     return sorted(hits)
 
@@ -244,9 +253,13 @@ def list_top_level(root: Path) -> list:
 
 
 def find_convention_files(root: Path) -> list:
-    """root 顶层命中的约定名文件（相对路径级的另由 find_relative_convention_paths 查）。"""
-    names = set(list_top_level(root))
-    return sorted(n for n in CONVENTION_TOP_LEVEL if n in names)
+    """root 顶层命中的约定名文件（相对路径级的另由 find_relative_convention_paths 查）。
+
+    ⚠️ 大小写归一（Antigravity 2026-12-17 实测）：Windows NTFS 下小写 `agents.md` 同样会被
+    DSH 的加载链读到（Node `statSync('AGENTS.md')` 也返回 true），故比对一律走 `.lower()`。
+    """
+    names = {n.lower() for n in list_top_level(root)}
+    return sorted(n for n in CONVENTION_TOP_LEVEL if n.lower() in names)
 
 
 def find_relative_convention_paths(root: Path) -> list:
