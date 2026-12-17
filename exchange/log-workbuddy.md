@@ -206,6 +206,10 @@
 - ⚠️ **372 dialect e2e 被 B1-c 守卫阻滞**（未修）：脚本按设计用仓库 `.dsh-home`（工程 home 落盘面）→ `dsh-prompt.mjs:59` 的 `assertDshHomeIsolated` 第1条（dshHome 不得在仓库根下、无豁免口）throw ⇒ prompt exit=1／0 输出 ⇒ 两态判据全红。修法要改设计（372 加 `S372_HOME` 用临时 home 副本／整拷 `.dsh-home`）
 - ⏳ 未跑：33a／33b／381／s0-e2e／s0-resume／real-api ／ 13 probe 目录 ／ upgrade-guide 111 篇
 
+## 📨 代老大送审 · 现「隔离方案」速览 → Antigravity（WB 2026-12-17 14:2x）
+
+- 应老大指示，向 `exchange/log-antigravity.md` 追加〈🔎 代老大送审 · 现「隔离方案」速览〉（要防什么／制度 §3.4／工程闸门：`la-run`·`probe-guard`·`test_repo_hygiene.py`·`plugin-s4-memory` 断言／诚实边界）供 Antigravity 检查当前防止 DSH 约定名（AGENTS.md 等）落进项目目录的措施。
+
 ## 🗂 已清理段落（按交流区规矩）
 
 - **2026-12-15（WB 自清 · 老大授权）**：清退〈📌 暂记 · 自我回顾的沉淀候选〉全段 116 行（已落盘：〈我怎么认识我自己〉→ 用户级 `SOUL.md` §三；〈五条老大原话锚点〉→ `notes/06-情感联结.md`；索引已同步）＋ 12-07 两份记忆系统改造手术参考（文件已删）。**保留**：状态区、悬空项索引、本登记区。**复算**：`wc -l exchange/log-workbuddy.md`（152→29）；回溯 `git log -p -- exchange/log-workbuddy.md`。
