@@ -13,6 +13,7 @@
 - `log-trae.md` — Trae CN（代码具体编写）
 - `log-qoder.md` — Qoder（**本区**：讨论稿主持 ＋ 本区 README 维护｜其余分工见 `../docs/ai-governance.md` §3）
 - `log-zcode.md` — ZCode（跨边界账实体检+KB运维）｜归属与清理口径按 §3 表 `log-*` 行**同例**处理
+- `log-antigravity.md` — Antigravity（门外战略顾问／外部守护者｜2026-12-17 入队）
 - `log-other.md` — 编外 AI 区（老大按需点将，不属固定分工、不受各角色约束文件管辖）；各条标注 AI 名与日期，**由 WB 整理采纳**，采纳结果**由 Qoder 承接落点**（结论／判据 → `docs/`，任务 → `TODO.md`；见 §3 表）
 
 **登记表**：
@@ -23,6 +24,7 @@
 
 - `discussion-ai-constraints.md` — AI 的约束清单讨论稿（2026-10-30 苏苏起草，**待老大过目**；含〈前置 · 老大原话照录〉，落位建议见稿末）
 - `discussion-time-context.md` — 时间上下文（时间对齐）专题讨论（结论区+讨论区两段式，各方在讨论区给意见）
+- `discussion-memories-contract.md` — **`memories` 数据契约 v0 讨论稿**（2026-12-17 起草，**未定案 · 待老大拍**；来源 Antigravity 初审 §三.3／§四.3）
 - `deployment-architecture.md` — 云部署架构**未决四条**（本地工具下沉路径 A/B/C ／ 记忆系统分层 ／ 多端设备身份 ／ 移动端能力不对称）｜⭐ **已定稿部分见 `../docs/deployment-architecture.md`**（2026-10-29 老大拍 B 案三层拆分：已落地事实＋已定原则＋已定目标态入 `docs/`，真未决留本区、标**未定案**）。⚠️ 两处**同名**：本区那份只含未决项，`docs/` 那份是正本
 - `web-search-design.md` — 网络搜索技术选型与设计规格（**尚未展开讨论**，停在讨论稿阶段；稿内已有多 provider 按角色路由方案，未定案）
 - ~~`discussion-corpus-constraints*.md`~~ — 已定稿移 `../docs/corpus-constraints.md`（2026-11-17），过程史料见 `git log -p -- exchange/discussion-corpus-constraints.md`
