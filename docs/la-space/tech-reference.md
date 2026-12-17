@@ -228,14 +228,14 @@
 **相关性门（②.2.1，2026-11-01 当前实现）**：
 
 - **三步链路**：余弦 top-k → 相对门 → 截上限 k。调用侧先用 `cosineTopK(rows, vector, rows.length)` 取得全部可评分候选，而不是先截成最终 k 条；再以本轮最高分 `top1` 为参照，保留 `score >= top1 − delta`，最后按 k 上限截断。它跟本轮最佳匹配比，**不是固定分数线**。
-- **参数**：`recallDelta` 默认 `0.20`；`recallLimit` 默认 `6`，即 **k 是上限不是目标**，门内不足 k 条就注入实际条数，**不拿低分条凑数**。`recallMinTop` 是**预留键、当前不生效**：虽有配置声明，但没有读取点；修改它不会改变召回行为，当前未实现绝对下限。
+- **参数**：`recallDelta` 默认 `0.20`；`recallLimit` 默认 `6`，即 **k 是上限不是目标**，门内不足 k 条就注入实际条数，**不拿低分条凑数**。`recallMinTop` ＝**绝对下限**（2026-12-17 落成：Trae `0cdf26f`、WB 复验成立）：阈值 **`max(top1 − recallDelta, recallMinTop)`**；**默认 `0` 不生效**（＝旧行为），有限且 > 0 才启用——低于 `minTop` 的候选一律被挡；`top1 < recallMinTop` ⇒ **整轮不注入**（`kept=[]`，且 `noFallback` 拦掉装配侧的时间倒序兜底）；gate 行新增 `minTop=` 字段（`0`＝未设）。
 - **gate 日志**：每次进入门统计写一行，指标仅含计数与分数：`candidates`／`kept`／`blocked`／`truncated`／`blocked_top`／`top1`／`delta`／`limit`，另带 `reason`／`sentinel` 状态标识；**不写被挡条目的正文**。默认写 stderr，可另配 `recallGateLogPath` 同时落文件；不复用 `degradedLogPath`，因为被挡是正常筛选、degraded 是故障。
 - **空态与降级**：在 query 可得、模型就绪并完成编码的语义路径上，**真空库（整库一行都没有）不写 gate 行**；**过滤后为空（库非空但无跨会话 `memory` 向量候选——哪怕库里只有 transcript 流水）写 1 行**（`reason=no-cross-session-vectors`），四项计数均为 0，`blocked_top`／`top1` 为 `none`。这不是 `RECALL_EMPTY_MARK` 的改名。模型未就绪／导入或编码失败等降级仍走时间倒序，**没有分数，不加相关性门**；未进入门统计的提前返回不承诺 gate 行。
 - **观测口径**：不要把 `kept/candidates` 当「保留率」或「吸收率」评价效果——分母随库大小变，分子随相关条目数量及 k 上限变。应看 `candidates`、`kept` 的绝对量，以及 `blocked_top` 与 `top1` 的落差；无被挡项时 `blocked_top=none`，不据此计算落差。`candidates` 指可评分且进入门的候选数，不是全库条数；`blocked` 只计相对门挡掉的，`truncated` 只计过门后被 k 截掉的。因此 **`candidates = kept + blocked + truncated`**；`truncated` **恒写**，`truncated=0` 时等式退化为两项。计数与分数本身不能证明「挡得对不对」。
 
 实现定位：`harness/packages/plugin-s4-memory/src/recall.ts` 的 `cosineTopK`／`applyRecallGate`，以及 `src/index.ts` 的 `DEFAULTS`／`writeGate`／`semanticRecallText`；含 `073541b` 的截断计数增量。此处同步源码事实，不外推真实语料效果或部署复验结果。
 
-**契约层代价**：加列（`agent_id`／`domain`／`provenance`／`version`／`status`／`is_deleted`）低风险，但**没有写入方**；换 uuid 主键高成本（降级路以 `ORDER BY id DESC` 兼作时间序，语义路按余弦分数排序、同分时按 id 倒序；换键须显式承接两处排序用途；Chroma id 绑行号 ⇒ 存量向量全孤儿；`legacy_id` 须同事务填完）；`created_at` 历史行补不出真实偏移，导出规范化要留「偏移未知」态。⇒ **「契约先于索引」在代码上成立**。
+**契约层代价**：加列（`agent_id`／`domain`／`provenance`／`version`／`status`／`is_deleted`）低风险，但**没有写入方**；换 uuid 主键高成本（降级路以 `ORDER BY id DESC` 兼作时间序，语义路按余弦分数排序、同分时按 id 倒序；换键须显式承接两处排序用途；Chroma id 绑行号 ⇒ 存量向量全孤儿；`legacy_id` 须同事务填完）；`created_at` 历史行补不出真实偏移，导出规范化要留「偏移未知」态。⇒ **「契约先于索引」在代码上成立**。 **落定：`memories` 数据契约 v1 见 §6.5（2026-12-17 老大裁）。**
 
 **能用且零 boot 改动**：契约层列改动；`MEMORY.md` 目录树（Letta 布局，纯插件；⚠️ 走 context 面／按需工具，⛔ 走 `systemPrompt.section`，以免打爆前缀缓存）。
 
@@ -247,6 +247,46 @@
 2. **2b 免费层桶最小验证**：需云账号／桶；可后做。
 3. **3b 选型**：GitHub Pro（$4/月）还是自建 Gitea（要常开机器）——成本取向，老大定。
 4. **第二信任域 root 持有者**，以及 **1b 提权钥匙与 3b admin 分持**（随持有者一并拍）。
+
+### 6.5 `memories` 数据契约 v1（已定 · 2026-12-17 老大裁）
+
+> **性质**：**已定**的数据契约正本（2026-12-17 老大裁定）—— ⚠️ 本小节是「已定」落点，与本件其余「技术依据／不代表已拍」的段落分开读。
+> **沿革**：Antigravity 入队初审 §三.3／§四.3 → 讨论稿（2026-12-17，已升格本节）→ 老大 2026-12-17 10:02 裁定。
+> **对齐**：`requirements.md:198-199`（三条不变量／契约先于索引）、`move-in-plan.md:60`、本件 §6.2／§6.3「契约层代价」。⛔ 只定契约（字段／语义／不变量）；**不改代码** —— DDL 落地（含就地注释）／写入方／读侧过滤等实现另派。
+
+**老大裁定（原话照录 · 2026-12-17 10:02）**：
+- 「①照你说的，**A**，但是**表内字段注释要写清楚（包括其他字段）**，避免后面搞不清了」
+- 「②先按**最小三列**做」
+- 「③**可以**」
+
+**裁定落成**：
+
+1. **方案 A**：`id INTEGER PRIMARY KEY AUTOINCREMENT` **保留**（本地行号、非契约 ID；排序可照旧用它）＋ **新增 `uuid TEXT NOT NULL UNIQUE`**（契约 ID）；口径＝**排序可以靠 `id`，契约只认 `uuid`**。
+2. **最小三列（本轮唯一新增）**：`uuid`（契约 ID，不透明——v4/v7 实现自定，契约不锁；**写入方生成**；写入后不变）＋ `provenance TEXT`（首次导入溯源，可空；内部格式实现自定）＋ `deleted_at TEXT`（tombstone 时间，可空；非 NULL＝已删）。⛔ 本轮**不加** `agent_id`／`valid_from`·`valid_to`／`domain`·`status`。
+3. **`created_at`**：新行写**带偏移** ISO8601（如 `2026-12-17T09:59:44+08:00`）；**不加新列**；历史行「偏移未知」（导出规范化须能表示该态）。
+4. **已定不纳**：`agent_id`（归属＝独立库＋物理隔离，2026-11-22 裁；归属不靠列）；`memory_write_staging` 等流程表字段（`original_content`／`author`／`mode`，非契约对象）。
+5. **回扣不变量**：**ID 不变**（`uuid`）＋ **导出可逆** ＋ **不物理删**（`deleted_at` tombstone）；**不冻 schema**。
+
+#### 字段字典（`memories` 全 10 列：是什么／谁写／谁读（消费者）／边界）
+
+> 旧 7 列 ＋ 新 3 列**逐列写全**（老大强调：⛔ 只写新列、漏老列不行）。实现时 **DDL 就地注释**（写进建表 SQL 注释）由实现方承接。
+
+| 列 | 是什么 | 谁写 | 谁读（消费者） | 边界 |
+|---|---|---|---|---|
+| `id` | 本地自增行号（`INTEGER PRIMARY KEY AUTOINCREMENT`）；**非契约 ID** | SQLite 自增（INSERT 不显式写） | 插件 SQL 排序（`ORDER BY id DESC` 兼时间序／同分 tie-break）、`UPDATE … WHERE id=?`、回填补向量 `ORDER BY id ASC`；Chroma 双写 rowId（**未启用**） | 只在本 SQLite 内有效；导出／导入／合并后不保证不变 ⇒ 跨系统引用一律用 `uuid` |
+| `uuid` | **契约 ID**；不透明字符串（v4/v7 实现自定，契约不锁）；写入后不变 | **写入方生成**（新行 INSERT 时） | 导出／导入对齐、跨库引用（**当前代码尚无读者**，实现另派） | 契约只承诺「不透明、每行唯一、写入后不变」；不承诺可排序、不承诺含时间 |
+| `session_id` | 产生该行的会话 id（transcript＝该用户消息所在会话；memory＝摘要所属／确认会话） | 写入方（transcript 落行取 `session.id`；摘要经人审闸 `insertMemoryRow`） | 唯一索引 `idx_memories_session_seq`（transcript 用）；召回查询 `session_id <> ?`（排除当前会话） | 单库内 id、跨库合并可能撞（由 `uuid`／`provenance` 承担）；**不是归属列**（归属＝独立库） |
+| `source_event_seq` | 对应会话事件的 seq（transcript＝那条 `user/message` 的 `event.seq`；memory＝来源事件序号，仅溯源） | transcript 落行；`insertMemoryRow`（`write.ts:44-46`） | 部分唯一索引 `(session_id, source_event_seq) WHERE kind='transcript'`（流水去重） | 只有 transcript 受唯一约束；memory 行不参与唯一性 |
+| `content` | 正文：transcript＝用户消息原文；memory＝人审确认的摘要 | transcript 写入方（`session/event` 的 `user/message`）；`writeMemorySummary`（人审确认后） | 召回（`selectRecentFiltered`／`selectVectorRows` → gate → 拼进 `systemPrompt.context` 召回块） | 私域正文—— gate 日志只写计数与分数、**不写正文**；原样保存、不脱敏 |
+| `created_at` | 该行创建时刻 | 写入方：**新行写带偏移 ISO8601**；**不加新列**；历史行＝无偏移本地时间、**偏移未知** | 召回块时间标签 `- [${created_at}]`；导出规范化 | 旧列 DEFAULT `datetime('now','localtime')` 不得作为新行唯一来源（实现时由写入方显式写带偏移值）；「偏移未知」须可表示 |
+| `embedding` | `content` 的向量（Float32Array；`bge-small-zh-v1.5` 512 维 ≈ 2 KB/条） | 语义建向量路径（回填／写入；transcript 流水不写） | `selectVectorRows`（`kind='memory' AND embedding IS NOT NULL`）→ 内存余弦 top-k | 派生数据（非真相源、可重建）；可空 |
+| `kind` | 行类别：`transcript`（用户消息原文流水）／`memory`（人审确认的摘要） | 写入方（transcript 添 `'transcript'`；人审确认写 `'memory'`） | 两条召回查询 `WHERE kind='memory'`（③.4 读侧分流）；部分唯一索引 `WHERE kind='transcript'`；`selectRecent` 不加 kind（全库非空探针） | 当前仅此二值；新增取值属契约变更 |
+| `provenance` | **首次导入溯源**（外部家当赋号导入时记来源——哪家／哪个归档／原 id 等；内部格式实现自定） | 导入写入方（首次导入时填）；普通对话落行可空 | 导出／审计／排查（**当前代码无读者**，实现另派） | 可空；**非归属列**（归属仍＝独立库）；不替代 `uuid` |
+| `deleted_at` | **tombstone 时间**（标记该行已删；对应不变量「不物理删」，⛔ DELETE） | 删除路径（逻辑删除时写带偏移 ISO8601）；**当前无删除路径**（实现另派） | 召回／列表查询须把 `deleted_at IS NOT NULL` 视为已删（**实现须补过滤**） | 空＝未删；只做 tombstone、不物理删 |
+
+**另**：`memory_write_staging`（人审草稿／表决表：`original_content`／`author`／`mode` 等，`write.ts:74-84`）**不纳**本契约 —— 流程表、非契约对象。
+
+**实现现状（只读参考）**：当前 `memories` 七列 DDL 在 `harness/packages/plugin-s4-memory/src/index.ts:322-330`（含 `idx_memories_session_seq` 于 `:380-382`）；`uuid`／`provenance`／`deleted_at` 三列**代码尚未落** —— `ALTER TABLE ADD COLUMN`、唯一索引、写入方、带偏移 `created_at`、读侧 `deleted_at` 过滤等实现另派。
 
 ---
 
