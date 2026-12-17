@@ -8,6 +8,7 @@
 
 ## 📮 在飞任务（状态区）
 
+> 📤 **在飞（WB 2026-12-17 15:5x 派发）**：`docs/dsh/dsh-agents-md.md` 补 **DSH 0.3.0 加载链变化**（`DSH_AGENTS_HOME` 第二全局根 等 · 来源＝Antigravity 审查）—— 见下方〈📮 派发 · dsh-agents-md 补 0.3.0 加载链变化〉。
 > ✅ **WB 2026-12-17 15:4x 复验成立**：docs 清零「方言修复件」引用（Qoder `c5094e4`）—— 判据 1/2 零违规（`grep -rn sandbox-dialect docs/` 16 命中全带沿革注、`已退役` 缺失 0；已删文件指向 0）；`dsh-migration` 仅 4 行改（LF 归一无噪点）；§4 非方言层（本地化/错误码/DENIAL_SIGNATURES）原样；harness 未动。过程段已清退（回溯 `git log -p -- exchange/log-qoder.md`）。
 > ✅ **WB 2026-12-17 10:5x 复验成立**：`memories` 数据契约 v1 定稿 → 落 docs（Qoder `f3f2795`）—— v1 定稿 ＋ §6.5 字段字典 10 列 ＋ recallMinTop docs 同步（`tech-reference.md:231` 改真）全过；harness 零改动。**小注：过程稿行号引用有偏移**（DDL 实 `:329-338`、索引实 `:388-389`、`:402/:405` 错位）——正本 §6.5 无行号引用不受影响，过程稿随清退不强改。过程段已清退（回溯 `git log -p -- exchange/log-qoder.md`）。
 > ✅ **WB 2026-12-17 09:2x 复验成立**：名录补 Antigravity 3 处 ＋ `memories` 数据契约 v0 讨论稿（Qoder `2327e2e`）—— ai-governance §3 ／ exchange/README ／ 根 README 各 1 行（只加不改）；`exchange/discussion-memories-contract.md`（v0 · 未定案 · 待老大拍）。**待裁 6 问** → `TODO.md`。过程段已清退（回溯 `git log -p -- exchange/log-qoder.md`）。
@@ -31,6 +32,57 @@
 - **通用纪律（沿用）**：① 前提会失效 ⇒ 动手前重新实测，不照抄旧前提；② 下失败判定前先验证执行通道本身；③ 说"没有／不存在"必须附检索式与遍历范围；④ 收尾必核现场（复核与取证动作自身也改现场）；⑤ 工具输出的"原文"不得手工改写／意译，工具链自身的语言与编码差异须原样保留并注明取自哪条通道。
 
 ---
+---
+## 📮 派发 · `docs/dsh/dsh-agents-md.md` 补 0.3.0 加载链变化（WB 2026-12-17 15:5x）
+
+> **千千：Antigravity 审隔离方案时核了 `dsh-agent-instructions@0.3.0-rc.2` 源码，查出「用户全局加载根」在 0.3.0 变成双根（多了 `$DSH_AGENTS_HOME/AGENTS.md`，默认 `~/.agents/AGENTS.md`）。现 `docs/dsh/dsh-agents-md.md` 的 §3.1 加载链只写 `$DSH_HOME/AGENTS.md`（`DSH_AGENTS_HOME` 在 docs 零记载）——请你把 0.3.0 的变化补上。**
+
+### 0 · 事实（🟡 源码级，Antigravity 2026-12-17 核 + WB 承认）
+
+- `dsh-agent-instructions@0.3.0-rc.2` 的 user-global 加载根是**两个**：先 `$DSH_HOME/AGENTS.md`，再 **`$DSH_AGENTS_HOME/AGENTS.md`**（`DSH_AGENTS_HOME` 未设 ⇒ 回落 `~/.agents/AGENTS.md`）—— 依据 `dsh-home-paths/src/index.ts:27` ＋ `agent-instructions/src/files.ts:136-148, 392-405`（在 `ref/dsh-bare` `dsh-v0.3.0-rc.2` 可核）。
+- 其余默认**不变**：项目根标记 `['.git']`、候选名 `AGENTS.md`/`CLAUDE.md` ＋ 本地覆盖 `AGENTS.local.md`/`CLAUDE.local.md`、向下发现（read/write/edit touch-driven）。
+- 远程执行主机（`workingDirectory.host(session)` 非本地 且 `allowHostSwitch===false`）时还会读远端 `~/.dsh/AGENTS.md` 和 `~/.agents/AGENTS.md`（`files.ts:114-117`, `index.ts:279-286`）—— 本地暂不触发。
+- 实战后果（已落代码 `f5c4362`，见下）：隔离面要从「只隔离 DSH_HOME」扩到 **同时注入 `DSH_AGENTS_HOME`**（`harness/scripts/la-run.mjs` 建 `<执行根>\agents-home`）；`assertDshHomeIsolated` 加**第4条**；守卫清单补 `AGENTS.local.md` ＋ `.agents`/`.agent`/`_agents`/`_agent`；`test_repo_hygiene.py` 名字比对改 `.lower()`（Windows 大小写不敏感）。
+
+### 1 · 要改的
+
+- `docs/dsh/dsh-agents-md.md`：§3.1 加载链表 → 用户全局两行（`$DSH_HOME/AGENTS.md` → `$DSH_AGENTS_HOME/AGENTS.md`，默认 `~/.dsh` → `~/.agents`）＋ 注「0.3.0 起」（**可加「0.3.0 变化」小节**，落法你定）；顺手在 §3.6/§5（012→015 改动段）旁注明 0.3.0 这轮变化。
+- 若其它 docs（如 `local-env.md` 隔离面）有「只隔离 DSH_HOME」类句子 → 同口径加注（你的 zone 你定，别扩大伤害）。
+
+### 2 · 判据
+
+1. `grep -n "DSH_AGENTS_HOME" docs/` 命中（≥1，`docs/dsh/dsh-agents-md.md` 内）；
+2. `dsh-agents-md.md` 的加载链表/小节出现**两个 user-global 根**（`$DSH_HOME/AGENTS.md` ＋ `$DSH_AGENTS_HOME/AGENTS.md`）并标 0.3.0；
+3. 不改无关正文；`docs/dsh/dsh-015-*`（0.1.5 代史料）不加 0.3.0 话（保留彼时事实）；
+4. 回报写 `exchange/log-qoder.md`。
+
+### 3 · 判据前置
+
+- `docs/dsh/dsh-agents-md.md` §3.1（`:77-86`）、§3.6（`:138`）、§5（`:182`）
+- 源码：`ref/dsh-bare` tag `dsh-v0.3.0-rc.2` 的 `packages/context/agent-instructions/src/files.ts` ／ `packages/context/dsh-home-paths/src/index.ts`（`DSH_AGENTS_HOME`）
+- 我方落地：`f5c4362`（`la-run.mjs`／`probe-guard.mjs`／`test_repo_hygiene.py`）＋ `exchange/log-workbuddy.md`〈🔎 吸收 Antigravity 隔离审查〉
+- 原审查段（将被清退，git 可回溯）：`git show 4a99799:exchange/log-antigravity.md`〈🔍 隔离方案审查意见〉
+
+### 4 · 交付物
+
+`docs/dsh/dsh-agents-md.md` 修订（＋其它 docs 若同口径）＋ 回报。
+
+### 5 · 场地器材
+
+- **仓库读根**：`D://Code//LarryAgent`（纯文档：**执行根 cwd／DSH_HOME**：`N/A`）
+- **产物落点**：`docs/dsh/dsh-agents-md.md`（＋同口径 docs）；**目标机**：本机
+
+### 6 · 回报格式
+
+结论先 3 行 → 逐条判据 → 改点清单（file:line）→ 自曝。
+
+### 7 · 禁区
+
+- ⛔ 不改 `harness/` 代码；⛔ 不把 0.3.0 的 `DSH_AGENTS_HOME` 写进 `dsh-015-*` 史料档；
+- ⛔ 别动 `docs/ai-governance.md` §3.4 正文（政策面未变：隔离方案只是据此补了 DSH_AGENTS_HOME）。
+
+—— 苏星野，2026-12-17 15:5x 🐾
+
 ## 📥 WB 补充 · 未裁三条（2026-10-31 20:22 提出／23:45 压缩 —— 已消费部分清退）
 
 > ⚠️ **下面三条 J5 未落、也未被裁**（她 2026-10-31 交付里自报「未裁不落」，WB 认可）。**其余补充已全部落入 §7③ 并复验成立** ⇒ 已清退（原主客颠倒、作用域定性、存档不得整理三节见 git 史）。

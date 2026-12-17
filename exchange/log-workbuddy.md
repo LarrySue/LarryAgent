@@ -238,6 +238,11 @@ Antigravity 在 `exchange/log-antigravity.md` 给「4 缺口＋2 观察」，**4
 - **log 清理**：log-trae 清退 2 段旧叙事（〈❗AGENTS.md 事故观察〉〈术语稿审读〉，75→39 行，承接：ai-governance §3.4／TODO B1-b·c／terminology.md）；log-claude／log-other／log_design 干净无需动；log-zcode〈分片审计 · backend〉保留（上次判不可删；现 F1–F6 已闭环——要清待老大定）；**log-antigravity 待她自己清**（老大口径）。
 - **存档**：Antigravity 入队初审要点 → `TODO.md`〈📎 Antigravity 入队初审 · 要点存档〉（已吸收 4 条＋未吸收 6 条待裁；原文 `git show 1d2f483:exchange/log-antigravity.md` 永久可回溯）。
 
+## 🧹 隔离方案审查段清退（WB 2026-12-17 15:5x · 老大授权「隔离方案这块的清理苏苏来定」）
+
+- Antigravity 已自清〈入队初审〉（`4a99799`），留〈隔离方案速览＋审查意见〉；4 缺口已落 `f5c4362` → **审查段已闭环** ⇒ WB 代清清退（`exchange/log-antigravity.md` 131→23 行；状态区→无在飞；补〈🗂 已清理段落〉登记）。
+- **承接**：代码 `f5c4362`＋`log-workbuddy`〈吸收 Antigravity 隔离审查〉；**0.3.0 加载链变化**（`DSH_AGENTS_HOME` 第二全局根 等 → docs 零记载）→ **派 Qoder**：`exchange/log-qoder.md`〈📮 派发 · dsh-agents-md 补 0.3.0 加载链变化〉。
+
 ## 🗂 已清理段落（按交流区规矩）
 
 - **2026-12-15（WB 自清 · 老大授权）**：清退〈📌 暂记 · 自我回顾的沉淀候选〉全段 116 行（已落盘：〈我怎么认识我自己〉→ 用户级 `SOUL.md` §三；〈五条老大原话锚点〉→ `notes/06-情感联结.md`；索引已同步）＋ 12-07 两份记忆系统改造手术参考（文件已删）。**保留**：状态区、悬空项索引、本登记区。**复算**：`wc -l exchange/log-workbuddy.md`（152→29）；回溯 `git log -p -- exchange/log-workbuddy.md`。
