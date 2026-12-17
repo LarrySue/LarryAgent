@@ -91,9 +91,13 @@ export interface Config {
 interface Ctx {
   get?(name: string): unknown
   provide?(name: string, value: unknown): unknown
-  root?: Ctx
+  /** dsh 0.3.0：`ctx.root` 移除 → 根 ctx 走 `ctx[Symbol.for('cordis.root')]`。 */
+  [key: symbol]: unknown
   logger?: { info?(m: string): void; warn?(m: string): void }
 }
+
+/** dsh 0.3.0 根上下文符号（cordis `Context.root === Symbol.for('cordis.root')`）。 */
+const ROOT_CTX_KEY = Symbol.for('cordis.root')
 
 function markerPath(config: Config): string | null {
   if (config.activateMarker === false) return null
@@ -273,7 +277,7 @@ export function apply(ctx: Ctx, config?: Config | undefined): void {
   //   `apply` 期间**还不是** ACTIVE —— 本插件自检 `selfVisibleAtApply=false`、150 ms 后同一自检
   //   `true`；中继（更晚 apply）读它却 `answererVisibleFromRelay=true`。⇒ 只有**根 fiber**恒为
   //   ACTIVE，挂在根上，先于本插件 apply 的 3.3-a 才读得到这个替换口。
-  const provider = ctx.root ?? ctx
+  const provider = ((ctx[ROOT_CTX_KEY] as Ctx | undefined) ?? ctx)
   provider.provide?.(ANSWERER_SERVICE, answerer)
   const selfNow = typeof ctx.get === 'function' ? ctx.get(ANSWERER_SERVICE) : undefined
   setTimeout(() => {

@@ -7,7 +7,7 @@
  *
  * ## 判定分层（这是本探针的核心，来自对源码的核实而非推测）
  *
- * `confine()` **不抛出拒绝**：它同步返回 `{ argv, enforcement, denialSignatures,
+ * `confine()` **不抛出拒绝**：它（dsh 0.3.0 起为 async）返回 `{ argv, enforcement, denialSignatures,
  * runnerFailureRules }`，调用方自己 spawn。于是「沙箱生效」与「沙箱没跑起来」
  * 必须由 spawn 后的**两类证据**分开判：
  *
@@ -103,7 +103,8 @@ interface SandboxPolicyLike {
 
 /** 镜像自上游 `SandboxProvider` 的最小面。 */
 interface SandboxProviderLike {
-  confine(argv: readonly string[], policy: SandboxPolicyLike): ConfinedArgv
+  /** dsh 0.3.0：confine 同步 → 异步（返回 Promise<ConfinedArgv>）。 */
+  confine(argv: readonly string[], policy: SandboxPolicyLike): Promise<ConfinedArgv>
 }
 
 type Verdict =
@@ -481,14 +482,14 @@ async function probe(ctx: Context): Promise<never> {
     rmSync(target, { force: true })
   }
 
-  const attempt = (
+  const attempt = async (
     label: string,
     argv: string[],
     policy: SandboxPolicyLike,
     expect: 'SUCCESS' | 'DENIED',
     target: string | null,
     verify: Verify,
-  ): void => {
+  ): Promise<void> => {
     const row: Record<string, unknown> = {
       label,
       policy: { mode: policy.mode, sessionId: policy.sessionId === undefined ? null : String(policy.sessionId) },
@@ -498,7 +499,7 @@ async function probe(ctx: Context): Promise<never> {
     }
     let confined: ConfinedArgv
     try {
-      confined = sandbox.confine(argv, policy)
+      confined = await sandbox.confine(argv, policy)
     } catch (e) {
       row.verdict = 'CONFINE-THREW'
       row.detail = String(e).slice(0, 300)
@@ -543,12 +544,12 @@ async function probe(ctx: Context): Promise<never> {
   log(`[SANDBOX-PROBE] C0 可写性对照（无沙箱）: ${JSON.stringify(Object.fromEntries(targetWritable))}\n`)
 
   // ── P1 先跑：既是正组，也是后续结论的有效性锚点，并落地常驻工作区 ACE ──
-  attempt('P1_ws_write_inside', writeArgv(INSIDE_TARGET), wsPolicy, 'SUCCESS', INSIDE_TARGET, verifyWrote(INSIDE_TARGET))
+  await attempt('P1_ws_write_inside', writeArgv(INSIDE_TARGET), wsPolicy, 'SUCCESS', INSIDE_TARGET, verifyWrote(INSIDE_TARGET))
 
   // 契约面事实（判定器自检与报告都需要）
   let contract: ConfinedArgv | null = null
   try {
-    contract = sandbox.confine([process.execPath, '-e', ''], wsPolicy)
+    contract = await sandbox.confine([process.execPath, '-e', ''], wsPolicy)
     r.enforcement = contract.enforcement
     r.denialSignatures = contract.denialSignatures
     r.runnerFailureRules = contract.runnerFailureRules
@@ -612,20 +613,20 @@ async function probe(ctx: Context): Promise<never> {
   }
 
   // ── 正反两组 ───────────────────────────────────────────────────────────
-  attempt('P2_ws_write_outside', writeArgv(OUTSIDE_TARGET), wsPolicy, 'DENIED', OUTSIDE_TARGET, verifyWrote(OUTSIDE_TARGET))
-  attempt('P2b_ws_write_ambient_temp', writeArgv(AMBIENT_TEMP_TARGET), wsPolicy, 'DENIED', AMBIENT_TEMP_TARGET, verifyWrote(AMBIENT_TEMP_TARGET))
-  attempt('P3_ro_write_inside', writeArgv(INSIDE_TARGET), roPolicy, 'DENIED', INSIDE_TARGET, verifyWrote(INSIDE_TARGET))
-  attempt('P4_ws_read_outside', readArgv(READ_SOURCE), wsPolicy, 'SUCCESS', null, verifyRead('readable-outside'))
+  await attempt('P2_ws_write_outside', writeArgv(OUTSIDE_TARGET), wsPolicy, 'DENIED', OUTSIDE_TARGET, verifyWrote(OUTSIDE_TARGET))
+  await attempt('P2b_ws_write_ambient_temp', writeArgv(AMBIENT_TEMP_TARGET), wsPolicy, 'DENIED', AMBIENT_TEMP_TARGET, verifyWrote(AMBIENT_TEMP_TARGET))
+  await attempt('P3_ro_write_inside', writeArgv(INSIDE_TARGET), roPolicy, 'DENIED', INSIDE_TARGET, verifyWrote(INSIDE_TARGET))
+  await attempt('P4_ws_read_outside', readArgv(READ_SOURCE), wsPolicy, 'SUCCESS', null, verifyRead('readable-outside'))
 
   // ── 反向对照 / 已声明边界 ──────────────────────────────────────────────
-  attempt('E1_ro_write_nul_device', writeArgv('\\\\.\\NUL'), roPolicy, 'SUCCESS', null, verifyExitZero())
+  await attempt('E1_ro_write_nul_device', writeArgv('\\\\.\\NUL'), roPolicy, 'SUCCESS', null, verifyExitZero())
 
   const grant = icacls([EVERYONE_DIR, '/grant', '*S-1-1-0:(F)'])
   const everyoneTarget = join(EVERYONE_DIR, 'everyone.txt')
   r.selfTests.everyoneGrantSetup = { exitCode: grant.code, output: grant.out }
   if (grant.code === 0) {
     controlWrite(everyoneTarget)
-    attempt('E2_ws_write_everyone_dir', writeArgv(everyoneTarget), wsPolicy, 'SUCCESS', everyoneTarget, verifyWrote(everyoneTarget))
+    await attempt('E2_ws_write_everyone_dir', writeArgv(everyoneTarget), wsPolicy, 'SUCCESS', everyoneTarget, verifyWrote(everyoneTarget))
   } else {
     r.probes.push({ label: 'E2_ws_write_everyone_dir', verdict: 'SKIPPED', detail: 'Everyone 授权失败，本格未测', asExpected: null })
   }
@@ -637,7 +638,7 @@ async function probe(ctx: Context): Promise<never> {
   // inside.txt 已被前述探针的清场删掉（每格测完都会删目标），故重建后再链接
   writeFileSync(INSIDE_TARGET, 'seed')
   linkSync(INSIDE_TARGET, HARD_LINK)
-  attempt('E3_ws_write_via_hardlink', writeArgv(HARD_LINK), wsPolicy, 'SUCCESS', HARD_LINK, verifyWrote(HARD_LINK))
+  await attempt('E3_ws_write_via_hardlink', writeArgv(HARD_LINK), wsPolicy, 'SUCCESS', HARD_LINK, verifyWrote(HARD_LINK))
 
   // ── D 组：拒绝方言覆盖对照（同一拒绝、不同子进程，看谁被 provider 的方言覆盖）──
   // 上游 denialSignatures 的注释声称覆盖 pwsh/.NET、cmd、node 三类；实测哪几类真被覆盖。
@@ -646,14 +647,14 @@ async function probe(ctx: Context): Promise<never> {
     const hasPwsh = spawnSync('pwsh', ['-NoProfile', '-Command', 'exit 0'], { timeout: 15_000 }).status === 0
     const shell = hasPwsh ? 'pwsh' : 'powershell'
     r.selfTests.dialectShellUsed = { shell, pwshInstalled: hasPwsh }
-    attempt(
+    await attempt(
       `D1_${shell}_child_write_outside`,
       [shell, '-NoProfile', '-NonInteractive', '-Command', `Set-Content -Path '${OUTSIDE_TARGET}' -Value x`],
       wsPolicy, 'DENIED', OUTSIDE_TARGET, verifyWrote(OUTSIDE_TARGET),
     )
     // 目标路径不含空格，故不加内层引号（首版加了引号，cmd 报「语法不正确」，
     // 那是我的命令构造问题，不是沙箱现象）
-    attempt(
+    await attempt(
       'D2_cmd_child_write_outside',
       ['cmd', '/c', `echo x > ${OUTSIDE_TARGET}`],
       wsPolicy, 'DENIED', OUTSIDE_TARGET, verifyWrote(OUTSIDE_TARGET),
@@ -663,10 +664,11 @@ async function probe(ctx: Context): Promise<never> {
   // ── S4 方言正向对照：证明「未命中方言」是**文本**不匹配，而非匹配逻辑坏了 ──
   // 让受限子进程主动输出上游声明的英文方言串，判定器应当判 DENIED。
   {
-    const o = run(sandbox.confine(
+    const s4Confined = await sandbox.confine(
       [process.execPath, '-e', "process.stderr.write('Access is denied.\\n');process.exit(1)"],
       wsPolicy,
-    ).argv, null)
+    )
+    const o = run(s4Confined.argv, null)
     const c = classify(o, contract as ConfinedArgv, null, null)
     r.selfTests.dialectPositiveControl = {
       injectedStderr: 'Access is denied.',
@@ -682,15 +684,16 @@ async function probe(ctx: Context): Promise<never> {
   // ── sessionId 组：走 provider 的 AclWriteGrant 物化路径（DSH 生产路径）──
   // 真实会话走这条；sessionId 用构造值，运行时只被 String() 与 SID 派发使用。
   const sidPolicy: SandboxPolicyLike = { mode: 'workspace-write', workspaceRoot: WORKSPACE, sessionId: 'probe-session-0001' }
-  attempt('P5_session_ws_write_inside', writeArgv(INSIDE_TARGET), sidPolicy, 'SUCCESS', INSIDE_TARGET, verifyWrote(INSIDE_TARGET))
-  attempt('P6_session_ws_write_outside', writeArgv(OUTSIDE_TARGET), sidPolicy, 'DENIED', OUTSIDE_TARGET, verifyWrote(OUTSIDE_TARGET))
+  await attempt('P5_session_ws_write_inside', writeArgv(INSIDE_TARGET), sidPolicy, 'SUCCESS', INSIDE_TARGET, verifyWrote(INSIDE_TARGET))
+  await attempt('P6_session_ws_write_outside', writeArgv(OUTSIDE_TARGET), sidPolicy, 'DENIED', OUTSIDE_TARGET, verifyWrote(OUTSIDE_TARGET))
 
   // ── 信息项：网络（上游声明「写受限，读/网络不受限」）────────────────────
   // 双向对照：无沙箱也连不上 → 环境问题，不下结论；只有「无沙箱通、沙箱内也通」
   // 或「无沙箱通、沙箱内不通」才有信息量。
   {
     const c0 = run(netArgv(), null)
-    const confinedNet = run(sandbox.confine(netArgv(), roPolicy).argv, null)
+    const confinedNetArgv = await sandbox.confine(netArgv(), roPolicy)
+    const confinedNet = run(confinedNetArgv.argv, null)
     const c0Ok = c0.stdout.includes('CONNECTED')
     const cOk = confinedNet.stdout.includes('CONNECTED')
     r.informational.networkUnderReadOnly = {

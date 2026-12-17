@@ -298,7 +298,8 @@ const ev = (r) => answererRows.filter((x) => x.event === r)
 const pv = (r) => probeRows.filter((x) => x.event === r)
 const audit = sessionRows.flatMap((s) => s.rows.filter((r) => r.type === 'approval/asked' || r.type === 'approval/decided').map((r) => ({ session: s.session, ...r })))
 const toolResults = sessionRows.flatMap((s) => s.rows.filter((r) => r.type === 'tool/result').map((r) => {
-  const block = r.data?.message?.content?.[0]?.content?.[0]?.text ?? ''
+  const c0 = r.data?.message?.content?.[0]
+  const block = (c0?.content?.[0]?.text ?? c0?.text) ?? ''  // 0.3.0：tool/result 改 content[0].text 直挂
   return { session: s.session, callId: r.data?.message?.source?.callId ?? null, text: block }
 }))
 saveJson('audit.json', audit)

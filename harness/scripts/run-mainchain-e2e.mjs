@@ -238,8 +238,12 @@ function normPath(p) {
 }
 
 function toolResultText(row) {
-  const t = row?.data?.message?.content?.[0]?.content?.[0]?.text
-  return typeof t === 'string' ? t : ''
+  const first = row?.data?.message?.content?.[0]
+  // 0.1.5：content[0].content[0].text（嵌套块）；0.3.0：content[0].text 直挂
+  const nested = first?.content?.[0]?.text
+  if (typeof nested === 'string') return nested
+  const direct = first?.text
+  return typeof direct === 'string' ? direct : ''
 }
 
 /**
@@ -271,7 +275,7 @@ const header = rows.find((r) => r.type === 'session') ?? null
 const evs = rows.filter((r) => r.type !== 'session')
 const userTexts = evs.filter((r) => r.type === 'user/message').map((r) => (r.data?.content ?? []).filter((b) => b.type === 'text').map((b) => b.text).join(''))
 const toolCalls = evs.filter((r) => r.type === 'tool/call').map((r) => r.data?.name ?? null)
-const toolResults = evs.filter((r) => r.type === 'tool/result').map((r) => r.data?.message?.content?.[0]?.content?.[0]?.text ?? '')
+const toolResults = evs.filter((r) => r.type === 'tool/result').map((r) => { const c = r.data?.message?.content?.[0]; return (c?.content?.[0]?.text ?? c?.text) ?? '' })
 const decided = evs.filter((r) => r.type === 'approval/decided').map((r) => r.data?.outcome ?? null)
 const asked = evs.filter((r) => r.type === 'approval/asked').length
 const assistantCount = evs.filter((r) => r.type === 'assistant/message').length

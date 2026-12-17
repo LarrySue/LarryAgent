@@ -63,7 +63,8 @@ const Context = cordisLoad.mod.Context ?? cordisLoad.mod.default?.Context
 if (Context === undefined) throw new Error(`cordis Context not found in ${cordisLoad.path}`)
 
 const jsonlLoad = await loadEsm('@deepseek-ai/dsh-session-persistence-jsonl')
-const JsonlSessionPersistence = jsonlLoad.mod.default
+// dsh 0.3.0：默认导出移除 → 改 named export（旧版 default 兼容保留，取到哪个都行）
+const JsonlSessionPersistence = jsonlLoad.mod.JsonlSessionPersistence ?? jsonlLoad.mod.default
 const persistLoad = await loadEsm('@deepseek-ai/dsh-session-persistence')
 const SessionAlreadyOwnedError = persistLoad.mod.SessionAlreadyOwnedError
 const sessionLoad = await loadEsm('@deepseek-ai/dsh-session')

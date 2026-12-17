@@ -234,6 +234,17 @@ interface UserMessageLike {
   }
 }
 
+/**
+ * 真用户消息判定（dsh 0.1.5 → 0.3.0 兼容）：
+ *   - 0.1.5：真用户消息无 source（J0 实证）；synthetic runtime snapshot 带 `source.kind='plugin'`
+ *   - 0.3.0：synthetic runtime snapshot 改 `source.kind='runtime-context'`（system-prompt 改名，
+ *     见上游 session-format-v3-to-v4/sources.ts）；真用户消息 `source.kind='user'`
+ * ⇒ source 缺失 ／ kind==='user' 才算真用户；其余合成 kind（plugin／runtime-context／…）一律排除。
+ */
+function isRealUserSource(source: { kind?: string } | undefined): boolean {
+  return source === undefined || source.kind === undefined || source.kind === 'user'
+}
+
 /** Chroma 派生索引句柄（lazy singleton） */
 interface ChromaHandle {
   add: (rowId: string, text: string, embedding: number[]) => Promise<void>
@@ -467,13 +478,13 @@ export function apply(ctx: Context, userConfig: Partial<Config> = {}): void {
 
   async function draftAndStage(sessionId: string, parent: unknown, seq: number): Promise<void> {
     const subagents = ctx.get('subagents') as unknown as {
-      list?: () => string[]
-      start?: (name: string, request: Record<string, unknown>) => Promise<{
+      startActivation?: (spec: Record<string, unknown>) => Promise<{
         result: Promise<{ output?: Array<{ type?: string; text?: string }>; stopReason?: string }>
         dispose?: () => Promise<void>
       }>
+      getProvider?: (name: string) => unknown
     } | undefined
-    if (subagents === undefined || typeof subagents.start !== 'function') {
+    if (subagents === undefined || typeof subagents.startActivation !== 'function') {
       writeDegraded('[S36-MEMORY] draft degraded: subagents service unavailable')
       return
     }
@@ -481,8 +492,10 @@ export function apply(ctx: Context, userConfig: Partial<Config> = {}): void {
       writeDegraded('[S36-MEMORY] draft degraded: no initiator agent (open turn required)')
       return
     }
-    const providers = (() => { try { return subagents.list?.() ?? [] } catch { return [] } })()
-    const provider = providers.includes('spawn') ? 'spawn' : providers[0]
+    // dsh 0.3.0：`list()` 移除 → `getProvider(name)` 探测（缺省 provider = 'spawn'）
+    const provider = (() => {
+      try { return subagents.getProvider?.('spawn') !== undefined ? 'spawn' : undefined } catch { return undefined }
+    })()
     if (provider === undefined) {
       writeDegraded('[S36-MEMORY] draft degraded: no subagent provider')
       return
@@ -490,13 +503,15 @@ export function apply(ctx: Context, userConfig: Partial<Config> = {}): void {
     const entries = draftTranscripts.get(sessionId) ?? []
     const prompt = draftPromptText(entries)
     const controller = new AbortController()
-    let run: Awaited<ReturnType<NonNullable<typeof subagents.start>>> | null = null
+    let run: Awaited<ReturnType<NonNullable<typeof subagents.startActivation>>> | null = null
     try {
-      run = await subagents.start(provider, {
+      run = await subagents.startActivation({
+        provider,
+        label: 'memory-draft',
         prompt: [{ type: 'text', text: prompt }],
         parent,
         signal: controller.signal,
-        label: 'memory-draft',
+        delivery: 'caller',
       })
     } catch (error) {
       writeDegraded(`[S36-MEMORY] draft degraded: start failed: ${(error as Error)?.message ?? error}`)
@@ -576,8 +591,8 @@ export function apply(ctx: Context, userConfig: Partial<Config> = {}): void {
     let entry: { role: string; text: string } | null = null
     if (type === 'user/message') {
       const e = event as unknown as UserMessageLike
-      // J0 实证：synthetic runtime snapshot 带 source.kind='plugin'，真用户消息无 source
-      if (e.data?.source?.kind !== 'plugin') {
+      // synthetic runtime snapshot：0.1.5 `source.kind='plugin'` ／ 0.3.0 `'runtime-context'`；真用户消息才收
+      if (isRealUserSource(e.data?.source)) {
         const text = (e.data?.content ?? [])
           .filter((b) => b.type === 'text' && typeof b.text === 'string')
           .map((b) => b.text as string)
@@ -597,7 +612,7 @@ export function apply(ctx: Context, userConfig: Partial<Config> = {}): void {
     // 阈值口径（确定性）：**真实用户消息 +1**；**turn/end（一次助手回复）+1**。
     //   ⚠️ 不数 assistant/message 事件：同类事件在一个 turn 内可能多次（attempt 等），会抖动。
     let counted = false
-    if (type === 'user/message' && (event as unknown as UserMessageLike).data?.source?.kind !== 'plugin') counted = true
+    if (type === 'user/message' && isRealUserSource((event as unknown as UserMessageLike).data?.source)) counted = true
     else if (type === 'turn/end') counted = true
     if (counted) {
       const count = (draftCounts.get(sid) ?? 0) + 1
@@ -748,8 +763,8 @@ export function apply(ctx: Context, userConfig: Partial<Config> = {}): void {
 
     const e = event as unknown as UserMessageLike
     if (e.type !== 'user/message') return
-    // J0 实证：synthetic runtime snapshot 带 source.kind='plugin'，真用户消息无 source
-    if (e.data?.source?.kind === 'plugin') return
+    // synthetic runtime snapshot（0.1.5 'plugin' ／ 0.3.0 'runtime-context'）不是真用户消息 ⇒ 跳过
+    if (!isRealUserSource(e.data?.source)) return
     const text = (e.data?.content ?? [])
       .filter((b) => b.type === 'text' && typeof b.text === 'string')
       .map((b) => b.text as string)

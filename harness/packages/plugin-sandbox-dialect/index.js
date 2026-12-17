@@ -67,8 +67,9 @@ export default class SandboxDialectProvider extends LocalSandboxProvider {
    * @param policy - the file-effect policy for this execution.
    * @returns the base class's ConfinedArgv with the extra denial signatures appended.
    */
-  confine(argv, policy) {
-    const confined = super.confine(argv, policy)
+  async confine(argv, policy, signal) {
+    // dsh 0.3.0：confine 同步 → 异步（返回 Promise<ConfinedArgv>）
+    const confined = await super.confine(argv, policy, signal)
     if (process.platform !== 'win32' || confined.enforcement !== 'partial') return confined
     return {
       ...confined,

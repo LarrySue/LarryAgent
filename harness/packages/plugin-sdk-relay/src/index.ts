@@ -42,6 +42,8 @@ export const TRANSPORT_SERVICE = 'sdkTransport'
 export interface Config {
   /** 透传给 `HarnessSdkJsonRpcServer`（官方行缺省 true，见本包 `cordis.patch.yml`）。 */
   maxTokensAsSuccess?: boolean
+  /** dsh 0.3.0：`initialize` 最长等待启动收尾（官方 Config 缺省 0）。 */
+  startupWaitMs?: number
   /** 官方保留的接线口（测试用）；缺省 `process.stdin`。 */
   input?: Readable
   /** 官方保留的接线口（测试用）；缺省 `process.stdout`。 */
@@ -57,11 +59,15 @@ interface FiberLike {
   dispose(): Promise<unknown>
 }
 interface Ctx {
-  root: { fiber: FiberLike }
+  /** dsh 0.3.0：`ctx.root` 移除 → 根 ctx 走 `ctx[Symbol.for('cordis.root')]`（= cordis `Context.root`）。 */
+  [key: symbol]: unknown
   get(name: string): unknown
   effect(callback: () => (() => unknown) | undefined, label: string): unknown
   provide(name: string, value: unknown): unknown
 }
+
+/** dsh 0.3.0 根上下文符号（cordis `Context.root === Symbol.for('cordis.root')`）。 */
+const ROOT_CTX_KEY = Symbol.for('cordis.root')
 
 function markerPath(config: Config): string | null {
   if (config.activateMarker === false) return null
@@ -89,7 +95,8 @@ function trace(marker: string | null, record: Record<string, unknown>): void {
 export function apply(ctx: Ctx, config?: Config | undefined): void {
   const resolvedConfig: Config = { ...(config ?? {}) }
   const marker = markerPath(resolvedConfig)
-  const rootFiber = ctx.root.fiber
+  const rootCtx = (ctx[ROOT_CTX_KEY] ?? ctx) as { fiber: FiberLike }
+  const rootFiber = rootCtx.fiber
   /* 官方保留的接线口；生产走 stdio */
   const input = resolvedConfig.input ?? process.stdin
   const output = resolvedConfig.output ?? process.stdout
@@ -97,9 +104,14 @@ export function apply(ctx: Ctx, config?: Config | undefined): void {
     process.exit(code)
   })
   const transport = new JsonRpcLineTransport(input, output)
-  const server = new HarnessSdkJsonRpcServer(ctx, transport, { maxTokensAsSuccess: resolvedConfig.maxTokensAsSuccess ?? true })
+  const server = new HarnessSdkJsonRpcServer(ctx, transport, {
+    maxTokensAsSuccess: resolvedConfig.maxTokensAsSuccess ?? true,
+    startupWaitMs: resolvedConfig.startupWaitMs ?? 0,
+  })
   // ⭐ 本包相对官方 apply 的**唯一机制增量**：把 transport 交出去（官方造在闭包内、无处可取）
   ctx.provide(TRANSPORT_SERVICE, transport)
+  // dsh 0.3.0：官方 apply 同时 provide `sdkSessionActivation`（就绪标记）—— 本包替代官方行，须同步复制
+  ctx.provide('sdkSessionActivation', { ready: true })
   const pendingOf = (): number | null => {
     const pending = (transport as unknown as { pending?: Map<unknown, unknown> }).pending
     return pending instanceof Map ? pending.size : null

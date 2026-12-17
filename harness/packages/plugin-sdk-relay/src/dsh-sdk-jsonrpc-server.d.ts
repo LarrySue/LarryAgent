@@ -10,7 +10,8 @@
  */
 declare module '@deepseek-ai/dsh-sdk-jsonrpc-server' {
   export class HarnessSdkJsonRpcServer {
-    constructor(ctx: unknown, transport: unknown, options?: { maxTokensAsSuccess?: boolean })
+    /** dsh 0.3.0 起 options 增 `startupWaitMs`（`initialize` 等待启动收尾的上限，缺省 0）。 */
+    constructor(ctx: unknown, transport: unknown, options?: { maxTokensAsSuccess?: boolean; startupWaitMs?: number })
     handleRequest(method: string, params: Record<string, unknown>): Promise<unknown>
     shutdown(): Promise<void>
   }
