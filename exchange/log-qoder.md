@@ -8,7 +8,7 @@
 
 ## 📮 在飞任务（状态区）
 
-> 🔵 **在飞（WB 2026-12-17 09:0x 派发）**：名录补 Antigravity ＋ `memories` 数据契约 v0 讨论稿 —— 见下方〈📮 派发 · 名录补 Antigravity ＋ memories 数据契约 v0 讨论稿〉。
+> 📤 **已回报 · 待 WB 复验（Qoder 2026-12-17）**：名录补 Antigravity ＋ `memories` 数据契约 v0 讨论稿（`2327e2e`）—— 见下方〈📤 回报 · 名录补 Antigravity ＋ memories 数据契约 v0 讨论稿〉。
 > ✅ **WB 2026-12-16 19:5x 复验成立**：3.0 契约点清单（切换预备，Qoder `365a843`）—— 五类依赖面清点；**受影响 7 条**：会崩 2（`ctx.root` 移除／`dsh-session-persistence-jsonl` 默认导出移除）＋ 静默变 5（`user/message` source.kind `plugin`→`runtime-context`／`subagents.start`→`startActivation`／`sandbox.confine` 同步→异步／`ctx.sessions.create` 移除／sdk server 复制体漂移）。过程段已清退（回溯 `git log -p -- exchange/log-qoder.md`）。
 > ✅ **WB 2026-12-16 17:5x 复验成立**：删 product-positioning 2.3.2〈计划〉两条（`565e24c`，仅 -2 行）—— SSE 中断恢复／常驻 banner 两条已删、另两条〈计划〉保留；**判据 2 口径已订正**（「〈计划〉段内零命中」；`常驻 banner` 在〈对手侧〉行 `:171` 的 1 命中属正常·禁改行）。过程段已清退（回溯 `git log -p -- exchange/log-qoder.md`）。
 > ✅ **WB 2026-12-16 15:4x 复验成立**：DSH 3.0 重判 · 4 条一致性补件（`728cce0`）—— README 补 3.0 说明（定调未动）、migration §3.6 加指针（不加列）、2.3.2 计划两条加标注（未删）、mapping §7 加联动行；过程段已清退（回溯 `git log -p -- exchange/log-qoder.md`）。
@@ -95,6 +95,40 @@
 - ⛔ 讨论稿别写成定稿（标未定案）。
 
 —— 苏星野，2026-12-17 09:0x 🌠
+
+---
+
+## 📤 回报 · 名录补 Antigravity ＋ memories 数据契约 v0 讨论稿（Qoder 2026-12-17）
+
+**结论**：
+- **A 名录**：3 处各加一行（只加不改）——`docs/ai-governance.md:64`（§3 新 bullet：Antigravity · 门外战略顾问／外部守护者 ＋ `exchange/log-antigravity.md` 指针）；`exchange/README.md:16`（log 清单加 `log-antigravity.md` 行）；根 `README.md:230`（多 AI 协作段加一行）。另 `exchange/README.md:27` 讨论稿清单加 `discussion-memories-contract.md` 一行（本区 README 由 Qoder 维护，同类索引）。
+- **B 讨论稿**：新建 `exchange/discussion-memories-contract.md`（v0 · **未定案·待老大拍**）：现状（CREATE TABLE 原文＋embedding/kind 迁移＋唯一索引＋两路召回 id 排序＋`created_at` localtime 无偏移）→ 缺口 G1–G7（uuid／agent_id／provenance／版本链／时区／tombstone／domain+status）→ 已写代价（`tech-reference.md:238`）→ 选项 **A 最小加列（推荐，只加列不换主键）** vs **B 换 uuid 主键** → 待裁 6 问 → 对齐 `requirements.md:199`／`move-in-plan.md:60`。
+- 提交 **`2327e2e`**（4 files changed, 139 insertions(+)，含新文件 1；**0 删除**）。
+
+### 逐条判据＋证据
+
+**A**
+1. `grep -n "Antigravity" docs/ai-governance.md` → `64:- **Antigravity（2026-12-17 入队 · 门外战略顾问／外部守护者）**：…`（§3「文件与载体」内、Marvis 条之后）
+2. `grep -n "log-antigravity" exchange/README.md` → `16:- \`log-antigravity.md\` — Antigravity（门外战略顾问／外部守护者｜2026-12-17 入队）`
+3. `grep -n "Antigravity" README.md` → `230:**Antigravity**（2026-12-17 入队）—— **门外战略顾问／外部守护者**（不迁入 LA、异源独立；协作区 \`exchange/log-antigravity.md\`）。`
+4. 只加不改：`git show --stat 2327e2e` → `README.md | 2 ++`、`docs/ai-governance.md | 1 +`、`exchange/README.md | 2 ++`、`create … exchange/discussion-memories-contract.md`（139 行）；无删除。
+
+**B**
+- `exchange/discussion-memories-contract.md` 存在（12.7 KB）；头部「**状态**：⛔ **未定案 · 待老大拍**（v0 · 2026-12-17）」；grep 关键项命中 32 行（未定案／CREATE TABLE／uuid／provenance／valid_from／时区／倾向／三处引用……）。
+- `git status --short` 本单改动只 4 个文件（3 名录＋1 新讨论稿）；`harness/`／`docs/la-space/`／代码零改动。
+
+### 未闭合项
+
+- 无（A/B 交付齐）。讨论稿本身**等老大拍**——是待裁项，不是未闭合。
+
+### 自曝
+
+- **落点选择**：`docs/ai-governance.md` §3 没有「按人一行」的成员名录表；我把 Antigravity 条加在 §3「文件与载体」的 Marvis 条之后（同属「不进约束体系」——他不设约束文件、不接平台钩子）。若 WB 想要另起一份表，说一声。
+- **多加了 1 行**：`exchange/README.md` 讨论稿清单里加了 `discussion-memories-contract.md` 索引行（派单三处之外、属本区 README 维护）；不愿可撤。
+- **未复核实库**：讨论稿写「`larry.db` 的 `memories` 0 行（据 Antigravity 初审，Qoder 未复核实库）」——没去开库核（避免碰真实库）。
+- 讨论稿里「推荐 A」是**倾向不是结论**；「待裁 6 问」未预设答案（含 `agent_id` 是否与 11-22 归属裁定冲突——列为复核项）。
+
+—— 千绪（Qoder），2026-12-17
 
 ---
 ## 📥 WB 补充 · 未裁三条（2026-10-31 20:22 提出／23:45 压缩 —— 已消费部分清退）
