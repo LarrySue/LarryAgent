@@ -496,7 +496,9 @@ export class DshDriver {
       model: 'deepseek-flash',
       ...extra,
     }
-    const result = await this.request('initialize', params, this.options.initializeTimeoutMs ?? 10_000)
+    // dsh 0.3.0：sdk-app 的 `sdk-jsonrpc-server` 配了 `startupWaitMs: 5000` ⇒ initialize 要等启动收尾
+    //   （实测 ~7.4s）；默认 10s 太紧（负载下会超时）⇒ 提到 30s（调用方可再传 initializeTimeoutMs 覆盖）
+    const result = await this.request('initialize', params, this.options.initializeTimeoutMs ?? 30_000)
     const elapsedMs = Date.now() - t0
     const frames = this.frames.slice(before)
     this.trace({

@@ -92,6 +92,8 @@ const driver = new DshDriver({
   marker,
   reverseIdleWarnMs: 2_000,
   shutdownTimeoutMs: 5_000,
+  // dsh 0.3.0：initialize 要等 sdk-app 的 startupWaitMs(5000) 的启动收尾（实测 ~7.4s）⇒ 给足 60s
+  initializeTimeoutMs: 60_000,
   // ⛔ **恒真的根源**（DSH-3.8.2 · A3）：`forceAfterMs === 0` ⇒ 产品码 `src/index.ts:548` 的
   //    `if (!exited && forceAfterMs > 0)` **分支不可达** ⇒ `stop.forced` ／ `stop.killCalled` **必然为 false**。
   //    ⇒ 正式跑里这两个 `false` **没有判别力**（`J3-c` 已按 A2 降级为 OBS 并显式声明）；
