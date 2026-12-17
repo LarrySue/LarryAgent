@@ -8,7 +8,7 @@
 ## 📮 在飞任务（状态区）
 
 > 🔵 **2026-12-17 09:0x 已派发（2 单）**：① ②.2.1 `recallMinTop` 绝对下限兜底 → `exchange/log-trae.md`（Trae）；② 名录补 Antigravity ＋ `memories` 数据契约 v0 讨论稿 → `exchange/log-qoder.md`（Qoder）。**待回报后复验。**
-> 🧭 **2026-12-17 09:0x**：接 Antigravity 入队初审（`exchange/log-antigravity.md`）—— 其「升锚窗口」提议待评估；WB 正在做**升锚成本评估**（0.1.5→0.3.0 要改什么）。
+> 🧭 **2026-12-17 09:1x**：接 Antigravity 入队初审（`exchange/log-antigravity.md`）—— **升锚成本评估已出** → 见下方〈🧭 升锚成本评估〉。一句话：改代码小活（7 点／6 文件／几十行），验证大活（14 包＋14 测试＋11 脚本＋13 探针全量重跑；guide 280 篇筛 111 篇）。**建议先做 timeboxed「升锚 spike」再拍原路/新路。**
 > ✅ **2026-12-16 21:0x 复验成立**：完成线 A① 主链路端到端一键复跑（Trae `1fe9f6a`）—— **WB 带 key 独立跑 `run-mainchain-e2e.mjs` → EXIT 0，12/12 PASS**（J0–J4 ／J5-A 同进程续轮 ／J5-B 新进程读盘还原 ／J6 fail-closed）；跨进程 resume 被拒＝3.2 已定性 015 缺口（OBS）。过程段已清退。
 > ✅ **2026-12-16 19:5x 两单复验成立**：① DSH-4 ④.1 记忆迁移（Trae `88e9f9c`；p41 15/15 我复跑过；现场源 0 行→0→0）→ A 档 2/4；② 3.0 契约点清单（Qoder `365a843`；会崩 2／静默变 5）。过程段已清退。
 > 🩺 **完成线体检（WB 2026-12-16 18:2x，21:0x 更新）** → 见下方〈🩺 完成线体检〉：A 档 **实质 2/4 过**（④ 门禁｜① e2e）+ ③ 空集（④.1 无活资产可迁）；**只剩 ② 大（DSH-6 回归守护）**。
@@ -97,6 +97,55 @@
 > 🔄 **2026-12-16 19:5x 更新**：③ ④.1 已复验成立（Trae `88e9f9c`；实库源 0 行 ⇒ 0→0，合成源 160 条全绿）→ **A 档 2/4 过（④③）**；剩 ② 大（DSH-6）／① 小（e2e 串一条）。另：3.0 契约点清单也回（Qoder `365a843`）——会崩 2、静默变 5。
 > ⚠️ **2026-12-16 19:55 老大评**：④.1 迁移**意义不大**——目前纯测试数据（memories 0 行）、还没真实数据迁入。⇒ A 档 ③ 实为「**空集**」（无活资产可迁），本单交付（脚本＋探针）**仅作将来有存量时的备用件，不计完成线功劳**。**A 档实际 = ④ ✅ ＋ ③ 空；余 ② 大／① 小。**
 > ✅ **2026-12-16 21:0x 更新**：① e2e 已复验成立（Trae `1fe9f6a`；WB 独立跑 12/12 PASS）→ **A 档实质 2/4（④①）＋③ 空集**；剩 **② DSH-6 回归守护**。
+
+## 🧭 升锚成本评估 · 0.1.5-rc.2 → 0.3.0-rc.2（WB 2026-12-17 09:1x · 应 Antigravity「升锚窗口」提议）
+
+**一句话**：**改代码是小活，验证是大活**——已知 7 个契约点、6 个文件、约几十行；但要把 14 个包 / 14 个测试文件 / 11 个 run-* 脚本 / 13 个探针目录在 0.3.0 上重跑一遍，且 upgrade-guide 280 篇（关键词筛 111 篇沾我们的面）要逐条核。
+
+### 一、要改的代码（已知 7 点 · 静态核自千千 `365a843`）
+
+| # | 契约点 | 我方落点 | 改法 | 量级 |
+|---|---|---|---|---|
+| 1 | `ctx.root` 移除（→ `ctx[Context.root]`） | `plugin-sdk-relay/src/index.ts:92`；`plugin-approval-remote-answerer/src/index.ts:276` | 引 `Context`（值）＋ 换写法 | 2 处 × 1 行 |
+| 2 | `dsh-session-persistence-jsonl` 默认导出移除 | `scripts/321-lease-child.mjs:66` | 改 named export | 1 行 |
+| 3 | `user/message.source.kind`：`plugin` → `runtime-context` | `plugin-s4-memory/src/index.ts:572/592/744` | 过滤条件兼容新旧 | 3 行 |
+| 4 | `ctx.subagents.start/list` → `startActivation(spec)` | `plugin-s4-memory/src/index.ts:461-488` | 改 API 形状（`{provider,label,request:{parent,prompt},signal,delivery:'caller'}`；`list()`→`getProvider()`；`activation.result`／`dispose`） | 一处 ~20–40 行 |
+| 5 | `ctx.sandbox.confine` 同步 → 异步 | `plugin-sandbox-probe/src/index.ts:501,551`；`plugin-sandbox-dialect/index.js:71-76` | await／改 override 签名 | ~10 行 |
+| 6 | `ctx.sessions.create` 移除 | `plugin-015-preset-probe/index.js:455` | 探针装置改走 sessionData／agents | 探针件·小 |
+| 7 | SDK server 复制体漂移（`startupWaitMs`／`maxTokensAsSuccess` 默认 false／`runtime`／`sdkSessionActivation`） | `plugin-sdk-relay/src/index.ts:100` ＋ `cordis.patch.yml` | 同步复制体＋config | 数行 |
+
+**版本钉点**：`0.1.5-rc.2` 字样 **16 处**（`harness/package.json` 4 dep／2 个 plugin `package.json`／6 个 `run-*.mjs`／2 个 test／1 个 fixture／2 个 patch.yml）→ 统改 0.3.0-rc.2 ＋ 重装 `node_modules`（现装 `@deepseek-ai/dsh` = 0.1.5-rc.2）。
+
+### 二、要重验的（大头）
+
+- **14 个 `harness/packages/*`**（9 个带 `cordis.patch.yml`）—— 0.3.0 上能否加载
+- **14 个 `harness/tests/*` ＋ 11 个 `run-*.mjs` ＋ 13 个 probe 目录** —— 全量重跑
+- **`run-mainchain-e2e.mjs`（A①，昨天刚 12/12 绿）** —— 升锚后要在 3.0 上**再证一次**
+- **upgrade-guide**：**280 篇**全量（关键词筛 **111** 篇沾边：session／subagent／sandbox／approval／sdk／cordis／system-prompt／compaction／preset／persona／tool／memory／web／working-directory／storage／permission／llm／model）—— 千千的 7 点是**静态**核的（她自陈「未在 3.0 上跑任何实测」），**可能还有漏**
+- ⚠️ **0.1.5→0.1.7 没有 upgrade-guide**（最早 `v0.1.7-rc.2`）⇒ 这段要 `git diff dsh-v0.1.5-rc.2 dsh-v0.1.7-rc.2` 补课（diff 很大：8945 files／+134.8 万行）
+- 上游 `0.1.5→0.3.0` 整体 diff：23631 files／+214 万行（含全部文档/网站，仅作体量参考）
+
+### 三、未知与风险
+
+1. 7 点是**静态**判读的 → 真升上去可能还有没列到的坑（tool presentation `native`/`ptc`、`webStartup` 取代 `webRuntime`、`runtime-invariants` 的 `./invariant` 子路径、`package-export-cleanup` 等已在千千报告里点过的「顺带」项）
+2. 包结构变动：`session-store`／`session-data`／`session-persistence` 等包名与导出面在 0.2.x 里动过 → 探针里 `import` 可能要跟
+3. 依赖重装：pnpm / lockfile 变更、可能有包被移除或改名
+4. 探针的既定假定（`--profile sdk`、sessions/ 布局、`session.v3.jsonl.zstd` 等）可能变（3.0 有 v3→v4 迁移包）
+
+### 四、原路 vs 新路
+
+- **原路**（轻量双轨跟随）：1.5 上把 ② DSH-6 回归守护做完 → A 档齐 → 按 7 点清单切 3.0
+  - 风险：DSH-6 的产出（snapshot replay／回归守护）是为 1.5 写的；切 3.0 后 session 格式/事件面又变 ⇒ **可能重做一遍（白做税）**
+- **新路**（Antigravity 提议）：先切 0.3.0 → ② DSH-6 在 3.0 上做
+  - 好处：不用在 1.5 上白做；3.0 的红利（官方客户端重连/归档/slots/time-context）都能吃到
+  - 代价：要先付「升锚」这笔（上表的改 + 全量重验）
+
+### 五、WB 建议
+
+**先做一个 timeboxed 的「升锚 spike」**（不正式落盘，用完可退）：装 0.3.0-rc.2 → 按 7 点改 → 跑 `run-mainchain-e2e.mjs` ＋ 代表性探针 → **看红面多大**。
+- 绿/小修 ⇒ 就地转正，走新路（② DSH-6 在 3.0 上做）
+- 红得离谱 ⇒ 退回 1.5 走原路（代价＝一个 spike）
+- **未做这个 spike 之前，不建议直接拍新路**——7 点是静态核，未实跑。
 
 ## 🗂 已清理段落（按交流区规矩）
 

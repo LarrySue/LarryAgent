@@ -219,6 +219,9 @@
   - **✅ 复验（WB 2026-12-16 21:0x）**：**WB 带 key 独立跑 `node harness/scripts/run-mainchain-e2e.mjs` → EXIT 0，12/12 PASS**（main 7＋noanswerer 5）。J1 新建（真 sessionId＋header.cwd 临时 workspace）／J2 回合（turn/end completed＋approval_probe 真调用）／J3 审批因果（asked→decided allowed-once→tool/result 次序＋answerer decision ≤ probe-executed）／J4 持久化（zstd 解码＋24 行回读）／**J5-A 同进程续轮**（同 session 第二轮 completed、答出 allowed-once、日志 24→32 行）／**J5-B 新进程读盘还原**（另起 node 子进程解码，历史可取回）／J6 fail-closed（noanswerer：unavailable、probe-executed=0、executed=false）。跨进程 resume 被拒＝DSH-3.2 已定性 015 缺口（OBS，不进判据）。断言与代码只改 `run-mainchain-e2e.mjs`（+226/-70 行）；s0-e2e 等四件未动（diff 0）。**A 档：④✅ ①✅ ＋ ③空集 → 实质 2/4；剩 ② DSH-6。**
 
 
+
+- [ ] ⚖️ **升锚窗口（0.1.5-rc.2 → 0.3.0-rc.2）— 待老大拍**：Antigravity 入队初审提议「趁 e2e＋7 点契约刚齐、自研插件还少，现在升锚成本最低」。**WB 升锚成本评估已出**（`exchange/log-workbuddy.md`〈🧭 升锚成本评估〉）：改代码小活（7 点／6 文件／几十行）＋验证大活（14 包·14 测试·11 脚本·13 探针重跑；guide 280 篇筛 111 篇）。**WB 建议：先做 timeboxed 升锚 spike（装 0.3.0 → 按 7 点改 → 跑 mainchain e2e 看红面）再拍原路/新路**。⏸ 未拍前 ② DSH-6 挂起。
+
 - [ ] 🔵 **②.2.1 `recallMinTop` 绝对下限兜底（2026-12-17 09:0x 派发 Trae，待回报）**：Antigravity 初审点出（`recall.ts` 相对门 `score >= top1 − recallDelta` ⇒ top1 恒过门；`recallMinTop` 在 config 只声明零读取）→ 落成绝对下限 `max(top1 − recallDelta, recallMinTop)`；默认保守值写依据；正负实测＋不破现有。派单见 `exchange/log-trae.md`〈📮 派发 · ②.2.1 `recallMinTop` 绝对下限兜底〉。**（安）：对应 HUMAN.md「向量召回阈值危险预感」**。
 - [ ] 🔵 **名录补 Antigravity ＋ `memories` 数据契约 v0 讨论稿（2026-12-17 09:0x 派发 Qoder，待回报）**：A 名录 3 处（`docs/ai-governance.md` §3 ／ `exchange/README.md` ／ 根 `README.md`）；B `exchange/discussion-memories-contract.md`（现状 schema／缺口 uuid·agent_id·provenance·版本链·时区／tech-reference:238 代价／选项与推荐，未定案）。派单见 `exchange/log-qoder.md`〈📮 派发 · 名录补 Antigravity ＋ memories 数据契约 v0 讨论稿〉。
 
