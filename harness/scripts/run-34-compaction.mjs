@@ -71,12 +71,33 @@ mkdirSync(EVIDENCE, { recursive: true })
 const ARM = process.argv[2] ?? 'help'
 
 // ── 工具：建临时 home（含 A 落地 ／ 探针实体复制） ──────────────────────────
+/**
+ * 0.3.0 转正（2026-12-17）：源 profile 已落盘生产性 `- id: command-compact / disabled: true`（A 落地）。
+ * `disableCompact:false` 的臂（含 j2 反向对照「未禁用」）必须把这条从副本里剥掉——否则两臂都是禁用态，
+ * 反向对照的前提被源 profile 的落盘破坏（09-29 首版时源 profile 里还没有这条 ⇒ 当时绿）。
+ */
+function stripCommandCompactDisable(text) {
+  const lines = text.split(/\r?\n/)
+  const out = []
+  for (let i = 0; i < lines.length; i++) {
+    if (/^-\s*id:\s*command-compact\s*$/.test(lines[i])) {
+      let j = i + 1
+      while (j < lines.length && /^\s+\S/.test(lines[j])) j += 1
+      i = j - 1
+      continue
+    }
+    out.push(lines[i])
+  }
+  return out.join('\n')
+}
+
 function makeHome({ arm, disableCompact = false, probe = true }) {
   const home = mkdtempSync(join(tmpdir(), 'larry-34-'))
   // a-1″：只读项 junction、@larryagent 实拷（.modules.yaml 不同步，避免 pnpm 绝对路径不匹配）
   seedProfileHome({ dshHome: home, sourceProfile: SRC_SDK })
   const patchFile = join(home, 'profiles', 'sdk', 'cordis.patch.yml')
-  const before = existsSync(patchFile) ? readFileSync(patchFile, 'utf8') : ''
+  let before = existsSync(patchFile) ? readFileSync(patchFile, 'utf8') : ''
+  if (!disableCompact) before = stripCommandCompactDisable(before)
   let appended = ''
   if (probe) {
     // 实体复制（⛔ 不 link、不放共享层 —— 3.7.2 实测教训）
@@ -131,14 +152,18 @@ async function armJ1(dir) {
   }
   saveJson(dir, 'J1-boot-runs.json', results)
 
+  // 0.3.0 官方语义（consumer-owned startup strictness）：非 required 插件失败 ⇒ stderr warning 名单点名
+  //   （行形如 `compaction-basic (@deepseek-ai/dsh-compaction-basic): Error: BasicCompactionConfig: …`），
+  //   不再非零退出（exit 可为 0）。⇒ 判据 = 「warning 名单里点名 compaction-basic ＋ 官方原文」。
+  const failNamed = (stderr, pred) => stderr.split(/\r?\n/).some((l) => l.startsWith('compaction-basic') && pred(l))
   const bad = results['bad-retain']
   judge('J1-a 非法 retainRatio ⇒ load 期真抛（含官方原文）',
-    bad.code !== 0 && /retainRatio \(0\.9\) must be less than the resolved thresholdRatio \(0\.8\)/.test(bad.stderr),
-    `exit=${bad.code} ms=${bad.ms}；stderr 命中行 = ${JSON.stringify((bad.stderr.split(/\r?\n/).find((l) => l.includes('retainRatio (0.9)')) ?? null))}`)
+    failNamed(bad.stderr, (l) => l.includes('retainRatio (0.9) must be less than the resolved thresholdRatio (0.8)')),
+    `exit=${bad.code} ms=${bad.ms}；stderr 命中行 = ${JSON.stringify((bad.stderr.split(/\r?\n/).find((l) => l.includes('retainRatio (0.9)')) ?? null))}（0.3.0：optional 插件失败只 warning、exit 可为 0）`)
   const bkey = results['bad-key']
   judge('J1-b 未知 key ⇒ load 期真抛 unknown key',
-    bkey.code !== 0 && /unknown key "maxToken"/.test(bkey.stderr),
-    `exit=${bkey.code}；stderr 命中行 = ${JSON.stringify((bkey.stderr.split(/\r?\n/).find((l) => l.includes('unknown key')) ?? null))}`)
+    failNamed(bkey.stderr, (l) => l.includes('unknown key "maxToken"')),
+    `exit=${bkey.code}；stderr 命中行 = ${JSON.stringify((bkey.stderr.split(/\r?\n/).find((l) => l.includes('unknown key')) ?? null))}（0.3.0：同 J1-a）`)
   const ok = results['anchor-ok']
   judge('J1-c 双锚：合法配置 ⇒ 上述两类错误均不出现（⇒ 抛错来自本判据，不是别处）',
     ok.code === 0 && !/retainRatio|unknown key/.test(ok.stderr),

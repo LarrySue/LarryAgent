@@ -851,6 +851,12 @@ async function phaseISO() {
   const plugin = await import(pathToFileURL(join(PLUGIN_DIR, 'lib', 'index.js')).href)
   const DENY = plugin.OUTSIDE_HOME_DENY_MARK
   const ALLOW = plugin.OUTSIDE_HOME_ALLOW_MARK
+  /**
+   * 0.3.0 起：非 required 插件 apply 抛错 ⇒ `dsh: warning: N entries did not activate` 名单里点名
+   * （行形如 `larry-s4-memory (@larryagent/plugin-s4-memory): Error: [S36-MEMORY] dbPath outside home (denied): …`）。
+   * 这就是 0.3.0 官方语义下「断言响了」的可观测面（不再以进程非零退出为信号）。
+   */
+  const pluginFailureNamed = (stderr) => stderr.split(/\r?\n/).some((l) => /^larry-s4-memory\b/.test(l) && l.includes(DENY))
   saveJson('ISO-marks.json', { deny: DENY, allow: ALLOW, pluginLib: join(PLUGIN_DIR, 'lib', 'index.js'), pluginLibSha256: dbStamp(join(PLUGIN_DIR, 'lib', 'index.js'))?.sha256 })
 
   // ── 前置：其余 dsh 进程排除（V1 的 mtime 归因前提）──
@@ -865,19 +871,25 @@ async function phaseISO() {
   const v1Before = dbStamp(REAL_DB)
   const homeV1 = makeHome()
   linkPluginSource(homeV1)
-  const v1 = await spawnDshRaw(homeV1, [])
+  // 0.3.0 转正（2026-12-17）：源 profile 的 dbPath 已是 `${DSH_HOME}` 占位 ⇒ 「装置原配置 = 真库绝对路径」不再成立。
+  //   本臂显式把 dbPath 打回真库绝对路径（＝复现「换 home ≠ 换库」的事故形态）。
+  const patchV1 = configPatch('v1', { dbPath: REAL_DB })
+  const v1 = await spawnDshRaw(homeV1, [patchV1])
   const v1After = dbStamp(REAL_DB)
   const v1HomeDb = join(homeV1, 'larry-memory.db')
   save('V1-stderr.txt', v1.stderr)
   judge('V1-real-db-untouched', v1Before !== null && v1After !== null
     && v1Before.sha256 === v1After.sha256 && v1Before.mtimeMs === v1After.mtimeMs,
   `真库 sha256 ${v1Before?.sha256?.slice(0, 16) ?? '(缺)'}… → ${v1After?.sha256?.slice(0, 16) ?? '(缺)'}…；mtime ${v1Before?.mtime ?? '(缺)'} → ${v1After?.mtime ?? '(缺)'}；size ${v1Before?.size ?? '?'} → ${v1After?.size ?? '?'}`)
-  judge('V1-fail-loud', v1.code !== null && v1.code !== 0 && v1.stderr.includes(DENY),
-    `临时 home 启动 exit=${v1.code} ms=${v1.ms}；stderr 含断言行=${v1.stderr.includes(DENY)}`)
+  // 0.3.0 官方语义（consumer-owned startup strictness · note 2026-09-09）：
+  //   非 required 插件 apply 抛错 ⇒ 只 warning 名单（含原始栈），不终止进程 / 不非零退出
+  //   ⇒ 判据从「exit≠0」改为「stderr 含断言行 ＋ warning 名单点名 larry-s4-memory」（「响」的可观测面）
+  judge('V1-deny-loud', v1.stderr.includes(DENY) && pluginFailureNamed(v1.stderr),
+    `stderr 含断言行=${v1.stderr.includes(DENY)}；warning 名单点名失败=${pluginFailureNamed(v1.stderr)}；exit=${v1.code} signal=${v1.signal ?? 'null'} ms=${v1.ms}（0.3.0：不要求非零退出）`)
   judge('V1-home-db-absent', !existsSync(v1HomeDb), `临时 home 内库文件 ${existsSync(v1HomeDb) ? '存在（⛔ 断言未在 open 之前生效）' : '不存在（断言在 open 之前拦住）'}`)
   if (!KEEP_HOME) rmSync(homeV1, { recursive: true, force: true })
 
-  // ══ V2 · 反向对照：dbPath 指另一个 home，不豁免 ⇒ 进程非零退出 ＋ stderr 含断言行 ══
+  // ══ V2 · 反向对照：dbPath 指另一个 home，不豁免 ⇒ stderr 含断言行 ＋ warning 名单点名（0.3.0：不终止进程）══
   const homeV2 = makeHome()
   linkPluginSource(homeV2)
   const outsideV2 = mkdtempSync(join(tmpdir(), 'larry-36-outside-'))
@@ -885,8 +897,8 @@ async function phaseISO() {
   const patchV2 = configPatch('v2', { dbPath: dbV2 })
   const raw2 = await spawnDshRaw(homeV2, [patchV2])
   save('V2-stderr.txt', raw2.stderr)
-  judge('V2-nonzero-exit', raw2.code !== null && raw2.code !== 0,
-    `exit=${raw2.code} signal=${raw2.signal ?? 'null'} ms=${raw2.ms}（期望非零且非被超时 kill）`)
+  judge('V2-warning-named', pluginFailureNamed(raw2.stderr),
+    `warning 名单点名 larry-s4-memory 失败=${pluginFailureNamed(raw2.stderr)}；exit=${raw2.code} signal=${raw2.signal ?? 'null'} ms=${raw2.ms}（0.3.0：只 warning 不非零退出）`)
   judge('V2-stderr-assertion', raw2.stderr.includes(DENY),
     `stderr 含断言行「${DENY}」=${raw2.stderr.includes(DENY)}；stderr 首行：${(raw2.stderr.split(/\r?\n/).find((l) => l.includes(DENY)) ?? raw2.stderr.split(/\r?\n/)[0] ?? '').slice(0, 300)}`)
   judge('V2-outside-db-absent', !existsSync(dbV2), `另一 home 的库 ${existsSync(dbV2) ? '被创建（⛔ 异常）' : '未被创建'}`)
