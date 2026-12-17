@@ -198,6 +198,10 @@
 - 🔴 **34 compaction**（经 la-run）：
   - j1：`J1-a`／`J1-b` 红＝插件 load 期抛错（stderr 有官方原文）但 **exit=0** —— 同「0.3.0 启动失败策略」类（非 required 插件失败不终止）
   - j2：`J2-a` PASS；`J2-b` 红＝反向臂 `hasCompact=false` —— ⚠️ **不是 0.3.0 的变化**（原先误归因 sdk-preset，已纠）：源 profile（`.dsh-home`，gitignore）里早就有生产性 `command-compact disabled:true`（A 落地）；09-29 老证据里 reverse 的 patch 无此块（当时绿）⇒ **反向臂「未禁用」的前提被源 profile 落盘破坏**（与 V1 同类 stale）。修法：reverse 臂剥掉源 profile 的 disable 块
+- ✅ **判据按 0.3.0 官方语义修正**（`ba3be51`）：
+  - 36 iso：V1 臂显式打回真库绝对路径（源 profile 的 dbPath 已是 `${DSH_HOME}` 占位 ⇒ 原「装置原配置」前提失效）；V1/V2 判据改「stderr 断言行 ＋ warning 名单点名 `larry-s4-memory`」（0.3.0 consumer-owned startup strictness：非 required 插件失败只 warning、不非零退出）→ **iso PASS 17/17**
+  - 34 j1：`J1-a/b` 改「warning 名单点名 `compaction-basic` ＋ 官方原文」→ **j1 PASS 3/3**
+  - 34 j2：reverse 臂剥掉源 profile 生产 disable → **j2 PASS 2/2**（reverse `hasCompact=true`）
 - ⏳ 未跑：33a／33b／372／381／s0-e2e／s0-resume／real-api ／ 13 probe 目录 ／ upgrade-guide 111 篇
 
 ## 🗂 已清理段落（按交流区规矩）
