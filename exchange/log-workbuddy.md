@@ -203,7 +203,8 @@
   - 34 j1：`J1-a/b` 改「warning 名单点名 `compaction-basic` ＋ 官方原文」→ **j1 PASS 3/3**
   - 34 j2：reverse 臂剥掉源 profile 生产 disable → **j2 PASS 2/2**（reverse `hasCompact=true`）
 - ✅ **381 适配**（`d866fef`）：初跑 18 PASS／4 FAIL —— 根因＝0.3.0 的 sdk-app 给 `sdk-jsonrpc-server` 配了 `startupWaitMs: 5000` ⇒ **initialize 实测 7.4–31.8 s**，DshDriver 默认 10s 超时 → timed out（J2-a/b、J3-a/d 连带红）。改：DshDriver initialize 默认 10s→30s ＋ 381 宿主传 60s → **381 PASS 22 ／ FAIL 0，EXIT 0**
-- ⏳ 未跑：33a／33b／372／381／s0-e2e／s0-resume／real-api ／ 13 probe 目录 ／ upgrade-guide 111 篇
+- ⚠️ **372 dialect e2e 被 B1-c 守卫阻滞**（未修）：脚本按设计用仓库 `.dsh-home`（工程 home 落盘面）→ `dsh-prompt.mjs:59` 的 `assertDshHomeIsolated` 第1条（dshHome 不得在仓库根下、无豁免口）throw ⇒ prompt exit=1／0 输出 ⇒ 两态判据全红。修法要改设计（372 加 `S372_HOME` 用临时 home 副本／整拷 `.dsh-home`）
+- ⏳ 未跑：33a／33b／381／s0-e2e／s0-resume／real-api ／ 13 probe 目录 ／ upgrade-guide 111 篇
 
 ## 🗂 已清理段落（按交流区规矩）
 
