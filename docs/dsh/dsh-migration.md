@@ -399,7 +399,7 @@ git -C ref/dsh-bare --work-tree=ref/dsh-wt checkout <tag> -- packages/compaction
 |---|---|
 | ① storage 外接 SQLite | 🟢 `packages/storage/` 四件套两版**完全一致**，`storageDomain` 契约在。⚠️ 0.1.2-rc.1 notes 那条「移除 SQLite **Session** 后端」指的是**会话日志后端**，非我们用的 storage domain —— **勿误读** |
 | ② `acp/` 契约 | 🟢 方法集合 ident 不变 |
-| ③ Windows `ctx.sandbox` provider | 🟢 服务契约在；⚠️ **我们的方言修复件在 0.1.5 上未复验** |
+| ③ Windows `ctx.sandbox` provider | 🟢 服务契约在；⚠️ **我们的方言修复件在 0.1.5 上未复验**（⏭️ 已退役 · 2026-12-17 · 0.3.0 官方自带方言） |
 | ④ Vue→sdk profile 连通 | 🟢 **SDK 协议面完全没动**（`sdk/protocol/src/types.ts:116` 的 `initialize` 连行号都一样，`packages/sdk/` 38 = 38）→ **B 段基础稳定** |
 | ⑤ TS embedding | 无上游依赖，不受影响 |
 
@@ -712,7 +712,7 @@ git -C ref/dsh-bare --work-tree=ref/dsh-wt checkout <tag> -- packages/compaction
 **退出条件（5 项实测 · ✅ 全部通过 · 2026-09-10 收口；任一不过则 DSH-3 收益表重估、C 路径回退进入议程）**：
 1. `storage/` 外接 SQLite 可行性 —— ✅ **可行**：官方 backend 仅需配置，`path` 可指任意绝对路径；外部库当日落盘、我们的 `mem-1` 行可读出；反向哨兵证数据走 SQLite 而非默认 json（判据见 `../production-env.md` §5）
 2. `acp/` 契约稳定性 —— ✅ **通过**：`initialize` / `session.new` / `session.list` / `session.close` 均 OK；`fork` / `load` / `delete` = **`-32601`**（方法缺失，非鉴权）
-3. **Windows 端 `ctx.sandbox` provider 可用性**（2.10.2 端侧执行器前提）—— ✅ **可用**：三档哨兵成立 + fail-closed；`enforcement = partial`（两条边界属实）；⚠️ **方言缺口三层**（本地化 / 错误码类别 / 编码）须修，详见 `../local-env.md` §4
+3. **Windows 端 `ctx.sandbox` provider 可用性**（2.10.2 端侧执行器前提）—— ✅ **可用**：三档哨兵成立 + fail-closed；`enforcement = partial`（两条边界属实）；⚠️ **方言缺口三层**（本地化 / 错误码类别 / 编码）须修，详见 `../local-env.md` §4（⏭️ 方言修复件已退役 · 2026-12-17 · 0.3.0 官方自带方言）
 4. Vue/Tauri → sdk profile 连通 —— ✅ 真实回包 `PROBE-OK-2026`；判据矩阵见 `../local-env.md` §6
 5. **TS 跑通 bge-small-zh 本地 embedding，与 Python 侧同文本向量漂移比对**（重嵌策略依据）—— ✅ **无需全量重嵌**（漂移 `2.2e-7`，cosine ≥ 0.9999999999）；硬前提见下方 DSH-4 承载表
 
@@ -1220,7 +1220,7 @@ S4 实现位置（第 0 项终裁后确定）：**TS 插件挂 session 事件流
   - 用法：`DSH_HOME=<仓库根>/.dsh-home dsh --profile sdk --patch harness/scripts/workspace-probe/workspace.mount.patch.yml <app 参数>`
   - **装配层自检（WB 已跑）**：叠加后 `--dump-config` 末尾出现 `# == <本件路径>` 分节 ＋ `- id: workspace`（`rc=0`）。
   - **运行期解析自检（WB 已跑）**：`createRequire` 自 `profiles/sdk/` 解析 `dsh-workspace` / `cordis` / `dsh-storage-domain` / `dsh-session-persistence-jsonl` / `zod` **全部 OK**。
-- ⚠️ **已知风险 ＋ 降级路径**：**共享层混代**是本项目踩过的坑（`sandbox-dialect.mount.patch.yml` 头注：共享层把 `dsh-sandbox-local` 解析到旧代 `0.0.1-rc.1` ⇒ import 崩）。本件实测**同代**；若实跑 import 崩 ⇒ **降级** = 把 `lib` 实体复制进 **profile 自身层** `profiles/sdk/node_modules/@deepseek-ai/dsh-workspace/`（勿 link／勿只靠共享层）。
+- ⚠️ **已知风险 ＋ 降级路径**：**共享层混代**是本项目踩过的坑（`sandbox-dialect.mount.patch.yml` 头注（⏭️ 该修复件与 patch 已退役 · 2026-12-17 删除；此处为当时记载）：共享层把 `dsh-sandbox-local` 解析到旧代 `0.0.1-rc.1` ⇒ import 崩）。本件实测**同代**；若实跑 import 崩 ⇒ **降级** = 把 `lib` 实体复制进 **profile 自身层** `profiles/sdk/node_modules/@deepseek-ai/dsh-workspace/`（勿 link／勿只靠共享层）。
 - ⚠️ 上述两条自检**只证装配层 ＋ 解析层**；**「插件是否真的实例化」**（`static inject = ["storageDomain", "sessionPersistence"]` 是否满足）**＝ 判据 J1–J6 的靶子**，⛔ 不得由 `--dump-config` 外推（同源：本稿〈配置预览 ≠ 运行时〉）。
 - ⛔ 原「**路 A**（装置级）」**不再需要**（B 已落地且零持久改动）；若 B 运行期失败、降级亦不成 ⇒ **停手回报**，⛔ 不自行造等价物。
 
@@ -1571,7 +1571,7 @@ S4 实现位置（第 0 项终裁后确定）：**TS 插件挂 session 事件流
 | **3.4** S2 compaction | 换 Provider + 保原文 | `dsh-compaction`（契约）/ `dsh-compaction-basic`（默认 Provider）/ `dsh-compaction-tool-result-pruner` | `aerince/dsh-active-context-pruning`（**经官方 compaction API** 做模型自定剪枝）、`giter00/dsh-headroom`（压 tool 输出、保原文） | ✅ **调研已收口（2026-09-28）** ⇒ **汇总**（候选池 ／ 分档统计 ／ 通道对照 ／ 分歧点 ／ 版本观察 ／ 深读清单 Top 12）见 `docs/dsh/dsh-34-ref-research.md` **§11**；✅ **验收已通过（2026-09-29）**（Trae 主体 J1–J8 ＋ Claude 独立测试件 T1–T6，WB 回源复验）⇒ 判据口径四条 ／ 量级阶梯与预算 ／ A 裁定与落地状态见 §3.6；✅ **已收口（2026-09-30）**（产品裁定：不自做 Provider ／ 用官方英文摘要 ／ 保真度转长期观察 ／ 基线结论留作参考）|
 | **3.5** S3 sandbox 三档 | seam 可替换 + 中间档 | `dsh-sandbox` / `-policy` / `-local` / `-windows-acl`、`dsh-fs-sandbox`、`dsh-bash-sandbox`、`dsh-pwsh-sandbox` | ⭐ `omdsh-dev/sandbox-micro` / `sandbox-mxc` / `sandbox-nono`（**三个第三方 backend ⇒ 证明 `ctx.sandbox` 是可替换 seam**）；中间档预设 `Alnita-M/dsh-Almost_Full_Access`、`a903067276-rgb/dsh-perm-guard`、`Jiao-XXX/dsh-auto-approve` | — |
 | **3.6** S4 记忆最小闭环 | 双写 + 召回 + 降级 | `packages/core/session`（事件类型）；`dsh-session-persistence-sqlite`、`dsh-session-query-sqlite`、`dsh-session-projection` | ⭐ `Asher-2000/dsh-memory-connect`（SQLite FTS5 + 本地 embedding + `systemPrompt.context` 逐轮召回）；`aqsk-BLG/dsh-memory`（分层文件记忆 + 混合检索）、`chenzheshushi-commits/dsh-evolve`（零 token 确定性召回）、`agentscope-ai/ReMe` | ✅ 已落位 |
-| **3.7** Windows 方言修复件 | 方言件写法 + 开发 overlay | `dsh-sandbox-windows-acl`、`dsh-sandbox-local`、`dsh-pwsh-sandbox` | ⭐ **`WSL & Windows Interop` 整类 37 件**（社区专门做过）：`173787247/dsh-wsl-env`（WSL / 路径映射 / CRLF / git 注意事项注入 systemPrompt）、`lucifergzsz414/dsh-windows-native`（native-Windows PowerShell / 编码 / 文件系统 gotchas）、`173787247/dsh-wsl-path` / `-mnt` | ✅ 模板的 `dev/cordis.yml` 可参照 |
+| **3.7** Windows 方言修复件（⏭️ 已退役 · 2026-12-17 · 0.3.0 官方自带方言） | 方言件写法 + 开发 overlay | `dsh-sandbox-windows-acl`、`dsh-sandbox-local`、`dsh-pwsh-sandbox` | ⭐ **`WSL & Windows Interop` 整类 37 件**（社区专门做过）：`173787247/dsh-wsl-env`（WSL / 路径映射 / CRLF / git 注意事项注入 systemPrompt）、`lucifergzsz414/dsh-windows-native`（native-Windows PowerShell / 编码 / 文件系统 gotchas）、`173787247/dsh-wsl-path` / `-mnt` | ✅ 模板的 `dev/cordis.yml` 可参照 |
 | **3.8** A 段协议（通信面） | 跨网络宽面 + 审批中继 | ⭐ `dsh-api-remotes`（**"任何不依赖 React 的 `ctx.remote` 约定均可复用其 Client face"**）、`dsh-client-connection`（gateway 挂 `/api`；browser 半 = fetch/SSE）、`dsh-api-gateway` + `dsh-typert-*`（4 件）、`dsh-host-webserver` / `-frontend-static` / `-apiproxy`、`dsh-cordis-host-runner`、`dsh-api-session-controller`、`dsh-sdk-protocol`（transport / `onRequest`） | ⭐ `litestartup-com/dsh-api-gateway`（**REST + SSE 暴露运行中会话给第三方客户端 + API-key 鉴权** —— 与自做 driver 同题）、`Jiachi5533/dsh-remote-gateway`（source-filtered HTTP/SSE/WS 网关）、`BotonJ/dsh-remote-link`、`liguobao/deepseek-harness-remote`、`yabolee-kkk/dsh-streaming-mcp-bridge` | ✅ `dsh-reach` 的 `client/` 半边（`dsh.client.inject`）可参照 |
 | **3.9** 阶段收口 | 上游漂移 + 回传 | — | `MicroMilo/upstream-radar`（盯 release + 在一次性 runner 复测已发布产物，输出机器可读兼容矩阵）——升级 SOP / 漂移复核的方法参考 | — ⛔ **未借鉴、未落位（2026-10-18 阶段闭环时按「找不到就写无」规矩回填）**：回传核对表按「**内容 sha256 比对**」自做（⇒ `../production-env.md` §13）；**漂移复核已转老大自研线**（AI 不介入）⇒ 本阶段自始至终未用该件 |
 

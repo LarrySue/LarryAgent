@@ -88,6 +88,8 @@ windows-acl-run: CreateProcessAsUserW failed (Win32 2): command: -e
 
 ## 4. Windows 沙箱：**拒绝方言缺口**（🟢 源码 + 实测，影响模型可见性）
 
+> ⏭️ **沿革 · 已退役（2026-12-17）**：本节记的是 **0.1.5 代**的缺口与当时的**方言修复件**（`plugin-sandbox-dialect`）。**0.3.0 官方 `sandbox` 已自带拒绝方言**（372 实测：不挂修复件也输出 `[sandbox: file access denied under workspace-write mode]`）⇒ 老大 2026-12-17 15:2x 拍**方言修复件退役**，WB `cb7a9f6` 已删 `harness/packages/plugin-sandbox-dialect/`、`sandbox-dialect.{mount,verify}.patch.yml`、`cordis-confine-check.mjs`，profile 恢复官方 sandbox。**下文凡写「修复件＝…」「挂载范式」「落盘状态」皆当时（2026-09～10）的沿革记录、⛔ 非现行产物／现行挂载**；§4 的 ①②③ 层缺口分析仍是 0.1.5 代的事实记载。
+
 **契约**（🟢 `packages/sandbox/sandbox-local/src/index.ts:205-213`，tag `dsh-v0.1.2-rc.1`；**015 复核见 §4.3.1 —— 该表逐字节未变**）：
 
 ```js
@@ -172,18 +174,18 @@ const DENIAL_SIGNATURES = {
 
 → **当前建议：什么都不用改**（dsh 自带 preamble 已生效）。把「装 PS7」记为**备用手段**——仅当 read-only 模式下 preamble 被 ConstrainedLanguage 拒、① 层失效时才需要它。
 
-### 4.3 修复件：自做 provider 与其挂载范式（🟢 2026-09-11）
+### 4.3 修复件：自做 provider 与其挂载范式（🟢 2026-09-11） —— ⏭️ 已退役 · 2026-12-17 · 0.3.0 官方自带方言（下文为沿革）
 
-**修复件** = `harness/packages/plugin-sandbox-dialect/`：子类化官方 `sandbox-local` provider，在 `confine()` 返回的 `ConfinedArgv` 上**追加**缺失方言（`operation not permitted` + `拒绝访问` + `访问被拒绝`），**不动第三方源码**（上游升级不破）。仅 `win32` 且 `enforcement==='partial'` 时生效。
+（⏭️ 已退役 · 2026-12-17 · 0.3.0 官方自带方言）**修复件** = `harness/packages/plugin-sandbox-dialect/`：子类化官方 `sandbox-local` provider，在 `confine()` 返回的 `ConfinedArgv` 上**追加**缺失方言（`operation not permitted` + `拒绝访问` + `访问被拒绝`），**不动第三方源码**（上游升级不破）。仅 `win32` 且 `enforcement==='partial'` 时生效。
 
-**挂载范式（要在 patch 层覆盖官方同名行时）**：
+**挂载范式（要在 patch 层覆盖官方同名行时）**：（⏭️ 已退役；以下 YAML 仅作史料、⛔ 勿照做）
 
 ```yaml
 - id: sandbox
   disabled: true          # 先禁用官方行
 - insert:                 # 再插入我们的行
-    - id: sandbox-dialect
-      name: '@larryagent/plugin-sandbox-dialect'
+    - id: sandbox-dialect   # ⏭️ 已退役 · 2026-12-17 · 0.3.0 官方自带方言（史料）
+      name: '@larryagent/plugin-sandbox-dialect'   # ⏭️ 已退役（同上）
 ```
 
 三条实测定案（🟢 profile 内 boot 实测）：
@@ -194,9 +196,9 @@ const DENIAL_SIGNATURES = {
 | 新行 id **必须**叫 `sandbox` 吗？ | ✅ **不必** —— 消费方按**服务名**注入（`dsh-pwsh-sandbox` 声明 `static inject = ['subprocess','sandbox','sandboxPolicy']`），不是按 loader 行 id |
 | 插件怎么进 profile？ | **实体复制**进 `$DSH_HOME/profiles/<profile>/node_modules/@larryagent/…`（**该 profile 自身那层**，2026-09-17 修订）；`link` 方式下 bare import 从源目录解析，**取不到** `@deepseek-ai/dsh-sandbox-local` |
 
-**生效自检**：`dsh --profile <p> --dump-config` → 官方 sandbox 行**不会消失**，而是**保留 + `disabled: true`**，末尾多出 `sandbox-dialect` 行。⚠️ **别拿"行消失"当判据**（会误判成未生效）。
+（⏭️ 已退役 · 2026-12-17 · 0.3.0 官方自带方言；以下自检对应已删修复件）**生效自检**：`dsh --profile <p> --dump-config` → 官方 sandbox 行**不会消失**，而是**保留 + `disabled: true`**，末尾多出 `sandbox-dialect` 行。⚠️ **别拿"行消失"当判据**（会误判成未生效）。
 
-**挂载层文件**：`harness/scripts/sandbox-probe/sandbox-dialect.mount.patch.yml`（生产用，内容即上面两段）；`*.verify.patch.yml` 是叠了只读探针的复验版，**不进生产**。
+（⏭️ 已退役 · 2026-12-17；两文件已删）**挂载层文件**：`harness/scripts/sandbox-probe/sandbox-dialect.mount.patch.yml`（生产用，内容即上面两段）；`*.verify.patch.yml` 是叠了只读探针的复验版，**不进生产**。
 
 **探针物料现状（2026-09-11）**：仓库外复验物 `D:\Code\sandbox-probe\`（`mount-probe.json` / `v3.json` / `forensics.json` / `dump-config.txt` / `boot-help.txt` 等）已随仓库外清理**整体进回收站**（可恢复窗口内可取回）。⇒ `mount-artifact-replay.mjs` 的**输入产物已不在原位**，要复跑须先用 `*.verify.patch.yml` 重跑一次 boot；**本节结论不依赖该产物，判定不受影响**。
 
@@ -206,7 +208,7 @@ const DENIAL_SIGNATURES = {
 > 溯源：`peerDependencies` 写成 `"*"` 是**旧代之所以进树**的原因，**决定命中结果的是落点层级** —— 两因素叠加，不是同一个；引入点 = **`a974258`**（升 015 时 lockfile 重算）。修法见 `TODO.md`「DSH-3.7.2 硬前置 1」。
 > ⭐ **跨机同形（2026-09-17 CVM 实测追加）**：CVM 的 `~/.dsh/profiles/node_modules/` 共享层**同样含 `dsh-sandbox-local@0.0.1-rc.1`**（该层由 09-16 装 `sdk` 时生成，**非人为复刻产物**）。解析实测（`createRequire.resolve`，只读）：从 `profiles/larry/`（当时仍在的 012 面）与 `profiles/node_modules/` 起点 → **`0.0.1-rc.1`**；从 `profiles/sdk/` 起点 → **`0.1.5-rc.2`** ✓。⇒ ① 旧代**不是本机某次操作的产物，而是依赖解析本身**（peer `*` → npm latest）—— **跨机同形即证**；② **3.7.2 落 `sdk` 自身层会被解析到 015**，该落点判断**正反两面均有实测**（正：会绿 ／ 反：落共享层即取旧代）。
 
-**落盘状态**：🟢 **已落盘（2026-09-17 DSH-3.7.2 收口，✅ WB 复核）** —— 落点 = **工程 `.dsh-home`**：插件实体 `profiles/sdk/node_modules/@larryagent/plugin-sandbox-dialect/`（**只 `index.js` ＋ `package.json` 两文件，且不带插件自带的 `node_modules/`**）＋ `profiles/sdk/cordis.patch.yml`（**769 B** = disable 官方 sandbox 行 ＋ insert 方言件）。⇒ ③ 的修复在生产面**已生效**（原记「已验收、未生效」作废）。⚠️ 该落点目录在 `.gitignore` 内、不入库 ⇒ 重装/换机须按 `TODO.md`「DSH-3.7.2」的步骤重做。
+（⏭️ 已退役 · 2026-12-17 · 0.3.0 官方自带方言；落盘产物已删，此行为当时记录）**落盘状态**：🟢 **已落盘（2026-09-17 DSH-3.7.2 收口，✅ WB 复核）** —— 落点 = **工程 `.dsh-home`**：插件实体 `profiles/sdk/node_modules/@larryagent/plugin-sandbox-dialect/`（**只 `index.js` ＋ `package.json` 两文件，且不带插件自带的 `node_modules/`**）＋ `profiles/sdk/cordis.patch.yml`（**769 B** = disable 官方 sandbox 行 ＋ insert 方言件）。⇒ ③ 的修复在生产面**已生效**（原记「已验收、未生效」作废）。⚠️ 该落点目录在 `.gitignore` 内、不入库 ⇒ 重装/换机须按 `TODO.md`「DSH-3.7.2」的步骤重做。
 
 > ⚠️ **2026-09-14 订正上句的判据表述**（⚠️ **`larry` 面已于 2026-09-17 退役**，下述路径为当时事实）：原记"三个 profile 的 `cordis.patch.yml` 仍为 `[]`"—— **只在全局 home 成立**。实测须分两处看：
 > - `~/.dsh/profiles/{larry,sdk,web}/cordis.patch.yml` = **模板空态 `[]`** ✅ 原记正确
@@ -216,9 +218,9 @@ const DENIAL_SIGNATURES = {
 >
 > ⚠️ **前置缺项实测（2026-09-17 WB，仅本机 PC 侧）**：3.7 的落盘**前提并非已就绪**，两项缺项如下（两项**均已处置**，见段末）——
 > - **工程 `.dsh-home` 的挂载点不存在**：`.dsh-home/profiles/node_modules/@larryagent/` **无该目录**（插件没装进去）〔2026-09-17：3.7.1 曾落进该共享层，**该产物已随退役移除**；且该层已被证会取到旧代 ⇒ 落点改 profile 自身层〕
->   ⇒ 只写 patch 而不装插件，patch 里那行 `name: '@larryagent/plugin-sandbox-dialect'` **解析不到**
-> - **全局那份与仓库源「同功能、不同版」**：`~/.dsh/profiles/node_modules/@larryagent/plugin-sandbox-dialect/index.js`（2962 B）
->   与仓库 `harness/packages/plugin-sandbox-dialect/index.js`（4087 B）**去掉注释后逐行一致**，差异**只在注释头**
+>   ⇒ 只写 patch 而不装插件，patch 里那行 `name: '@larryagent/plugin-sandbox-dialect'` **解析不到**（⏭️ 已退役 · 2026-12-17；该 patch 已删）
+> - **全局那份与仓库源「同功能、不同版」**：`~/.dsh/profiles/node_modules/@larryagent/plugin-sandbox-dialect/index.js`（2962 B） —— ⏭️ 已退役 · 2026-12-17
+>   与仓库 `harness/packages/plugin-sandbox-dialect/index.js`（4087 B）**去掉注释后逐行一致**，差异**只在注释头**（⏭️ 已退役 · 2026-12-17）
 >   ⇒ 复制**以仓库源为准**，**勿从全局 home 拷**（且全局那份是主 `~/.dsh` 的，本项落点在工程 home）
 > - ⇒ **两项处置（2026-09-17 收口）**：① 落点从「共享层」改为**该 profile 自身层**（`sdk/node_modules`，见 3.7.2 硬前置 1）；② **全局那份不再作参考**（本项只落工程 home，且全局副本同功能不同版）。**落盘仍属 3.7.2**
 
@@ -230,7 +232,7 @@ const DENIAL_SIGNATURES = {
   - ⚠️ **未闭合（脆弱性，非缺陷）**：同一装置在同一台机上**另有一次运行走了 pwsh 受限失败路径** —— 工具返回为 `CannotCreateTypeConstrainedLanguage` ＋ `无法运行 node.exe：拒绝访问`，且输出是 **GBK 乱码** ⇒ 既无 marker、也匹配不到 `PLAIN_DENIAL_WORDS` ⇒ 该路径下 `unpatched` 态会被判 FAIL。**方向是 fail-safe（假红，非假绿）**，但「命令一定走到 EPERM」这一前提**不成立**。
 - 适用面：本修复**仅 Windows**（`confine()` 在非 win32 直接返回原值）⇒ CVM(Linux/landlock) 上不需要、也无副作用。
 
-#### 4.3.1 015 复核：上游**未**自修，修复件继续有效（🟢 2026-09-16 WB 本机上机）
+#### 4.3.1 015 复核：上游**未**自修，修复件继续有效（🟢 2026-09-16 WB 本机上机） —— ⏭️ 该结论为当时（015 代）；修复件已退役 · 2026-12-17 · 0.3.0 官方自带方言
 
 **触发**：Trae 2026-09-15 提出「015 动过 `sandbox-local`（import 从需编译的 `fs-ext` 迁到 `@deepseek-ai/node-addon-system`）」⇒ 须先判「015 是否已自修该缺口」，已修则应让修复件退役。
 
@@ -256,10 +258,10 @@ const DENIAL_SIGNATURES = {
 5. **修复件接口全部仍成立**：`super.confine()` 可调 ／ `ConfinedArgv.denialSignatures` 字段名未变 ／ gate `enforcement === 'partial'` 仍成立 ／ 默认导出仍是 provider 类（`export { LocalSandboxProvider, LocalSandboxProvider as default }`）⇒ **修复件不需改码**。
 6. `PLATFORM_CHAINS.win32 = ['windows-acl']` 单候选、无 probe ⇒ 选档逻辑不变。
 
-**⇒ 处置**：修复件**不退役**；DSH-3.7 走「**重跑全链路复验**」路径（**不得沿用 012 结论** —— 本项只证了"方言表未变"，`confine()` 的**运行时行为**在 015 上仍属未验）。
+（⏭️ 当时处置；2026-12-17 已裁退役 · 0.3.0 官方自带方言）**⇒ 处置**：修复件**不退役**；DSH-3.7 走「**重跑全链路复验**」路径（**不得沿用 012 结论** —— 本项只证了"方言表未变"，`confine()` 的**运行时行为**在 015 上仍属未验）。
 
 ✅ **该代际落差已解除（2026-09-17 实测）**〔**当时事实** —— ⚠️ `larry` 已于同日退役，本行按原状保留〕：工程 `.dsh-home` 已升 015 —— `profiles/{larry,sdk}` 的 `package.json` 与 `node_modules` 均 `0.1.5-rc.2`（`larry`: `dsh-base` ＋ `dsh-headless`；`sdk`: `dsh-base` ＋ `dsh-sdk-app`；composition 未动，与修前基线 diff **各仅 2 行版本号**），两个 lockfile 的 `0.1.2-rc.1` 出现 **0** 次。⇒ **3.7 的 end-to-end 真实宿主（client ＋ 工程 home）现跑在 015 上**，与本项判定基准（主 `~/.dsh/profiles/sdk`，015）**已同代**。
-- 本项「修复件继续有效」的结论**不变且更干净**：015 未自修（证据链见上），且该结论本就设计为「**工程 home 升 015 后仍成立**」。⇒ 修复件**仍不退役**。
+- 本项「修复件继续有效」的结论**不变且更干净**：015 未自修（证据链见上），且该结论本就设计为「**工程 home 升 015 后仍成立**」。⇒ 修复件**仍不退役**。（⏭️ 当时结论；修复件已退役 · 2026-12-17）
 - ⚠️ **遗留不变**：本项只证了"方言表未变"，`confine()` 的**运行时行为**在 015 上仍属未验 ⇒ DSH-3.7 仍走「重跑全链路复验」，**不得沿用 012 结论**。
 - 📌 **实测口径（2026-09-17）**：两条 `--profile X --help` 需**显式设 `DSH_HOME=D:\Code\LarryAgent\.dsh-home`** 才正常（`exit 0`／约 2 s 自退出；**原例** `larry` 打出 `[B1-PROBE] external bundle loaded by cordis (tag=v1)` —— ⚠️ **该例已随三个 `larry` 面退役而不可复现**）。**不设**则落到主 `~/.dsh`，而该处的 `larry` profile（**已退役并真删**）只有 `dsh-base` bundle、`dependencies: {}`、**无 app 层** ⇒ 无 app 可 boot、**静默挂死（零输出且不返回）** —— 这是**用法问题、非 015 缺陷**（属 §1「会卡死所有 dsh 命令」同族的"看起来像卡死"陷阱）。⚠️ **本口径仍成立**，但其两个可复现例（工程 home 的 `larry`、主 `~/.dsh` 的空壳 `larry`）**均已随 2026-09-17 退役真删而不可复现** ⇒ 要复现此坑需**自建**一个只引 `dsh-base`、`dependencies: {}` 的 profile。
 
@@ -566,8 +568,8 @@ $env:DEEPSEEK_API_KEY = "<key>"; cd client; npm run dev:tauri
 
 | 开发期观察（🟢 本机实测） | 到 PC 侧生产使用环境的含义（🟡 推论） |
 |---|---|
-| §4：**② 错误码类别层跨语言成立** —— 英文 Windows 下 node 报 `EPERM: operation not permitted`，同样命中不了所备的 `permission denied` 文案 | ⇒ **这不是中文 Windows 的本地化问题** ⇒ 真实用户的 Windows 上同样**"沙箱拦住了、但拒绝信号传不出去"** ⇒ 修复件（§4.3 `plugin-sandbox-dialect`）**必须随客户端发布**，不能指望"用户系统设置"绕开（⭐ **015 亦未修**，见 §4.3.1） |
-| §4：**① 层的作用域 = 取决于跑 DSH 的那棵进程树**（`Get-UICulture` 可被上层应用覆盖） | ⇒ 修复件**两种方言都要留**（零成本）—— 不能假设用户机器"就是中文"或"就是英文" |
+| §4：**② 错误码类别层跨语言成立** —— 英文 Windows 下 node 报 `EPERM: operation not permitted`，同样命中不了所备的 `permission denied` 文案 | ⇒ **这不是中文 Windows 的本地化问题** ⇒ 真实用户的 Windows 上同样**"沙箱拦住了、但拒绝信号传不出去"** ⇒ 修复件（§4.3 `plugin-sandbox-dialect`）**必须随客户端发布**，不能指望"用户系统设置"绕开（⭐ **015 亦未修**，见 §4.3.1）；⏭️ 已退役 · 2026-12-17 · 0.3.0 官方自带方言 |
+| §4：**① 层的作用域 = 取决于跑 DSH 的那棵进程树**（`Get-UICulture` 可被上层应用覆盖） | ⇒ 修复件**两种方言都要留**（零成本）—— 不能假设用户机器"就是中文"或"就是英文"（⏭️ 修复件已退役 · 2026-12-17 · 0.3.0 官方自带方言） |
 | §4.1：子进程输出**一律按 UTF-8 解码**，而 Windows PowerShell 5.1 默认写 OEM 代码页 | ⇒ 用户机器的代码页不可控 ⇒ **必须依赖 `ENCODING_PREAMBLE`**；⚠️ 而 `--mode read-only` 下 preamble **可能被 ConstrainedLanguage 拒**（§4.1 末尾 ⬛ 未测）⇒ **该未测项在 PC 侧生产环境是必答题，不是可选项** |
 | §7：`enforcement` 在 Windows 上静态声明为 **`partial`**（受限令牌须保留 Everyone 才能初始化） | ⇒ 对真实用户同样只能按 `partial` 宣传（2.10.2「Windows 端侧执行器」已按 partial 规划，**勿按 full 宣传**） |
 | §10.1：**各 AI 工具运行时被注入不同环境**；§10.2：`python` 多入口 / `git` 全局硬编码代理 / `core.autocrlf` 等属**本机持久层**配置 | ⇒ 这些**本机持有、不随产品分发** ⇒ 产品侧**不得依赖本机持久层**：不假设裸 `python` 可用、不假设存在 `git` 代理、行尾不依赖 `autocrlf` |
@@ -728,8 +730,8 @@ $env:DEEPSEEK_API_KEY = "<key>"; cd client; npm run dev:tauri
 
 **调用方定位（🟢 双侧核过）**
 
-- **上游**：`@deepseek-ai/dsh-sandbox-windows-acl` —— `SetNamedSecurityInfoW`／`grantWrite` 仅出现在该包（在树：`.dsh-home/profiles/sdk/node_modules/@deepseek-ai/dsh-sandbox-windows-acl`；亦作依赖出现在 `harness/packages/plugin-sandbox-dialect/node_modules/` 下）。
-- **我方**：`@larryagent/plugin-sandbox-dialect` **自有源码零命中** —— 2026-10-18 Qoder 复跑 `grep -rn "SetNamedSecurityInfo\|grantWrite" harness/packages/ --exclude-dir=node_modules` ⇒ **0**；它是「拒绝方言」翻译件、**不负责 ACL 授予**。⚠️ **口径陷阱**：**含 `node_modules` 的同一 grep 会命中 48 处** —— 那是上游依赖，⛔ 不得读成「我们的代码」。
+- **上游**：`@deepseek-ai/dsh-sandbox-windows-acl` —— `SetNamedSecurityInfoW`／`grantWrite` 仅出现在该包（在树：`.dsh-home/profiles/sdk/node_modules/@deepseek-ai/dsh-sandbox-windows-acl`；亦作依赖出现在 `harness/packages/plugin-sandbox-dialect/node_modules/` 下）。 ⏭️ 已退役 · 2026-12-17（该目录已删）。
+- **我方**（⏭️ 该修复件已退役 · 2026-12-17 · 0.3.0 官方自带方言）：`@larryagent/plugin-sandbox-dialect` **自有源码零命中** —— 2026-10-18 Qoder 复跑 `grep -rn "SetNamedSecurityInfo\|grantWrite" harness/packages/ --exclude-dir=node_modules` ⇒ **0**；它是「拒绝方言」翻译件、**不负责 ACL 授予**。⚠️ **口径陷阱**：**含 `node_modules` 的同一 grep 会命中 48 处** —— 那是上游依赖，⛔ 不得读成「我们的代码」。
 
 **对照实验（唯一变量 = cwd）**
 
@@ -929,7 +931,7 @@ D:\LA-runs\<task-id>\
 
 复算：`ls <home>/profiles/sdk/node_modules/@larryagent/`（A 类应出现对应插件目录；B 类为空）。
 
-**历史现场（修复前，2026-12-05 20:4x）**：源 profile `C:/Users/SuLarry/.dsh/profiles/sdk/node_modules/@larryagent/` 含 `plugin-015-preset-probe`；仓内 `.dsh-home/profiles/sdk/node_modules/@larryagent/` **无它**（只有 `plugin-s4-memory`＋5 个 `.bak` 和 `plugin-sandbox-dialect`）⇒ `015` 迁 `home` 会掉插件。
+**历史现场（修复前，2026-12-05 20:4x）**：源 profile `C:/Users/SuLarry/.dsh/profiles/sdk/node_modules/@larryagent/` 含 `plugin-015-preset-probe`；仓内 `.dsh-home/profiles/sdk/node_modules/@larryagent/` **无它**（只有 `plugin-s4-memory`＋5 个 `.bak` 和 `plugin-sandbox-dialect`）⇒ `015` 迁 `home` 会掉插件。（⏭️ `plugin-sandbox-dialect` 已退役 · 2026-12-17）
 
 **现状（2026-12-05 22:13 后）**：`015` 已改 A 类自装——插件实体 `cpSync` 进 `<home>/profiles/sdk/node_modules/@larryagent/`，加载走插件自带 `cordis.patch.yml`（`--patch` insert）；源 profile 仍无 `plugin-015` 是**预期**（3-c 零污染）。判据 3-a／3-b／3-c 全过（WB 22:2x）。
 
