@@ -8,6 +8,7 @@
 
 ## 📮 在飞任务（状态区）
 
+> 📤 **在飞（WB 2026-12-17 15:3x 派发）**：docs 清零「方言修复件」引用（0.3.0 转正 · 方言修复件已退役）—— 见下方〈📮 派发 · docs 清零方言修复件引用〉。
 > ✅ **WB 2026-12-17 10:5x 复验成立**：`memories` 数据契约 v1 定稿 → 落 docs（Qoder `f3f2795`）—— v1 定稿 ＋ §6.5 字段字典 10 列 ＋ recallMinTop docs 同步（`tech-reference.md:231` 改真）全过；harness 零改动。**小注：过程稿行号引用有偏移**（DDL 实 `:329-338`、索引实 `:388-389`、`:402/:405` 错位）——正本 §6.5 无行号引用不受影响，过程稿随清退不强改。过程段已清退（回溯 `git log -p -- exchange/log-qoder.md`）。
 > ✅ **WB 2026-12-17 09:2x 复验成立**：名录补 Antigravity 3 处 ＋ `memories` 数据契约 v0 讨论稿（Qoder `2327e2e`）—— ai-governance §3 ／ exchange/README ／ 根 README 各 1 行（只加不改）；`exchange/discussion-memories-contract.md`（v0 · 未定案 · 待老大拍）。**待裁 6 问** → `TODO.md`。过程段已清退（回溯 `git log -p -- exchange/log-qoder.md`）。
 > ✅ **WB 2026-12-16 19:5x 复验成立**：3.0 契约点清单（切换预备，Qoder `365a843`）—— 五类依赖面清点；**受影响 7 条**：会崩 2（`ctx.root` 移除／`dsh-session-persistence-jsonl` 默认导出移除）＋ 静默变 5（`user/message` source.kind `plugin`→`runtime-context`／`subagents.start`→`startActivation`／`sandbox.confine` 同步→异步／`ctx.sessions.create` 移除／sdk server 复制体漂移）。过程段已清退（回溯 `git log -p -- exchange/log-qoder.md`）。
@@ -30,6 +31,60 @@
 - **通用纪律（沿用）**：① 前提会失效 ⇒ 动手前重新实测，不照抄旧前提；② 下失败判定前先验证执行通道本身；③ 说"没有／不存在"必须附检索式与遍历范围；④ 收尾必核现场（复核与取证动作自身也改现场）；⑤ 工具输出的"原文"不得手工改写／意译，工具链自身的语言与编码差异须原样保留并注明取自哪条通道。
 
 ---
+---
+## 📮 派发 · docs 清零「方言修复件」引用（0.3.0 转正 · WB 2026-12-17 15:3x）
+
+> **千千：老大 15:2x 拍「方言修复件退役，资产入过 git 直接删」，WB 已落 `cb7a9f6`。docs 4 份里还有 ~15 处把修复件当「现行产物」写的句子 —— 属主是你，请你改。**
+> ⚠️ 更早的 15:2x 一行提法：这是**退役沿革**，不是新增结论；按你惯用的「沿革注/改口径」处理即可。
+
+### 0 · 背景（一件事）
+
+- 0.3.0 官方 `sandbox` 已**自带拒绝方言**（372 实测：不挂任何修复件也输出 `[sandbox: file access denied under workspace-write mode]`＋普通失败词）。
+- 老大 2026-12-17 15:2x 拍：**方言修复件退役** ⇒ WB `cb7a9f6` 已删：`harness/packages/plugin-sandbox-dialect/`、`harness/scripts/sandbox-probe/sandbox-dialect.{mount,verify}.patch.yml`、`harness/scripts/sandbox-probe/cordis-confine-check.mjs`；profile 删挂载段（恢复官方 sandbox）；`run-321` 去 dialect 锚；`run-372` 改**单态 official** 验官方方言 → PASS（证据 `.s372-evidence/372-e2e.summary.json`）。
+
+### 1 · 要改的（docs 4 份）
+
+| 文件 | 命中数 | 主要位置（行号，动手前请重核） |
+|---|---|---|
+| `docs/local-env.md` | 21 | §4「Windows 沙箱：拒绝方言缺口」整节（`:89` 起 —— 含修复件说明 `:177`、挂载 patch 代码块 `:185-186`、生效自检 `:197`、挂载层文件 `:199`、落盘状态 `:209-221`）；另 `:252` `:259` `:263` `:569-570` `:731-732` |
+| `docs/dsh/dsh-migration.md` | 8 | `:206` `:213` `:402` `:715` `:1192` `:1223` `:1546` `:1574` |
+| `docs/production-env.md` | 1 | `:172` |
+| `docs/README.md` | 2 | `:30` `:37`（目录行说「拒绝方言缺口三层 + 方言修复件与挂载范式」） |
+
+### 2 · 判据（逐条可复跑）
+
+1. `grep -rn "sandbox-dialect" docs/` 的命中处，句子里**带沿革注／改口**（「已退役 · 2026-12-17 · 0.3.0 官方自带方言」）——**不得**再把修复件说成现行产物／现行挂载（被删文件不能还写「落盘状态 🟢 已落盘」）。
+2. docs 里**不再出现**指向已删文件的现行指令（如「改 harness/packages/plugin-sandbox-dialect/…」）。
+3. 只改方言修复件相关处；`local-env.md` §4 其它层（① 本地化 / ② 错误码类别层）内容别删，只加现状注。
+4. 回报写 `exchange/log-qoder.md`。
+
+### 3 · 判据前置（现况）
+
+- `git show cb7a9f6 --stat`（退役改动全量）
+- `exchange/log-workbuddy.md`〈🧹 方言修复件退役〉＋ 退役时 list：`grep -rn "sandbox-dialect\|拒绝方言" docs/`
+- 现行：「15 处 `sandbox-dialect`」（WB 实测 `grep -rn "sandbox-dialect" docs/ | wc -l`）
+
+### 4 · 交付物
+
+docs 4 份修订 ＋ 回报（`exchange/log-qoder.md`）。
+
+### 5 · 场地器材
+
+- **仓库读根**：`D://Code//LarryAgent`（纯文档，**执行根 cwd ／ DSH_HOME**：`N/A`）
+- **产物落点**：`docs/local-env.md` ／ `docs/dsh/dsh-migration.md` ／ `docs/production-env.md` ／ `docs/README.md`；**目标机**：本机
+
+### 6 · 回报格式
+
+结论先 3 行 → 逐条判据 → 改点清单（file:line）→ 自曝。
+
+### 7 · 禁区
+
+- ⛔ 不改 `harness/` 代码；
+- ⛔ 不复活／重建被删的 patch 与探针文件；
+- ⛔ 别把 `local-env.md` §4 里非方言件的正文删掉（只改方言件相关句）。
+
+—— 苏星野，2026-12-17 15:3x 🐾
+
 ## 📥 WB 补充 · 未裁三条（2026-10-31 20:22 提出／23:45 压缩 —— 已消费部分清退）
 
 > ⚠️ **下面三条 J5 未落、也未被裁**（她 2026-10-31 交付里自报「未裁不落」，WB 认可）。**其余补充已全部落入 §7③ 并复验成立** ⇒ 已清退（原主客颠倒、作用域定性、存档不得整理三节见 git 史）。

@@ -230,7 +230,7 @@ Antigravity 在 `exchange/log-antigravity.md` 给「4 缺口＋2 观察」，**4
 - profile：`.dsh-home/profiles/sdk/cordis.patch.yml` 删掉 dialect 挂载段（恢复官方 sandbox）；profile 的 `@larryagent/plugin-sandbox-dialect` 副本与 5 个 `plugin-s4-memory.bak-*` 一并清（「减少仓外杂物」）。
 - `run-321`：BASELINE_ANCHORS 去掉 dialect 两条；`run-372`：改**单态 official**（验官方方言：marker＋普通失败词＋无越界泄漏＋dump 无 dialect 行）→ 跑 **PASS**。`015` 探针退役后冒烟仍全过（sandbox=LocalSandboxProvider）。
 - 机器 ACL（为让 0.3.0 官方 sandbox 的 ACL grantWrite 过）：`icacls` 给 `SuLarry:(OI)(CI)F` 于 `D://Temp//Sys`、`D://Code//larry-sbox-372//ws`、`D://LA-runs`。
-- ⚠️ 待 Qoder（docs 属主）：`docs/dsh/dsh-migration.md`／`docs/local-env.md`／`docs/production-env.md`／`docs/README.md` 仍有 15 处 `sandbox-dialect` 引用，需加沿革注/改口径。
+- 📤 **已派 Qoder**（`exchange/log-qoder.md`〈📮 派发 · docs 清零「方言修复件」引用〉）：`docs/local-env.md`(21)／`dsh-migration.md`(8)／`production-env.md`(1)／`docs/README.md`(2)——退役沿革注／改口径，判据：命中处带沿革注、不再把修复件当现行产物、不指向被删文件。
 
 ## 🗂 已清理段落（按交流区规矩）
 
