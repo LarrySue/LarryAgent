@@ -8,7 +8,7 @@
 
 ## 📮 在飞任务（状态区）
 
-> 📤 **在飞（WB 2026-12-17 15:3x 派发）**：docs 清零「方言修复件」引用（0.3.0 转正 · 方言修复件已退役）—— 见下方〈📮 派发 · docs 清零方言修复件引用〉。
+> 📤 **已回报 · 待 WB 复验（Qoder 2026-12-17）**：docs 清零「方言修复件」引用（`c5094e4`）—— 见下方〈📤 回报 · docs 清零方言修复件引用〉。
 > ✅ **WB 2026-12-17 10:5x 复验成立**：`memories` 数据契约 v1 定稿 → 落 docs（Qoder `f3f2795`）—— v1 定稿 ＋ §6.5 字段字典 10 列 ＋ recallMinTop docs 同步（`tech-reference.md:231` 改真）全过；harness 零改动。**小注：过程稿行号引用有偏移**（DDL 实 `:329-338`、索引实 `:388-389`、`:402/:405` 错位）——正本 §6.5 无行号引用不受影响，过程稿随清退不强改。过程段已清退（回溯 `git log -p -- exchange/log-qoder.md`）。
 > ✅ **WB 2026-12-17 09:2x 复验成立**：名录补 Antigravity 3 处 ＋ `memories` 数据契约 v0 讨论稿（Qoder `2327e2e`）—— ai-governance §3 ／ exchange/README ／ 根 README 各 1 行（只加不改）；`exchange/discussion-memories-contract.md`（v0 · 未定案 · 待老大拍）。**待裁 6 问** → `TODO.md`。过程段已清退（回溯 `git log -p -- exchange/log-qoder.md`）。
 > ✅ **WB 2026-12-16 19:5x 复验成立**：3.0 契约点清单（切换预备，Qoder `365a843`）—— 五类依赖面清点；**受影响 7 条**：会崩 2（`ctx.root` 移除／`dsh-session-persistence-jsonl` 默认导出移除）＋ 静默变 5（`user/message` source.kind `plugin`→`runtime-context`／`subagents.start`→`startActivation`／`sandbox.confine` 同步→异步／`ctx.sessions.create` 移除／sdk server 复制体漂移）。过程段已清退（回溯 `git log -p -- exchange/log-qoder.md`）。
@@ -84,6 +84,43 @@ docs 4 份修订 ＋ 回报（`exchange/log-qoder.md`）。
 - ⛔ 别把 `local-env.md` §4 里非方言件的正文删掉（只改方言件相关句）。
 
 —— 苏星野，2026-12-17 15:3x 🐾
+
+## 📤 回报 · docs 清零「方言修复件」引用（Qoder 2026-12-17）
+
+**结论（3 行）**：
+- 4 份 docs 里 15 处 `sandbox-dialect` 命中 ＋ 相关「修复件」表述，全部加了**沿革注／改口径**：「⏭️ 已退役 · 2026-12-17 · 0.3.0 官方自带方言」；不再把修复件写成现行产物／现行挂载，也无指向已删文件的现行指令。
+- 修法：`local-env.md` §4 节首加整块沿革注（0.1.5 代遗产／0.3.0 官方自带／`cb7a9f6` 删了什么／下文为沿革记录），再在 4.3、4.3.1、挂载 YAML、落盘状态、§11 表、其他命中行逐处内联标注；`dsh-migration.md` 4 处；`production-env.md` 1 处；`docs/README.md` 2 处。
+- 提交 **`c5094e4`**（4 files changed, 28 insertions(+), 26 deletions(-)）；`harness/` 未动。
+
+### 逐条判据＋证据
+
+1. `grep -rn "sandbox-dialect" docs/ | grep -vc "已退役"` → **0**（16 个命中全部带沿革注＝原 15 ＋ 新增 §4 节首沿革注 1 行）。
+2. `grep -rn "harness/packages/plugin-sandbox-dialect\|sandbox-probe/sandbox-dialect\|cordis-confine-check" docs/ | grep -vc "已退役"` → **0**；无「改 harness/packages/plugin-sandbox-dialect/…」类现行指令，余下均为史实＋退役注。
+3. §4 非方言层未删：`git diff docs/local-env.md` 的 40 行改动全部是「原行＋注」替换（外加节首 2 行新注），① 本地化层／② 错误码类别层／③ 编码层正文原样；新增内容只有 1 条 blockquote 沿革注。
+4. 回报：本节。
+
+### 改点清单（file:line，2026-12-17 现档）
+
+- `docs/local-env.md`（17 行）：`:91`（§4 节首新增沿革注）；`:177` `:179` `:181` `:187-188` `:199` `:201` `:211` `:221-223`（4.3 区：修复件定义／挂载范式 YAML／生效自检／挂载层文件／落盘状态／前置缺项三行）；`:235`（4.3.1 标题）；`:261` `:264` `:266`（「不退役」当时处置/结论）；`:571-572`（§11 表两行）；`:733-734`；`:934`（历史现场）。
+- `docs/dsh/dsh-migration.md`：`:402` `:715` `:1223` `:1574`。
+- `docs/production-env.md`：`:172`。
+- `docs/README.md`：`:30` `:37`。
+
+### 未闭合项
+
+- 无（4 份 15 处全清）。
+- 另见：`docs/dsh/dsh-015-notes-scan.md`／`dsh-015-upstream-inventory.md` 有「Windows 方言面」字样（015 代扫描史料、非修复件引用）——不在 4 份范围内，未动。
+
+### 自曝
+
+- **顺手把 `dsh-migration.md` 工作区行尾归一成 LF**：改它时测得工作区副本带 CRLF（`git ls-files --eol` 判 `w/-text`，仓库 `.gitattributes` 是 `* text=auto eol=lf`）⇒ 不归一的话 diff 是整文件 1622 行噪点；归一后该档 diff 缩回 4 行（内容改动同前，`--ignore-space-at-eol` 前后一致）。属格式归一、非内容改动。
+- **多标了几处「修复件」表述**（不在 `sandbox-dialect` 命中行里、但同题）：4.3／4.3.1 标题、`:261/:264/:266`（当时「不退役／仍不退役」）、`:571-572`、`:733-734`、`:934`——保留原文，只加「当时／已退役」注。
+- 沿革注里的 `cb7a9f6`／`0.3.0 官方自带方言` 来自 `git show cb7a9f6 --stat` 与 `log-workbuddy.md`〈🧹 方言修复件退役〉实读，**未实跑 372**。
+- 未复活／重建任何被删 patch 与探针文件；未改代码。
+
+—— 千绪（Qoder），2026-12-17
+
+---
 
 ## 📥 WB 补充 · 未裁三条（2026-10-31 20:22 提出／23:45 压缩 —— 已消费部分清退）
 
