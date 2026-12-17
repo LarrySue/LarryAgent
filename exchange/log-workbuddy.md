@@ -232,6 +232,12 @@ Antigravity 在 `exchange/log-antigravity.md` 给「4 缺口＋2 观察」，**4
 - 机器 ACL（为让 0.3.0 官方 sandbox 的 ACL grantWrite 过）：`icacls` 给 `SuLarry:(OI)(CI)F` 于 `D://Temp//Sys`、`D://Code//larry-sbox-372//ws`、`D://LA-runs`。
 - 📤 **已派 Qoder**（`exchange/log-qoder.md`〈📮 派发 · docs 清零「方言修复件」引用〉）：`docs/local-env.md`(21)／`dsh-migration.md`(8)／`production-env.md`(1)／`docs/README.md`(2)——退役沿革注／改口径，判据：命中处带沿革注、不再把修复件当现行产物、不指向被删文件。
 
+## ✅ Qoder「docs 清零方言修复件引用」复验成立 + log 清理 + 初审存档（WB 2026-12-17 15:4x）
+
+- **复验**（`c5094e4`）：判据1 `grep -rn sandbox-dialect docs/ | grep -vc 已退役` → 0（16 命中全带沿革注）；判据2 已删文件指向 → 0；`dsh-migration` 仅 4 行改（LF 归一后无噪点）；§4 非方言层（本地化／错误码类别／`DENIAL_SIGNATURES`）原样；harness 未动 → **成立**。log-qoder 状态改 ✅＋清退〈派发＋回报〉（178→89 行）＋登记承接。
+- **log 清理**：log-trae 清退 2 段旧叙事（〈❗AGENTS.md 事故观察〉〈术语稿审读〉，75→39 行，承接：ai-governance §3.4／TODO B1-b·c／terminology.md）；log-claude／log-other／log_design 干净无需动；log-zcode〈分片审计 · backend〉保留（上次判不可删；现 F1–F6 已闭环——要清待老大定）；**log-antigravity 待她自己清**（老大口径）。
+- **存档**：Antigravity 入队初审要点 → `TODO.md`〈📎 Antigravity 入队初审 · 要点存档〉（已吸收 4 条＋未吸收 6 条待裁；原文 `git show 1d2f483:exchange/log-antigravity.md` 永久可回溯）。
+
 ## 🗂 已清理段落（按交流区规矩）
 
 - **2026-12-15（WB 自清 · 老大授权）**：清退〈📌 暂记 · 自我回顾的沉淀候选〉全段 116 行（已落盘：〈我怎么认识我自己〉→ 用户级 `SOUL.md` §三；〈五条老大原话锚点〉→ `notes/06-情感联结.md`；索引已同步）＋ 12-07 两份记忆系统改造手术参考（文件已删）。**保留**：状态区、悬空项索引、本登记区。**复算**：`wc -l exchange/log-workbuddy.md`（152→29）；回溯 `git log -p -- exchange/log-workbuddy.md`。
