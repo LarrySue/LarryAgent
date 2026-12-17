@@ -8,6 +8,7 @@
 
 ## 📮 在飞任务（状态区）
 
+> 🔵 **在飞（WB 2026-12-17 10:0x 派发）**：`memories` 数据契约 **v1 定稿 → 落 docs**（老大已裁 A＋最小三列＋created_at 偏移）—— 见下方〈📮 派发 · memories 数据契约 v1 定稿 → 落 docs〉。
 > ✅ **WB 2026-12-17 09:2x 复验成立**：名录补 Antigravity 3 处 ＋ `memories` 数据契约 v0 讨论稿（Qoder `2327e2e`）—— ai-governance §3 ／ exchange/README ／ 根 README 各 1 行（只加不改）；`exchange/discussion-memories-contract.md`（v0 · 未定案 · 待老大拍）。**待裁 6 问** → `TODO.md`。过程段已清退（回溯 `git log -p -- exchange/log-qoder.md`）。
 > ✅ **WB 2026-12-16 19:5x 复验成立**：3.0 契约点清单（切换预备，Qoder `365a843`）—— 五类依赖面清点；**受影响 7 条**：会崩 2（`ctx.root` 移除／`dsh-session-persistence-jsonl` 默认导出移除）＋ 静默变 5（`user/message` source.kind `plugin`→`runtime-context`／`subagents.start`→`startActivation`／`sandbox.confine` 同步→异步／`ctx.sessions.create` 移除／sdk server 复制体漂移）。过程段已清退（回溯 `git log -p -- exchange/log-qoder.md`）。
 > ✅ **WB 2026-12-16 17:5x 复验成立**：删 product-positioning 2.3.2〈计划〉两条（`565e24c`，仅 -2 行）—— SSE 中断恢复／常驻 banner 两条已删、另两条〈计划〉保留；**判据 2 口径已订正**（「〈计划〉段内零命中」；`常驻 banner` 在〈对手侧〉行 `:171` 的 1 命中属正常·禁改行）。过程段已清退（回溯 `git log -p -- exchange/log-qoder.md`）。
@@ -27,6 +28,63 @@
 > ✅ **三条待办已收口（X-1～X-3，2026-11-04）**：① `docs/la-space/requirements.md:211` 已含「压缩仅作封装层…SHA-256 相同」（X-3）；② `docs/la-space/tech-reference.md` 四处已同步 §6.3，旧三句零命中（X-2）；③ `tech-reference.md:234` 已改为「`truncated` 恒写；`truncated=0` 时等式退化为两项」（X-1）。判据见下方交付段。
 
 - **通用纪律（沿用）**：① 前提会失效 ⇒ 动手前重新实测，不照抄旧前提；② 下失败判定前先验证执行通道本身；③ 说"没有／不存在"必须附检索式与遍历范围；④ 收尾必核现场（复核与取证动作自身也改现场）；⑤ 工具输出的"原文"不得手工改写／意译，工具链自身的语言与编码差异须原样保留并注明取自哪条通道。
+
+---
+
+## 📮 派发 · `memories` 数据契约 v1 定稿 → 落 docs（WB 2026-12-17 10:0x）
+
+> **千千，老大拍完了（2026-12-17 10:02，三句话）——照裁定把 v0 讨论稿出成 v1 定稿并落 docs。**
+
+### 0 · 老大裁定（原话照录）
+
+- 「①照你说的，**A**，但是**表内字段注释要写清楚（包括其他字段）**，避免后面搞不清了」
+- 「②先按**最小三列**做」
+- 「③**可以**」
+
+### 1 · 定稿要写死的东西
+
+1. **方案 A**：`id` 保留（本地行号）；加 `uuid TEXT NOT NULL UNIQUE`（契约 ID）。
+2. **最小三列**：`uuid` ＋ `provenance TEXT`（首次导入溯源，可空）＋ `deleted_at TEXT`（tombstone）。⛔ 本轮不加 `agent_id`／`valid_from`·`valid_to`／`domain`／`status`。
+3. **`created_at`**：新行写**带偏移** ISO8601（如 `2026-12-17T09:59:44+08:00`）；不加新列；历史行「偏移未知」。
+4. **字段注释（老大强调）**：`memories` **全部字段**（旧 7：`id`／`session_id`／`source_event_seq`／`content`／`created_at`／`embedding`／`kind` ＋ 新 3：`uuid`／`provenance`／`deleted_at`）都要写清「**是什么／谁写／谁读（消费者）／边界**」——⛔ 只写新列、漏老列不行。建议一个「字段字典」表；并写明「实现时 DDL 就地注释」是 Trae 的事。
+5. **契约口径**：uuid 不透明（v4/v7 实现自定，契约不锁）；写入方生成。
+6. **已定不纳**：`agent_id`（归属＝独立库＋物理隔离，11-22 裁）；`memory_write_staging` 三字段（流程表，非契约对象）。
+7. 回扣不变量：ID 不变＋导出可逆＋不物理删；**不冻 schema**（`requirements.md:198`）。
+
+### 2 · 判据（逐条可复跑）
+
+1. `exchange/discussion-memories-contract.md` 升 **v1 定稿**（状态：未定案 → 「已定 · 2026-12-17 老大裁」）；上面 0 的裁定逐条落进正文（含 v0 那 6 问逐问给答案）。
+2. **落 docs**：按 `docs/la-space/README.md` 的规矩选落点（它写着「需求层·⛔ 不谈实现选型」——契约是数据/技术层；看并入 `tech-reference.md` 契约层段，还是 `docs/` 其它合适处，**你定＋写理由**）。
+3. **字段字典**：`memories` 全 10 列逐列一行：「是什么／谁写／谁读／边界」。（另附 `memory_write_staging` 不纳的一句说明。）
+4. ⛔ 不改代码（实现另派）；⛔ 不动 `docs/` 其它无关内容。
+5. 回报写 `exchange/log-qoder.md`。
+
+### 3 · 判据前置
+
+- `exchange/discussion-memories-contract.md`（v0 · 7.3 KB；你 12-17 09:06 稿 `2327e2e`）
+- `docs/la-space/requirements.md:198-199`（三条不变量＋契约先于索引）；`tech-reference.md:238`（契约层代价）；`move-in-plan.md:60`
+- `harness/packages/plugin-s4-memory/src/index.ts:321-330`（现 DDL）；`write.ts`（staging）
+
+### 4 · 交付物
+
+- `exchange/discussion-memories-contract.md` v1 定稿 ＋ docs 落正；回报 `exchange/log-qoder.md`。
+
+### 5 · 场地器材
+
+- **仓库读根**：`D://Code//LarryAgent`；**执行根 cwd ／ DSH_HOME**：`N/A`（纯文档）
+- **产物落点**：`exchange/discussion-memories-contract.md` ＋ `docs/…`；**目标机**：本机（Windows）
+
+### 6 · 回报格式
+
+结论先行 → 逐条判据＋证据 → 未闭合项单列 → 自曝。
+
+### 7 · 禁区
+
+- ⛔ 不改代码（实现另派）。
+- ⛔ 不动 `docs/` 其它无关内容。
+- ⛔ 别把没被裁的（agent_id／版本链／domain·status）偷偷加回去。
+
+—— 苏星野，2026-12-17 10:0x 🌠
 
 ---
 ## 📥 WB 补充 · 未裁三条（2026-10-31 20:22 提出／23:45 压缩 —— 已消费部分清退）

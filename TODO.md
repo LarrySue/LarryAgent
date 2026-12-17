@@ -220,9 +220,10 @@
 
 
 
-- [ ] ⚖️ **memories 数据契约 v0 待老大拍**（2026-12-17 · `exchange/discussion-memories-contract.md` · 千千起草）：**6 问** —— ① 方案 A（最小加列·千千倾向）还是 B（换 uuid 主键）；② 若 A：加哪些列（uuid／agent_id／provenance／valid_from·valid_to／tombstone 用 deleted_at 还是 is_deleted／domain·status）；③ uuid 生成规则（v4／v7？）与写入时机；④ `created_at` 偏移怎么处理（加列记偏移 or 导出记「偏移未知」）；⑤ `agent_id` 是否与 11-22「归属＝独立库＋物理隔离」裁定冲突；⑥ `memory_write_staging` 的三个字段是否也纳契约。**未定案前 ⛔ 不改代码 ⛔ 不进 docs。**
+- [x] ✅ **memories 数据契约 v0 已裁（2026-12-17 10:02 老大）**：① **A**（加 `uuid` 列，`id` 留本地行号）＋**表内字段注释要写清楚（包括其他老字段）**；② **最小三列**：`uuid`＋`provenance`＋`deleted_at`（本轮不加 `agent_id`／`valid_from`·`valid_to`／`domain`·`status`）；③ `created_at` 新行写**带偏移** ISO8601。另：`agent_id` 不加（归属＝独立库＋物理隔离）；staging 三字段不纳；uuid 版本不锁（契约只写「不透明·全局唯一·写入方生成」）。稿：`exchange/discussion-memories-contract.md`。
 
-- [ ] ⚖️ **升锚窗口（0.1.5-rc.2 → 0.3.0-rc.2）— 待老大拍**：Antigravity 入队初审提议「趁 e2e＋7 点契约刚齐、自研插件还少，现在升锚成本最低」。**WB 升锚成本评估已出**（`exchange/log-workbuddy.md`〈🧭 升锚成本评估〉）：改代码小活（7 点／6 文件／几十行）＋验证大活（14 包·14 测试·11 脚本·13 探针重跑；guide 280 篇筛 111 篇）。**WB 建议：先做 timeboxed 升锚 spike（装 0.3.0 → 按 7 点改 → 跑 mainchain e2e 看红面）再拍原路/新路**。⏸ 未拍前 ② DSH-6 挂起。
+- [ ] ⚖️ **升锚窗口（0.1.5-rc.2 → 0.3.0-rc.2）— 待老大拍**：Antig
+- [ ] 🔵 **memories 数据契约 v1 定稿 → 落 docs（2026-12-17 10:0x 派发 Qoder，待回报）**：照裁定升 v1 定稿 ＋ **字段字典（memories 全 10 列：是什么／谁写／谁读／边界）** ＋ 按 `docs/la-space/README.md` 规矩选落点落 docs。派单见 `exchange/log-qoder.md`〈📮 派发 · memories 数据契约 v1 定稿 → 落 docs〉。ravity 入队初审提议「趁 e2e＋7 点契约刚齐、自研插件还少，现在升锚成本最低」。**WB 升锚成本评估已出**（`exchange/log-workbuddy.md`〈🧭 升锚成本评估〉）：改代码小活（7 点／6 文件／几十行）＋验证大活（14 包·14 测试·11 脚本·13 探针重跑；guide 280 篇筛 111 篇）。**WB 建议：先做 timeboxed 升锚 spike（装 0.3.0 → 按 7 点改 → 跑 mainchain e2e 看红面）再拍原路/新路**。⏸ 未拍前 ② DSH-6 挂起。
 
 - [ ] 🔵 **②.2.1 `recallMinTop` 绝对下限兜底（2026-12-17 09:0x 派发 Trae，待回报）**：Antigravity 初审点出（`recall.ts` 相对门 `score >= top1 − recallDelta` ⇒ top1 恒过门；`recallMinTop` 在 config 只声明零读取）→ 落成绝对下限 `max(top1 − recallDelta, recallMinTop)`；默认保守值写依据；正负实测＋不破现有。派单见 `exchange/log-trae.md`〈📮 派发 · ②.2.1 `recallMinTop` 绝对下限兜底〉。**（安）：对应 HUMAN.md「向量召回阈值危险预感」**。
 - [x] ✅ **名录补 Antigravity ＋ `memories` 数据契约 v0 讨论稿（2026-12-17 09:0x 派发 Qoder；WB 09:2x 复验成立，`2327e2e`）**：A 名录 3 处（`docs/ai-governance.md` §3 ／ `exchange/README.md` ／ 根 `README.md`）；B `exchange/discussion-memories-contract.md`（现状 schema／缺口 uuid·agent_id·provenance·版本链·时区／tech-reference:238 代价／选项与推荐，未定案）。派单见 `exchange/log-qoder.md`〈📮 派发 · 名录补 Antigravity ＋ memories 数据契约 v0 讨论稿〉。
