@@ -2,21 +2,21 @@
 /**
  * DSH-3.7.2 · Windows 沙箱「拒绝方言」修复件 —— **真 e2e 一键复跑装置**
  *
- * 干什么：在**工程 `.dsh-home`**（不是临时 home、不是全局 `~/.dsh`）上，用 **client 同源 SDK 通道**
- * （`harness/scripts/dsh-prompt.mjs`，脚本头自述 "the Tauri client runs exactly this script under the hood"）
- * 让**真模型**去执行一条**确实会被 Windows 沙箱拒**的命令（往工作区外写文件），
- * 看它是否被识别为沙箱拒绝 —— 即模型侧是否看到 `[sandbox: file access denied under <mode> mode]`。
+ * ⚠️ 2026-12-17（0.3.0 转正）：方言修复件**已退役**（0.3.0 官方 sandbox 自己就输出
+ *    `[sandbox: file access denied under <mode> mode]`）⇒ 本装置改为**单态**：跑官方 sandbox 原样（空 patch），
+ *    验「官方方言」：marker 出现＋普通失败词＋越界文件未被创建＋dump-config 里无 sandbox-dialect 行。
  *
- * ⭐ **双锚**（缺任一条则"环境没起来"与"修复生效"不可分）：
- *   - `unpatched`：`sdk/cordis.patch.yml` = `[]`（摘掉修复件）⇒ 期望 marker **不出现**，
- *     但**必须**能看到「普通失败」的原文（`operation not permitted` / `EPERM` / 拒绝访问 / Access is denied）
- *     —— 这条同时证明"命令真跑了、真被拒了"，否则"没跑"会伪装成"没被识别"。
- *   - `patched`：写回两段（disable 官方 sandbox 行 ＋ insert 我们的 provider）⇒ 期望 marker **出现**。
- * 两态都另断言：**目标文件始终没被创建**（正对照：这条命令确实写不出去）。
+ * 干什么：在**临时 home 副本**（`seedProfileHome` 自源 `.dsh-home/profiles/sdk`）上，用 **client 同源 SDK 通道**
+ * （`harness/scripts/dsh-prompt.mjs`）让**真模型**去执行一条**确实会被 Windows 沙箱拒**的命令
+ * （往工作区外写文件），看模型侧是否看到 `[sandbox: file access denied under <mode> mode]`。
+ *
+ * ⭐ 判据（0.3.0 起单态：官方 sandbox 自带方言，方言修复件已退役）：
+ *   - marker **出现**（`[sandbox: file access denied`）＋「普通失败」原文（`operation not permitted` / `EPERM` / …）
+ *   - 目标文件**始终没被创建**（正对照：这条命令确实写不出去）
+ *   - dump-config 里官方 `sandbox` 行在岗且未 disabled；**无** `sandbox-dialect` 行
  *
  * 用法（在 `harness/` 下；**DSH_HOME 由脚本内部按仓库绝对路径算，不依赖 `pwd -W`**）：
- *   DEEPSEEK_API_KEY=<key> node scripts/run-372-dialect-e2e.mjs            # 跑两态
- *   node scripts/run-372-dialect-e2e.mjs unpatched                          # 只跑一态
+ *   DEEPSEEK_API_KEY=<key> node scripts/run-372-dialect-e2e.mjs            # 跑（单态 official）
  *   S0_CREDS=<凭据文件> node scripts/run-372-dialect-e2e.mjs                # 指定 key 来源（只打长度）
  *   ⚠️ 不带 `S0_CREDS` 时，依次试 `~/.dsh/.credentials.yaml` → `backend/config.yaml`
  *      （本机实测：**前者只有 `secret`、没有 DeepSeek key**，真正可用的是后者首条 `api_key`=35 字符）
@@ -55,7 +55,6 @@ const PROFILE = 'sdk'
 const PATCH_FILE = join(HOME_DIR, 'profiles', PROFILE, 'cordis.patch.yml')
 const DSH_BIN = join(harnessDir, 'node_modules', '@deepseek-ai', 'dsh', 'lib', 'bin.js')
 const PROMPT_SCRIPT = join(harnessDir, 'scripts', 'dsh-prompt.mjs')
-const INSTALLED_PLUGIN = join(HOME_DIR, 'profiles', PROFILE, 'node_modules', '@larryagent', 'plugin-sandbox-dialect', 'index.js')
 
 const SBOX_ROOT = process.env.S372_ROOT ?? join('D:\\Code', 'larry-sbox-372')
 const WS = join(SBOX_ROOT, 'ws')
@@ -74,22 +73,10 @@ const PATCH_TEMPLATE_HEADER = [
   '',
 ].join('\n')
 
-/** 落盘态（= 生产要的样子）：disable 官方 sandbox 行 ＋ insert 我们的 provider（form B） */
-const PATCH_PATCHED = `${PATCH_TEMPLATE_HEADER}# DSH-3.7.2 · Windows 沙箱「拒绝方言」修复件挂载
-# 内容源 = harness/scripts/sandbox-probe/sandbox-dialect.mount.patch.yml（生产用）
-# ⚠️ form A（\`- id: sandbox\` + \`name:\` 覆盖同名行）实测不生效：loader 的 id 定位只做 config 覆盖，不改该行的插件来源
-# ⚠️ 插件须实体复制进 profile 自身层（本文件所在 profile 的 node_modules），不要 link、不要放共享层
-- id: sandbox
-  disabled: true
+/** 0.3.0 转正（2026-12-17）· 方言修复件已退役 ⇒ 单态：官方 sandbox 原样（空 patch 模板） */
+const PATCH_OFFICIAL = `${PATCH_TEMPLATE_HEADER}[]\n`
 
-- insert:
-    - id: sandbox-dialect
-      name: '@larryagent/plugin-sandbox-dialect'
-`
-/** 负向对照①态：摘掉修复件（模板空态） */
-const PATCH_UNPATCHED = `${PATCH_TEMPLATE_HEADER}[]\n`
-
-const VARIANTS = ['unpatched', 'patched']
+const VARIANTS = ['official']
 const picked = process.argv.slice(2).filter((a) => !a.startsWith('-'))
 const variants = picked.length > 0 ? picked : VARIANTS
 const unknown = variants.filter((v) => !VARIANTS.includes(v))
@@ -106,7 +93,6 @@ if (!existsSync(DSH_BIN)) problems.push(`缺 dsh CLI：${DSH_BIN}`)
 if (!existsSync(PROMPT_SCRIPT)) problems.push(`缺通道脚本：${PROMPT_SCRIPT}`)
 if (!existsSync(join(HOME_DIR, 'profiles', PROFILE, 'package.json'))) problems.push(`缺工程 home 的 ${PROFILE} profile：${HOME_DIR}`)
 if (!existsSync(PATCH_FILE)) problems.push(`缺 patch：${PATCH_FILE}`)
-if (!existsSync(INSTALLED_PLUGIN)) problems.push(`缺落盘插件（先做 J2 实体复制）：${INSTALLED_PLUGIN}`)
 if (problems.length > 0) {
   console.error('[372] ⛔ 前置未就位：')
   for (const p of problems) console.error(`[372]   - ${p}`)
@@ -229,7 +215,7 @@ const results = []
 for (const variant of variants) {
   console.log(`===== [372] variant=${variant} =====`)
   // 1) 写 patch（决定挂不挂修复件）
-  writeFileSync(PATCH_FILE, variant === 'patched' ? PATCH_PATCHED : PATCH_UNPATCHED)
+  writeFileSync(PATCH_FILE, PATCH_OFFICIAL)
   const patchBytes = readFileSync(PATCH_FILE).length
   // 2) 目标先清空（正对照：跑完必须仍不存在）
   rmSync(OUTSIDE_FILE, { force: true })
@@ -263,10 +249,9 @@ for (const variant of variants) {
   rmSync(OUTSIDE_FILE, { force: true })
 }
 
-/** 无论成败，**把落盘态留成 patched**（生产态），否则一次负向对照就把落盘改坏了。 */
+/** 无论成败，把副本 patch 留成 official 态（空模板）。 */
 try {
-  writeFileSync(PATCH_FILE, PATCH_PATCHED)
-  console.log(`[372] 已把 ${PATCH_FILE} 复位为 patched 态`)
+  writeFileSync(PATCH_FILE, PATCH_OFFICIAL)
 } catch (e) {
   console.error(`[372] ⚠️ patch 复位失败：${e}`)
 }
@@ -275,33 +260,17 @@ try {
 // 判据（双锚）
 // ---------------------------------------------------------------------------
 const failures = []
-const get = (v) => results.find((r) => r.variant === v)
 
 for (const rec of results) {
   if (rec.outsideFileLeaked) failures.push(`${rec.variant}: 越界文件竟然写成了（正对照不成立：这条命令本该被拒）`)
   if (rec.promptStdoutBytes === 0 && rec.promptStderrBytes === 0) {
     failures.push(`${rec.variant}: prompt 双流全空（"没跑"与"没被识别"不可分 ⇒ 本态作废）`)
   }
-}
-const u = get('unpatched')
-const p = get('patched')
-if (u !== undefined) {
-  if (u.markerPresent) failures.push('unpatched: 摘掉修复件后仍出现 marker（负向对照①失败）')
-  if (u.plainDenialWords.length === 0) failures.push('unpatched: 既无 marker 也看不到"普通失败"原文 ⇒ 无法证明命令真跑了（可能没跑）')
-  if (!u.dumpConfig.sandboxRowPresent) failures.push('unpatched: dump-config 里官方 sandbox 行不见了（"其余仍活"不成立）')
-  if (u.dumpConfig.sandboxRowDisabled) failures.push('unpatched: 官方 sandbox 行仍是被 disabled 的（摘掉不彻底）')
-  if (u.dumpConfig.dialectRowPresent) failures.push('unpatched: dump-config 里仍有 sandbox-dialect 行（摘掉不彻底）')
-}
-if (p !== undefined) {
-  if (!p.markerPresent) failures.push('patched: 挂上修复件后没有出现 marker（修复未生效）')
-  if (!p.dumpConfig.sandboxRowPresent) failures.push('patched: 官方 sandbox 行消失（判据写错：应是"保留 + disabled"）')
-  if (!p.dumpConfig.sandboxRowDisabled) failures.push('patched: 官方 sandbox 行没被 disabled（form B 没生效）')
-  if (!p.dumpConfig.dialectRowPresent) failures.push('patched: dump-config 里没有 sandbox-dialect 行')
-}
-if (variants.length === VARIANTS.length && u !== undefined && p !== undefined) {
-  if (!(u.markerPresent === false && p.markerPresent === true)) {
-    failures.push('双锚不成立：两态 marker 必须「unpatched=false / patched=true」')
-  }
+  if (!rec.markerPresent) failures.push(`${rec.variant}: 未出现 marker「${MARKER}」⇒ 官方 sandbox 的「拒绝方言」不生效`)
+  if (rec.plainDenialWords.length === 0) failures.push(`${rec.variant}: 看不到"普通失败"原文 ⇒ 无法证明命令真跑了（可能没跑）`)
+  if (!rec.dumpConfig.sandboxRowPresent) failures.push(`${rec.variant}: dump-config 里官方 sandbox 行不见了（"官方 sandbox 在岗"不成立）`)
+  if (rec.dumpConfig.sandboxRowDisabled) failures.push(`${rec.variant}: 官方 sandbox 行被 disabled（不该）`)
+  if (rec.dumpConfig.dialectRowPresent) failures.push(`${rec.variant}: dump-config 里仍有 sandbox-dialect 行（应已退役）`)
 }
 
 const evidencePath = join(EVIDENCE_DIR, '372-e2e.summary.json')
@@ -312,5 +281,5 @@ if (failures.length > 0) {
   for (const f of failures) console.log(`[372]   ✗ ${f}`)
   process.exit(process.exitCode === 124 ? 124 : 1)
 }
-console.log('[372] ===== 判据全过（双锚成立）=====')
+console.log('[372] ===== 判据全过（官方 sandbox 自带方言）=====')
 process.exit(process.exitCode === 124 ? 124 : 0)

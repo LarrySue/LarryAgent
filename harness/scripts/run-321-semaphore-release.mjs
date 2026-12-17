@@ -35,9 +35,7 @@ const CWD = HARNESS
 const BASELINE_ANCHORS = [
   ['harness/pnpm-lock.yaml', join(HARNESS, 'pnpm-lock.yaml'), '541493B/a03ede8de3f00ee3'],
   ['harness/package.json', join(HARNESS, 'package.json'), '1283B/e4d338caa2a0431b'],
-  ['plugin-sandbox-dialect/package.json', join(HARNESS, 'packages', 'plugin-sandbox-dialect', 'package.json'), '551B/9d6f4794a8aec191'],
   ['.dsh-home/profiles/sdk/cordis.patch.yml', join(REPO, '.dsh-home', 'profiles', 'sdk', 'cordis.patch.yml'), '769B/74400d260d5d4e6c'],
-  ['落点 plugin-sandbox-dialect/index.js', join(REPO, '.dsh-home', 'profiles', 'sdk', 'node_modules', '@larryagent', 'plugin-sandbox-dialect', 'index.js'), '4087B/022b0ff5efd11648'],
 ]
 
 function anchorOf(file) {
