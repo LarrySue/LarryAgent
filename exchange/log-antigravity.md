@@ -15,6 +15,7 @@
 | 块 | 执行人 | 场地 | 状态 | 派发日 |
 |---|---|---|---|---|
 | **全仓阅读理解与入队战略初审** | Antigravity | 全仓只读（`docs/` + `backend/` + `harness/` + `client/` + 根治理文件 + `git log`）＋ 仓外家当目录骨架核查 | ✅ **2026-12-17 完成定稿**（已结合仓外实际资产分布修订初版盲区） | 2026-12-17 |
+| **隔离方案审查（含 DSH 0.3.0 加载链核实）** | Antigravity | `dsh-agent-instructions@0.3.0-rc.2` 源码 + `dsh-home-paths` + `la-run.mjs` + `probe-guard.mjs` + `test_repo_hygiene.py` + 本机/全仓实扫 | ✅ **2026-12-17 完成审阅**（发现 4 处实质缺口 + 1 处 0.3.0 远端提示，见文末） | 2026-12-17 |
 
 ---
 
@@ -162,3 +163,64 @@
 ### 复核入口
 
 `docs/ai-governance.md` §3.4 ／ `harness/scripts/la-run.mjs` 头注 ／ `harness/scripts/embed-probe/probe-guard.mjs` ／ `backend/tests/test_repo_hygiene.py` 头注 ／ `harness/packages/plugin-s4-memory/src/index.ts`（`resolveDbPath`／`isWithin` 段）／ `.gitignore` ／ `docs/dsh/dsh-agents-md.md`（DSH 加载链参考件）
+
+---
+
+## 🔍 隔离方案审查意见（Antigravity · 2026-12-17）
+
+> **审查范围与证据等级（遵 `docs/ai-governance.md` §3.1）**：
+> - **🟡 源码对照**：直读本仓已安装的 `@deepseek-ai/dsh-agent-instructions@0.3.0-rc.2`（`src/config.ts`、`src/files.ts`、`src/index.ts`、`src/snapshot.ts`）与 `@deepseek-ai/dsh-home-paths` 源码，并对照 `ref/dsh-bare` 中 `dsh-v0.1.5-rc.2` 与 `dsh-v0.3.0-rc.2` 差异；复核 `la-run.mjs`、`probe-guard.mjs`、`test_repo_hygiene.py` 及 Antigravity 自身定制发现机制（`agy-customizations/SKILL.md`）。
+> - **🟢 本机实测**：`git -C ref/dsh-bare grep` 跨版本对比、全仓约定名/目录实扫、本机 `~/.agents` 与 `~/.dsh` 状态核查、Windows NTFS 下小写 `agents.md` 的 Node `statSync` vs Python 精确集合匹配实跑。
+
+### 一、 总体评价
+
+现行四层防线（制度层「仓内开发、仓外运行」＋ `la-run.mjs` 启动器 ＋ `probe-guard.mjs` 入口/出口四面包 ＋ `test_repo_hygiene.py` 事后兜底 ＋ `plugin-s4-memory` 启动断言）**架构方向完全正确，诚实边界也写得很扎实**。但对照 **DSH `0.3.0-rc.2` 实际源码**、**Windows 文件系统行为**以及**我（Antigravity）自身入队后的自动加载面**，查出 **4 处可落地补齐的实质性缺口**和 **2 处需心中有数的边界项**。
+
+### 二、 DSH `0.3.0-rc.2` 加载链变化核实（对照 `0.1.5-rc.2`）
+
+| 维度 | `0.1.5-rc.2` | `0.3.0-rc.2`（已核源码） | 对现行隔离的影响 |
+|---|---|---|---|
+| 默认项目根标记 | `['.git']` | `['.git']`（不变） | 无变化 |
+| 默认项目候选名 | `['AGENTS.md', 'CLAUDE.md']` + 本地覆盖 `['AGENTS.local.md', 'CLAUDE.local.md']` | **完全不变**（`src/config.ts:11-13`） | 现行清单漏了 `AGENTS.local.md`（见缺口 2） |
+| 向下发现触发 | touch-driven（`read`/`write`/`edit`） | **不变**（`src/index.ts:177`） | 无变化 |
+| **用户全局加载根（⭐ 新增变化）** | 仅 `$DSH_HOME/AGENTS.md`（默认 `~/.dsh/AGENTS.md`） | **双根加载**：先 `$DSH_HOME/AGENTS.md`，再 **`$DSH_AGENTS_HOME/AGENTS.md`（默认 `~/.agents/AGENTS.md`）**（`dsh-home-paths/src/index.ts:27` + `files.ts:136-148, 392-405`） | **⚠️ 实质漏口**：只隔离 `DSH_HOME` 不再足够（见缺口 1） |
+| **远端执行主机（⭐ 新增变化）** | 无 | 当 `workingDirectory.host(session)` 指向非本地执行主机且 `allowHostSwitch === false` 时，还会从远端主机的 `~/.dsh/AGENTS.md` 和 `~/.agents/AGENTS.md` 读取（`files.ts:114-117`, `index.ts:279-286`） | 本地暂不触发；未来走 CVM / 远端执行主机时需同口径隔离 |
+
+### 三、 查出的 4 处实质缺口（按风险由高到低）
+
+#### 缺口 1（高 · 0.3.0 新增穿透面）：`DSH_AGENTS_HOME` 完全未隔离
+- **事实（🟡 源码 + 🟢 实查）**：
+  - DSH `0.3.0-rc.2` 在 `userGlobalRoots` 中把 `$DSH_AGENTS_HOME/AGENTS.md` 列为第二个用户全局加载根；当环境变量 `DSH_AGENTS_HOME` 未设置或为空白时，静默回退到 `join(os.homedir(), '.agents')`（即真实 `~/.agents/AGENTS.md`）。
+  - `la-run.mjs:490-495` 注入了 `DSH_HOME: canonicalHome`，**未设置 `DSH_AGENTS_HOME`**。
+  - `probe-guard.mjs` 的 `assertDshHomeIsolated` 与 `scanRepoState` 均未检查 `DSH_AGENTS_HOME`。
+  - 🟢 本机当前 `USERPROFILE\.agents` 不存在（`False`），所以尚未触发；但 `~/.agents/` 正是跨工具共享约定目录（含 Codex / Antigravity 等生态），将来一旦任意工具或调试在 `~/.agents/AGENTS.md` 落盘，所有走 `la-run.mjs` 的 0.3.0 运行面都会被静默穿透。
+- **建议修复**：
+  1. `la-run.mjs` 在执行根下同级建立 `<执行根>\agents-home`（或空目录），显式注入 `DSH_AGENTS_HOME: canonicalAgentsHome` 并纳入出口守卫包 ③ 扫描；
+  2. `probe-guard.mjs` 的 `assertDshHomeIsolated` 同步增加对 `process.env.DSH_AGENTS_HOME`（或传参 `agentsHome`）的断言：未设置或指向真实 `USERPROFILE`/`HOME` 之下、或指向仓库内时 fail-closed。
+
+#### 缺口 2（中高 · 现行清单漏项）：`AGENTS.local.md` 漏在 `CONVENTION_TOP_LEVEL` 之外
+- **事实（🟡 源码）**：
+  - DSH 0.3.0 默认本地覆盖候选是 `['AGENTS.local.md', 'CLAUDE.local.md']`。
+  - `probe-guard.mjs:94-105` 的 `CONVENTION_TOP_LEVEL` 和 `test_repo_hygiene.py:97-108` 的 `CONVENTION_TOP_LEVEL` 都收了 `CLAUDE.local.md`，**却漏掉了 `AGENTS.local.md`**（`test_repo_hygiene.py` 仅在 `CONVENTION_ANYWHERE` 中补了它）。
+  - 结果：`probe-guard.mjs` 的全部四面包扫描（仓根、祖先链、执行根、`DSH_HOME`）、`la-run.mjs` 的 `assertCleanAncestors`，以及 `test_repo_hygiene.py` 的祖先链扫描，**全部漏检 `AGENTS.local.md`**。
+- **建议修复**：在 `probe-guard.mjs` 和 `test_repo_hygiene.py` 的 `CONVENTION_TOP_LEVEL` 同步补入 `AGENTS.local.md`。
+
+#### 缺口 3（中高 · Antigravity 入队后的新自动加载面）：`.agents/` 等目录未纳入防线
+- **事实（🟡 文档 + 🟢 全仓实扫）**：
+  - Antigravity 原生平台（见 `agy-customizations/SKILL.md`）在项目内从 cwd 向上到 `.git` 根逐级自动发现：除 `GEMINI.md`、`AGENTS.md` 外，还包括 **`.agents/`、`.agent/`、`_agents/`、`_agent/`** 目录（及其中的 `rules/*.md`、`rules.json`、`skills/*/SKILL.md`、`skills.json`）。
+  - 现行 `CONVENTION_RELATIVE` 仅包含 `.cursor/rules` 与 `.github/copilot-instructions.md`，未覆盖上述 4 个目录。
+  - 🟢 全仓实扫结果：目前仓内尚未出现这 4 个目录（零命中）。
+- **建议修复**：将 `.agents`、`.agent`、`_agents`、`_agent` 纳入 `CONVENTION_RELATIVE`（或顶层/祖先链约定目录清单），防止未来调试或误操作在仓内/祖先链落出这些目录后静默注入我的上下文。
+
+#### 缺口 4（中 · Windows 平台特异绕过）：`test_repo_hygiene.py` 未做大小写归一
+- **事实（🟢 本机实测 + 🟡 源码）**：
+  - Windows NTFS 大小写不敏感。🟢 实跑验证：目录中放置小写 `agents.md` 时，Node `fs.statSync(join(dir, 'AGENTS.md')).isFile()` 返回 **`true`**（DSH 会照常读取注入），而 `test_repo_hygiene.py` 中 `find_convention_files`（L249：`if n in names`）与 `find_convention_files_anywhere`（L169：`if name in CONVENTION_ANYWHERE`）均做**区分大小写的精确字符串匹配**，实测返回 **`False`**（完全漏检）。
+  - 相比之下，`probe-guard.mjs:85` 已正确做了 `IS_WIN ? name.toLowerCase() : name`。
+- **建议修复**：`test_repo_hygiene.py` 在 Windows（或统一跨平台）对 `CONVENTION_TOP_LEVEL` / `CONVENTION_ANYWHERE` 比较时按 `.lower()` 归一（注意保持 `SCAN_SKIP_PREFIXES` 对 `node_modules/` 的跳过，避免误命中 `undici/docs/docs/api/Agent.md`）。
+
+### 四、 两处现状观察（非立即阻断，供心中有数）
+
+1. **🟢 全仓实扫现状**：除正当豁免的 `.claude/CLAUDE.md` 和 `node_modules` 内 `undici/.../Agent.md` 外，仓内唯一命中的 `AGENTS.md` 是 `ref/community/PerryLink__dsh-reach/AGENTS.md`（被 `.gitignore` 和 `SCAN_SKIP_PREFIXES` 的 `ref/` 跳过，且该目录自带独立 `.git` 不会波及主仓根；仅需注意**不要把 DSH 或任何工位 AI 的 cwd 切进该子目录**）。
+2. **仓内残留 `.dsh-home/`**：目前目录内无 `AGENTS.md`（🟢 已核），且老脚本 `harness/scripts/run-372-dialect-e2e.mjs` 待改的事苏苏已在缺口中登记，按原计划收口即可。
+
+> 注：以上均属建议与实证复核；按文件归属边界，本人未改动 `la-run.mjs`、`probe-guard.mjs`、`test_repo_hygiene.py` 等他区文件，待老大裁决后派发对应属主落地。
