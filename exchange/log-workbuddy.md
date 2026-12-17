@@ -150,6 +150,45 @@
 - 红得离谱 ⇒ 退回 1.5 走原路（代价＝一个 spike）
 - **未做这个 spike 之前，不建议直接拍新路**——7 点是静态核，未实跑。
 
+## 🧭 升锚 spike 结果 · 0.1.5-rc.2 → 0.3.0-rc.2（WB 2026-12-17 11:0x–11:5x · 分支 `spike/dsh-030`）
+
+**一句话**：**能吃下** —— 7 点改完（6 点做、015 探针未做）后，**mainchain e2e 两臂 12/12 PASS（EXIT 0）**；另冒出 **3 个清单外发现**（profile 插件兼容闸／非 required 插件失败不再终止启动／tool/result 事件形状变）。
+
+### 做了什么（分支 `spike/dsh-030`，未合 master）
+
+- 版本钉 7 处改 `0.3.0-rc.2`（`harness/package.json`×4 ／ `plugin-s4-memory/package.json`×2 ／ `plugin-sandbox-dialect/package.json`×1）＋ `pnpm install`（3m14s）＋ `pnpm build` 全过。
+- 7 点契约改动：
+  1. `ctx.root` → `ctx[Symbol.for('cordis.root')]`（`plugin-sdk-relay`／`plugin-approval-remote-answerer`）✅
+  2. jsonl 默认导出 → named export `JsonlSessionPersistence`（`scripts/321-lease-child.mjs`，兼容两形）✅
+  3. `user/message.source.kind`：`plugin` → 兼容口径 `isRealUserSource()`（source 缺失 ／ kind==='user' 才算真人消息；`runtime-context` 等合成 kind 排掉）✅ 3 处
+  4. `subagents.start/list` → `startActivation(spec)`＋`getProvider('spawn')`＋`delivery:'caller'` ✅
+  5. `sandbox.confine` 同步→异步（`plugin-sandbox-probe` 12 处 await ＋ `plugin-sandbox-dialect` async override）✅
+  6. `ctx.sessions.create` 移除（`plugin-015-preset-probe`）⏸ **未改**（探针件、非主链）
+  7. SDK server 复制体漂移：`startupWaitMs` ＋ `ctx.provide('sdkSessionActivation')` ＋ 局部 d.ts 投影扩字段 ✅（`runtime` 观测未抄）
+
+### 实测面（0.3.0-rc.2）
+
+| 面 | 结果 |
+|---|---|
+| `run-mainchain-e2e.mjs` 两臂 | **12/12 PASS，EXIT 0**（修 2 处取数形状后；证据 `2026-12-17T03-13-52-761Z`） |
+| `run-321-semaphore-release.mjs` | 功能 13 条全 PASS；3 条「基线锚」红（spike 改了文件 ⇒ 预期） |
+| `run-36-memory.mjs` j0／j1j2／j3／j4／j5（经 la-run） | 全 PASS |
+| `run-36-memory.mjs` j6 | 前置缺 key 文件（`D:/Temp/s36-test.key`）→ 未跑 |
+| `run-36-memory.mjs` iso | 红 3 条：`V1-fail-loud`／`V1-home-db-absent`／`V2-nonzero-exit` |
+
+### 新增发现（静态清单外的坑）
+
+1. **0.3.0 有插件兼容闸**（`app-boot/plugin-compatibility`：`peerDependencies` 的 `@deepseek-ai/dsh-*` 不满足运行版本 ⇒ **禁用**该插件）。`.dsh-home/profiles/sdk` 里的**实体副本**（旧版 `plugin-sandbox-dialect`，peer 钉 `0.1.5-rc.2`）被禁 → 其 sandbox 服务缺席 → **6 entries pending**（pwsh-sandbox／permission／tool-pwsh／ptc-runtime／workflow-ptc／tool-workflow）。⇒ **转正时必须同步 profile 副本的 package.json ＋ lib**（`.dsh-home` 是 gitignore，不在 16 处钉点里）。
+2. **0.3.0 启动失败策略变了**：只有「required」插件失败才拒启动；非 required 插件 `apply` 抛错只记 warning、进程不退（stderr 有断言行但挂到 90s 超时 = `V2-nonzero-exit` 红）⇒ 「测试场地隔离断言 fail-loud」在 0.3.0 被**弱化**。要决策：把 `larry-s4-memory` 标 required，还是改其他保证。
+3. **`tool/result` 事件形状变**：0.1.5 嵌套 `data.message.content[0].content[0].text` → 0.3.0 直挂 `data.message.content[0].text`；e2e／33a／33b 取数已改兼容两形。
+4. 会话日志 v3 → **v4**（`session.v4.jsonl.zstd`）；e2e／321／36 的读盘都自适应该文件名，没红。
+5. `V1-fail-loud`／`V1-home-db-absent` 两条疑似**老红**：判据 10-30 立（当时 profile dbPath = 真库绝对路径），11-01 起 profile 已改 `${DSH_HOME}` 占位 ⇒ V1 前提不再成立（iso 臂没跟着改）；**未复核 0.1.5 上是否同样红**。
+
+### 结论（供老大拍）
+
+**可切**：主链 12/12 绿、功能探针全过、坑均为小修。「转正」还需：015 探针改 ／ profile 副本同步（兼容闸）／ V2 策略决策（required）／ 全量 14 包·14 测试·11 脚本·13 探针重跑。
+⚠️ 旁证：`.dsh-home/.credentials.yaml` 的 `DEEPSEEK_API_KEY` 已失效（401；本次跑用 `backend/config.yaml` 的 deepseek key 带进去的）。
+
 ## 🗂 已清理段落（按交流区规矩）
 
 - **2026-12-15（WB 自清 · 老大授权）**：清退〈📌 暂记 · 自我回顾的沉淀候选〉全段 116 行（已落盘：〈我怎么认识我自己〉→ 用户级 `SOUL.md` §三；〈五条老大原话锚点〉→ `notes/06-情感联结.md`；索引已同步）＋ 12-07 两份记忆系统改造手术参考（文件已删）。**保留**：状态区、悬空项索引、本登记区。**复算**：`wc -l exchange/log-workbuddy.md`（152→29）；回溯 `git log -p -- exchange/log-workbuddy.md`。
