@@ -98,6 +98,8 @@ function fakeSession(events) {
       return log.length
     },
     eventAt: (i) => log[i],
+    // dsh 0.3.0：projection 的 stateOf 走 view.snapshotEvents()（旧桩缺它 ⇒ D 组全抛）
+    snapshotEvents: (from = 0, to = log.length) => log.slice(from, to),
     append: (type, data) => {
       log.push({ type, data })
       return log.length
@@ -449,10 +451,18 @@ async function runAll(ctx, report) {
   report.A = runA(ctx, octx, report)
   report.B = runB(ctx, report)
 
-  // 真 session（create 会 announce ⇒ 触发 preset 服务的 pinInitialPermission）
+  // 真 session（dsh 0.3.0：`sessions.create` 移除 → sessionData.create ＋ sessions.prepare/enter/announce）
   let session = null
   try {
-    session = ctx.sessions.create(`trae-015-probe-${Date.now()}`.slice(0, 64), { meta: { cwd: ROOT } })
+    const id = `trae-015-probe-${Date.now()}`.slice(0, 64)
+    const sdata = ctx.get('sessionData')
+    if (sdata === undefined || typeof sdata.create !== 'function') throw new Error('sessionData service missing')
+    const data = await sdata.create(id, { cwd: ROOT })
+    const prepared = ctx.sessions.prepare(data, { mode: 'create' })
+    await data.flush()
+    ctx.sessions.enter(prepared)
+    ctx.sessions.announce(prepared)
+    session = prepared
     note(`真 session 创建成功: ${session.id} seq=${session.seq} events=[${eventTypes(session).join(',')}]`)
   } catch (e) {
     note(`真 session 创建失败（C 组退化为表级）: ${String(e?.message ?? e)}`)
