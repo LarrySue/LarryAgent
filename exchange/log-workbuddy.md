@@ -7,8 +7,8 @@
 
 ## 📮 在飞任务（状态区）
 
-> ✅ **2026-12-17 10:2x 复验成立**：②.2.1 `recallMinTop` 绝对下限兜底（Trae `0cdf26f`）—— WB 复跑 p221b 12/12、p221 13/13、backend 212；默认 0 不生效；`noFallback` 拦兜底。**docs 待同步**（tech-reference:231）。
-> 🔵 **2026-12-17 10:0x 已派发**：`memories` 数据契约 **v1 定稿 → 落 docs** → `exchange/log-qoder.md`（Qoder）。**老大 10:02 裁定：A ／ 最小三列（uuid·provenance·deleted_at）／ created_at 带偏移；字段注释全列写清。** 待回报。
+> ✅ **2026-12-17 10:2x 复验成立**：②.2.1 `recallMinTop` 绝对下限兜底（Trae `0cdf26f`）—— WB 复跑 p221b 12/12、p221 13/13、backend 212；默认 0 不生效；`noFallback` 拦兜底。docs 已随后续单同步（tech-reference:231，见下一行）。
+> ✅ **2026-12-17 10:5x 复验成立**：`memories` 数据契约 **v1 定稿 → 落 docs**（Qoder `f3f2795`）—— §6.5（`:251`）＋ **字段字典 10 列**（四栏齐）＋ v1 定稿（六问逐问有答案）＋ **recallMinTop docs 同步**（`:231` 改真，`预留键` 0 命中）全过；harness 零改动、新三列代码 grep 0 命中。⚠️ 过程稿行号引用有偏移（正本 §6.5 无行号引用，不受影响）。过程段已清退。
 > ✅ **2026-12-17 09:2x 复验成立**：名录补 Antigravity ＋ `memories` 数据契约 v0 讨论稿（Qoder `2327e2e`）—— 3 处名录各 1 行（只加不改）＋ `exchange/discussion-memories-contract.md`（v0·未定案）；**待裁 6 问** → TODO。
 > ✅ **2026-12-17 09:0x 派 2 单**：① `recallMinTop` 兜底（Trae）✅ 10:2x 复验成立；② 名录＋契约 v0（Qoder）✅ 09:2x 复验成立。
 > 🧭 **2026-12-17 09:1x**：接 Antigravity 入队初审（`exchange/log-antigravity.md`）—— **升锚成本评估已出** → 见下方〈🧭 升锚成本评估〉。一句话：改代码小活（7 点／6 文件／几十行），验证大活（14 包＋14 测试＋11 脚本＋13 探针全量重跑；guide 280 篇筛 111 篇）。**建议先做 timeboxed「升锚 spike」再拍原路/新路。**
