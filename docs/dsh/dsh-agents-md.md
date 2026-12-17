@@ -5,6 +5,7 @@
 > 上游版本：`dsh-v0.1.5-rc.2` ｜ 规模：155 行 / 1950 词 / 16.6 KB
 > 取法：`git -C ref/dsh-bare show <tag>:AGENTS.md`
 > 关联：`dsh-015-notes-scan.md` §A1（该次扫描的命中记录）、`dsh-migration.md` §3.4（pre-stable 破坏性表述需拆分）
+> 🔭 **0.3.0 补注（2026-12-17）**：本文主体与附录仍是 `dsh-v0.1.5-rc.2` 快照；`dsh-agent-instructions@0.3.0-rc.2` 的**加载链变化**（user-global 第二根 `$DSH_AGENTS_HOME/AGENTS.md` 等）见 §3.7。
 
 ---
 
@@ -78,12 +79,14 @@ website/                  AGENTS.md
 
 | 顺序 | 位置 | 说明 |
 |---|---|---|
-| 1 | `$DSH_HOME/AGENTS.md` | 用户全局（默认 `~/.dsh`） |
-| 2 | `<repo>/AGENTS.md` | 项目根，以 `.git` 为标记（可配 `projectRootMarkers`） |
+| 1 | `$DSH_HOME/AGENTS.md` | 用户全局 · harness home（默认 `~/.dsh`） |
+| 2 | `$DSH_AGENTS_HOME/AGENTS.md` | 用户全局 · 共享 agents 根（默认 `~/.agents`；**0.3.0 起**，见 §3.7） |
+| 3 | `<repo>/AGENTS.md` | 项目根，以 `.git` 为标记（可配 `projectRootMarkers`） |
 | … | 逐级子目录 | 项目根 → 会话工作目录之间每一层 |
 | N | `<cwd>/AGENTS.md` | 会话工作目录（最具体，优先级最高） |
 
-候选文件名默认 `AGENTS.md` / `CLAUDE.md`；本地覆盖 `AGENTS.local.md` / `CLAUDE.local.md`。
+候选文件名默认 `AGENTS.md` / `CLAUDE.md`；本地覆盖 `AGENTS.local.md` / `CLAUDE.local.md`（本地覆盖只对项目 scope，两个 user-global 根没有本地覆盖候选）。
+⚠️ 表为 **0.3.0** 加载链：第 2 行 **0.3.0 起**新增（见 §3.7）；`0.1.5-rc.2` 只有第 1 行一个 user-global 根。
 
 ### 3.2 注入形态（重要）
 
@@ -147,6 +150,21 @@ Instructions from: AGENTS.md
 
 ⇒ **这是「上游自己写在源码里的 TODO 被真的还掉」的实证**，也是〈上游欠账表〉的支点之一（见 `dsh-015-upstream-inventory.md` 表 A2）。⚠️ 但**它只是欠账的一小部分**——主表是 README 的 `## Known Limitations and Deferred Work`（1048 条），详见该文 A4 的方法论订正。
 
+> 🔭 **0.3.0 后续变化（2026-12-17 补）**：`dsh-agent-instructions@0.3.0-rc.2` 的加载链另有变化（user-global 双根 ＋ 远程执行宿主 home 指令文件 等）→ 见 §3.7。
+
+### 3.7 DSH 0.3.0 加载链变化（2026-12-17 补 · 读源码 `dsh-v0.3.0-rc.2` 所得）
+
+> 来源：Antigravity 审隔离方案时核 `dsh-agent-instructions@0.3.0-rc.2` 源码查出；`ref/dsh-bare` tag `dsh-v0.3.0-rc.2` 可核。出处：`packages/context/agent-instructions/src/files.ts`、`packages/context/agent-instructions/src/index.ts`、`packages/util/home-paths/src/index.ts`、该包 `README.md`。
+
+- **user-global 从单根变双根**：先 `$DSH_HOME/AGENTS.md`，再 **`$DSH_AGENTS_HOME/AGENTS.md`**（harness home → 共享 agents 根）。
+  - `DSH_AGENTS_HOME` 解析优先级：显式配置 ＞ 环境变量 `$DSH_AGENTS_HOME` ＞ `~/.agents`（空白串按未设）——`home-paths/src/index.ts:27`（`AGENTS_HOME_ENV`）、`:142-152`（`resolveAgentsHome`）；默认根目录名 `.agents`（`AGENTS_HOME_DIR_NAME`，`:21`）。
+  - **同一候选组**：两 root 各贡献候选 `AGENTS.md`、合并为一条 user-global 链（顺序 harness home → 共享根）；与前者 trim 后字节相同只渲染一次（`files.ts:128-148` `userGlobalRoots`，注释「form one candidate group」）。
+  - **无本地覆盖**：`AGENTS.local.md`／`CLAUDE.local.md` 只对项目 scope；两个 user-global 根都没有（0.3.0 README）。
+  - `0.1.5-rc.2` 的 user-global 只有 `$DSH_HOME/AGENTS.md` 单根（1.5 `files.ts:285`）⇒ 第二根是 **0.3.0 起**新增。
+- **远程执行宿主的 home 指令文件**：选定执行主机非本地且 `allowHostSwitch === false` 时，读该宿主 daemon 报告的 home 下的 `.dsh/AGENTS.md`、`.agents/AGENTS.md`（`files.ts:114` `executionHostHomeFiles`；`index.ts:281-283`）；**不读该宿主上的 `$DSH_HOME`／`$DSH_AGENTS_HOME`**（0.3.0 README）。本地执行不触发。
+- **其余默认不变**：项目根标记 `['.git']`、候选 `AGENTS.md`/`CLAUDE.md` ＋ 本地覆盖 `AGENTS.local.md`/`CLAUDE.local.md`、touch-driven 向下发现。
+- **对我方隔离面的后果**：只隔离 `DSH_HOME` 不再够 —— `DSH_AGENTS_HOME` 未设会静默回落读真实 `~/.agents/AGENTS.md`。`harness/scripts/la-run.mjs` 现于执行根建 `agents-home\` 并注入 `DSH_AGENTS_HOME`，`assertDshHomeIsolated` 加第 4 条，`probe-guard` 清单补 `AGENTS.local.md` ＋ `.agents`/`.agent`/`_agents`/`_agent`（`f5c4362`）；docs 侧见 `docs/local-env.md` §17。
+
 ---
 
 ## 4. 文档八节
@@ -180,6 +198,8 @@ Instructions from: AGENTS.md
 ---
 
 ## 5. 版本对照：012 → 015 的 diff（36 行，三类）
+
+> ⚠️ 本节只覆盖 012 → 015 的 AGENTS.md 正文；`dsh-agent-instructions` 包在 0.3.0 的加载链变化见 §3.7。
 
 ### 5.1 🔴 哲学章节（分水岭）
 

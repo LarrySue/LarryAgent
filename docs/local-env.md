@@ -866,10 +866,10 @@ $env:DEEPSEEK_API_KEY = "<key>"; cd client; npm run dev:tauri
 ## 17. 启动器 `la-run`（B1-a 实现 · B1-d 文档落点）
 
 > **性质**：工程实现节，不是协作机制。政策正文只在 `docs/ai-governance.md` §3.4，本节遇政策处只给指针，⛔ 不复制。
-> **事实来源**：调用式、产物键名与五字段实际值 = **实跑所得**（2026-12-05，`b1d-doc-smoke-20261205`，`GUARD green`／exit 0）；路径布局、守卫调用与失败/作废分支 = **读源码所得**（`harness/scripts/la-run.mjs`，2026-12-05 版）并与实跑产物对照；`ai-governance.md:186` = **读文档所得**（2026-12-05）。
+> **事实来源**：调用式、产物键名与五字段实际值 = **实跑所得**（2026-12-05，`b1d-doc-smoke-20261205`，`GUARD green`／exit 0）；路径布局、守卫调用与失败/作废分支 = **读源码所得**（`harness/scripts/la-run.mjs`，2026-12-05 版）并与实跑产物对照；`ai-governance.md:186` = **读文档所得**（2026-12-05）。⚠️ 2026-12-17 补（`f5c4362`）：`DSH_AGENTS_HOME` 隔离（`agents-home\`、`assertDshHomeIsolated` 第 4 条）＝**读源码所得**，见下注。
 > **清单不在本节复制**：入口清单（61／29／23／1／5 等）以 `harness/scripts/la-run-startpoints.md` 为准，会随入口增减变化。
 
-**1）是什么／解决什么**：`la-run` 把「起真 dsh」统一到**仓外执行根**——每单新建 `<执行根>\home`（`DSH_HOME`）与 `workspace`（cwd），防仓内 cwd 污染（政策边界见 §3.4，本节不重复）。
+**1）是什么／解决什么**：`la-run` 把「起真 dsh」统一到**仓外执行根**——每单新建 `<执行根>\home`（`DSH_HOME`）、`agents-home`（`DSH_AGENTS_HOME`，2026-12-17 起 · `f5c4362`）与 `workspace`（cwd），防仓内 cwd 污染（政策边界见 §3.4，本节不重复）。⚠️ `DSH_AGENTS_HOME` 是 dsh 0.3.0 起 user-global 第二加载根（未设 ⇒ 静默回落真实 `~/.agents/AGENTS.md`）——见 `dsh/dsh-agents-md.md` §3.7。
 
 **2）调用式（实跑过）**：
 
@@ -892,13 +892,14 @@ node harness/scripts/la-run.mjs --task <id> --evidence <已登记证据目录> -
 | 4 产物落点 | 已登记证据目录（smoke：`D:\Code\_la-evidence\b1d-doc-smoke-20261205`） |
 | 5 目标机 | 本机（缺省）／WSL／CVM |
 
-`meta.json` 顶层键：`task`／`command`／`startedAt`／`entryMs`／`fields`／`env`；`env` 含 `LA_REPO_ROOT`／`PYTHONPATH`／`DSH_HOME`。同目录另有 `five-fields.json`／`guard-entry.json`／`guard-exit.json`／`console.log`。
+`meta.json` 顶层键：`task`／`command`／`startedAt`／`entryMs`／`fields`／`env`；`env` 含 `LA_REPO_ROOT`／`PYTHONPATH`／`DSH_HOME`（2026-12-17 起另含 `DSH_AGENTS_HOME` · `f5c4362`）。同目录另有 `five-fields.json`／`guard-entry.json`／`guard-exit.json`／`console.log`。
 
 **4）路径布局**（与 `D:\LA-runs\README.md` 一致；读源码＋实跑）：
 
 ```text
 D:\LA-runs\<task-id>\
   home\        ← DSH_HOME
+  agents-home\ ← DSH_AGENTS_HOME（2026-12-17 起 · f5c4362）
   workspace\   ← 进程 cwd（执行根本身 ⛔ 不作 cwd）
 ```
 
@@ -907,6 +908,7 @@ D:\LA-runs\<task-id>\
 **5）仓根守卫**（读源码所得）：
 
 - 入口 `createRepoGuard(...)` 做快照；出口 `guard.verify()` 判定；守卫本体是 `harness/scripts/embed-probe/probe-guard.mjs`（与 §15 同一个守卫）。至少一条硬判据：`cwd`／`DSH_HOME`／执行根落进仓库读根或真实 `~/.dsh` ⇒ 拒绝/变红，不启动或作废。
+- 2026-12-17 起（`f5c4362`）：`assertDshHomeIsolated` 另有**第 4 条**判 `DSH_AGENTS_HOME` —— 落进仓库根或真实用户目录（未设 ⇒ 按回落 `~/.agents` 判）即抛错（fail-closed）；试跑须走 `la-run`（注入隔离 `DSH_AGENTS_HOME`）或显式设为仓外独立目录。
 - 启动器另做 `assertOutsideRepo`：执行根、产物落点落在仓库读根内 ⇒ 直接 usage fail；`assertCleanAncestors` 查执行根祖先链。
 - `--direct` 不经执行根与守卫，打 `UNGUARDED`。
 - 守卫变红 ⇒ kill 按执行根 → 根改名 `<执行根>.ABORT-<ts>`（⛔ 不删）→ 证据落盘；退出码 3。启动或守卫自身失败／用法错误退出码 4。
