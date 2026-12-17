@@ -189,6 +189,17 @@
 **可切**：主链 12/12 绿、功能探针全过、坑均为小修。「转正」还需：015 探针改 ／ profile 副本同步（兼容闸）／ V2 策略决策（required）／ 全量 14 包·14 测试·11 脚本·13 探针重跑。
 ⚠️ 旁证：`.dsh-home/.credentials.yaml` 的 `DEEPSEEK_API_KEY` 已失效（401；本次跑用 `backend/config.yaml` 的 deepseek key 带进去的）。
 
+## 🚩 升锚转正 · 进度（WB 2026-12-17 11:34–12:0x · 老大 11:34 拍「正式启动转正」）
+
+- ✅ **合分支**：`spike/dsh-030` → master（ff 到 `23185c8`）
+- ✅ **profile 副本同步**（`.dsh-home/profiles/sdk/node_modules/@larryagent/`，gitignore 不入库）：`plugin-s4-memory` lib＋package.json ／ `plugin-sandbox-dialect` index.js＋package.json → peer 改 `0.3.0-rc.2` ＋ 新 lib（兼容闸不再误禁）
+- ✅ **015 探针适配**（`71215d4`）：`sessionData.create` → `sessions.prepare` → `data.flush()` → `enter` → `announce`；fakeSession 补 `snapshotEvents`（0.3.0 projection 的 stateOf 要它）。带 custom-preset 补丁跑：B names 含 `trae-readonly-ask`／C `inNames=true`、delta=`["permission/preset","sandbox/mode"]`／**D verdict 8/8 true**
+- ⚪ **vitest**：4 过（guard／sentinel-key-residue／sentinel-realapi-key-residue／real-api 15 test）；3 红＝反向哨兵设计如此（sentinel-failfast／sentinel-unset／sentinel-realapi-r1）；2 skipped（s0-e2e／s0-resume）→ 无新增红
+- 🔴 **34 compaction**（经 la-run）：
+  - j1：`J1-a`／`J1-b` 红＝插件 load 期抛错（stderr 有官方原文）但 **exit=0** —— 同「0.3.0 启动失败策略」类（非 required 插件失败不终止）
+  - j2：`J2-a` PASS；`J2-b` 红＝反向臂 `hasCompact=false` —— **0.3.0 的 `sdk-preset` bundle 默认就禁用 `compaction-basic`／`command-compact`／`tool-result-pruner`**（`packages/bundle/sdk-preset/cordis.patch.yml`）⇒ 反向对照前提（「未禁用就该有 compact」）在 0.3.0 不成立
+- ⏳ 未跑：33a／33b／372／381／s0-e2e／s0-resume／real-api ／ 13 probe 目录 ／ upgrade-guide 111 篇
+
 ## 🗂 已清理段落（按交流区规矩）
 
 - **2026-12-15（WB 自清 · 老大授权）**：清退〈📌 暂记 · 自我回顾的沉淀候选〉全段 116 行（已落盘：〈我怎么认识我自己〉→ 用户级 `SOUL.md` §三；〈五条老大原话锚点〉→ `notes/06-情感联结.md`；索引已同步）＋ 12-07 两份记忆系统改造手术参考（文件已删）。**保留**：状态区、悬空项索引、本登记区。**复算**：`wc -l exchange/log-workbuddy.md`（152→29）；回溯 `git log -p -- exchange/log-workbuddy.md`。
