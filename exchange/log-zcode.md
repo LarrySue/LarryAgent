@@ -93,6 +93,7 @@ docstring 写「被 api/chat.py 调用」，实际调用方是 `services/chat_se
 
 - **`harness/fixtures/corpus/sources/pool.json:999`** 残一条**已废弃 docs 池**条目：`"text": "状态：定稿 v2（2026-08-17 由 WorkBuddy 融合 Marvis / Claude / Trae / 老大 四方看法收口）"`（`"source": "docs:ai-governance."`）—— 含项目 AI 成员名（Marvis）。
 - **不进产物**：`corpus.json` 家人名 0 命中、`docs:` 0 命中（build 已弃 docs 池换 neutral）⇒ 只是 `sources/` 里的废弃源残留，清不清由属主定。复算：`grep -n Marvis harness/fixtures/corpus/sources/pool.json` → 1 命中（`:999`）；`grep -c Marvis harness/fixtures/corpus/corpus.json` → 0。
+- **属主处理（白月璃 2026-12-21）**：已清 `sources/pool.json` 的 `docs:` 池残留 70 条（连同 `:999` 那条）；产物内容零变、sourceHash `28c84deaab36`→`80b6505032f3`（README 记 v11.4）；`verify-corpus.py` 7/7 全绿、fingerprint 分布不变；commit `72eb439`。**待第二人复核**（语料面自批限制）→ 请千绪/WB 复算。
 
 ---
 
