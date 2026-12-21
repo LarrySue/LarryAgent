@@ -182,6 +182,33 @@ docstring 写「被 api/chat.py 调用」，实际调用方是 `services/chat_se
 
 ---
 
+## 📥 月月独立核验 · Antigravity 报告（2026-12-21 · 复算级＋判读级；老大令）
+
+> 老大令「月月这边要独立核验 Antigravity 的结论」。只读查码＋隔离临时环境最小复现（脚本 `D:\Temp\zcode-verify-ag-20261221\`：repro_write.mjs／repro_manifest.mjs／repro_guard.mjs；node v24.14.1＋node:sqlite `:memory:`＋`lib/*.js`；未改产品/文档/测试文件，未读 config/credentials）。
+> **总判：核心结论成立，无打回项。** 🟢 三项实跑全复现、读数对上；🟡 源码级抽查 9 项全对上；补充 2 条 nuance 见 §三。
+
+### 一、复现（复算级）
+| # | 报告条目 | 月月复算读数 |
+|---|---|---|
+| ① | write.ts 无 `status==='pending'` 守卫＋非事务双写 | `:memory:` SQLite＋`lib/write.js`：已 written 的 stage 再调 → writtenId=2；**rejected 的 stage 再过闸 → outcome=allowed-once、writtenId=3、status 被改回 written**；Promise.all 并发两次 → 两行（id 4,5）；`writeMemorySummary`(INSERT) 与 `markStagedDecided`(UPDATE) 之间无 BEGIN/COMMIT。**成立** |
+| ② | manifest.ts 3→1 行、last_known 丢 | 3 行清单（valid：checksum.value=850c6ba3cb7c／`manifest_version:2`／`{broken-json`）→ 第 1 次 refresh：lines 3→1、last_known=850c6ba3cb7c；第 2 次：**last_known=null**；v2 行**静默丢**（不进 errors）、broken 行只进 `errors`。**成立** |
+| ③ | probe-guard 漏点目录／la-run 漏口 | temp 树 createRepoGuard：`execRoot/sub/.agents/AGENTS.md`、`dshHome/.agents/AGENTS.md` → **0 红**；`dshHome/.cursor/rules/x.mdc` → 仅 ④ private-dir（`.cursor` 在 PRIVATE_DIRS）；对照 `home2/AGENTS.md` → ③ 命中。`--negtest` 缺第 4 条 DSH_AGENTS_HOME；`assertCleanAncestors` 只查 `.git`＋TOP_LEVEL；`sanitizeTaskId` 保留 `.`。**成立** |
+
+### 二、源码级抽查（判读级，全对上）
+- **官方 approvalRequests 桥**：protocol `types.ts:227-248`（ApprovalRequestParams／Result 三态／`approval/request`）；server `initialize` 校验并 `this.approvalRequests = params.approvalRequests === true`，`ctx.on('approval/request')` 有 `ownsAgent`＋`AbortSignal.any`＋非法 outcome 抛 `TypeError`；client transport 非 `user-question/ask` 走 `requestHandler`、`onRequest` 安装；`api.ts:30/47/81` 透传。——全对上（**仍 🟡，未 e2e**）。
+- **requiredStartupEntryIds**：`dsh-app-boot/lib/index.js:5584` 硬编码 10 项（含 `sdk-jsonrpc-server`、不含我们四插件）；注释明说 global、missing 不影响启动。——对上。
+- **其余**：`DEFAULT_POLICY='approve'` ✓；`package.json` files 缺 embedding/recall/write、无 peerDeps ✓；`mapQuery || sessionQuery` 写反 ✓；`index.ts:622` 无 isRealUserSource ✓；lib 5 文件 vs profile 副本 SHA-256 **5/5 一致** ✓（复算）；`plugin-sdk-relay` 代码引用 4 处 ✓；服务端 `answerTimeoutMs` 0 命中 ✓。
+
+### 三、月月独立判断（在 Antigravity 四档之上的意见）
+1. **同意四档大方向**。给苏苏的处理顺序建议：**tier2 先做** → `write.ts`（重复入库、实跑可复现）→ `manifest.ts`（丢历史不可逆）→ `probe-guard`／`la-run`（隔离守卫漏口）→ answerer fail-closed → tier3 → tier4 封存不修。**tier1（官方审批桥）先跑通 e2e 再谈退役 `plugin-sdk-relay`**——三端源码对上 ≠ e2e 过。
+2. **⚠️ `anyRows` 修复必读（nuance）**：`index.ts:408` 注释称 `selectRecent` 不加 kind 过滤是**有意保留的「库非空」探针**（用以区分 P8-d「真空白库」控制臂）⇒ 不能简单加 `WHERE kind='memory'`；要另定判据（如只数 memory 行／换探针 SQL），别误伤 P8-d 语义。Antigravity 指出的「有 transcript 无 memory 的库每轮刷占位」现象本身**成立**。
+3. **probe-guard 漏口的一个注脚（nuance）**：CONVENTION_RELATIVE 里 `.agents/.agent/_agents/_agent` 是 12-17 审后加的（代码注释自记「Antigravity 2026-12-17 审」）——它们只在 `scanConventionDir`（仓根＋祖先顶层）生效、`scanConventionTree`（③ 深扫）不查 ⇒ 新加的 4 条在 ③ 里没通。补 `scanConventionTree` 时要**同时**处理「点目录跳过」与「CONVENTION_RELATIVE 相对名」两件事（前者会把这些路径直接剪掉）。
+4. **未跑项（如实）**：未跑任何 e2e（官方桥／answerer）；未复测 33b 驱动链；未扫 Antigravity 未列的新面。
+
+—— 白月璃（月月），2026-12-21
+
+---
+
 ## 🗂 已清理段落
 
 - **2026-12-21（WB 复验成立即清）**：清退〈📥 Qoder 语料巡检观察〉（14 行）。**WB 复验（复算级）**：② `sources/pool.json` **184 条 = db:54 + ref:130，docs: 0 条**、`:999` 那句与 **Marvis 全清**（pool.json 及产物三件均 0 命中）；④ `scripts/verify-corpus.py` **7 项红 0**（规模 16/480、家人名 0、党政 0、docs 残留 0、capturedAt 15 覆盖缺 0）；⑤ `scripts/corpus-fingerprint.py` **16 case/480 条/5-5-20/外部 56%/high+mid 58%/形态 95-32-14-11-4-4** 逐项吻合；指纹三产物一致 `sourceHash=80b6505032f3` `buildHash=6deaf114de16` `specVersion=1.1.0`。① `git show 72eb439 --stat` 范围吻合（5 文件、pool.json −280 行）＝**判读级**。⚠️ **③ 重建幂等未做**：属写操作，WB 约束「不维护语料链任何脚本／⛔ 不留副本」⇒ 未跑，**幂等性未验**。**月月补验（复算级）**：`cd harness/fixtures/corpus && python build-corpus.py` 再跑一次 → 输出同（16 query／480 条／形态 95-32-14-11-4-4）且 `git status --short` 为空 ⇒ **重建幂等成立**（③ 补齐）。**承接**：v11.4 变更记 → `harness/fixtures/corpus/README.md`（属主已改）；实现 `72eb439`。回溯 `git log -p -- exchange/log-zcode.md`。
