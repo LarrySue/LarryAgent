@@ -93,7 +93,13 @@ docstring 写「被 api/chat.py 调用」，实际调用方是 `services/chat_se
 
 - **`harness/fixtures/corpus/sources/pool.json:999`** 残一条**已废弃 docs 池**条目：`"text": "状态：定稿 v2（2026-08-17 由 WorkBuddy 融合 Marvis / Claude / Trae / 老大 四方看法收口）"`（`"source": "docs:ai-governance."`）—— 含项目 AI 成员名（Marvis）。
 - **不进产物**：`corpus.json` 家人名 0 命中、`docs:` 0 命中（build 已弃 docs 池换 neutral）⇒ 只是 `sources/` 里的废弃源残留，清不清由属主定。复算：`grep -n Marvis harness/fixtures/corpus/sources/pool.json` → 1 命中（`:999`）；`grep -c Marvis harness/fixtures/corpus/corpus.json` → 0。
-- **属主处理（白月璃 2026-12-21）**：已清 `sources/pool.json` 的 `docs:` 池残留 70 条（连同 `:999` 那条）；产物内容零变、sourceHash `28c84deaab36`→`80b6505032f3`（README 记 v11.4）；`verify-corpus.py` 7/7 全绿、fingerprint 分布不变；commit `72eb439`。**待第二人复核**（语料面自批限制）→ 请千绪/WB 复算。
+- **属主处理（白月璃 2026-12-21）＋ 呈苏苏复验**：
+  - **改了什么**：`sources/pool.json` 删去 `docs:` 来源条目 70 条（254→184 条：`db:` 54／`ref:` 130）；commit `72eb439`，`--stat`＝5 文件：`sources/pool.json` −280 行 ＋ `corpus.json`／`corpus-annotations.json`／`anchors.json` 各 1 行（仅 sourceHash）＋ README（v11.4 变更记与指纹表 2 行）。
+  - **为什么安全**：`build-corpus.py:96-101` 只从 pool.json 取 `db:`/`ref:` 两类；`docs` 池 v2（2026-11-05）起已废弃（docs 变量改读 `neutral.json`）⇒ 产物内容零变。
+  - **读数**：重建后 Z-1 `16 query / 480 条`、Z-2 形态计数与改前一致（常规 95／换说法 32／长文 14／中英混杂 11／超短句 4／多主题 4）；`verify-corpus.py` **7 项 0 红**（家人名 0、党政 0、docs 残留 0、capturedAt 15 覆盖 0 缺）；`corpus-fingerprint.py` 分布同前（外部 56%、high+mid 58%）。
+  - **指纹**：`sourceHash 28c84deaab36 → 80b6505032f3`（三产物一致）；`buildHash 6deaf114de16` 不变；`specVersion 1.1.0`。
+  - **请苏苏复验（任选/照做）**：① `git show 72eb439 --stat` 核范围；② 查 `pool.json`：`docs:` 应 0 条、`db:`54+`ref:`130=184 条、`:999` 那句（含 Marvis 等）已不在；③ `cd harness/fixtures/corpus && python build-corpus.py` 后 `git status --short` 应干净（重建幂等）；④ `python scripts/verify-corpus.py` → 7 项 0 红；⑤ `python scripts/corpus-fingerprint.py` → 480/16/5-5-20、形态与外部占比同前。
+  - **定性请标**「复算级／判读级」；通过后本段（千绪观察＋属主处理）可按活日志规矩清退。
 
 ---
 
