@@ -12,6 +12,7 @@
 > ✅ **2026-12-17 09:2x 复验成立**：名录补 Antigravity ＋ `memories` 数据契约 v0 讨论稿（Qoder `2327e2e`）—— 3 处名录各 1 行（只加不改）＋ `exchange/discussion-memories-contract.md`（v0·未定案）；**待裁 6 问** → TODO。
 > ✅ **2026-12-17 09:0x 派 2 单**：① `recallMinTop` 兜底（Trae）✅ 10:2x 复验成立；② 名录＋契约 v0（Qoder）✅ 09:2x 复验成立。
 > 🧭 **2026-12-17 09:1x**：接 Antigravity 入队初审（`exchange/log-antigravity.md`）—— **升锚成本评估已出** → 见下方〈🧭 升锚成本评估〉。一句话：改代码小活（7 点／6 文件／几十行），验证大活（14 包＋14 测试＋11 脚本＋13 探针全量重跑；guide 280 篇筛 111 篇）。**建议先做 timeboxed「升锚 spike」再拍原路/新路。**
+> 📮 **2026-12-21 11:0x 已派发 Trae 1 件**：〈升锚转正 · `probe-32a` 迁移到 0.3.0 subagent API〉→ `exchange/log-trae.md`〈📮 派发 · 升锚转正 · probe-32a 迁移〉。**来路**：核 upgrade-guide 时按契约点反查发现 `probe-32a` 用的 `subagents.list()`／`.start()` 在 0.3.0 已移除（静态已查实，未实跑——32a 需真 key）。**另一条待实测疑点未派**：`plugin-approval-probe` 的 `tools.register()`（`tool-registry-roots` 称移除，但我方有降级保护 ⇒ 后果是静默失效，需 33a/33b 实测）。
 > ✅ **2026-12-16 21:0x 复验成立**：完成线 A① 主链路端到端一键复跑（Trae `1fe9f6a`）—— **WB 带 key 独立跑 `run-mainchain-e2e.mjs` → EXIT 0，12/12 PASS**（J0–J4 ／J5-A 同进程续轮 ／J5-B 新进程读盘还原 ／J6 fail-closed）；跨进程 resume 被拒＝3.2 已定性 015 缺口（OBS）。过程段已清退。
 > ✅ **2026-12-16 19:5x 两单复验成立**：① DSH-4 ④.1 记忆迁移（Trae `88e9f9c`；p41 15/15 我复跑过；现场源 0 行→0→0）→ A 档 2/4；② 3.0 契约点清单（Qoder `365a843`；会崩 2／静默变 5）。过程段已清退。
 > 🩺 **完成线体检（WB 2026-12-16 18:2x，21:0x 更新）** → 见下方〈🩺 完成线体检〉：A 档 **实质 2/4 过**（④ 门禁｜① e2e）+ ③ 空集（④.1 无活资产可迁）；**只剩 ② 大（DSH-6 回归守护）**。
