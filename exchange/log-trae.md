@@ -150,6 +150,46 @@ prompt  interruptByUser  selectModelByUser  assertListedModel  registerProvider
 
 ---
 
+## 📥 交付 · 升锚转正 · `probe-32a` 迁移到 0.3.0 subagent API（沈知砚 · 2026-12-21）
+
+**结论先行**：**32a 在 0.3.0-rc.2 上可跑**——判据 0–4 全过；实跑经 `la-run`，**exit=0**，`P-1／P-3／P-4／P-5／guard-real-home-untouched` 全 PASS（`P-2` 为 OBS）。改动仅 `harness/scripts/probe-32a/plugin/index.js`。
+
+### 判据 0 · 已移除 API 复核（静态）
+复核命令（0.3.0 实物）：对 `harness/node_modules/.pnpm/@deepseek-ai+dsh-subagent-s_23949d5c02fd7031b80ff05918da0604/node_modules/@deepseek-ai/dsh-subagent/lib/index.js` 查 `class SubagentRuntime` 方法集 ⇒ 含 `startActivation`(3379)／`rootOf`／`capacityOf`／`namesOf`／`resolveName`／`waitForTreeWork`／`sendMessage`／`interrupt`／`selectModel`／`drainDescendants`／`listDescendants`(3536)／`prompt`／`interruptByUser`／`selectModelByUser`／`assertListedModel`／`registerProvider`(3648)／`getProvider`(3666)；**无 `list()`／`start()`／`drainChildren()`／`listChildren()`**。判据 0 成立。
+
+### 判据 1 · 我方旧现状（改前）
+`plugin/index.js:59`（try/catch 包着，记 providersError）、`:145`（裸调用 `subagents.list()`）、`:150`（`subagents.start(provider, {...})`）——`:145` 无保护 ⇒ 0.3.0 上 `runDelegation` 一进函数即 TypeError。成立。
+
+### 判据 2 · 迁移后静态自证（不需 key）
+- `Select-String -Path harness/scripts/probe-32a/plugin/index.js -Pattern "subagents\.list\(\)|subagents\.start\("` ⇒ **0 命中**（exit 1）。
+- 迁移写法：provider 枚举改 **`getProvider(name)` 按已知名探测**（候选 `['spawn','fork']`，对应 0.3.0 `dsh-subagent-spawn-in-process` 默认 `providerName:'spawn'` 与 `dsh-subagent-fork-in-process` 默认 `'fork'`）；delegation 改 **`startActivation({provider,label,prompt,parent,signal,delivery:'caller'})`**，取 `run.childId`／`await run.result`（`output` 块形）／`await run.dispose()`。签名与形状均回 0.3.0 源码核对（`startActivation` @3379、`receipt()` @2497、`types.d.ts:30-66`、`SubagentStartRequest` @140、`SubagentResult` @216）。
+- `node --check` 语法过（exit 0）。
+
+### 判据 3 · 实跑（老大授权临时 key 经 env 注入，值不落稿）
+- 调用：`node harness/scripts/la-run.mjs --task p32a-030-20261221 --evidence D:\Code\_trae-evidence\probe-32a -- node <abs>\harness\scripts\probe-32a\run-probe.mjs`
+- 输出原文（节选 PASS 行）：
+  - `PASS  P-1  注入时机 agents=true、subagents=true、providers=[]；事件时机 providers=["spawn","fork"]`
+  - `OBS   P-2  事件序列…含 agent 的事件=turn/start`
+  - `PASS  P-3  provider=spawn；childId=985f75eb-bd63-4083-b51a-eccc157495a0；error=null`
+  - `PASS  P-4  stopReason=completed；text="OK"；diagnostic=null；error=null`
+  - `PASS  P-5  setTimeout 内 currentInitiator={"kind":"undefined"}；requireInitiator={"kind":"threw","name":"Error","message":"no initiating agent is active"}…`
+  - `PASS  guard-real-home-untouched  真实 home=C:\Users\SuLarry\.dsh；跑前跑后一致=true`
+  - `[la-run] GUARD green  exit=0  elapsed_ms=31856.152`
+- 证据：`D:\Code\_trae-evidence\probe-32a\2026-12-21T03-38-43-066Z\`（`frames.jsonl`／`run.json`／`summary.json`／`preflight.json`／`probe.patch.yml`／`guard-real-home.json`）。
+- 场地五字段实际值：仓库读根 `D:\Code\LarryAgent`；执行根 `D:\LA-runs\p32a-030-20261221`，`cwd=D:\LA-runs\p32a-030-20261221\workspace`（`pwd -P` 实测同）；`DSH_HOME=D:\LA-runs\p32a-030-20261221\home`（run-probe 内再指到 `%TEMP%\probe-32a-*\home-*` 临时 home，未写真实 `~/.dsh`）；产物落点 `D:\Code\_trae-evidence\probe-32a\2026-12-21T03-38-43-066Z`；目标机 本机。无 `.ABORT-*` 产生。
+- 凭据取哪一层：老大本轮对话给的临时测试 key，经 `$env:DEEPSEEK_API_KEY` 注入子进程（脚本不读/不打/不落盘）。
+
+### 判据 4 · 不回归
+- 32a 既有判据编号 `P-1`～`P-6`／`heartbeat`／`agent-status` 一条未删未改语义；`run-probe.mjs` **未动**。`P-3` 帧 `localAgent` 字段判定改为 `run.messageId !== undefined`（0.3.0 本地 activation 的本地标志），不再有旧 `run.localAgent`。
+
+### 自曝／观察
+1. **派单题面与官方 guide 的偏差**：派单〈0 目标〉写「迁到 `startActivation` / `listDescendants`」，并说「provider 枚举改用 0.3.0 存在的 API」。但 0.3.0 官方 `v0.2.1-rc.2/subagent-service-methods` 明确：**枚举替代是 `getProvider(name)`（服务不再枚举全部名）**；`listDescendants` 是递归列子会话目录（返回 catalog 行），**不代替 provider 枚举**。本单按 guide ＋ 源码落 `getProvider`，未使用 `listDescendants`。
+2. **证据落点口径差**：派单写 `D:\Code\_trae-evidence\32a\<run>\`，32a 现行脚本默认约定是 `_trae-evidence\probe-32a\<STAMP>\`（`run-probe.mjs:33`，历史三跑均在此）。沿用现行约定，未另建 `32a\` 目录。
+3. **P-1 注入时机 providers 仍为 `[]`**：此时 `subagents` 服务刚可见、provider 尚未注册完；事件时机读到 `["spawn","fork"]`——与 0.1.5 旧证据同形，`P-1` 判据过。
+4. **诚实边界**：本块只证 `probe-32a` 这一个探针在 0.3.0-rc.2 可跑，**不声称**「0.3.0 subagent 面全绿」。
+
+---
+
 ## 已清理段落（按交流区规矩）
 
 - **2026-12-17（WB 代清）**：清退〈📥 过程观察 · 仓根 AGENTS.md 事故〉＋〈📥 术语稿审读 · 讨论区回帖〉两段（旧叙事，均已闭环）。**承接**：AGENTS.md 事故 → `docs/ai-governance.md` §3.4 ＋ `TODO.md` B1-b／B1-c ＋ `probe-guard.mjs`；术语稿 → `docs/terminology.md`。**复算**：`wc -l exchange/log-trae.md`（75→38）；回溯 `git log -p -- exchange/log-trae.md`。

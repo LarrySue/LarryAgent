@@ -4,7 +4,7 @@
  * 判据（WB 派发 P-1～P-6）：
  *   P-1  ctx.inject(['agents','subagents']) 能满足 ⇒ 报 provider 列表
  *   P-2  `session/event` 回调里 `ctx.get('agents').currentInitiator()` 的实际读数（⭐ 核心，两分支都报）
- *   P-3  有 initiator 时 `ctx.subagents.start('spawn', {prompt,parent,signal})` 能起、能跑完
+ *   P-3  有 initiator 时 `ctx.subagents.startActivation({provider,prompt,parent,signal,delivery})` 能起、能跑完
  *   P-4  run.result 里能取回纯文本
  *   P-5  无 initiator 的负证：注入回调内 / setTimeout 里调同样 API ⇒ undefined 或抛错
  *
@@ -35,6 +35,24 @@ const describeThrown = (error) => ({
   message: error?.message ?? String(error),
 })
 
+// dsh 0.3.0 移除了 subagents 的 provider 枚举方法 ⇒ 只能按已知名 `getProvider(name)` 探测（官方指南
+// subagent-service-methods：服务不再枚举全部已注册 provider 名）
+const PROVIDER_CANDIDATES = ['spawn', 'fork']
+const probeProviders = (subagents) => {
+  if (typeof subagents?.getProvider !== 'function') {
+    return { providers: null, providersError: { name: 'TypeError', message: 'subagents.getProvider is not a function' } }
+  }
+  const providers = []
+  try {
+    for (const name of PROVIDER_CANDIDATES) {
+      if (subagents.getProvider(name) !== undefined) providers.push(name)
+    }
+  } catch (error) {
+    return { providers: null, providersError: describeThrown(error) }
+  }
+  return { providers, providersError: null }
+}
+
 const blockText = (blocks) => {
   if (!Array.isArray(blocks)) return ''
   return blocks
@@ -53,13 +71,7 @@ export default {
 
     // P-1 · 动态注入两个服务（deps 满足即回调；取 provider 列表）
     ctx.inject(['agents', 'subagents'], (sub) => {
-      let providers = null
-      let providersError = null
-      try {
-        providers = sub.subagents.list()
-      } catch (error) {
-        providersError = describeThrown(error)
-      }
+      const { providers, providersError } = probeProviders(sub.subagents)
       emit({
         judge: 'P-1',
         t: iso(),
@@ -115,8 +127,7 @@ export default {
       } catch (error) {
         initiator = { kind: 'threw', ...describeThrown(error) }
       }
-      let providers = null
-      try { providers = subagents === undefined ? null : subagents.list() } catch { /* 列 provider 失败另记 null */ }
+      const providers = subagents === undefined ? null : probeProviders(subagents).providers
       if (subagents !== undefined && Array.isArray(providers) && providers.length > 0) lastProviders = providers
       if (eventFrames < 40 && !started) {
         eventFrames += 1
@@ -142,13 +153,18 @@ export default {
 }
 
 async function runDelegation(subagents, parent) {
-  const provider = subagents.list().includes('spawn') ? 'spawn' : subagents.list()[0]
+  const probed = probeProviders(subagents).providers ?? []
+  const provider = probed.includes('spawn') ? 'spawn' : probed[0]
+  if (provider === undefined) {
+    emit({ judge: 'P-3', t: iso(), ok: false, provider: null, error: { name: 'SubagentError', message: 'no known subagent provider registered (probed: spawn, fork)' } })
+    return
+  }
   const controller = new AbortController()
   const prompt = [{ type: 'text', text: '只回复一个词：OK' }]
   let run = null
   try {
-    run = await subagents.start(provider, { prompt, parent, signal: controller.signal, label: 'p32a-probe-child' })
-    emit({ judge: 'P-3', t: iso(), ok: true, provider, childId: String(run?.id ?? ''), localAgent: run?.localAgent !== undefined })
+    run = await subagents.startActivation({ provider, label: 'p32a-probe-child', prompt, parent, signal: controller.signal, delivery: 'caller' })
+    emit({ judge: 'P-3', t: iso(), ok: true, provider, childId: String(run?.childId ?? ''), localAgent: run?.messageId !== undefined })
   } catch (error) {
     emit({ judge: 'P-3', t: iso(), ok: false, provider, error: describeThrown(error) })
     return
