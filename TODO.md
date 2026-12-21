@@ -251,7 +251,16 @@
       - 📌 **教训**：(a)(c) 同型 —— **派单里的"现状描述"抄自旧注释／旧印象，未回源核**。同 2026-12-21 上午「判据落在读不到的地方」是近亲：写的时候没验它是否属实。
     - **② ✅ 疑点已解除（2026-12-21 11:5x · WB 实测）**：`plugin-approval-probe:202` 的 `tools.register(definition)` 在 0.3.0 **正常工作**（33a `PASS J1-探针工具注册 tool-registered 1 行`；33b 亦注册成功）。`tool-registry-roots` 称的「`register(tool, {when})` 移除」**不适用于我方单参调用形态** ⇒ 上午那条「待实测疑点」判错，已撤销。
     - **④ ✅ 已闭环（2026-12-21 · Trae `46663f1` · WB 独立复验成立）**：**33a／33b 会话日志采集硬编码 v3** ⇒ 0.3.0 落 `session.v4.jsonl.zstd` ⇒ `sessionRows` 空 ⇒ `audit` 空 ⇒ **4 条假红**（33a `J4`；33b `J2-③`／`J2-④`／`J3a`）。**修法**：`findSessionLog(dir)` 扫目录 ＋ 正则 `/^session\..+\.jsonl\.zstd$/`，**命中数 ≠1 即 `console.error` 点名目录与命中列表并 `process.exit(1)`**（⛔ 不静默取第一个／不静默跳过 —— 静默跳过正是假红成因）；项目级＋session 级双 `isDirectory()` 守卫；证据落盘文件名改 `basename(s.path)` ⇒ **版本无关**（写死 v4 会在 0.4.0 再失效）。**WB 复验**：① 独立 `grep "session\.v3\.jsonl\.zstd"` → **exit=1（0 命中）**；② 读实现确认「≠1 即报错中止」＋ 双守卫 ＋ `decodeSessionLog` 未动；③ 证据 `D:/Code/_trae-evidence/33a/main/summary.json` **9 条全 ok**（`J4 asked=6 decided=6`、`audit.json` 12 行非空）、`33b/main/summary.json` **12 条全 ok**（三条原假红 outcome 原文 `allowed-once`／`rejected`／`cancelled` 全命中）；④ 天然标记核 `when` UTC 07:00/07:02 ↔ mtime 本地 15:00/15:02 吻合；⑤ Tier0 凭据 0 命中、六位 AI 身份 0 命中；⑥ 改动仅两脚本各 19 行。
-      - ⚠️ **未验（诚实边界）**：负向臂全未跑（33a `scopeoff`／`noanswerer`；33b `answertimeout`／`noanswerer`／`nohandler`）⇒ **J6 负向对照未验**；孤儿锁两轮均 `aLock=none` ⇒ 0.3.0 有锁行为未知（未动锁逻辑）。⛔ **不得声称**「33a／33b 全臂绿」或「0.3.0 审批面全绿」。
+      - ✅ **负向臂已补验（2026-12-21 15:1x · WB 用测试 key 实跑 · 五臂全绿）**：
+        | 臂 | 关键判据 | 读数 |
+        |---|---|---|
+        | 33a `scopeoff` | `J6②` 关掉 scope-filter ⇒ 非目标 agent 也被收到 | 答者收到**两个** agent（main 臂只收目标）⇒ **scope filter 确实在起作用** |
+        | 33a `noanswerer` | `J6①` 不注册答者 ⇒ unavailable（fail-closed） | `outcomes` 6 个全 `unavailable`、`probe-executed=0` ⇒ **一律不放行** |
+        | 33b `answertimeout` | `J3b` 答者侧自建超时 ⇒ unavailable（**不是 cancelled**） | 对端 `收到=1 作答=0`；`outcome=["unavailable"]`、dsh 侧终结事件只 `remote-timeout` |
+        | 33b `noanswerer` | `J6①` 不装远端答者 ⇒ unavailable、动作 0 次 | `remote-send` 打点 **0 行**（无出站）、`probe-executed=0` |
+        | 33b `nohandler` | `J6②` 对端未装 handler ⇒ 天然 `-32601` ⇒ 归一化 unavailable | 原始帧原文 `{"code":-32601,"message":"method not found: approval/request"}`；`outcome=["unavailable"]`、`probe-executed=0`、对端确实收到出站 1 条 |
+        ⇒ **J6 负向对照成立**、**fail-closed 全链路成立**（含「对端消失」「超时收尾」「取消传播」三类）。
+      - ⚠️ **仍未验**：孤儿锁两轮均 `aLock=none` ⇒ 0.3.0 有锁行为未知（未动锁逻辑）。⛔ **不得声称**「0.3.0 审批面全绿」（本轮只覆盖 33a／33b 六臂）。
       - 📌 **判据数值会波动（Trae 自曝 · WB 核实）**：`J4` 本轮 `asked=6 decided=6`，WB 那轮 `5/5` —— 多出的一条是**非目标 agent B** 的 `approve`（`outcome="unavailable"`，J2-② 对照臂的预期行为）。**模型是否让 B 发 approve 属自然波动，不是采集缺陷**；`J4` 只判「>0 且 asked==decided」，故仍成立。
       - ⚠️ **WB 自曝两处口径缺陷**：**(a)** 首轮取证用单次 `zstdDecompressSync` 读 v4 得「只有 1 行、asked=0」——**错**，会话日志是**多帧 zstd**，单次只解第一帧；改用 33a 自己的 `decodeSessionLog`（MAGIC 分帧）后读出 61 行。**(b)** 复验 33b audit 时用 `r.get('data',{}).get('outcome')` 得 `None`——**路径错**，33b 是**扁平结构**（`outcome` 在顶层，33a 才是 `data` 嵌套）。⇒ 两处都是「取空值先疑路径」的实例，**差点据此报假结论**。
     - **③ 不适用（我方确实未用 · grep 0 命中）**：`ApprovalService`／`sessionProjections`（我方接 `ctx.approval` seam，非自定义 Service）、`drainChildren`／`listChildren`、`prepareContinuable`／`continuable`、`Service.config`／`resolveConfig`／`cordis.metadata`／`Config.merge`／`ctx.isolate`／`ctx.parallel`／`ctx.intercept`、`frameEvents`（我方用默认 JSONL，指南称"只有替换 provider 才受影响"）、`sandboxPolicy.resolve`／`registerWritableRoot`。**已迁移完毕**：`ctx.root`（`ROOT_CTX_KEY = Symbol.for('cordis.root')`，裸调用 0 命中）、jsonl 默认导出（7 点清单已记）。**无关**（我方无此面）：CUA 6／desktop 3／office 1／ptc 1（`transcriptConflict` 子串误命中）。
