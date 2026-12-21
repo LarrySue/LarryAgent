@@ -25,7 +25,7 @@
 import { spawnSync } from 'node:child_process'
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { join, resolve } from 'node:path'
+import { basename, join, resolve } from 'node:path'
 import { zstdDecompressSync } from 'node:zlib'
 import { DeepSeekHarness } from '@deepseek-ai/dsh-sdk-client'
 import { assertDshHomeIsolated, markUnguarded } from './embed-probe/probe-guard.mjs'
@@ -258,6 +258,16 @@ function readMarker(file) {
   })
 }
 
+/** 版本无关地定位会话日志：一个 session 目录里必须恰好 1 个 `session.*.jsonl.zstd`（0.3.0 起落 v4；写死版本号会在下一版再失效）。 */
+function findSessionLog(dir) {
+  const matched = readdirSync(dir).filter((name) => /^session\..+\.jsonl\.zstd$/.test(name))
+  if (matched.length !== 1) {
+    console.error(`[33a] ❌ 会话日志定位失败：${dir} 命中 ${matched.length} 个（${JSON.stringify(matched)}），期望恰好 1 个`)
+    process.exit(1)
+  }
+  return join(dir, matched[0])
+}
+
 const answererRows = arm === 'noanswerer' ? [] : readMarker(answererMarker)
 const probeRows = readMarker(probeMarker)
 const sessionRows = []
@@ -267,8 +277,9 @@ for (const project of existsSync(sessionsRoot) ? readdirSync(sessionsRoot) : [])
   // ⛔ 只跳过非目录项，不改 `sessions/` 结构、不动那个 jsonl。
   if (!statSync(join(sessionsRoot, project)).isDirectory()) continue
   for (const session of readdirSync(join(sessionsRoot, project))) {
-    const f = join(sessionsRoot, project, session, 'session.v3.jsonl.zstd')
-    if (!existsSync(f)) continue
+    const sessionDir = join(sessionsRoot, project, session)
+    if (!statSync(sessionDir).isDirectory()) continue
+    const f = findSessionLog(sessionDir)
     const text = decodeSessionLog(f)
     const rows = text.split('\n').filter(Boolean).flatMap((l) => {
       try {
@@ -288,7 +299,7 @@ saveJson('sessions.index.json', sessionRows.map((s) => ({ path: s.path, session:
 const rawDir = join(out, 'sessionlogs')
 mkdirSync(rawDir, { recursive: true })
 for (const s of sessionRows) {
-  const dest = join(rawDir, `${s.session}.session.v3.jsonl.zstd`)
+  const dest = join(rawDir, `${s.session}.${basename(s.path)}`)
   cpSync(s.path, dest)
   writeFileSync(`${dest}.decoded.jsonl`, s.rows.map((r) => JSON.stringify(r)).join('\n') + '\n', 'utf8')
 }

@@ -159,6 +159,43 @@
 
 ---
 
+## 📥 交付 · 33a／33b 会话日志采集改扫目录（沈知砚 · 2026-12-21）
+
+**结论先行**：**33a main 臂 9/9 全绿**（asked=6 decided=6）、**33b main 臂 12/12 全绿**；判据 0–5 全过，两轮 `la-run` 均 **exit=0 / GUARD green**。改动仅 `harness/scripts/run-33a-answerer-e2e.mjs`、`harness/scripts/run-33b-remote-approval.mjs`，每文件 4 处改动（v3 硬编码改扫目录 ＋ 证据落盘文件名改 `basename(s.path)`）。
+
+### 判据 0 · 已核事实复核（静态 ＋ 实跑现场）
+0.3.0 会话日志确实落 `session.v4.jsonl.zstd`：本轮 33a 临时 home `D:\Temp\Sys\larry-33a-jWXtip\sessions\--D-LA-runs-33a-030-1221-workspace--\session-*/session.v4.jsonl.zstd`（证据副本见 `_trae-evidence\33a\main\sessionlogs\*.session.v4.jsonl.zstd`）。WB 表内其余面（多帧解码、事件名、审计字段、`tool/result` 取数、`message.source.callId`、marker）均未动。
+
+### 判据 1 · 静态：硬编码清零
+`Select-String -Path harness/scripts/run-33a-answerer-e2e.mjs,harness/scripts/run-33b-remote-approval.mjs -Pattern "session\.v3\.jsonl\.zstd"` ⇒ **v3_hits=0**（4 处全改：33a 读取/落盘、33b 读取/落盘）。`node --check` 两文件均 exit 0。
+
+### 判据 2 · 静态：扫目录实现自洽
+两脚本各加 `findSessionLog(dir)`：对 session 目录 `readdirSync` 以 `/^session\..+\.jsonl\.zstd$/` 匹配，**命中数 ≠ 1 即 `console.error` 点名目录与命中列表并 `process.exit(1)`**（不静默取第一个、不静默跳过——零命中同样报错中止）。保留 `sessions/` 项目级「只跳过非目录项」防护（`archive-manifest.jsonl`）；session 级同样加了 `isDirectory()` 守卫。`decodeSessionLog`（MAGIC 分帧）**未改**一行；`judge(...)` 判据语义、`tool/result` 取数、孤儿锁逻辑均未动。
+
+### 判据 3 · 实跑 33a `main` 臂（老大授权临时 key，env 注入）
+- 调用：`node harness/scripts/la-run.mjs --task 33a-030-20261221 --evidence D:\Code\_trae-evidence\33a -- node D:/Code/LarryAgent/harness/scripts/run-33a-answerer-e2e.mjs main`
+- 结果原文（PASS 行）：`J1-plugin-add`／`J1-打点:activate`／`inject-requested`／`inject-fired`／`answerer-registered`／`J1-探针工具注册`／`J2-①目标agent-答者收到`／`J2-②非目标agent-答者未收到`／**`J4-审计成对(asked/decided)  asked=6 decided=6`** ⇒ `[33a] arm=main 结论：判据成立`，`exit=0`。
+- 证据：`D:\Code\_trae-evidence\33a\main\`（`summary.json`／`audit.json`／`J3-cases.json`／`sessionlogs\*session.v4.jsonl.zstd(.decoded.jsonl)`）。
+
+### 判据 4 · 实跑 33b `main` 臂
+- 调用：`node harness/scripts/la-run.mjs --task 33b-030-20261221 --evidence D:\Code\_trae-evidence\33b -- node D:/Code/LarryAgent/harness/scripts/run-33b-remote-approval.mjs main`
+- 结果原文：**12 条 PASS**，含三条本轮假红期望值原文——`J2-③…审计 outcome=["allowed-once"]`／`J2-④…probe-skip="rejected"、审计 outcome=["rejected"]`／`J3a-请求侧 signal 中止 ⇒ cancelled…审计 outcome=["cancelled"]` ⇒ `[33b] arm=main 结论：判据成立`，`exit=0`。
+- 证据：`D:\Code\_trae-evidence\33b\main\`（`summary.json`／`audit.json`／`J-cases.json`／`sessionlogs\session-33b-wpn2m3u8.session.v4.jsonl.zstd(.decoded.jsonl)`）。
+
+### 判据 5 · 诚实边界（必写）
+- ⚠️ **负向臂未验**：`scopeoff`／`noanswerer`（33a）、`answertimeout`／`noanswerer`／`nohandler`（33b）本轮均未跑 ⇒ **J6 负向对照未验**；本块**不声称**「33a／33b 全臂绿」。
+- ⚠️ **孤儿锁未验**：两轮均 `aLock=none`，`releaseOrphanLock` 走 `action:'none'` ⇒ 0.3.0 下「有锁」行为未知；未动锁逻辑。
+- ⛔ **不声称**「0.3.0 审批面全绿」——只覆盖这两个装置的 main 臂。
+
+### 场地五字段实际值
+仓库读根 `D:\Code\LarryAgent`；33a 执行根 `D:\LA-runs\33a-030-20261221`（`cwd=<根>\workspace`，`pwd -P` 实测同）、`DSH_HOME=D:\LA-runs\33a-030-20261221\home`；33b 执行根 `D:\LA-runs\33b-030-20261221`（`cwd=<根>\workspace`）、`DSH_HOME=D:\LA-runs\33b-030-20261221\home`；产物落点 `D:\Code\_trae-evidence\33a\main`／`33b\main`；目标机 本机。无 `.ABORT-*`。两轮临时 home 保留供复核：`D:\Temp\Sys\larry-33a-jWXtip`、`D:\Temp\Sys\larry-33b-56rOKQ`（证据已确认落盘，可删）。凭据取哪一层：老大本轮对话给的临时测试 key，经 `$env:DEEPSEEK_API_KEY` 注入，未落任何文件。
+
+### 自曝／观察
+1. **33a J4 本轮是 `asked=6 decided=6`**（WB 轮 5/5）：多出的一条是**非目标 agent B**（`session-44c9a5…`）的 `approve` 请求，`outcome="unavailable"`（J2-② 对照臂的预期行为）；agent A 五例仍是 5 对 5。`J4` 判据只判「>0 且 asked==decided」，成立；若 WB 复验要求严格 5/5，需注意这是模型是否让 B 发 `approve` 的自然波动，不是采集缺陷。
+2. session 级新增 `statSync(...).isDirectory()` 守卫（与项目级同形，防御非目录项）；本轮现场未见 session 目录下混文件，属防御性改动、不影响判据。
+
+---
+
 ## 已清理段落（按交流区规矩）
 
 - **2026-12-21（WB 复验成立即清）**：清退〈📮 派发 · 升锚转正 · probe-32a 迁移〉＋〈📥 交付 · 同题〉（157 行，已闭环）。**承接**：结论与 WB 六项独立复核读数 ＋ **出稿方订正三条**（`listDescendants` 不代替 provider 枚举／证据落点应为 `_trae-evidence/probe-32a/`／`P-6` 从未实现）→ `TODO.md`〈升锚转正 · A 档 upgrade-guide 核验〉①。实现 `a28d16f`；证据 `D:/Code/_trae-evidence/probe-32a/2026-12-21T03-38-43-066Z/`（6 文件，保留）。回溯 `git log -p -- exchange/log-trae.md`。
