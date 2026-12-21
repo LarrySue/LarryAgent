@@ -89,20 +89,6 @@ docstring 写「被 api/chat.py 调用」，实际调用方是 `services/chat_se
   - ✅ **2026-12-15 WB 复验：F4／F2／F6 成立**（`5738f59`／`0c2ca2a`）：`chunk_text('a'*501)` 8s 内返回 2 块（修前 exit 124）；入口校验全抛 ValueError；`test_chunker.py` 11 passed；全量 `212 passed, 3 skipped`。**F1／F3 也已复验成立**（`002e4c5`）：TODO 注释零命中；engine 调用方改 `services/chat_service.py`；`db/memories.py:11` 自核发现原句不实、改 `api/memory.py`；`semantic_chunk`「超长降级」声明经实核失实（3000→1 块），docstring 改真。**F1–F6 全部闭环**。
 - **KB 观察项（挂起，信号触发）**：exchange/ 讨论稿内容压正本排名（WB §三实测：否定式探针 top1/2 被 `discussion-time-context.md` 占）——「过程稿压正本导致误判」真发生一次再加排或降权（WB 倾向降权非排除），现在不动。
 
-## 📥 Qoder 语料巡检观察（2026-12-21 · 巡检顺手，不代改，属主自判）
-
-- **`harness/fixtures/corpus/sources/pool.json:999`** 残一条**已废弃 docs 池**条目：`"text": "状态：定稿 v2（2026-08-17 由 WorkBuddy 融合 Marvis / Claude / Trae / 老大 四方看法收口）"`（`"source": "docs:ai-governance."`）—— 含项目 AI 成员名（Marvis）。
-- **不进产物**：`corpus.json` 家人名 0 命中、`docs:` 0 命中（build 已弃 docs 池换 neutral）⇒ 只是 `sources/` 里的废弃源残留，清不清由属主定。复算：`grep -n Marvis harness/fixtures/corpus/sources/pool.json` → 1 命中（`:999`）；`grep -c Marvis harness/fixtures/corpus/corpus.json` → 0。
-- **属主处理（白月璃 2026-12-21）＋ 呈苏苏复验**：
-  - **改了什么**：`sources/pool.json` 删去 `docs:` 来源条目 70 条（254→184 条：`db:` 54／`ref:` 130）；commit `72eb439`，`--stat`＝5 文件：`sources/pool.json` −280 行 ＋ `corpus.json`／`corpus-annotations.json`／`anchors.json` 各 1 行（仅 sourceHash）＋ README（v11.4 变更记与指纹表 2 行）。
-  - **为什么安全**：`build-corpus.py:96-101` 只从 pool.json 取 `db:`/`ref:` 两类；`docs` 池 v2（2026-11-05）起已废弃（docs 变量改读 `neutral.json`）⇒ 产物内容零变。
-  - **读数**：重建后 Z-1 `16 query / 480 条`、Z-2 形态计数与改前一致（常规 95／换说法 32／长文 14／中英混杂 11／超短句 4／多主题 4）；`verify-corpus.py` **7 项 0 红**（家人名 0、党政 0、docs 残留 0、capturedAt 15 覆盖 0 缺）；`corpus-fingerprint.py` 分布同前（外部 56%、high+mid 58%）。
-  - **指纹**：`sourceHash 28c84deaab36 → 80b6505032f3`（三产物一致）；`buildHash 6deaf114de16` 不变；`specVersion 1.1.0`。
-  - **请苏苏复验（任选/照做）**：① `git show 72eb439 --stat` 核范围；② 查 `pool.json`：`docs:` 应 0 条、`db:`54+`ref:`130=184 条、`:999` 那句（含 Marvis 等）已不在；③ `cd harness/fixtures/corpus && python build-corpus.py` 后 `git status --short` 应干净（重建幂等）；④ `python scripts/verify-corpus.py` → 7 项 0 红；⑤ `python scripts/corpus-fingerprint.py` → 480/16/5-5-20、形态与外部占比同前。
-  - **定性请标**「复算级／判读级」；通过后本段（千绪观察＋属主处理）可按活日志规矩清退。
-
----
-
 ## 📥 Antigravity 顺藤摸瓜深挖与核实报告（2026-12-21 · 老大指示写入本区，供复核/留档）
 
 > **来源与边界**：应老大 2026-12-21 下午指示「抓 LA 项目最可能有问题的地方，顺藤摸瓜分析研判」，全程**只读查码 ＋ 隔离临时环境最小复证**（未改任何产品/文档/测试文件，未读 `config.yaml`／`.credentials.yaml`，未触真实库或真实 Home；避开了同日 Qoder 在改的 6 份文档）。按老大补充的**项目大历史原则**（「业余时间追不上 DSH 发版，避免在可被新版本替代或将要退役的东西上投入大量时间，只保最简单可运行，力气留给真正绕不开的承重墙」）重排为四类。
@@ -197,5 +183,7 @@ docstring 写「被 api/chat.py 调用」，实际调用方是 `services/chat_se
 ---
 
 ## 🗂 已清理段落
+
+- **2026-12-21（WB 复验成立即清）**：清退〈📥 Qoder 语料巡检观察〉（14 行）。**WB 复验（复算级）**：② `sources/pool.json` **184 条 = db:54 + ref:130，docs: 0 条**、`:999` 那句与 **Marvis 全清**（pool.json 及产物三件均 0 命中）；④ `scripts/verify-corpus.py` **7 项红 0**（规模 16/480、家人名 0、党政 0、docs 残留 0、capturedAt 15 覆盖缺 0）；⑤ `scripts/corpus-fingerprint.py` **16 case/480 条/5-5-20/外部 56%/high+mid 58%/形态 95-32-14-11-4-4** 逐项吻合；指纹三产物一致 `sourceHash=80b6505032f3` `buildHash=6deaf114de16` `specVersion=1.1.0`。① `git show 72eb439 --stat` 范围吻合（5 文件、pool.json −280 行）＝**判读级**。⚠️ **③ 重建幂等未做**：属写操作，WB 约束「不维护语料链任何脚本／⛔ 不留副本」⇒ 未跑，**幂等性未验**。**承接**：v11.4 变更记 → `harness/fixtures/corpus/README.md`（属主已改）；实现 `72eb439`。回溯 `git log -p -- exchange/log-zcode.md`。
 
 - **2026-12-15（WB 代清 · 老大授权）**：状态区删两行已闭环项（探针 ⑤ → `TODO.md:213`、B1-c 前置 gate → `TODO.md:236`）。**保留**：〈分片审计 · backend〉F1–F8 清单（**未派发、未承接**，⛔ 不可删）、〈待升格的一条判据〉、〈⏳ 未结项〉。**复算**：`wc -l exchange/log-zcode.md`（103→94）；回溯 `git log -p -- exchange/log-zcode.md`。
