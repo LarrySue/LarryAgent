@@ -96,6 +96,99 @@ docstring 写「被 api/chat.py 调用」，实际调用方是 `services/chat_se
 
 ---
 
+## 📥 Antigravity 顺藤摸瓜深挖与核实报告（2026-12-21 · 老大指示写入本区，供复核/留档）
+
+> **来源与边界**：应老大 2026-12-21 下午指示「抓 LA 项目最可能有问题的地方，顺藤摸瓜分析研判」，全程**只读查码 ＋ 隔离临时环境最小复证**（未改任何产品/文档/测试文件，未读 `config.yaml`／`.credentials.yaml`，未触真实库或真实 Home；避开了同日 Qoder 在改的 6 份文档）。按老大补充的**项目大历史原则**（「业余时间追不上 DSH 发版，避免在可被新版本替代或将要退役的东西上投入大量时间，只保最简单可运行，力气留给真正绕不开的承重墙」）重排为四类。
+> **证据等级**：🟢 本地实跑复证（`:memory:` SQLite ／ `mkdtempSync(tmpdir())` ／ SHA-256 比对，跑完即删）｜ 🟡 只读源码静态核查（未跑端到端）｜ 另注：本段由 `Antigravity` 应老大明示写入 `log-zcode.md`（未擅动月月/千千/苏苏既有段落），供审计侧接续核验或裁定。
+
+### 一、 最值钱的核实：DSH `0.3.0-rc.2` 官方原生审批桥已端到端接通（`plugin-sdk-relay` 具备退役条件）
+
+🟡 **三端源码全部对上**：
+
+| 层 | 位置 | 已确认能力 |
+|---|---|---|
+| **协议定义** | `harness/node_modules/@deepseek-ai/dsh-sdk-protocol/src/types.ts:227-248` | 已正式定义 `ApprovalRequestParams` / `ApprovalRequestResult`（`'allowed-once' \| 'rejected' \| 'cancelled'`）与 `'approval/request'` 映射 |
+| **服务端** | `harness/node_modules/@deepseek-ai/dsh-sdk-jsonrpc-server/lib/index.js:474-486, 577, 608` | `initialize` 接收 `approvalRequests: true`；自带 `ownsAgent` 作用域过滤、`AbortSignal.any([request.signal, this.lifetime.signal])` 取消联动、严格枚举校验（非法即抛 `TypeError`） |
+| **客户端** | `harness/node_modules/@deepseek-ai/dsh-sdk-client/src/client.ts:279-280, 323-331`（及 `types.ts:69-70`、`api.ts:30,47,81`） | `options.approvalRequests` 透传进 `initialize`；非 `user-question/ask` 的服务端回呼请求直接分发给 `client.onRequest(handler)` |
+
+- **引用面极窄**：`plugin-sdk-relay` 全仓仅被 `plugin-approval-remote-answerer`、`33b-thin-client.mjs`、`run-33b-remote-approval.mjs`、`run-381-driver.mjs` 引用；`run-mainchain-e2e.mjs` 与 `33a` 不碰它。
+- **既有代码印证快照竞态**：`harness/scripts/run-33b-remote-approval.mjs:233-245` 注释直接记载，必须手动重排 `dsh.profile.bundles`，唯一目的是绕开「3.3-a 在 `apply()` 时一次性 `ctx.get('approvalAnswerer')`」。
+- **与自造桥的唯一两处差异**：官方桥返回值只接受 `allowed-once | rejected | cancelled`（不接受 `unavailable`），且服务端不自带 `answerTimeoutMs`（超时需放在客户端 `onRequest` 里控制）。
+- **诚实边界**：尚未在 0.3.0 上写 e2e 实跑验证该官方通道（特别是客户端超时／抛错／非法返回时服务侧是否稳定归一成 `unavailable`）；跑通一次最小验证后，**`plugin-sdk-relay` 整包**（连带下面列出的 `startupWaitMs: 5000` 漏配、源码默认 `maxTokensAsSuccess` 仍 `true` 而官方已改 `false`、`required` 启动闸门被绕开、`markerPath` 未 `.trim()` 等全部漂移）即可效仿「方言修复件」退役，`plugin-approval-remote-answerer` 与 `DSH-3.8` 审批通道也能大幅瘦身。
+- **顺带核清**：`plugin-sdk-relay` 未抄的 `observeRuntime` 经核官方源码（`dsh-sdk-jsonrpc-server/lib/index.js:54-89`）只是记录崩溃前最后事件的只读诊断器，缺它**不会**造成僵尸进程或吞异常。
+
+### 二、 可直接「退役 / 最小止血」项（避免继续修过渡装置）
+
+- **`plugin-sdk-relay` 整包**（🟡）：如上，等待官方 `approvalRequests: true` 最小实测后评估整包退役，不再为复制体补 `startupWaitMs: 5000`、不再修其 `markerPath` 空串问题（`process.env.DSH_HOME ?? ...` 未 `.trim()`，空串会写进 cwd）。
+- **`plugin-approval-answerer`（🟡）**：若未来产品走官方 `approvalRequests` 桥，它退回为 3.3-a 装置件。**但建议做最小一刀止血**——`harness/packages/plugin-approval-answerer/src/index.ts:97` 的 **`DEFAULT_POLICY = 'approve'`**（全自动返回 `allowed-once`），叠加 `:191-192` 的 `apply()` 一次性快照 `probe('approvalAnswerer')`：一旦 `remote-answerer` 晚加载、未挂载或因 0.3.0 非 required 抛错被静默禁用，整条防线会从 fail-closed 静默翻转为**全部自动放行**。已核 `harness/packages/plugin-approval-answerer/test/smoke.mjs:103,109` 只测了 `policy: 'from-request'` 显式 `case=approve`，未测无 `policy` 默认值 ⇒ 改为 `'delegate'` 或 `'reject'` **零回归风险**。同文件 `:286-297` 的 `agent/created` 竞态（若 `inject(['approval'])` 回调晚于 agent 创建则永远挂不上）无需重构。
+- **`plugin-approval-remote-answerer`（🟡）**：若随官方桥退场则不修；若暂留，备查两点——`src/index.ts:222-226` abort 后 5 个延迟采样 `setTimeout`（最长 12s）未 `unref()` 也未在卸载时清理；`answerTimeoutMs` 默认 `0`（生产若忘配且无请求侧 signal 会永久挂起）；`markerPath`（`:105`）同样未对 `DSH_HOME` 做 `.trim()`。
+
+### 三、 真正的承重墙 —— DSH 不会替你做，必须自己修实
+
+1. **0.3.0 硬编码 `requiredStartupEntryIds` → 场地隔离断言变软（🟡）**
+   - `@deepseek-ai/dsh-app-boot/lib/index.js:5584-5595`：`requiredStartupEntryIds` 是上游**硬编码全局 Set**（注释明写「global rather than profile metadata」），我方 `larry-s4-memory`、`plugin-approval-answerer`、`plugin-approval-remote-answerer`、`sdk-jsonrpc-relay` **均不在其中**。
+   - **直接影响**：`TODO.md` / `log-workbuddy.md` 中「是否把 `larry-s4-memory` 标 `required`」的决策**在 profile patch 层做不到**——它一旦因场地隔离断言抛错，0.3.0 仍会 `exit=0` 静默禁用记忆继续跑（仅 warning）；且 `plugin-sdk-relay/cordis.patch.yml:19-24` 把官方 `sdk-jsonrpc-server`（**在** Set 里）置 `disabled: true` 换成 `sdk-jsonrpc-relay`（**不在** Set 里），连原有 SDK 服务启动闸门也被绕开了。
+   - **建议**：不改上游源码，只在最薄的外层启动/检查层兜底（检查插件激活标记或 stderr 断言行即 fail）。
+
+2. **记忆人审闸 `approveAndWrite` 无状态守卫 + 非事务双写（🟢 `:memory:` SQLite 实跑复证）**
+   - `harness/packages/plugin-s4-memory/src/write.ts:175-213`：调用 `requestApproval` 前（`:179`）和 `allowed-once` 重读后（`:202`）均**只判 `!== undefined`，不判 `status === 'pending'`**；且 `writeMemorySummary`（INSERT `memories`）与 `markStagedDecided`（UPDATE `status='written'`）**不在同一事务**。因摘要行（`kind='memory'`）无唯一索引，并发/重试/崩溃在两步之间都会重复写入。
+   - **实跑读数（🟢）**：并发 2 次调同一 `stageId=1` → 写入 `id=1, 2`（双写）；已是 `written` 后再调第 3 次 → 写入 `id=3`（三写）；已 `rejected` 的 `stageId=2` 再过一次闸 → 状态被改回 `written` 并写入 `id=4`。
+   - **最小修法**：入口与重读后都校验 `status === 'pending'`，并将 INSERT `memories` 与 `UPDATE memory_write_staging SET status='written' ... WHERE id=? AND status='pending'`（检查 `changes === 1`）包进同一事务。
+   - **同链路隐患（🟡）**：`plugin-s4-memory/src/index.ts:622` 调 `maybeRequestPendingApproval` **漏了 `isRealUserSource` 过滤**（同文件 `:595`/`:615`/`:767` 已加），synthetic `runtime-context` 帧也会触发审批；`:558` 用 `setTimeout(..., 0)` 发起审批，若跨出 turn 返回 `unavailable`，`write.ts:198` 会把该草稿永久标成 `unavailable`，再无重审机会。
+
+3. **存档自描述清单 `manifest.ts` 的数据丢失 bug（🟢 临时目录实跑复证）**
+   - `harness/packages/plugin-s4-memory/src/manifest.ts:817-819`：`missingEntry` 漏保留 `prev.last_known`（对比 `unreadableEntry:859-861` 保留了）。
+   - `manifest.ts:773-800`：`readExistingEntries` 遇到损坏行或更高 `manifest_version` 静默丢弃，随后 `writeManifestAtomic` 覆写直接永久删掉它们。
+   - **实跑读数（🟢）**：原清单 3 行（1 有效 + 1 `manifest_version: 2` + 1 `{broken-json`）→ 第 1 次 `missing` 刷新后 `lines: 3 -> 1`（两行被静默删除）、`last_known=850c6ba3cb7c` → 第 2 次 `missing` 刷新后 **`last_known=null`**。
+   - **其他（🟡）**：`manifest.ts:829` `unreadableEntry` 的 `reason` 参数收了没用（丢失读失败原因）；`manifest.ts:926-950` 每个 `turn/end` 对变化存档同步 `readFileSync` 全文件 + 解压 + `sha256` + `JSON.parse`（小库阶段可低优，大历史会话会阻塞事件循环）；多进程共写同一 home 无锁会丢更新（同可低优）。
+
+4. **隔离守卫 `probe-guard.mjs` / `la-run.mjs` 四处漏口（🟢 临时目录实跑复证 + 🟡 静态）**
+   - `harness/scripts/embed-probe/probe-guard.mjs:338`：`scanConventionTree` 跳过所有点目录（`lower.startsWith('.')`）且不查 `CONVENTION_RELATIVE`。
+     - **实跑读数（🟢）**：`execRoot/sub/.agents/AGENTS.md` 与 `home/.agents/AGENTS.md` 包③ **0 命中**；`home/.cursor/rules/x.mdc` 包③同样 **0 命中**（仅靠 `.cursor` 碰巧在 `PRIVATE_DIRS` 里被包④抓到；`.agents`/`.agent`/`_agents`/`_agent` 不在 `PRIVATE_DIRS` 里）。对照：`home/AGENTS.md` 命中 `③:dsh-home`；祖先链 `.agents` 命中 `①:ancestor`。
+   - `probe-guard.mjs:1036-1056`（🟡）：`--negtest` 未覆盖第 4 条 `DSH_AGENTS_HOME`。
+   - `harness/scripts/la-run.mjs:133-151`（🟡）：`assertCleanAncestors` 只查 `CONVENTION_TOP_LEVEL` + `.git`，漏查 `CONVENTION_RELATIVE`（与 `probe-guard.mjs` 包①分叉，已由上面 `①:ancestor` 实跑反证）。
+   - `la-run.mjs:75-81`（🟡）：`sanitizeTaskId` 保留 `.`，未拦截 `--task ..` / `.`。
+
+5. **`plugin-s4-memory` 的低成本真 Bug 与打包漏件（🟡）**
+   - `src/index.ts:896-898`：注释 `:885` 写「优先读 `session.deriveMessages()`、map 作回退」，代码却写成 `const query = mapQuery || sessionQuery`（**写反了**），若 `mapQuery` 滞留上一轮文本会用旧 query 召回；`:731` `userMessageText` 仍写死 `m.source?.kind !== 'user'`，与 `isRealUserSource` 口径不一。
+   - `src/index.ts:853, 925`：`anyRows = selectRecent.all(1)` 未加 `WHERE kind = 'memory'` ⇒ 在「有流水 `transcript`、0 条摘要 `memory`」的真实库里，每轮都会吐 `\u200B`、空跑 `semanticRecallText`、刷 `RECALL_GATE_MARK` + `RECALL_EMPTY_MARK`。
+   - `package.json:15-20`：`"files"` 漏了 `lib/embedding.*`、`lib/recall.*`、`lib/write.*`（打包分发即 `ERR_MODULE_NOT_FOUND`），且无 `peerDependencies`（0.3.0 兼容闸不会校验它）。
+   - **低优备查**：`src/index.ts:193` 默认 `modelCacheDir: 'D:/Code/_models'`（Linux/CVM 上 `isAbsolute` 为 false 会拼成 `<home>/D:/Code/_models`）；6 个会话级 Map/Set 只增不清；未显式设 SQLite `PRAGMA journal_mode=WAL` / `busy_timeout`。
+   - **🟢 正常项**：`plugin-s4-memory/lib/*.js` 5 个文件与 `.dsh-home/profiles/sdk/node_modules/@larryagent/plugin-s4-memory/lib/` 的 SHA-256 **当前 5/5 完全一致**。
+
+### 四、 `v3 → v4` 会话格式对照与 0.3.0 升锚最小清理（🟡）
+
+- **`dsh-session-format-v3-to-v4` 对照 `manifest.ts` / `isRealUserSource`**：
+  - 好消息：`isRealUserSource` 是**白名单**（`source === undefined || source.kind === undefined || source.kind === 'user'`），天然免疫 v4 `RENAMED_PRODUCERS` 的 5 种新合成 kind（`compact-checkpoint` / `ptc-mode` / `compact-basic` / `runtime-context` 等）；`manifest.ts` 对 `user/message` / `assistant/message` / `tool/result` 基础计数不受拍平影响。
+  - 低优小缺口：v4 新增 `developer/message`（`manifest.ts` 落 `default: break`，事件总数和 `event_types` 仍计入，`environment_prompt` 会漏计）；header 新增 `origin`（`side`/`rewind`）等未提取。
+- **未跑脚本里的 0.1.5 残留（用到才改，不用就停）**：
+  - `harness/scripts/run-mainchain-e2e.mjs:463`：把 `log1.path`（0.3.0 实际是 v4）**改名拷成 `.session.v3.jsonl.zstd`** 落盘取证（建议按原文件名拷）。
+  - `harness/scripts/run-36-memory.mjs:656`、`harness/scripts/embed-probe/p02-dsh-integration.mjs:128`：仍过滤 `source?.kind === 'plugin'`（0.3.0 为 `runtime-context`）。
+  - `harness/scripts/archive-manifest/probe.mjs:38, 130, 169, 174`：硬编码 `session.v3.jsonl.zstd`（`:38` 直指真实 `REAL_SESSIONS`）。
+  - `harness/scripts/workspace-probe/plugin/index.js:54, 55, 56, 104, 126, 127`：仍调已移除的 `ctx.sessions.create()`（若 0.3.0 不再跑则标停用，不花力气改）。
+
+### 五、 老房子 `backend/` —— 封存不修，仅留设计避坑笔记（🟡）
+
+> 老 `backend/` 不再承载真业务，**不建议花力气打补丁**；仅记录在案作 DSH 侧设计避坑参考（此前 F1–F6 已在上方〈📥 分片审计 · backend〉闭环，以下为本轮另扫到的点）：
+
+- **执行端未二次验权**：`backend/services/chat_service.py:161` 只在发给 LLM 的 schema 按 `_get_tools_for_role` 过滤；执行侧 `:283-289` 直接 `get_tool(tool_name)` 未二次校验角色白名单。同处 `:271-274` JSON 解析失败吞错变 `{}` 继续执行，非 dict JSON 会打崩 `tool.run(**args)`；`:129` 未检 `deleted_at IS NULL`（可往软删会话发消息）。
+- **双层截断劈开 `tool` 配对**：`backend/models/token_counter.py:176-189` `truncate_messages` 按 `non_system[-k:]` 硬切（含兜底 `[non_system[-1]]`），与 `backend/memory/engine.py:24-38` `max_messages=20` 均不感知 `tool_calls`/`tool` 配对；加上 `chat_service.py:263-313` 中途若异常/断开留孤儿 `tool_calls`，续聊必 400。
+- **流中断丢 CoT 存档**：`backend/models/llm.py:526-579` `archive.finalize()` 不在 `try/finally` 内，流中途异常或断连会丢弃内存中已 `observe` 的 reasoning chunk，连 `upstream_returned_not_captured` 诊断都不落盘；`backend/models/cot_archive.py:140-154` `_count_reasoning_chars` 递归扫全树同名键 `reasoning_content`，可能虚高 `captured_chars` 掩盖丢字。
+- **其他低危**：`backend/middleware/auth.py:60` 明文 `!=` 比对 API Key（未用 `hmac.compare_digest`）；`backend/tools/file_ops.py:101, 126-139` `_read` 未判 `is_file()`、`_write` 防覆盖重命名非 `'x'` 独占创建（TOCTOU）。
+
+### 六、 拍板建议四档（供老大 / 月月 / 苏苏接续）
+
+| 优先级 | 动作 | 预期收益 |
+|---|---|---|
+| **1（最划算）** | 验证 `dsh-sdk-client` `approvalRequests: true` + `client.onRequest()`（含超时/抛错/非法返回归一化） | 实测过关即可**退役 `plugin-sdk-relay`**（瘦身 `remote-answerer` / `DSH-3.8`） |
+| **2（真承重墙 · 小改）** | ① `write.ts` 加事务 + `status === 'pending'` 守卫（顺修 `index.ts:622` 漏 `isRealUserSource`）；② `plugin-approval-answerer` `DEFAULT_POLICY` 改 fail-closed；③ `manifest.ts` 保 `prev.last_known` + 保留未知版本/损坏行 + 填 `reason`；④ `probe-guard` 包③补扫 `CONVENTION_RELATIVE`/点目录、`--negtest` 补第 4 条、`la-run` 同步祖先链与 `sanitizeTaskId` | 几十行级小修，堵住重复入库、丢历史与隔离漏口 |
+| **3（收尾随手）** | `plugin-s4-memory` 补 `package.json` `files` & `peerDependencies`、`mapQuery \|\| sessionQuery` 对调、`anyRows` 加 `WHERE kind='memory'`；`run-mainchain-e2e.mjs:463` 不改名伪造 v3；`run-36`/`p02` 兼容 `runtime-context`；`workspace-probe` 不用就标停用 | 消除 0.3.0 升锚隐蔽假红与打包坑 |
+| **4（不干 / 封存）** | 老 `backend/` 全套不修代码，只留设计避坑笔记；`requiredStartupEntryIds` 不改上游，只记将来生产启动器外层兜底校验；`manifest` 异步读盘 / Map 清理 / WAL 等真数据大了再动 | 零白做税 |
+
+—— Antigravity，2026-12-21（应老大指示写入本区，供复核/留档）
+
+---
+
 ## 🗂 已清理段落
 
 - **2026-12-15（WB 代清 · 老大授权）**：状态区删两行已闭环项（探针 ⑤ → `TODO.md:213`、B1-c 前置 gate → `TODO.md:236`）。**保留**：〈分片审计 · backend〉F1–F8 清单（**未派发、未承接**，⛔ 不可删）、〈待升格的一条判据〉、〈⏳ 未结项〉。**复算**：`wc -l exchange/log-zcode.md`（103→94）；回溯 `git log -p -- exchange/log-zcode.md`。
