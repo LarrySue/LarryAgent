@@ -6,7 +6,7 @@
  *     → stdio JSON-RPC → session/prompt（**带 sessionId**） → runtime 内 agent loop
  *     → 真实 LLM 调用 → 回合结束 → session 落盘
  *   - 执行器：`harness/node_modules/@deepseek-ai/dsh-sdk-client` **同版本依赖**的 dsh CLI
- *     子进程（`--profile sdk`，`0.1.5-rc.2`）；**前导：无**（不经 CLI 子命令）
+ *     子进程（`--profile sdk`，版本运行时读实物，见证据 `clientPackage`）；**前导：无**（不经 CLI 子命令）
  *   - home＋profile：`<临时 home>` 里 `cp -r` 出来的 sdk profile **真副本**（**不改写源 profile**）
  *   - 凭据来源层：**环境变量**（`tests/isolated-setup.ts` 把 `DSH_HOME` 强制覆盖 ⇒ 读不到 `.credentials.yaml`）
  *   - **"跨进程"的口径**：每个 `DeepSeekHarness` 实例**自带一个 runtime 子进程**，`close()` 走
@@ -46,7 +46,24 @@ const ALL_VARIANTS = ['forward', 'reverse', 'key', 'same-proc'] as const
 const harnessDir = resolve(import.meta.dirname, '..')
 const repoDir = resolve(harnessDir, '..')
 const SDK_CLIENT_LIB = join(harnessDir, 'node_modules', '@deepseek-ai', 'dsh-sdk-client', 'lib', 'index.js')
+const SDK_CLIENT_PKG = join(harnessDir, 'node_modules', '@deepseek-ai', 'dsh-sdk-client', 'package.json')
 const EVIDENCE_DIR = process.env.S0_EVIDENCE_DIR ?? join(tmpdir(), 'larry-s0-resume-evidence')
+
+/** 客户端版本读实物（⛔ 不写死版本号）。 */
+function clientPackageLabel(): string {
+  try {
+    const pkg = JSON.parse(readFileSync(SDK_CLIENT_PKG, 'utf8')) as { name?: string; version?: string }
+    return `${pkg.name ?? '@deepseek-ai/dsh-sdk-client'} ${pkg.version ?? '(unknown)'}（harness/node_modules，实物）`
+  } catch (e) {
+    return `(读取实物版本失败：${String((e as Error).message).slice(0, 120)})`
+  }
+}
+
+/** 015 探针会话（源 profile 既有挂载，会在临时 home 里自建 session）：判据③ 只数目标会话，不算它。 */
+function is015ProbeLog(path: string): boolean {
+  const norm = path.replace(/\\/g, '/')
+  return /\/trae-015-probe-[^/]+\//.test(norm) || /\/--D-Code-_trae-015--\//.test(norm)
+}
 
 /** 两轮的**可区分**口令：用来判断"第二轮到底写进了哪条日志"（真 resume vs 静默新会话）。 */
 const TAG_P1 = 'OK-P1'
@@ -238,7 +255,7 @@ beforeAll(() => {
       DSH_HOME: '(per-run temp home)',
       profile: 'sdk（cp -r 真副本，源 profile 不动）',
       credentialsSourceLayer: '环境变量 DEEPSEEK_API_KEY（real-api 链路读不到 .credentials.yaml）',
-      clientPackage: '@deepseek-ai/dsh-sdk-client 0.1.5-rc.2（harness/node_modules，实物）',
+      clientPackage: clientPackageLabel(),
     },
     locks: { aLockGlobal: '(未查)', aLockTempHome: '(未查)', note: '' },
     phases: [],
@@ -338,8 +355,8 @@ describe.skipIf(!ENABLED)(`S0 resume（variant=${VARIANT}）`, () => {
       expect(p2?.ok, '③ 正向组第二轮也必须 completed（本条同时反证环境＋凭据活着）').toBe(true)
       const ids = evidence.phases.map((p) => p.sessionId)
       expect(new Set(ids).size, '③ 两次必须是不同的 session id（"每次新 UUID"）').toBe(2)
-      const logs = evidence.sessionLogs
-      expect(logs.length, '③ 两次新会话应落成两条日志').toBe(2)
+      const logs = evidence.sessionLogs.filter((l) => !is015ProbeLog(l.path))
+      expect(logs.length, '③ 两次新会话应落成两条日志（目标会话；015 探针会话不计）').toBe(2)
       return
     }
 
@@ -367,4 +384,4 @@ afterAll(() => {
   } catch {
     /* 清理失败不影响判据（证据已落 EVIDENCE_DIR） */
   }
-})
+}, 300_000)

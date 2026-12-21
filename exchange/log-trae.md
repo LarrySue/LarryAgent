@@ -185,6 +185,47 @@
 
 ---
 
+## 📥 交付 · s0-resume 判据③ 与 `clientPackage` 字段（沈知砚 · 2026-12-21）
+
+**结论先行**：**`s0-resume forward` 臂 exit=0 全绿**（1 test passed）；`s0-e2e base` 复跑仍 **PASS exit=0**。判据 0–6 全过（B／C／D 按派单口径为「静态已改 · 运行时未验」）。改动共 5 文件：`harness/tests/s0-resume.test.ts`（A）＋ `archive-manifest/probe.mjs`（B）＋ `run-36-memory.mjs`／`p02-dsh-integration.mjs`（C）＋ `run-mainchain-e2e.mjs`（D）。
+
+### 判据 0 · 已核事实复核
+读 WB 证据 `D:/Code/_wb-verify/s0r-030-20261221/forward.resume.json`：`phases` p1／p2 均 `ok=true`、`turnEndKind=completed`；`sessionLogs` 4 条 ＝ 目标会话 2（`--D-Code-LarryAgent-harness--`，`lastEventType=turn/end`）＋ 015 探针 2（`--D-Code-_trae-015--/trae-015-probe-*`，`lastEventType=approval/policy`）；`triple.clientPackage` 为写死的 `0.1.5-rc.2（harness/node_modules，实物）`。成立。
+
+### 判据 1 · 静态：`clientPackage` 不再写死
+- `Select-String harness/scripts/run-s0-resume.mjs -Pattern "0\.1\.5-rc\.2"` ⇒ **hits=0**（测试文件里的陈旧注释也一并去掉）。
+- 实现：`clientPackageLabel()` 运行时 `readFileSync(harness/node_modules/@deepseek-ai/dsh-sdk-client/package.json)` 读 `name`＋`version`。本轮实跑证据原文：`"clientPackage": "@deepseek-ai/dsh-sdk-client 0.3.0-rc.2（harness/node_modules，实物）"`（**不是**硬编码 0.3.0）。
+
+### 判据 2 · 静态：判据③ 口径明确
+- 新增 `is015ProbeLog(path)`：按 `/\/trae-015-probe-[^/]+\//` 或 `/\/--D-Code-_trae-015--\//` 排除 015 探针会话。
+- `forward` 分支：`const logs = evidence.sessionLogs.filter((l) => !is015ProbeLog(l.path))` → 仍严格 `expect(logs.length, …).toBe(2)`（⛔ 未放宽成 4／≥2）；`evidence.sessionLogs` 本身不过滤（015 探针会话仍入证据）。015 探针本身未动。
+
+### 判据 3 · 实跑 `forward` 臂（临时 key 经 env 注入）
+- 调用：`la-run.mjs --task s0r-030-20261221b --evidence D:\Code\_trae-evidence\s0r -- node D:/Code/LarryAgent/harness/scripts/run-s0-resume.mjs forward`（未传 `DSH_REAL_API_PROFILE_HOME`）
+- 原文：`✓ tests/s0-resume.test.ts (1 test) 1 passed`／`[s0r] forward exit=0 PASS 235s`／`[la-run] GUARD green exit=0`／`exit=0`。
+- 证据 `D:\Code\_trae-evidence\s0r\forward.resume.json`：`clientPackage` 已读实物 `0.3.0-rc.2`；`sessionLogs` 仍 4 条，015 探针会话仍在（`trae-015-probe-1797843999317`／`trae-015-probe-1797843961991`，各 ~291/295 B，`approval/policy`）⇒ 没靠关探针取绿。
+
+### 判据 4 · 不回归
+- `s0-resume` 其余判据（p1／p2 `ok`、`turnEndKind`、`hasP1`／`hasP2`、`lastEventType`）一条未改语义。
+- `s0-e2e base` 复跑：`la-run.mjs --task s0e-base-030-20261221 --evidence D:\Code\_trae-evidence\s0e -- node D:/Code/LarryAgent/harness/scripts/run-s0-e2e.mjs base` ⇒ `✓ tests/s0-e2e.test.ts 1 passed`／`[s0] base exit=0 PASS 305s`／`exit=0`，证据 `D:\Code\_trae-evidence\s0e\base.evidence.json`。
+
+### 判据 5 · 诚实边界
+- ⚠️ `reverse`／`key`／`same-proc` 三个变体**未跑**；`s0-e2e` 四条负向对照未跑 ⇒ **不声称**「s0-resume 全臂绿」／「0.3.0 主链路全绿」。
+- 判据 3 首轮曾遇**装置侧 afterAll 清理超时**（见自曝 1），修后复跑才是上面读数。
+
+### 判据 6 · 同型项 B／C／D（**静态已改 · 运行时未验**）
+- **B · `archive-manifest/probe.mjs`**：`session.v3.jsonl.zstd` 命中 **0**（原 4 处：`:38`／`:130`／`:169`／`:174` 全改）。新增 `findSessionLog(dir)`：`readdirSync` 匹配 `/^session\..+\.jsonl\.zstd$/`，**命中数 ≠ 1 报前置缺失 exit=2**（不静默）；条目匹配改用 `basename(realLog)`。⚠️：核过真实 sessions —— `session-a403f6ea…` 目录里**仍是 `session.v3.jsonl.zstd`**（2026-12-21 实查），**未触发**「已是 v4 ⇒ 需老大确认取哪个 session」的条件；**沿用原 session id 未另挑**。`node --check` 过。未实跑（按派单不要求）。
+- **C · `run-36-memory.mjs`／`p02-dsh-integration.mjs`**：0.3.0 实际 kind 从本轮实测证据读（`_trae-evidence/33a/main/sessionlogs/*.decoded.jsonl` 里 `"source":{"kind":…}` 分布含 `runtime-context` 出现 2 次，另有 user／system-prompt／skill-catalog／time-context／fallback／model／tool）；两处 filter 改 `kind === 'plugin' || kind === 'runtime-context'`（保留 `plugin`，未只改一种），`node --check` 过。未实跑。
+- **D · `run-mainchain-e2e.mjs`**：`session.v3.jsonl.zstd` 命中 **0**（原 `:463` 改 `basename(log1.path)`）；头注释 `:25`／`:38` 的 v3 表述一并改为「`session.*.jsonl.zstd`（0.3.0 为 v4）」；`node --check` 过。未实跑。
+
+### 自曝／观察
+1. **afterAll 清理钩子默认 10 s 超时（装置侧）**：首轮 `forward` 的 test 判据本身已 `1 passed`（判据③ 绿），但套件 `exit=1` —— `afterAll` 里 `rmSync(home)` 删含 node_modules 副本的临时 home 实测耗时 ~153 s（75744 ms → 229447 ms），超 vitest 默认 hook 超时。给 `afterAll` 加显式超时 `300_000`（**不改任何判据语义**），复跑 exit=0。WB 轮可能没暴露这一层（当时 test 已红）。
+2. **`run-s0-resume.mjs:72` 的默认 profile 源**：未传 `DSH_REAL_API_PROFILE_HOME` 时脚本默认填 `~/.dsh/profiles`（本轮打印 `[s0r] profiles=C:\Users\SuLarry\.dsh\profiles`），测试 `cp -r` 的源是**真实 `~/.dsh/profiles/sdk`**（只读复制，未改源）；而 `s0-e2e` 默认用仓库 `.dsh-home/profiles`（本轮打印 `profiles=D:\Code\LarryAgent\.dsh-home\profiles（来源：默认）`）。两条默认口径不同，按派单未改，供 WB 知悉。
+3. **证据落点**：`S0_EVIDENCE_DIR` 用 `D:\Code\_trae-evidence\s0r`（forward）与 `D:\Code\_trae-evidence\s0e`（s0-e2e base），均在已登记 EX-02 下（已在 `_ASSET.md` 更新条目）。
+4. 场地五字段实际值：仓库读根 `D:\Code\LarryAgent`；forward 执行根 `D:\LA-runs\s0r-030-20261221b`（`cwd=<根>\workspace`，`pwd -P` 同）、`DSH_HOME=D:\LA-runs\s0r-030-20261221b\home`（测试内在临时 home `D:\Temp\Sys\larry-s0-resume-*`，afterAll 已删）；s0-e2e 执行根 `D:\LA-runs\s0e-base-030-20261221`（`cwd=<根>\workspace`）、`DSH_HOME=<根>\home`；目标机 本机。首轮失败任务根 `D:\LA-runs\s0r-030-20261221` 由 la-run 普通失败清理（removed=4），无 `.ABORT-*`。凭据：老大临时测试 key，env 注入，未落稿。
+
+---
+
 ## 已清理段落（按交流区规矩）
 
 - **2026-12-21（WB 复验成立即清）**：清退〈📮 派发 · 33a／33b 会话日志采集改扫目录〉＋〈📥 交付 · 同题〉（163 行，已闭环）。**承接**：结论与 WB 六项独立复核读数（硬编码 0 命中／扫目录「≠1 即报错中止」／33a 9 条全 ok · J4 asked=6 decided=6／33b 12 条全 ok · 三条原假红 outcome 全命中／天然标记核／Tier0 干净）＋ 判据数值波动说明 ＋ WB 自曝两处口径缺陷 → `TODO.md`〈升锚转正 · A 档 upgrade-guide 核验〉④。实现 `46663f1`；证据 `D:/Code/_trae-evidence/{33a,33b}/main/`（保留）。回溯 `git log -p -- exchange/log-trae.md`.

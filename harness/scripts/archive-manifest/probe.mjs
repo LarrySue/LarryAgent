@@ -15,6 +15,7 @@ import {
   existsSync,
   mkdirSync,
   mkdtempSync,
+  readdirSync,
   readFileSync,
   renameSync,
   rmSync,
@@ -35,8 +36,23 @@ const LIB = pathToFileURL(join(PLUGIN, 'lib', 'manifest.js')).href
 const NL = String.fromCharCode(10)
 
 const REAL_SESSIONS = join(REPO, '.dsh-home', 'sessions', '--D-Code-LarryAgent--')
-const REAL_V3 = join(REAL_SESSIONS, 'session-a403f6ea86314681826ae6773f3b2eb7', 'session.v3.jsonl.zstd')
+const REAL_SESSION_ID = 'session-a403f6ea86314681826ae6773f3b2eb7'
+const REAL_SESSION_DIR = join(REAL_SESSIONS, REAL_SESSION_ID)
 const REAL_V0 = join(REAL_SESSIONS, 'session-66a2b7a6-b1cb-4b36-8ca7-c761395956dd', 'session.jsonl.zstd')
+
+/** 版本无关地定位会话日志（0.3.0 起为 session.v4.jsonl.zstd；写死版本号会在下一版失效）：命中必须恰好 1 个。 */
+function findSessionLog(dir) {
+  if (!existsSync(dir)) {
+    console.error(`前置缺失：真实会话目录不存在：${dir}`)
+    process.exit(2)
+  }
+  const matched = readdirSync(dir).filter((name) => /^session\..+\.jsonl\.zstd$/.test(name))
+  if (matched.length !== 1) {
+    console.error(`前置缺失：${dir} 命中 ${matched.length} 个会话日志（${JSON.stringify(matched)}），期望恰好 1 个`)
+    process.exit(2)
+  }
+  return join(dir, matched[0])
+}
 
 const findings = []
 const judge = (id, ok, detail) => {
@@ -55,8 +71,8 @@ if (!existsSync(join(PLUGIN, 'lib', 'manifest.js'))) {
   console.error('前置缺失：插件未编译（先跑 pnpm --filter @larryagent/plugin-s4-memory run build）')
   process.exit(2)
 }
-if (!existsSync(REAL_V3) || !existsSync(REAL_V0)) {
-  console.error('前置缺失：真实 v3/v0 会话存档不存在')
+if (!existsSync(REAL_SESSION_DIR) || !existsSync(REAL_V0)) {
+  console.error('前置缺失：真实会话存档不存在')
   process.exit(2)
 }
 mkdirSync(EVIDENCE, { recursive: true })
@@ -89,7 +105,9 @@ async function main() {
   const homeC = join(TMP_ROOT, 'home-c')
   for (const home of [homeA, homeB, homeC]) mkdirSync(home, { recursive: true })
 
-  const v3Path = copyArchive(homeA, '--D-Code-LarryAgent--', 'session-a403f6ea86314681826ae6773f3b2eb7', REAL_V3)
+  const realLog = findSessionLog(REAL_SESSION_DIR)
+  const realLogName = basename(realLog)
+  const v3Path = copyArchive(homeA, '--D-Code-LarryAgent--', REAL_SESSION_ID, realLog)
   copyArchive(homeA, '--D-Code-LarryAgent--', 'session-66a2b7a6-b1cb-4b36-8ca7-c761395956dd', REAL_V0)
   copyArchive(homeB, '--D-Code-LarryAgent--', 'session-66a2b7a6-b1cb-4b36-8ca7-c761395956dd', REAL_V0)
   copyArchive(homeC, '--D-Code-LarryAgent--', 'session-66a2b7a6-b1cb-4b36-8ca7-c761395956dd', REAL_V0)
@@ -127,7 +145,7 @@ async function main() {
   judge('C-2-four-fields', missingFields.length === 0, `missing=${missingFields.length}; fields=${required.join('/')}`)
 
   // ── C-3 三问自答（只凭清单行＋存档；不改项目代码）
-  const v3Entry = m1.entries.find((entry) => entry.archive.endsWith('session.v3.jsonl.zstd'))
+  const v3Entry = m1.entries.find((entry) => entry.archive.endsWith(realLogName))
   const raw = readFileSync(v3Path)
   const answers = {
     what: `${v3Entry.entry_type}：${v3Entry.format.container}；${v3Entry.format.payload}`,
@@ -166,12 +184,12 @@ async function main() {
   obs('C-5-real-resolved', `production default (not written) = ${realDefault}`)
 
   // ── C-6 hash 时点：同一份存档两次刷新（追加一帧）
-  const beforeEntry = readManifest(manifestPath).entries.find((entry) => entry.archive.endsWith('session.v3.jsonl.zstd'))
+  const beforeEntry = readManifest(manifestPath).entries.find((entry) => entry.archive.endsWith(realLogName))
   const appended = `${JSON.stringify({ type: 'turn/end', seq: 16, time: Date.now(), data: { turn: 1, reason: { kind: 'completed' } } })}${NL}`
   appendFileSync(v3Path, zstdCompressSync(Buffer.from(appended, 'utf8')))
   const third = await refreshArchiveManifest({ home: homeA, manifestPath, trigger: 'refresh' })
   saveJson('refresh-2.json', third)
-  const afterEntry = readManifest(manifestPath).entries.find((entry) => entry.archive.endsWith('session.v3.jsonl.zstd'))
+  const afterEntry = readManifest(manifestPath).entries.find((entry) => entry.archive.endsWith(realLogName))
   const hashChanged = beforeEntry.checksum.value !== afterEntry.checksum.value
   const timeChanged = beforeEntry.checksum.computed_at !== afterEntry.checksum.computed_at
   const bytesChanged = beforeEntry.checksum.covered_bytes !== afterEntry.checksum.covered_bytes

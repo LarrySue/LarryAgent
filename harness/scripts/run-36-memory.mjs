@@ -653,11 +653,12 @@ CREATE UNIQUE INDEX IF NOT EXISTS idx_memories_session_seq ON memories(session_i
     `system/message 帧 ×${posFrames.length}，原文含 nonce 逐字 ⇒ 召回注入块出现在 J0 定帧（WB 裁定断言帧）`)
   judge('J5-b-positive-block-title', posText.includes(RECALL_TITLE), `帧含召回块标题（块为空字符串即红 —— 此处非空）`)
   const ctxText = rPos.events
-    .filter((e) => e.type === 'user/message' && e.data?.source?.kind === 'plugin')
+    // 0.1.5 `source.kind='plugin'` ／ 0.3.0 `'runtime-context'`：兼容两 kind
+    .filter((e) => e.type === 'user/message' && (e.data?.source?.kind === 'plugin' || e.data?.source?.kind === 'runtime-context'))
     .map((e) => (e.data?.content ?? []).map((b) => (b.type === 'text' ? b.text : '')).join(''))
     .join('\n')
   obs('J5-c-context-face-obs', ctxText.includes(nonce)
-    ? 'context 面（synthetic user/message，source.kind=plugin）亦含 nonce ⇒ 双面注册同源成立（附证）'
+    ? 'context 面（synthetic user/message，source.kind=plugin|runtime-context）亦含 nonce ⇒ 双面注册同源成立（附证）'
     : 'context 面未见 nonce（synthetic user/message 帧缺——附证缺，不判红，如实记录）')
 
   // ── 负向臂：全新空库 → 注入块不得含 nonce（结果态可分）──

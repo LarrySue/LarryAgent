@@ -22,7 +22,7 @@
  *   - 被装件（只装进临时 home）：`packages/plugin-approval-answerer`（本地策略答者，真批准）
  *     ＋ `packages/plugin-approval-probe`（`approval_probe` 工具 = 审批消费者）
  *   - J5-A：**同一** `DeepSeekHarness`（同一 runtime 子进程）同一 session 跑第二轮（新 turn）
- *   - J5-B：另起一个 **node 子进程**（不碰 SDK／runtime）读并解码 `session.v3.jsonl.zstd`
+ *   - J5-B：另起一个 **node 子进程**（不碰 SDK／runtime）读并解码落盘的 `session.*.jsonl.zstd`（版本无关；0.3.0 为 v4）
  *   - 跨进程 runtime resume（新进程带同 sessionId 调 prompt）**不进判据** —— DSH-3.2 已定性
  *     015 缺口（`session "<id>" already exists`，`archive/roadmap-history.md:618`）；本轮仅作
  *     OBS 记录 ＋ 证据 `turn2-resume.json`
@@ -35,7 +35,7 @@
  *                   seq 次序 tool/call < asked < decided < tool/result；答者 decision 时间 ≤ probe-executed 时间
  *                   （工具只在批准后执行；probe-executed 仅在 outcome=allowed-once 时记录，见探针插件源码）；
  *                   tool/result 正文 <executed>true</executed> + allowed-once
- *   J4-persist      ④ 持久化：session.v3.jsonl.zstd 落盘、多帧 zstd 解码成功、回读含口令/审批/工具结果
+ *   J4-persist      ④ 持久化：session.*.jsonl.zstd（0.3.0 为 v4）落盘、多帧 zstd 解码成功、回读含口令/审批/工具结果
  *   J5-A            ⑤ 同进程续轮：同一 harness 同 session 第二轮 → completed；答出第一轮工具结果里的
  *                   outcome（allowed-once）；同一日志追加 turn 2
  *   J5-B            ⑤ 新进程读盘还原：新 node 进程解码落盘日志 ⇒ 第一轮历史（口令/工具调用/审批/结果/消息）可取回
@@ -48,7 +48,7 @@ import { spawnSync } from 'node:child_process'
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { randomBytes } from 'node:crypto'
 import { tmpdir } from 'node:os'
-import { join, resolve } from 'node:path'
+import { basename, join, resolve } from 'node:path'
 import { zstdDecompressSync } from 'node:zlib'
 import { DeepSeekHarness } from '@deepseek-ai/dsh-sdk-client'
 import { assertDshHomeIsolated, markUnguarded } from './embed-probe/probe-guard.mjs'
@@ -460,7 +460,7 @@ async function runArm(arm) {
   if (log1 !== null) {
     const rawDir = join(outDir, 'sessionlogs')
     mkdirSync(rawDir, { recursive: true })
-    cpSync(log1.path, join(rawDir, `${sessionId1 ?? 'unknown'}.session.v3.jsonl.zstd`))
+    cpSync(log1.path, join(rawDir, `${sessionId1 ?? 'unknown'}.${basename(log1.path)}`))
     save('turn1.decoded.jsonl', rows1.map((r) => JSON.stringify(r)).join('\n') + '\n')
   }
 

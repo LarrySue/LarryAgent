@@ -125,7 +125,8 @@ const frameText = (type) => result.events
 
 const systemText = frameText('system/message')
 const contextText = result.events
-  .filter((e) => e.type === 'user/message' && e.data?.source?.kind === 'plugin')
+  // 0.1.5 `source.kind='plugin'` ／ 0.3.0 `'runtime-context'`：兼容两 kind
+  .filter((e) => e.type === 'user/message' && (e.data?.source?.kind === 'plugin' || e.data?.source?.kind === 'runtime-context'))
   .map((e) => (e.data?.content ?? []).map((b) => (b.type === 'text' ? b.text : '')).join(''))
   .join('\n')
 
