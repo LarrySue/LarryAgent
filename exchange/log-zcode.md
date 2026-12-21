@@ -89,6 +89,11 @@ docstring 写「被 api/chat.py 调用」，实际调用方是 `services/chat_se
   - ✅ **2026-12-15 WB 复验：F4／F2／F6 成立**（`5738f59`／`0c2ca2a`）：`chunk_text('a'*501)` 8s 内返回 2 块（修前 exit 124）；入口校验全抛 ValueError；`test_chunker.py` 11 passed；全量 `212 passed, 3 skipped`。**F1／F3 也已复验成立**（`002e4c5`）：TODO 注释零命中；engine 调用方改 `services/chat_service.py`；`db/memories.py:11` 自核发现原句不实、改 `api/memory.py`；`semantic_chunk`「超长降级」声明经实核失实（3000→1 块），docstring 改真。**F1–F6 全部闭环**。
 - **KB 观察项（挂起，信号触发）**：exchange/ 讨论稿内容压正本排名（WB §三实测：否定式探针 top1/2 被 `discussion-time-context.md` 占）——「过程稿压正本导致误判」真发生一次再加排或降权（WB 倾向降权非排除），现在不动。
 
+## 📥 Qoder 语料巡检观察（2026-12-21 · 巡检顺手，不代改，属主自判）
+
+- **`harness/fixtures/corpus/sources/pool.json:999`** 残一条**已废弃 docs 池**条目：`"text": "状态：定稿 v2（2026-08-17 由 WorkBuddy 融合 Marvis / Claude / Trae / 老大 四方看法收口）"`（`"source": "docs:ai-governance."`）—— 含项目 AI 成员名（Marvis）。
+- **不进产物**：`corpus.json` 家人名 0 命中、`docs:` 0 命中（build 已弃 docs 池换 neutral）⇒ 只是 `sources/` 里的废弃源残留，清不清由属主定。复算：`grep -n Marvis harness/fixtures/corpus/sources/pool.json` → 1 命中（`:999`）；`grep -c Marvis harness/fixtures/corpus/corpus.json` → 0。
+
 ---
 
 ## 🗂 已清理段落
