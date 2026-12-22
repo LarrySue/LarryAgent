@@ -20,11 +20,11 @@
 | **②.2.1 `recallMinTop` 绝对下限兜底**（相对门 top1 恒过门 → 补绝对下限） | **Trae** | `harness/packages/plugin-s4-memory/src/recall.ts` ／ `index.ts` ＋ `p221b` 探针 | ✅ **2026-12-17 WB 独立复验成立**（`0cdf26f`）：WB 复跑 p221b 12/12、p221 13/13、backend 212 passed；默认 0 不生效。过程段已清退 | 2026-12-17 |
 | **Antigravity 报告「承重墙」tier2 四项小修**（write.ts 状态守卫＋事务／manifest.ts 数据丢失／probe-guard·la-run 漏口／answerer DEFAULT_POLICY fail-closed） | **Trae** | `plugin-s4-memory/src/{write,manifest}.ts`＋`index.ts:622` ／ `plugin-approval-answerer/src/index.ts` ／ `scripts/{embed-probe/probe-guard.mjs,la-run.mjs}` | ✅ **2026-12-22 WB 独立复验成立**（`45a4c3f`；自跑 verify-a/b/c/d = 5/5・6/6・7/7・5/5 ＋ 回归 5 项；bundle 补口 WB `85b842f`）＋ profile 副本已同步（10/10 SHA）；过程段已清退 | 2026-12-22 |
 | **Antigravity 报告 tier3 收尾**（package.json `files`＋`peerDependencies`／`mapQuery||sessionQuery` 对调／`anyRows` 探针口径／`workspace-probe` 标停用／`userMessageText` 口径／E3 库非空探针改判） | **Trae** | `plugin-s4-memory/{package.json,src/index.ts}` ／ `scripts/embed-probe/{p34,p221}` ／ `scripts/workspace-probe/`（注释） | ✅ **2026-12-22 WB 独立复验成立**（E1/E2/E4/E5 `faa4188`；E3 老大裁 (a) → `2a5f311`；WB 自跑 p34 12/0・p221 13/13・p08 12/0・p221b 12/0）＋ docs 口径派 Qoder；过程段已清退 | 2026-12-22 |
-| **tier2 同链路隐患小修**（`unavailable` 草稿可重审：不永久标 unavailable；`approvalRequested` 放行重试） | **Trae** | `plugin-s4-memory/src/write.ts` ＋ `src/index.ts` | 📮 **2026-12-22 15:5x 派发**（老大 15:49 裁「小修一下」），见下方〈📮 派发 · tier2 同链路隐患小修〉 | 2026-12-22 |
+| **tier2 同链路隐患小修**（`unavailable` 草稿可重审：不永久标 unavailable；`approvalRequested` 放行重试） | **Trae** | `plugin-s4-memory/src/write.ts` ＋ `src/index.ts` | 📥 **2026-12-22 已交付**（H1–H5 成立 `47e9f64`；已 build，**待 WB 同步 profile 副本**），见下方〈📥 交付 · tier2 同链路隐患小修〉 | 2026-12-22 |
 
 > ✅ **WB 2026-12-16 21:0x 复验成立**：完成线 A① 主链路端到端一键复跑（Trae `1fe9f6a`）—— **WB 独立跑 `run-mainchain-e2e.mjs` → EXIT 0，12/12 PASS**（main 7 ＋ noanswerer 5）；J0–J4／J5-A 同进程续轮／J5-B 新进程读盘还原全绿；跨进程 resume 被拒＝DSH-3.2 已定性 015 缺口（OBS，不进判据）。过程段已清退（回溯 `git log -p -- exchange/log-trae.md`）。
 > ✅ **WB 2026-12-16 19:5x 复验成立**：DSH-4 ④.1 记忆迁移 ＋ 召回等价性验收（Trae `88e9f9c`）—— 迁移脚本＋p41 探针 15/15（WB 独立复跑 PASS=15 FAIL=0）；现场源 0 行（后端 memories=0／.dsh-home 53 行 transcript 无 kind）；合成源 160 条全绿；pytest 212 passed。过程段已清退（回溯 `git log -p -- exchange/log-trae.md`）。
-> 📌 在飞 1 件：〈📮 派发 · tier2 同链路隐患小修〉（2026-12-22 15:5x 派发，见下）。F1／F3 归 Qoder（`log-qoder.md`）。
+> 📌 上表「tier2 同链路隐患小修」已交付待复验（`47e9f64`，2026-12-22；已 build，待 WB 同步 `.dsh-home` profile 副本——write.js＋index.js 变），见下方〈📥 交付 · tier2 同链路隐患小修〉。F1／F3 归 Qoder（`log-qoder.md`）。
 
 > 🗂 **2026-12-01（WB）清理**：派发〈探针小修三合一〉段 ＋ 交付〈探针小修三合一〉段已清退（119 行）。**承接**：结论与 WB 独立复跑读数 → `TODO.md`〈探针技术债〉③／④／W-3 三条「已闭环（2026-12-01）」＋ 新增 ⑤（`OLD_HOME` 仓内临时根，`harness/` 下）。**实现 `b842a98`／交付 `329751a`／复验 `4d4cb0e`**；W-1 的 `waitForAllVectors` 加 `kind` 可选参数（默认分支 SQL 逐字不变）。回溯 `git log -p -- exchange/log-trae.md`。
 
@@ -80,6 +80,45 @@
 
 ### 7 · 禁区
 - ⛔ 不改 tier1／tier3 其它项；⛔ 不放宽既有判据；⛔ 不改 `.dsh-home`（build 后报 WB 同步）；⛔ 不动 `rejected`／`cancelled` 语义；⛔ 不加退避／重试次数机制；⛔ 凭据不落盘；⛔ 不用 `git rm`；⛔ 不 push。
+
+---
+
+## 📥 交付 · tier2 同链路隐患小修（砚砚 · 2026-12-22）
+
+**结论先行**：**H1 成立／H2 成立／H3 成立／H4 成立／H5 成立**。实现 `47e9f64`；证据 `D:/Code/_trae-evidence/tier2-e6/`（已更新 EX-02／`_ASSET.md`）；零 key；已 build（⛔ 未动 `.dsh-home`，**profile 副本陈旧待 WB 同步**：`lib/write.js`＋`lib/index.js`）。
+
+### 改动
+
+- **`plugin-s4-memory/src/write.ts`**（`approveAndWrite`）
+  - `catch`（`requestApproval` 抛错）：删掉 `markStagedDecided(db, stageId, 'unavailable')` ⇒ staging **保持 pending**，仍返回 `{ outcome:'unavailable', writtenId:null, error }`。
+  - `outcome !== 'allowed-once'` 分支：仅当 `outcome !== 'unavailable'` 才 `markStagedDecided`（`rejected`／`cancelled` 等终态照旧落库）。
+- **`plugin-s4-memory/src/index.ts`**（`maybeRequestPendingApproval`）
+  - `decision.outcome === 'unavailable'` ⇒ `approvalRequested.delete(key)`（下一次真用户消息可再捞回同一条 pending 草稿重审）；终态不删。
+  - `.catch`（闸内异常，未成终态）同样 `delete(key)` ⇒ 下一轮可重审。
+
+### 逐条判据（`node D:\Code\_trae-evidence\tier2-e6\verify-h.mjs`，`EXIT_H=0`）
+
+```
+PASS  H1-unavailable-keeps-pending-and-retryable  d1.outcome=unavailable writtenId=null; statusAfterUnavailable=pending; d2.outcome=allowed-once d2.writtenId=1; memories=1; statusFinal=written
+PASS  H2-throw-keeps-pending-and-retryable  d1.outcome=unavailable error="answerer gone (synthetic)"; statusAfterThrow=pending; d2.writtenId=1; memories=1; statusFinal=written
+PASS  H3-terminal-states-unchanged  rejected=>rejected; cancelled=>cancelled; allowed-once=>written (writtenId=1); memories=1
+PASS  H4-retry-reclaims-unavailable-draft  firstAsk=1 reason="memory-write:1"; afterUnavailable={"staging":"pending","memoryRows":0,"content":null}; log1=["[S36-MEMORY] draft not approved: unavailable error="]; askedTotal=2 reasons=["memory-write:1","memory-write:1"]; afterRetry={"staging":"written","memoryRows":1,"content":"H4 草稿：人工审后入长期记忆"}; stderr=["[S36-MEMORY] draft not approved: unavailable error=","[S36-MEMORY] draft wrote: staging=1 row=3"]; log2=["[S36-MEMORY] draft not approved: unavailable error="]
+summary: 4/4 PASS
+```
+（H1–H3 走 `:memory:`＋`lib/write.js`；H4 走插件全路径：假 ctx ＋ 真 `approval` 服务替身 ＋ 临时库 `DSH_HOME`；两轮 `user/message` → 第一轮 `unavailable`（`staging=pending`、`memoryRows=0`、降级行 `draft not approved: unavailable`）→ 第二轮被重新捞回表决 `allowed-once` → `staging=written`、`memoryRows=1`、stderr `draft wrote: staging=1 row=3`；`askedTotal=2` 证明确实是第二次重新请求而不是走缓存。）
+
+**H5 · 不回归**
+- `node D:\Code\_trae-evidence\tier2-four-fixes\verify-a.mjs` → **`summary: 5/5 PASS`**，`EXIT_VERIFY_A=0`（A1 written 不重写／A2 rejected 保持／A3 并发恰 1 行／A4 事务与守卫／A5 :632 isRealUserSource——行号因 H 改动后移）。
+- `P32C_OUT=… node harness/scripts/probe-32c/migration-check.mjs` → `PASS Y-1a-old-table-migration`／`Y-1b-idempotent`／`Y-2-original-immutable`／`Y-3-author-recorded`，`EXIT_MIG=0`。
+- `probe-32b` 的 **W-4:unavailable**：需 key ⇒ **未跑**（按派单）；读码核：`harness/scripts/probe-32b/run-probe.mjs:209-210` `judge(\`W-4:${expected}\`, r.memoryRowCount === 0 && outcomeOf(r) === expected, …)` —— staging 只进 detail 字符串不断言；现码 unavailable 仍返回 `outcome:'unavailable'`、`writtenId:null`、memories 0 行（H1/H2 实测同形）；引文存 `tier2-e6/w4-judge-quote.txt`。
+- `pnpm --filter @larryagent/plugin-s4-memory run build` → `$ tsc -p tsconfig.json`，`EXIT_BUILD=0`。
+
+### 自曝／边界
+
+1. **profile 副本陈旧（⛔ 未改 `.dsh-home`）**：源码 `lib/write.js` `54781492020A…` ↔ 副本 `D53684FA47AF…`；`lib/index.js` `7BC0392A6A9D…` ↔ 副本 `6084CC1C387C…`；其余 8 文件同 SHA（`tier2-e6/lib-vs-profile-sha.txt`）。请 WB 同步。
+2. **H6 取舍**：unavailable 重审＝**每来一条真用户消息重试一次**——答者一直不在时每轮一条 `draft not approved: unavailable` 降级日志、每轮一次审批请求（H4 实测 `askedTotal=2`）；⛔ 未加退避／次数机制（按派单）。终态（rejected／cancelled）不重试。
+3. 入口守卫「stage not pending」也返回 `outcome:'unavailable'` ⇒ index 侧会 `delete(key)`；无害（pending 查询也捞不到已终态行）。
+4. `.catch` 分支（闸内异常，如事务抛错）同样 `delete(key)`——属「未成终态」同类，若返工请说一声。
 
 ---
 
