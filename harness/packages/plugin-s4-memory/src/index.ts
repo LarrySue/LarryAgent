@@ -569,9 +569,13 @@ export function apply(ctx: Context, userConfig: Partial<Config> = {}): void {
           if (decision.outcome === 'allowed-once') {
             process.stderr.write(`[S36-MEMORY] draft wrote: staging=${stageId} row=${decision.writtenId ?? 'n/a'}\n`)
           } else {
+            // tier2-H（2026-12-22）：unavailable ⇒ staging 仍 pending ⇒ 放行 Set，下一次真用户消息可再捞回重审；
+            //   终态（rejected／cancelled）不删（查询也只捞 pending）。每轮重试一次＝取舍，⛔ 不加退避／次数机制。
+            if (decision.outcome === 'unavailable') approvalRequested.delete(key)
             writeDegraded(`[S36-MEMORY] draft not approved: ${decision.outcome} error=${decision.error ?? ''}`)
           }
         }).catch((error: unknown) => {
+          approvalRequested.delete(key) // 闸内异常同样未成终态 ⇒ 下一轮可重审
           writeDegraded(`[S36-MEMORY] draft approval failed: ${(error as Error)?.message ?? error}`)
         })
       }, 0)

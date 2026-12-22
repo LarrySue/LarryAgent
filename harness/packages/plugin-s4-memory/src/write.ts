@@ -199,12 +199,13 @@ export function createMemoryWriteGate(db: DatabaseSync, requestApproval: Approva
           signal: params.signal,
         })
       } catch (error) {
-        // 答者抛错／服务异常 ⇒ fail closed（不写）
-        markStagedDecided(db, stageId, 'unavailable')
+        // 答者抛错／服务异常 ⇒ fail closed（不写）。
+        // tier2-H（2026-12-22）：unavailable **不是终态**——staging 保持 pending，下一轮可重审（⛔ 不永久标 unavailable）。
         return { outcome: 'unavailable', writtenId: null, usedContent: null, error: String((error as Error)?.message ?? error).slice(0, 300) }
       }
       if (outcome !== 'allowed-once') {
-        markStagedDecided(db, stageId, outcome)
+        // tier2-H（2026-12-22）：unavailable（答者不在／超时／异常）保持 pending 可重审；rejected／cancelled 仍落终态。
+        if (outcome !== 'unavailable') markStagedDecided(db, stageId, outcome)
         return { outcome, writtenId: null, usedContent: null }
       }
       // ⚠️ 批准后**重读** staging：审批等待期间可能被编辑 ⇒ 入库的是编辑后的版本（W-3）；
