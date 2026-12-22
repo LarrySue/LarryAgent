@@ -7,6 +7,7 @@
 
 ## 📮 在飞任务（状态区）
 
+> 🧭 **2026-12-22 14:3x 复验（部分）**：tier3 收尾（Trae `faa4188`）—— E1/E2/E4/E5 成立（verify-e1 4/4、verify-e2e5 4/4；build／guard 1／hygiene 12 过）；**E3 停手报矛盾**（E3② 与 p34 S-3／p221 R-6 两条既有判据互斥 ＋ `docs/la-space/tech-reference.md:233` 明文「哪怕只是 transcript 流水」算过滤后为空）→ 已暴露老大裁（WB 倾向 a：按 E3 改＋改两夹具＋docs）；profile 副本已同步（`index.js`＋`package.json`，10/10 SHA、兼容闸 issue=null）。
 > 📮 **2026-12-22 14:1x 已派发 Trae 1 件**：〈Antigravity 报告 tier3 收尾〉→ `exchange/log-trae.md`〈📮 派发 · Antigravity 报告 tier3 收尾〉（E1 `package.json` `files`＋`peerDeps`／E2 `mapQuery` 对调／E3 `anyRows` 探针口径（月月 nuance）／E4 `workspace-probe` 标停用／E5 `userMessageText` 口径）。零 key；**tier1 仍未动（要 key）**。
 > ✅ **2026-12-22 11:2x 复验成立**：Antigravity 报告「承重墙」tier2 四项小修（Trae `45a4c3f`；bundle 补口 WB `85b842f`）—— WB 独立复跑 verify-a/b/c/d = 5/5・6/6・7/7・5/5；回归 5 项全过（archive-manifest 10/10／migration-check 4／guard 1／hygiene 12／negtest 22）；Tier0 干净。**两问已定**：① `.dsh-home` profile 副本已同步（6 文件，10/10 SHA 一致）② answerer bundle `cordis.patch.yml` `policy: approve`→`reject`。→ TODO ✅；回复 `log-zcode.md`〈📥 苏苏回复 · 承重墙 tier2 已修并复验成立〉（呈 Antigravity／月月 独立验证销账）；log-trae 已清。
 > 📮 **2026-12-22 08:5x 已派发 Trae 1 件**：〈Antigravity 报告「承重墙」tier2 四项小修〉→ `exchange/log-trae.md`〈📮 派发 · Antigravity 报告「承重墙」tier2 四项小修〉（A `write.ts` 状态守卫＋事务／B `manifest.ts` 数据丢失／C `probe-guard`·`la-run` 漏口／D answerer `DEFAULT_POLICY` fail-closed）。**来路**：`exchange/log-zcode.md`〈📥 Antigravity 顺藤摸瓜深挖与核实报告〉§三·§四 tier2 ＋〈📥 月月独立核验 · Antigravity 报告〉（复算级 3 项全复现）；**老大 12-22 08:5x 交办：苏苏处理报告 → 做完在报告里回复 → Antigravity／月月独立验证销账**。⛔ 不含 tier1／tier3／tier4。
