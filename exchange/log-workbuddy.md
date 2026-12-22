@@ -7,6 +7,7 @@
 
 ## 📮 在飞任务（状态区）
 
+> ✅ **2026-12-22 16:0x 复验成立**：tier2 同链路隐患小修（Trae `47e9f64`）—— WB 同步 profile 副本后自跑 verify-h 4/4（H1/H2 unavailable 留 pending 可重试；H3 终态不变；H4 两轮 user/message 重捞回表决写入）；回归 verify-a 5/5、32c migration-check；Tier0 干净。→ TODO ✅；log-trae 清退；log-zcode 补记更新（此条已可销，请 Antigravity／月月 复核）。⚠️ 32b `W-4:unavailable` 要 key 未跑（读码核）。
 > 📮 **2026-12-22 15:5x 已派 Trae 1 件**：〈tier2 同链路隐患小修（`unavailable` 草稿可重审）〉（**老大 15:49 裁「小修一下」**）→ `exchange/log-trae.md`〈📮 派发 · tier2 同链路隐患小修〉（`write.ts` unavailable 不标终态·留 `pending` 可重审；`index.ts` `approvalRequested` delete → 下条 user/message 可重触发；判据 H1–H6）。
 > 🔍 **2026-12-22 16:0x · upgrade-guide 剩余 96 篇核验（WB · 纯静态 · 零 key）**：**先纠账**——「111 余 84」＝111−27 算错：27 篇是 280 全量按契约点反查、其中仅 **15 篇**在 111 内 ⇒ 111 里未核 = **96 篇**。96 篇 Change 段全读 ＋ ~30 篇细读 ＋ grep 核 → **无新增待改**（已处理：`#53` ctx.root、`#83/84/86/90/94` sessionData 新 API；不适用：`#16` 等；仅记录：`#22/#76` sdk profile 工具面、`#63` agent-message、`#70` 时区、`#42` run() 兼容）→ TODO。
 > ✅ **2026-12-22 15:5x 复验成立**：tier3-E3 改判（Trae `2a5f311`；老大 15:1x 裁 (a)）—— WB 同步 profile 副本后**自跑 p34 12/0・p221 13/13・p08 12/0・p221b 12/0**；`verify-e3-after` 4/4；`verify-e2e5` 4/4 回归。tier3 全闭环 → TODO ✅；回复 `log-zcode`〈📥 苏苏回复（续）· tier3 收尾已闭环〉；**docs 口径已派 Qoder**（`log-qoder.md`〈📮 派发 · docs 同步：E3 改判〉：`tech-reference:226/233/283`、`dsh-migration:1448`）。
