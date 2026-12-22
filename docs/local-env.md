@@ -924,7 +924,7 @@ D:\LA-runs\<task-id>\
 
 | 方式 | 例子 | 迁 `home` 后 |
 |---|---|---|
-| **A. 脚本自装**（`cpSync`／junction 到 `<home>/profiles/sdk/node_modules/@larryagent/` ＋ `--patch` insert） | `32a`／`32b`／`32c`／`34`／`36`／`381`／`workspace-probe`／**`015`（2026-12-05 改）** | ✅ 不受影响 |
+| **A. 脚本自装**（`cpSync`／junction 到 `<home>/profiles/sdk/node_modules/@larryagent/` ＋ `--patch` insert） | `32a`／`32b`／`32c`／`34`／`36`／`381`／`workspace-probe`（⏭️ 0.3.0 已停用 · 2026-12-22 E4：`ctx.sessions.create` 移除，保留作史料）／**`015`（2026-12-05 改）** | ✅ 不受影响 |
 | **B. 靠源 profile 已有** | **暂无现存样本**（`015` 曾是唯一孤例，已改 A 类） | 🔴 **哑掉**：探针不跑，且**不报错** |
 
 **可执行分类判据**：在新建的空 `home` 首次启动前，看 `<home>/profiles/sdk/node_modules/@larryagent/`：
@@ -954,4 +954,4 @@ D:\LA-runs\<task-id>\
 
 - `summary.json` 增 `seed_mode`＋`elapsed_s`；`writeSummary` **强制合并** `seed_mode`／`seed_ms`／`elapsed_s`／`elapsed`（未播种则显式 `null`，⛔ 不留缺键歧义）；目录名建议 `<ts>-<mode>-<sec>`。
 - **判据：同一入口新旧两版，不读正文、只看元数据可分辨**（12-02 两轮无 `seed_mode`、12-05 起有，判据当场生效）。
-- 已接入 5 个入口：`probe-32a`／`32b`／`32c`／`run-381-driver`／`workspace-probe`（⛔ 定义处 `embed-probe/probe-guard.mjs` 不是入口）；**5/5 已实跑**（WB 2026-12-05 ×4、砚砚 2026-12-06 ×1 两轮）。
+- 已接入 5 个入口：`probe-32a`／`32b`／`32c`／`run-381-driver`／`workspace-probe`（⛔ 定义处 `embed-probe/probe-guard.mjs` 不是入口）；**5/5 已实跑**（WB 2026-12-05 ×4、砚砚 2026-12-06 ×1 两轮）。（⏭️ `workspace-probe` 0.3.0 已停用 · 2026-12-22 E4：`ctx.sessions.create` 移除，文件保留作史料）

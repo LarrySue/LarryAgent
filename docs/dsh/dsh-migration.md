@@ -1218,6 +1218,7 @@ S4 实现位置（第 0 项终裁后确定）：**TS 插件挂 session 事件流
 | J6 | **强制启动依赖行为**：文档称 `storageDomain` ／ `sessionPersistence` 为**强制启动依赖**（缺失 ⇒ 插件 pending，**不**当空历史）⇒ 摘掉一个 peer 实测该 pending 行为 | 摘除前后对照读数 | 只测正路不算 |
 
 **③ 承载（WB 2026-10-09 装配面实测 ⇒ 老大裁「走 B」⇒ 已落地 · 零持久改动）**
+> ⏭️ **沿革注（2026-12-22 · E4）**：本装置 `workspace-probe` **0.3.0 已停用**（`ctx.sessions.create` 已移除 ⇒ 探针插件在 0.3.0 跑不了；文件保留作史料，不再维护／不再跑）。以下为 0.1.5 代当时的记录。
 - ⭐ **现状**：`workspace` **未进** `sdk` profile 装配 —— `dsh --profile sdk --dump-config`（361 行、`rc=0`）里 `workspace` 只以 `workspace-write` / `workspaceRoot`（权限 / 沙盒字段）出现，**无 `ctx.workspaceRegistry` 插件**；`profiles/sdk/node_modules/@deepseek-ai/` 的 **105 包里 0 个 `dsh-workspace`**。服务提供者 = `@deepseek-ai/dsh-workspace`（`0.1.5-rc.2`，public），上游自述 *「an optional host-side capability, not part of the agent-loop spine, and invisible to models」*；装配归属只在 `bundle/web-app` ＋ `api/remotes` ＋ `client/*` ＋ `webhook`，**不进 `dsh-base` / `dsh-sdk-app`**。
 - ✅ **承载解法 = 运行时 `--patch` 挂载（⛔ 不改任何持久文件）**。挂载件 = **`harness/scripts/workspace-probe/workspace.mount.patch.yml`**（受控源，照 3.7.2 形态）。**包实体已在共享层**（`.dsh-home/profiles/node_modules/@deepseek-ai/dsh-workspace`，`0.1.5-rc.2`，与 sdk profile **同代**）⇒ **无需 install、无需复制实体**，缺的只是装配登记。
   - ⚠️ **限定（「无需 install ／ 复制」只在源 `DSH_HOME` 成立 · WB 2026-10-09 补）**：实测装置按 381 形态每轮跑**临时 home**（`mkdtemp` ＋ 只 `cpSync(profiles/sdk)`），而 `dsh-workspace` **不在 `dsh@0.1.5-rc.2` 的安装闭包**（`@deepseek-ai/dsh` 的 `dependencies` **72 个、无 workspace 类包**，已核）⇒ `healProfilesModuleFallback` **不自建**（临时 home 重建的 240 包里无它）⇒ 装置须在**临时 home 内**自建目录链接指向源共享层同一实体。**代码级证据**：`harness/scripts/workspace-probe/run-wksp-probe.mjs:78`（`symlinkSync(SRC_SHARED_WS, <临时home>/profiles/node_modules/@deepseek-ai/dsh-workspace, 'junction')`）＋ 头注 `:13-14` ／ 源路径常量 `:30-31`；**互证内容**（J4 栈帧终点 `harness/.pnpm/@deepseek-ai+dsh-workspace@…`，`0.1.5-rc.2` 同代）原载 `exchange/log-trae.md`〈自曝〉节第 2 条 —— **该稿已于 2026-10-13 随交流区清理不可查**（清理笔 `4324954`；回溯 `git show 4324954^:exchange/log-trae.md`）⇒ ⭐ **本行即该互证内容的唯一留存，⛔ 勿再按旧路径去找**。⛔ 仍**不动源 `.dsh-home`（禁区未踩）** —— 此自建属装置**必需且正确**，**非缺陷**。
@@ -1445,7 +1446,7 @@ S4 实现位置（第 0 项终裁后确定）：**TS 插件挂 session 事件流
 **写入与人审（③）实现约束**：
 
 - 单表双 `kind`：`memories` 单表 ＋ `kind`（`transcript` 原文流水 ／ `memory` 人审摘要）；`kind` NOT NULL、无 DEFAULT（漏写即报错）；唯一索引改部分索引 `WHERE kind='transcript'`（有数据表加无默认 NOT NULL 列须走表重建）。
-- 读写路径 `kind` 归属：`insertRow` 显式 `transcript`；`selectRecent` 不过滤（整库非空探针）；`selectRecentFiltered`／`selectVectorRows`／`selectMissingVectors` 均 `kind='memory'`；`updateEmbedding` 不改。
+- 读写路径 `kind` 归属：`insertRow` 显式 `transcript`；`selectMemoryProbe` 只数 `kind='memory'` 行（库非空探针；2026-12-22 E3 改判，原 `selectRecent` 不过滤整库探针已替下）；`selectRecentFiltered`／`selectVectorRows`／`selectMissingVectors` 均 `kind='memory'`；`updateEmbedding` 不改。
 - 顺序：先通写侧并实测写出过 `memory` 行，再改召回（或先做 ④.1 迁出 memory 行）；召回改造 ⛔ 与写侧同批落地。
 - 人审闸：审批结果词汇封闭（`allowed-once`／`rejected`／`cancelled`／`unavailable`），**不能回传内容** ⇒ 编辑后的内容走独立 staging 通道；无 open turn 时 ask 被拒 ⇒ 闸只能挂 turn 内；服务 ⛔ provide 到根 ctx；同一插件 ⛔ 装两行。
 - 摘要生成：走 subagent（`ctx.agents.currentInitiator()` ＋ `ctx.subagents.start('spawn', …)`）；从 `turn/start` 起才有 parent（此前 4 个事件为 undefined），⛔ 在 `turn/start` 里立刻起，捕获 parent 后等根 `turn/end` ＋ 200ms 再委派；`harness.close()` 须等子 agent 落 `done` 帧；插件包须有 `package.json`。
@@ -1541,7 +1542,7 @@ S4 实现位置（第 0 项终裁后确定）：**TS 插件挂 session 事件流
 
 | # | 待实测项 | 影响的总表行 | 为什么值得测 | 归属 |
 |---|---|---|---|---|
-| ① | `workspace` **运行时行为**（membership 过滤、`attachSession` 流程）| 2.3.3 | 该行「可降级」**收益的大小**取决于它：兑现 ⇒ 我方只写隔离语义；不兑现 ⇒ 分组底座也要自建 | DSH-3 ｜ ✅ **判据已落** = 本稿〈DSH-3 · 待实测 ①：`workspace` 运行时行为 判据口径 ＋ 承载前置实测〉（WB 2026-10-09）；✅ **承载已就绪（老大 2026-10-09 裁「走 B」）**：该节 ③ 实测 ⇒ `sdk` profile 未装配 `dsh-workspace`（实体已在共享层、同代）⇒ 走**运行时 `--patch` 挂载**（挂载件受控源 = `harness/scripts/workspace-probe/workspace.mount.patch.yml`，零持久改动） |
+| ① | `workspace` **运行时行为**（membership 过滤、`attachSession` 流程）| 2.3.3 | 该行「可降级」**收益的大小**取决于它：兑现 ⇒ 我方只写隔离语义；不兑现 ⇒ 分组底座也要自建 | DSH-3 ｜ ✅ **判据已落** = 本稿〈DSH-3 · 待实测 ①：`workspace` 运行时行为 判据口径 ＋ 承载前置实测〉（WB 2026-10-09）；✅ **承载已就绪（老大 2026-10-09 裁「走 B」）**：该节 ③ 实测 ⇒ `sdk` profile 未装配 `dsh-workspace`（实体已在共享层、同代）⇒ 走**运行时 `--patch` 挂载**（挂载件受控源 = `harness/scripts/workspace-probe/workspace.mount.patch.yml`，零持久改动）（⏭️ 2026-12-22 E4：装置 `workspace-probe` 0.3.0 已停用——`ctx.sessions.create` 移除；文件保留作史料） |
 | ② | `ctx.tools.restrict()` **真 agent 轮** deny 后模型侧行为 | 2.7.2 | 2.7.2 覆盖面的**另一半**（preset 只覆盖两个 knob）；上游无文档，只有实证 | DSH-4 验收 |
 | ③ | `token-meter` **长会话**稳定性与成本 | 2.7.4 / 2.8.3 | 承接的**可靠性**；与 `llm` 组 52 条欠账相关 | DSH-4 验收 |
 | ④ | `settings/*/redact.ts` 是否**真** fail-open（构造用例复现）| 2.7.3 / §5.1 | 决定**风险条力度**：源码标记为真，但「当前确实 fail-open」我方未复现 | DSH-3 |
