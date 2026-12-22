@@ -557,6 +557,8 @@ export interface ManifestEntry {
     no_project_dependency: true
   }
   archive_state: 'present' | 'missing' | 'unreadable'
+  /** 仅 `archive_state === 'unreadable'` 时有值：最近一次读失败原因 */
+  unreadable_reason?: string
   checksum: ManifestChecksum | null
   last_known: (ManifestChecksum & { last_seen_at: string }) | null
   stats: ManifestStats | null
@@ -770,39 +772,51 @@ export interface ManifestRefreshResult {
   checkedAt: string
 }
 
-function readExistingEntries(manifestPath: string, errors: string[]): ManifestEntry[] {
-  if (!existsSync(manifestPath)) return []
+function readExistingEntries(manifestPath: string, errors: string[]): { entries: ManifestEntry[]; preserved: string[] } {
+  if (!existsSync(manifestPath)) return { entries: [], preserved: [] }
   let text: string
   try {
     text = readFileSync(manifestPath, 'utf8')
   } catch (err) {
     errors.push(`manifest read failed: ${err instanceof Error ? err.message : String(err)}`)
-    return []
+    return { entries: [], preserved: [] }
   }
   const entries: ManifestEntry[] = []
+  // ⚠️ 读不懂的行（未知 manifest_version／形状不对／坏 JSON）⛔ 不静默丢：
+  //    writeManifestAtomic 会原样写回，否则一次刷新即永久删除未来版本或损坏行。
+  const preserved: string[] = []
   for (const line of text.split('\n')) {
     if (!line.trim()) continue
+    let parsed: unknown
     try {
-      const parsed = JSON.parse(line) as ManifestEntry
-      if (
-        parsed &&
-        typeof parsed.archive === 'string' &&
-        parsed.manifest_version === MANIFEST_VERSION &&
-        parsed.origin !== undefined &&
-        parsed.format !== undefined
-      ) {
-        entries.push(parsed)
-      }
+      parsed = JSON.parse(line)
     } catch (err) {
       errors.push(`manifest line parse failed: ${err instanceof Error ? err.message : String(err)}`)
+      preserved.push(line)
+      continue
+    }
+    const candidate = parsed as Partial<ManifestEntry> | null
+    if (
+      candidate &&
+      typeof candidate.archive === 'string' &&
+      candidate.manifest_version === MANIFEST_VERSION &&
+      candidate.origin !== undefined &&
+      candidate.format !== undefined
+    ) {
+      entries.push(candidate as ManifestEntry)
+    } else {
+      const version = candidate && typeof candidate === 'object' ? (candidate as { manifest_version?: unknown }).manifest_version : undefined
+      errors.push(`manifest line preserved (unsupported shape/version=${String(version)})`)
+      preserved.push(line)
     }
   }
-  return entries
+  return { entries, preserved }
 }
 
-function writeManifestAtomic(manifestPath: string, entries: ManifestEntry[]): void {
+function writeManifestAtomic(manifestPath: string, entries: ManifestEntry[], preserved: string[] = []): void {
   mkdirSync(dirname(manifestPath), { recursive: true })
-  const body = entries.map((entry) => JSON.stringify(entry)).join('\n') + (entries.length ? '\n' : '')
+  const lines = [...entries.map((entry) => JSON.stringify(entry)), ...preserved]
+  const body = lines.join('\n') + (lines.length ? '\n' : '')
   const tmp = `${manifestPath}.tmp-${process.pid}`
   writeFileSync(tmp, body, 'utf8')
   renameSync(tmp, manifestPath)
@@ -814,9 +828,10 @@ function missingEntry(prev: ManifestEntry, checkedAt: string): ManifestEntry {
     origin: { ...prev.origin, last_checked_at: checkedAt },
     archive_state: 'missing',
     checksum: null,
+    // checksum 已空（如连续第二次 missing）时回退保留上一份 last_known，⛔ 不丢成 null
     last_known: prev.checksum
       ? { ...prev.checksum, last_seen_at: prev.origin.last_checked_at }
-      : null,
+      : prev.last_known,
     stats: prev.stats ? { ...prev.stats, stale: true } : null,
     completeness: completenessFor(null, 'missing', checkedAt),
   }
@@ -855,6 +870,7 @@ function unreadableEntry(
   return {
     ...merged,
     archive_state: 'unreadable',
+    unreadable_reason: reason,
     checksum: null,
     last_known: prev?.checksum
       ? { ...prev.checksum, last_seen_at: prev.origin.last_checked_at }
@@ -878,7 +894,9 @@ export async function refreshArchiveManifest(
   const checkedAt = now.toISOString()
   const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC'
   const errors: string[] = []
-  const previous = readExistingEntries(options.manifestPath, errors)
+  const existing = readExistingEntries(options.manifestPath, errors)
+  const previous = existing.entries
+  const preserved = existing.preserved
   const previousByArchive = new Map(previous.map((entry) => [entry.archive, entry]))
   const scanned = scanSessionArchives(options.home)
   const entries: ManifestEntry[] = []
@@ -994,8 +1012,8 @@ export async function refreshArchiveManifest(
   }
 
   entries.sort((a, b) => a.archive.localeCompare(b.archive))
-  if (entries.length > 0 || existsSync(options.manifestPath)) {
-    writeManifestAtomic(options.manifestPath, entries)
+  if (entries.length > 0 || preserved.length > 0 || existsSync(options.manifestPath)) {
+    writeManifestAtomic(options.manifestPath, entries, preserved)
   }
 
   return {

@@ -11,6 +11,9 @@
  *   2. （可选）编辑通道 `updateStagedContent(db, id, content)` 改的是 staging；
  *   3. `approveAndWrite(stageId, …)` —— 调审批**表决**（只拿四态，接口不带内容）；
  *      仅 `allowed-once` 时**重读 staging 的最新内容**再落库 ⇒ 编辑后的版本才是入库版本。
+ *      ⚠️ 状态守卫：入口与重读后都要求 `status === 'pending'`；UPDATE（`WHERE status='pending'`
+ *      且 `changes===1`）＋ INSERT `memories` 同一事务提交 ⇒ 并发／重试／已 rejected 的 stage
+ *      不重复入库、不把状态改回 written。
  *
  * WHY staging 表而不是内存：编辑通道必须能在"审批等待期间"被外部（编辑器／测试装置）
  * 修改，且进程重启后仍可核对；表也能被探针直接 SELECT 取证。
@@ -142,9 +145,11 @@ export function updateStagedContent(db: DatabaseSync, stageId: number, content: 
   return Number(info.changes) === 1
 }
 
-function markStagedDecided(db: DatabaseSync, stageId: number, status: string): void {
-  db.prepare('UPDATE memory_write_staging SET status = ?, decided_at = datetime(\'now\',\'localtime\') WHERE id = ?')
-    .run(status, stageId)
+/** 只允许改写仍为 pending 的行（已决定的 stage 不覆盖）；返回是否真的改了一行。 */
+function markStagedDecided(db: DatabaseSync, stageId: number, status: string): boolean {
+  const info = db.prepare("UPDATE memory_write_staging SET status = ?, decided_at = datetime('now','localtime') WHERE id = ? AND status = 'pending'")
+    .run(status, stageId) as { changes: number | bigint }
+  return Number(info.changes) === 1
 }
 
 /** 审批通道的最小结构面（只表决，⛔ 接口不携带内容） */
@@ -180,6 +185,10 @@ export function createMemoryWriteGate(db: DatabaseSync, requestApproval: Approva
       if (staged === undefined) {
         return { outcome: 'unavailable', writtenId: null, usedContent: null }
       }
+      // 状态守卫（入口）：已决定（written／rejected／…）的 stage 再调 ⇒ 不表决、不写、不改状态
+      if (staged.status !== 'pending') {
+        return { outcome: 'unavailable', writtenId: null, usedContent: null, error: `stage not pending (status=${staged.status})` }
+      }
       let outcome: string
       try {
         outcome = await requestApproval({
@@ -198,17 +207,40 @@ export function createMemoryWriteGate(db: DatabaseSync, requestApproval: Approva
         markStagedDecided(db, stageId, outcome)
         return { outcome, writtenId: null, usedContent: null }
       }
-      // ⚠️ 批准后**重读** staging：审批等待期间可能被编辑 ⇒ 入库的是编辑后的版本（W-3）
+      // ⚠️ 批准后**重读** staging：审批等待期间可能被编辑 ⇒ 入库的是编辑后的版本（W-3）；
+      //    也可能已被并发／重试决定 ⇒ 状态守卫（重读后）不写。
       const current = readStaged(db, stageId)
       if (current === undefined) {
         return { outcome: 'unavailable', writtenId: null, usedContent: null }
       }
-      const writtenId = writeMemorySummary(
-        db,
-        { sessionId: current.session_id, sourceEventSeq: current.source_event_seq, content: current.content },
-        hooks,
-      )
-      markStagedDecided(db, stageId, 'written')
+      if (current.status !== 'pending') {
+        return { outcome: 'unavailable', writtenId: null, usedContent: null, error: `stage not pending (status=${current.status})` }
+      }
+      // 事务：UPDATE（仅 pending、changes===1）＋ INSERT memories 同进同退；
+      // 并发两次只有一个事务能改成 written，另一个 changes=0 ⇒ 回滚、不落行。
+      let writtenId: number | null = null
+      db.exec('BEGIN IMMEDIATE')
+      try {
+        const info = db.prepare("UPDATE memory_write_staging SET status = 'written', decided_at = datetime('now','localtime') WHERE id = ? AND status = 'pending'")
+          .run(stageId) as { changes: number | bigint }
+        if (Number(info.changes) === 1) {
+          writtenId = insertMemoryRow(db, {
+            sessionId: current.session_id,
+            sourceEventSeq: current.source_event_seq,
+            content: current.content,
+          })
+          db.exec('COMMIT')
+        } else {
+          db.exec('ROLLBACK')
+        }
+      } catch (error) {
+        try { db.exec('ROLLBACK') } catch { /* 事务未开启或已回滚 */ }
+        throw error
+      }
+      if (writtenId === null) {
+        return { outcome: 'unavailable', writtenId: null, usedContent: null, error: 'stage no longer pending (concurrent decision)' }
+      }
+      hooks.afterInsert?.(writtenId, current.content)
       return { outcome, writtenId, usedContent: current.content }
     },
   }

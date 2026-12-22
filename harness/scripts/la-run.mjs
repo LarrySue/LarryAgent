@@ -48,7 +48,7 @@ import {
 import { spawn, spawnSync } from 'node:child_process'
 import { dirname, join, resolve } from 'node:path'
 import { performance } from 'node:perf_hooks'
-import { createRepoGuard, CONVENTION_TOP_LEVEL } from './embed-probe/probe-guard.mjs'
+import { createRepoGuard, CONVENTION_TOP_LEVEL, CONVENTION_RELATIVE } from './embed-probe/probe-guard.mjs'
 
 const NL = String.fromCharCode(10)
 const IS_WIN = process.platform === 'win32'
@@ -71,13 +71,17 @@ function tsTag(date = new Date()) {
   return date.toISOString().replace(/[:.]/g, '-')
 }
 
-/** 执行根名只允许 [A-Za-z0-9._-]；其余字符替换为 '-'。 */
+/**
+ * 执行根名只允许 [A-Za-z0-9._-]；其余字符替换为 '-'。
+ * ⚠️ 再剥掉首尾的 `.`／`-`：`.`／`..` 是父目录跳转（`--task ..` 会越出 base）。
+ */
 function sanitizeTaskId(raw) {
   return String(raw ?? '')
     .trim()
     .replace(/[^A-Za-z0-9._-]+/g, '-')
-    .replace(/^-+|-+$/g, '')
+    .replace(/^[.-]+|[.-]+$/g, '')
     .slice(0, 80)
+    .replace(/^[.-]+|[.-]+$/g, '')
 }
 
 function normPath(p) {
@@ -127,7 +131,7 @@ function assertOutsideRepo(target, repoRoot, what) {
 }
 
 /**
- * §3.4 硬约束 3：执行根的祖先链不得出现 `.git`／约定名文件。
+ * §3.4 硬约束 3：执行根的祖先链不得出现 `.git`／约定名文件（顶层名 ＋ 相对路径名）。
  * 只查已存在的祖先目录；根目录本体由入口守卫（③）扫描。
  */
 function assertCleanAncestors(target) {
@@ -138,6 +142,10 @@ function assertCleanAncestors(target) {
       if (existsSync(join(current, '.git'))) hits.push(join(current, '.git'))
       for (const name of CONVENTION_TOP_LEVEL) {
         const full = join(current, name)
+        if (existsSync(full)) hits.push(full)
+      }
+      for (const rel of CONVENTION_RELATIVE) {
+        const full = join(current, ...rel.split('/'))
         if (existsSync(full)) hits.push(full)
       }
     }

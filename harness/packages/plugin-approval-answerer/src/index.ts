@@ -94,7 +94,12 @@ interface AgentLike {
   ctx?: Ctx
 }
 
-const DEFAULT_POLICY: NonNullable<Config['policy']> = 'approve'
+/**
+ * 未显式配 `policy` 时的缺省策略（fail-closed，2026-12-22 Antigravity／月月报告 tier2-D）：
+ * 选 `'reject'` 而不是 `'delegate'` —— 显式拒绝是确定结果（不依赖下游 waterfall 有没有别的答者、
+ * 不指望超时兜底）；需要别人接（官方审批桥／远端真人）时由部署方显式配 `policy: delegate`。
+ */
+const DEFAULT_POLICY: NonNullable<Config['policy']> = 'reject'
 
 /** 探测式取服务：缺失返回 undefined，**绝不抛**。 */
 function probe<T>(ctx: Ctx, service: string): T | undefined {
@@ -140,7 +145,7 @@ export function caseOfRequest(req: ApprovalRequestEvent): string {
  *      `signal` 中止 ⇒ `'cancelled'`，实测见报告）｜`throw` → 抛错（服务归一化为 `'unavailable'`）
  *   `malformed` → 返回**不合词汇**的值（服务归一化为 `'unavailable'`；"渠道断裂"的同进程替身）
  *   `delegate` → `'delegate'`（不认领 ⇒ `next()`）
- *   `from-request` → 由 `reason` 的 `case=` 选上述之一，缺省 `approve`
+ *   `from-request` → 由 `reason` 的 `case=` 选上述之一，无 `case=` 时退回 `DEFAULT_POLICY`（`reject`）
  * @param config - 已归一化配置
  * @param marker - 打点文件路径（null = 关闭）
  * @returns 答者实现

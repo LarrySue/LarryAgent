@@ -319,10 +319,17 @@ function scanConventionDir(dir) {
   return hits
 }
 
-/** dir 内部任意层级的约定名（跳过点目录、node_modules、史料与构建产物） */
+/**
+ * dir 内部任意层级的约定名（跳过 node_modules、史料与构建产物）。
+ * ⚠️ 不跳点目录：`.agents` 等本就以点开头，且要在任意层级的子目录下判 `CONVENTION_RELATIVE` 命中。
+ */
 function scanConventionTree(dir) {
   const hits = []
   const walk = (cur, relDir) => {
+    for (const rel of CONVENTION_RELATIVE) {
+      const full = join(cur, ...rel.split('/'))
+      if (existsSync(full)) hits.push({ kind: 'convention', rel: relDir ? `${relDir}/${rel}` : rel, path: full })
+    }
     let entries
     try {
       entries = readdirSync(cur, { withFileTypes: true })
@@ -334,8 +341,7 @@ function scanConventionTree(dir) {
       const full = join(cur, name)
       const rel = relDir ? `${relDir}/${name}` : name
       if (entry.isDirectory()) {
-        const lower = normalizeName(name)
-        if (lower.startsWith('.') || DEEP_SKIP_DIRS.has(lower)) continue
+        if (DEEP_SKIP_DIRS.has(normalizeName(name))) continue
         walk(full, rel)
       } else if (entry.isFile() && CONVENTION_SET.has(normalizeName(name))) {
         hits.push({ kind: 'convention', rel, path: full })
@@ -1012,6 +1018,9 @@ function negtest() {
 
     // ══ B1-c 运行面断言 / 直跑标记（WB 2026-12-02 定死签名） ══
     const assertTree = newTree('assert-')
+    // 对照臂必须同时隔离 DSH_AGENTS_HOME（第4条）：直跑环境未注入时它会回落真实 ~/.agents ⇒ 天然不满足
+    const savedAgentsHomeForControl = process.env.DSH_AGENTS_HOME
+    process.env.DSH_AGENTS_HOME = join(assertTree.root, 'agents-home')
     let assertControl = true
     try {
       assertDshHomeIsolated({ dshHome: assertTree.home, cwd: assertTree.workspace, repoRoot: assertTree.repo })
@@ -1021,7 +1030,7 @@ function negtest() {
     check(
       'assert/对照通过',
       assertControl,
-      `home=${assertTree.home} cwd=${assertTree.workspace} repo=${assertTree.repo}`,
+      `home=${assertTree.home} cwd=${assertTree.workspace} repo=${assertTree.repo} DSH_AGENTS_HOME=${process.env.DSH_AGENTS_HOME}`,
     )
 
     const expectThrow = (name, fn, needle) => {
@@ -1054,6 +1063,22 @@ function negtest() {
       () => assertDshHomeIsolated({ dshHome: '', cwd: assertTree.workspace, repoRoot: assertTree.repo }),
       '参数',
     )
+    // ④ DSH_AGENTS_HOME 负证：指向真实用户目录之下 ⇒ 第4条；
+    //    未设置 ⇒ 回落真实 ~/.agents ⇒ 同样第4条（fail-closed）
+    process.env.DSH_AGENTS_HOME = join(realHomeRaw, '.agents-boundary-negtest')
+    expectThrow(
+      'assert/④DSH_AGENTS_HOME在真实home',
+      () => assertDshHomeIsolated({ dshHome: assertTree.home, cwd: assertTree.workspace, repoRoot: assertTree.repo }),
+      '第4条',
+    )
+    delete process.env.DSH_AGENTS_HOME
+    expectThrow(
+      'assert/④DSH_AGENTS_HOME未设置回落真实home',
+      () => assertDshHomeIsolated({ dshHome: assertTree.home, cwd: assertTree.workspace, repoRoot: assertTree.repo }),
+      '第4条',
+    )
+    if (savedAgentsHomeForControl === undefined) delete process.env.DSH_AGENTS_HOME
+    else process.env.DSH_AGENTS_HOME = savedAgentsHomeForControl
 
     const savedFlag = process.env.LA_RUN_GUARDED
     delete process.env.LA_RUN_GUARDED
@@ -1086,7 +1111,7 @@ function negtest() {
     console.log(`${NL}negtest: FAIL ${failed.length}/${results.length} —— ${JSON.stringify(failed.map((item) => item.name))}`)
     process.exit(2)
   }
-  console.log(`${NL}negtest: 负证全部成立（${results.length} 条；对照绿 ＋ 四面包各红 ＋ 黄灯不阻断 ＋ junction 仍红 ＋ 运行面断言三条＋参数缺失 ＋ 直跑标记）；退出码 1＝守卫如预期变红`)
+  console.log(`${NL}negtest: 负证全部成立（${results.length} 条；对照绿 ＋ 四面包各红 ＋ 黄灯不阻断 ＋ junction 仍红 ＋ 运行面断言四条＋参数缺失 ＋ 直跑标记）；退出码 1＝守卫如预期变红`)
   process.exit(1)
 }
 

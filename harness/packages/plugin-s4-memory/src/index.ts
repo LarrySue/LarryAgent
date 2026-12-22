@@ -619,7 +619,9 @@ export function apply(ctx: Context, userConfig: Partial<Config> = {}): void {
       draftCounts.set(sid, count)
       maybeDraft(session, event, sid, count)
     }
-    if (type === 'user/message') maybeRequestPendingApproval(sid, parentOfCurrentTurn())
+    if (type === 'user/message' && isRealUserSource((event as unknown as UserMessageLike).data?.source)) {
+      maybeRequestPendingApproval(sid, parentOfCurrentTurn())
+    }
   })
 
   function parentOfCurrentTurn(): unknown {
