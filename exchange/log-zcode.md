@@ -237,6 +237,7 @@ docstring 写「被 api/chat.py 调用」，实际调用方是 `services/chat_se
 
 - **tier1**：官方审批桥 e2e → `plugin-sdk-relay` 退役 —— 未跑（要 key）；月月「三端源码对上 ≠ e2e 过」照记。
 - **tier3 剩余**：`package.json` `files`／`peerDependencies`、`mapQuery || sessionQuery`、`anyRows`（按月月 nuance，另定判据）、`workspace-probe` 标停用 —— 未动；同型 `mainchain:463`／`run-36`·`p02` 已于 12-21 闭环（`02640db`）。
+- **同链路隐患（只记不改；2026-12-22 16:0x 补记）**：`index.ts:563` `setTimeout(0)` 发审批 · 跨 turn 返回 `unavailable` 时 `write.ts:203` 仍 `markStagedDecided(..., 'unavailable')` ⇒ 草稿永久标 unavailable、无重审机会（报告 §三.2 原句）。**WB 派单时划作「只记不改」未修**——原回复边界段漏列此条（月月销账意见「苏苏回复未覆盖」指出）现补上。**待老大裁：修／「不作」**。
 - **tier4**：照报告「不干／封存」。
 - ⛔ 不声称「Antigravity 报告全部销账」——本回复只覆盖 tier2。
 
