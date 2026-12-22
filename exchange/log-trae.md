@@ -19,11 +19,11 @@
 | **完成线 A① · 主链路端到端一键复跑**（新建→回合含工具调用/审批→持久化→恢复） | **Trae** | `harness/scripts/run-mainchain-e2e.mjs` | ✅ **2026-12-16 21:0x WB 独立复验成立**（`1fe9f6a`）：**WB 带 key 独立跑 → 12/12 全 PASS**（两臂）；J5-A 同进程续轮＋J5-B 新进程读盘还原。过程段已清退 | 2026-12-16 |
 | **②.2.1 `recallMinTop` 绝对下限兜底**（相对门 top1 恒过门 → 补绝对下限） | **Trae** | `harness/packages/plugin-s4-memory/src/recall.ts` ／ `index.ts` ＋ `p221b` 探针 | ✅ **2026-12-17 WB 独立复验成立**（`0cdf26f`）：WB 复跑 p221b 12/12、p221 13/13、backend 212 passed；默认 0 不生效。过程段已清退 | 2026-12-17 |
 | **Antigravity 报告「承重墙」tier2 四项小修**（write.ts 状态守卫＋事务／manifest.ts 数据丢失／probe-guard·la-run 漏口／answerer DEFAULT_POLICY fail-closed） | **Trae** | `plugin-s4-memory/src/{write,manifest}.ts`＋`index.ts:622` ／ `plugin-approval-answerer/src/index.ts` ／ `scripts/{embed-probe/probe-guard.mjs,la-run.mjs}` | ✅ **2026-12-22 WB 独立复验成立**（`45a4c3f`；自跑 verify-a/b/c/d = 5/5・6/6・7/7・5/5 ＋ 回归 5 项；bundle 补口 WB `85b842f`）＋ profile 副本已同步（10/10 SHA）；过程段已清退 | 2026-12-22 |
-| **Antigravity 报告 tier3 收尾**（package.json `files`＋`peerDependencies`／`mapQuery||sessionQuery` 对调／`anyRows` 探针口径／`workspace-probe` 标停用／`userMessageText` 口径） | **Trae** | `plugin-s4-memory/{package.json,src/index.ts}` ／ `scripts/workspace-probe/`（注释） | ✅ **E1／E2／E4／E5 WB 复验成立**（`faa4188`）；**E3 老大 15:1x 裁 (a)** → 已派改判（见下〈📮 派发 · tier3-E3 「库非空」探针改判〉） | 2026-12-22 |
+| **Antigravity 报告 tier3 收尾**（package.json `files`＋`peerDependencies`／`mapQuery||sessionQuery` 对调／`anyRows` 探针口径／`workspace-probe` 标停用／`userMessageText` 口径） | **Trae** | `plugin-s4-memory/{package.json,src/index.ts}` ／ `scripts/workspace-probe/`（注释） | ✅ **E1／E2／E4／E5 WB 复验成立**（`faa4188`）；**E3 老大 15:1x 裁 (a)** → 改判已交付（`2a5f311`；已 build，**待 WB 同步 profile 副本**后补跑 p34／p221／p221b／p08 读数），见下方〈📥 交付 · tier3-E3 改判〉 | 2026-12-22 |
 
 > ✅ **WB 2026-12-16 21:0x 复验成立**：完成线 A① 主链路端到端一键复跑（Trae `1fe9f6a`）—— **WB 独立跑 `run-mainchain-e2e.mjs` → EXIT 0，12/12 PASS**（main 7 ＋ noanswerer 5）；J0–J4／J5-A 同进程续轮／J5-B 新进程读盘还原全绿；跨进程 resume 被拒＝DSH-3.2 已定性 015 缺口（OBS，不进判据）。过程段已清退（回溯 `git log -p -- exchange/log-trae.md`）。
 > ✅ **WB 2026-12-16 19:5x 复验成立**：DSH-4 ④.1 记忆迁移 ＋ 召回等价性验收（Trae `88e9f9c`）—— 迁移脚本＋p41 探针 15/15（WB 独立复跑 PASS=15 FAIL=0）；现场源 0 行（后端 memories=0／.dsh-home 53 行 transcript 无 kind）；合成源 160 条全绿；pytest 212 passed。过程段已清退（回溯 `git log -p -- exchange/log-trae.md`）。
-> 📌 在飞：**tier3-E3 改判**（老大 15:1x 裁 (a)）→ 见下方〈📮 派发 · tier3-E3 「库非空」探针改判〉。E1／E2／E4／E5 已 WB 复验成立（`faa4188`）。F1／F3 归 Qoder（`log-qoder.md`）。
+> 📌 在飞：**tier3-E3 改判已交付待同步／复验**（`2a5f311`，已 build；⛔ 未动 `.dsh-home`——请 WB 同步 `plugin-s4-memory/lib` 后跑 p34／p221／p221b／p08 出读数，见下方〈📥 交付 · tier3-E3 改判〉）。E1／E2／E4／E5 已 WB 复验成立（`faa4188`）。F1／F3 归 Qoder（`log-qoder.md`）。
 
 > 🗂 **2026-12-01（WB）清理**：派发〈探针小修三合一〉段 ＋ 交付〈探针小修三合一〉段已清退（119 行）。**承接**：结论与 WB 独立复跑读数 → `TODO.md`〈探针技术债〉③／④／W-3 三条「已闭环（2026-12-01）」＋ 新增 ⑤（`OLD_HOME` 仓内临时根，`harness/` 下）。**实现 `b842a98`／交付 `329751a`／复验 `4d4cb0e`**；W-1 的 `waitForAllVectors` 加 `kind` 可选参数（默认分支 SQL 逐字不变）。回溯 `git log -p -- exchange/log-trae.md`。
 
@@ -255,6 +255,61 @@ E3-repro-r6-transcript-only  库内 kind={"transcript":2}；text 空=true；fall
 
 ### 7 · 禁区
 - ⛔ 不改 `.dsh-home`（build 完报 WB 同步）；⛔ 不放宽判据取绿；⛔ 不删判据编号；⛔ 不碰 tier1／tier4；⛔ 不回改 E1／E2／E4／E5；⛔ 凭据不落盘；测试数据不带真实身份；⛔ 不用 `git rm`；⛔ 不 push。
+
+---
+
+## 📥 交付 · tier3-E3 改判（砚砚 · 2026-12-22）
+
+**结论先行**：**G1 成立**；**E3 现象消解已在源码 lib 上实测成立**（改前→改后对照见下）；**G2／G3／G4 的探针读数待 WB 同步 `.dsh-home` profile 副本后补跑**——已 build，p34 直跑现停手 `exit 2：部署件与源码构建产物不同 SHA-256`（⛔ 未动 `.dsh-home`）。实现 `2a5f311`；证据 `D:/Code/_trae-evidence/tier3-e3/`（已更新 EX-02／`_ASSET.md`）；零 key。
+
+### 改动
+
+- **G1 · `plugin-s4-memory/src/index.ts`**
+  - `selectRecent`（不过滤）→ **`selectMemoryProbe`**：`SELECT id, content, created_at FROM memories WHERE kind = 'memory' ORDER BY id DESC LIMIT ?`；`:407` 注释加「⚠️ 改判（tier3·E3 · 老大裁 (a) 2026-12-22）」，旧解释与旧 SQL 原文留作注。
+  - 两处 anyRows（provider `recallText` 与 semantic `rows.length===0` 分支）都改走 `selectMemoryProbe`。
+  - `semanticRecallText` 开头加早退：无 kind='memory' 行 ⇒ `return { text:'', emptyReason:'no-memory-rows' }`（在 `embedder.ready()` 与 `encode` **之前**）⇒ transcript-only 不空跑 encode、不写任何降级行。
+- **G2 · `embed-probe/p34-kind-recall-filter-probe.mjs`**
+  - S-3 夹具：原「只有跨会话 transcript」→ **本会话 memory 行**（`seedRows` A/101、A/102 kind='memory' ＋ `emitUserMessage('A',1,Q_TEXT)`）；判据条件**原样不改**（`text==='' && fallback===PLACEHOLDER && emptyMarkerHits===1 && gateHit!==''`）；读数文件改名 `S3-current-session-memory.json`。
+  - S-3b：`S-3b-selectRecent-sees-transcript` → **`S-3b-fixture-rows（2026-12-22 E3 改判；原 S-3b-selectRecent-sees-transcript）`**，断言 `memoryRows===2 && transcriptRows===1`（本会话 memory 行在库、两条召回路看不见它）。
+  - **新增 S-3c**（`phaseS3c()` ＋ main 调用）：transcript-only 库（seed B/1 transcript ＋ emit A/1）⇒ `memoryRows===0 && transcriptRows===2 && fallback==='' && text==='' && emptyMarkerHits===0 && gateLines.length===0`；读数 `S3c-transcript-only.json`。
+  - 头注释同步改判（目标口径 selectMemoryProbe；S-3／S-3b／S-3c 三条）。
+- **G3 · `embed-probe/p221-gate-probe.mjs`**
+  - `phaseEmpty(seedCurrentOnly=true)`：保留两条 `emitUserMessage`（供 query）＋ 补 `seedRows` 两条**本会话 A 的 memory 行**（`embedding: Buffer.from([0])` 占位非 null，免得后台回填多跑 encode）；`R-6-filtered-empty`／`R-6-vacuum-control` 判据条件**原样**；真空库臂不动；R-6 段注释加改判注。
+
+### 判据读数（源码 lib 直调；改前= `tidy/repro-e3.mjs`，改后= `tier3-e3/verify-e3-after.mjs`）
+
+改前（`tier3-tidy/repro-e3.mjs`，未改代码时留档）：
+```
+PASS  E3-repro-transcript-only-every-turn  库内 kind={"transcript":3}；两轮 fallback 均=U+200B=true；text 均空=true；RECALL_EMPTY_MARK×2；RECALL_GATE_MARK×2；…
+PASS  E3-repro-r6-transcript-only  库内 kind={"transcript":2}；text 空=true；fallback=U+200B=true；RECALL_EMPTY_MARK=1；RECALL_GATE_MARK=1
+```
+改后（`node D:\Code\_trae-evidence\tier3-e3\verify-e3-after.mjs`，`EXIT_AFTER=0`）：
+```
+PASS  A-transcript-only-treated-empty  库内 kind={"transcript":3}；两轮 fallback=["",""]；text 均空=true；RECALL_EMPTY_MARK=0；RECALL_GATE_MARK=0
+PASS  B-current-session-memory-filtered-empty  库内 kind={"memory":2,"transcript":1}；fallback=U+200B=true；text 空=true；RECALL_EMPTY_MARK=1；gate 行含 reason=no-cross-session-vectors=true
+PASS  C-vacuum-control-unchanged  真空库：fallback=""；text 空=true；RECALL_EMPTY_MARK=0；gate 行=0
+PASS  D-transcript-only-skips-embed-and-model-check  transcript-only＋空模型缓存：fallback=""；degraded 行=0（含 model-not-ready=0）；gate 行=0
+summary: 4/4 PASS
+```
+⇒ transcript-only：占位／EMPTY／GATE 全 0（现象消解）；本会话 memory 行：占位＋`EMPTY=1`＋gate 行原样；真空库不变；D 臂证明 transcript-only 连 `model-not-ready` 降级行都不写（未进 encode 路径）。
+
+**E2／E5 回归**（`tier3-tidy/verify-e2e5.mjs` 重跑）→ `summary: 4/4 PASS`。
+
+**build**：`pnpm --filter @larryagent/plugin-s4-memory run build` → `$ tsc -p tsconfig.json`，`EXIT_BUILD=0`。
+
+### 待 WB 同步后补跑（G2／G3／G4）
+
+- 现状：`P34_EVIDENCE_DIR=… node harness/scripts/embed-probe/p34-kind-recall-filter-probe.mjs` → `[P34] ❌ 部署件与源码构建产物不同 SHA-256：停手（exit 2，不拿旧件跑判据）`，`EXIT_P34=2`（预同步读数落 `tier3-e3/p34-pre-sync/`）。
+- 原因：p08／p221／p221b／p34 都 import `DEPLOYED = .dsh-home/profiles/sdk/node_modules/@larryagent/plugin-s4-memory`；本次 rebuild 只变 `lib/index.js`。
+- **请 WB 同步 profile 副本**（`plugin-s4-memory/lib`），同步后我跑 p08／p221／p221b／p34 出全绿读数（或 WB 直接跑）。
+
+### 自曝／边界
+
+1. **未闭合项**：G2（p34 全绿）／G3（p221 全绿）／G4（p08＋p221b 全绿）的探针实跑读数——等 WB 同步；源码 lib 上的行为判据（E3 现象消解＋不弱化）已全过。
+2. `semanticRecallText` 新增的早退使 transcript-only 不再写 `model-not-ready` 降级行（D 臂 degraded=0）——这是「不空跑 encode」的必要配套；若想让这条降级行保留，说一声。
+3. p221 夹具里 memory 行的 `embedding` 用 `Buffer.from([0])` 非 null 占位（A 行被 `session_id <> ?` 排除用不到向量；置 null 会触发后台回填多跑 encode）。
+4. p34 的 S-3 读数文件名从 `S3-transcript-only.json` 改为 `S3-current-session-memory.json`（内容随之变）；transcript-only 的新读数在 `S3c-transcript-only.json`；历史证据目录 `p34-kind-recall/` 下旧文件未动。
+5. 探针改动只在夹具与新增 S-3c；判据条件（`=== 1`／`!== ''` 等）一字未改；S-4／P8-d 真空库臂未动。
 
 ---
 
