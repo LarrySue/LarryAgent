@@ -18,12 +18,117 @@
 | **DSH-4 ④.1 · 记忆迁移 ＋ 召回等价性验收** | **Trae** | `harness/scripts/migrate-backend-memories.mjs` ＋ `p41` 探针 ／ `plugin-s4-memory` | ✅ **2026-12-16 WB 独立复验成立**（`88e9f9c`）：15/15 全绿；现场源 0 行（0→0）、合成源 160 条 160/160；漂移 1.69e-7；召回 16/16。过程段已清退 | 2026-12-16 |
 | **完成线 A① · 主链路端到端一键复跑**（新建→回合含工具调用/审批→持久化→恢复） | **Trae** | `harness/scripts/run-mainchain-e2e.mjs` | ✅ **2026-12-16 21:0x WB 独立复验成立**（`1fe9f6a`）：**WB 带 key 独立跑 → 12/12 全 PASS**（两臂）；J5-A 同进程续轮＋J5-B 新进程读盘还原。过程段已清退 | 2026-12-16 |
 | **②.2.1 `recallMinTop` 绝对下限兜底**（相对门 top1 恒过门 → 补绝对下限） | **Trae** | `harness/packages/plugin-s4-memory/src/recall.ts` ／ `index.ts` ＋ `p221b` 探针 | ✅ **2026-12-17 WB 独立复验成立**（`0cdf26f`）：WB 复跑 p221b 12/12、p221 13/13、backend 212 passed；默认 0 不生效。过程段已清退 | 2026-12-17 |
+| **Antigravity 报告「承重墙」tier2 四项小修**（write.ts 状态守卫＋事务／manifest.ts 数据丢失／probe-guard·la-run 漏口／answerer DEFAULT_POLICY fail-closed） | **Trae** | `plugin-s4-memory/src/{write,manifest}.ts`＋`index.ts:622` ／ `plugin-approval-answerer/src/index.ts` ／ `scripts/{embed-probe/probe-guard.mjs,la-run.mjs}` | 📮 **2026-12-22 派发**，见下方〈📮 派发 · Antigravity 报告「承重墙」tier2 四项小修〉 | 2026-12-22 |
 
 > ✅ **WB 2026-12-16 21:0x 复验成立**：完成线 A① 主链路端到端一键复跑（Trae `1fe9f6a`）—— **WB 独立跑 `run-mainchain-e2e.mjs` → EXIT 0，12/12 PASS**（main 7 ＋ noanswerer 5）；J0–J4／J5-A 同进程续轮／J5-B 新进程读盘还原全绿；跨进程 resume 被拒＝DSH-3.2 已定性 015 缺口（OBS，不进判据）。过程段已清退（回溯 `git log -p -- exchange/log-trae.md`）。
 > ✅ **WB 2026-12-16 19:5x 复验成立**：DSH-4 ④.1 记忆迁移 ＋ 召回等价性验收（Trae `88e9f9c`）—— 迁移脚本＋p41 探针 15/15（WB 独立复跑 PASS=15 FAIL=0）；现场源 0 行（后端 memories=0／.dsh-home 53 行 transcript 无 kind）；合成源 160 条全绿；pytest 212 passed。过程段已清退（回溯 `git log -p -- exchange/log-trae.md`）。
-> 📌 其余无在飞（backend 审计 · 代码层已于 2026-12-15 WB 复验成立、过程段已清退）。F1／F3 归 Qoder（`log-qoder.md`）。
+> 📌 在飞 1 件见上表（**承重墙 tier2 四项小修**，2026-12-22 派发，见下方〈📮 派发 · Antigravity 报告「承重墙」tier2 四项小修〉）。F1／F3 归 Qoder（`log-qoder.md`）。
 
 > 🗂 **2026-12-01（WB）清理**：派发〈探针小修三合一〉段 ＋ 交付〈探针小修三合一〉段已清退（119 行）。**承接**：结论与 WB 独立复跑读数 → `TODO.md`〈探针技术债〉③／④／W-3 三条「已闭环（2026-12-01）」＋ 新增 ⑤（`OLD_HOME` 仓内临时根，`harness/` 下）。**实现 `b842a98`／交付 `329751a`／复验 `4d4cb0e`**；W-1 的 `waitForAllVectors` 加 `kind` 可选参数（默认分支 SQL 逐字不变）。回溯 `git log -p -- exchange/log-trae.md`。
+
+## 📮 派发 · Antigravity 报告「承重墙」tier2 四项小修（WB · 2026-12-22）
+
+> **来路**：`exchange/log-zcode.md`〈📥 Antigravity 顺藤摸瓜深挖与核实报告〉§三「真正的承重墙」＋§四 tier2；同文件〈📥 月月独立核验 · Antigravity 报告〉**复算级 3 项全复现、判读级 9 项全对上**，月月给苏苏的排序建议「**tier2 先做** → write.ts → manifest.ts → probe-guard／la-run → answerer fail-closed → tier3 → tier4 封存不修」。**老大 2026-12-22 08:5x 交办：苏苏处理报告，做完在报告里回复 → Antigravity／月月独立验证销账。**
+> **WB 2026-12-22 已逐条回源读码复核**：下述行号与病灶现状与两份报告一致。
+
+### 0 · 目标
+
+「承重墙」tier2 **四项小修**（几十行级；四块互不依赖，按 A → B → C → D 顺序做）：
+
+| # | 子块 | 文件 | 病灶（已复现） | 修法方向 |
+|---|---|---|---|---|
+| **A** | 人审闸状态守卫＋事务 | `harness/packages/plugin-s4-memory/src/write.ts`（＋`src/index.ts:622` 顺修） | `approveAndWrite`（`:175`）调审批前（`:179`）与 allowed-once 重读后（`:202`）只判 `!== undefined`、**不判 `status === 'pending'`**；`writeMemorySummary`（`:206` INSERT）与 `markStagedDecided`（`:211` UPDATE，函数 `:145-148` 不带 status 条件）**不在同一事务** ⇒ 并发／重试／已 rejected 的 stage 会重复入库或把状态改回 written | 两读点都校验 `status === 'pending'`；INSERT ＋ UPDATE（`WHERE id=? AND status='pending'`，**changes===1** 才提交）同一事务；已决定的 stage 再调 ⇒ 不写、不改状态 |
+| **B** | 存档清单数据丢失 | `harness/packages/plugin-s4-memory/src/manifest.ts` | ① `missingEntry`（`:811-823`）`last_known` 只认 `prev.checksum`（`:817`）⇒ checksum 已 null 时丢成 null（对照 `unreadableEntry` 的 `:859-861` 是保留的）；② `readExistingEntries`（`:773-801`）遇**未知 manifest_version** 或**损坏行**静默丢弃 ⇒ `writeManifestAtomic`（`:803`）覆写即永久删；③ `unreadableEntry` 的 `reason` 参数（`:829`）收了没用 | ① `missingEntry` 无 checksum 时回退 `prev.last_known`；② 未知版本行／损坏行**保留**＋记 errors；③ `reason` 写进条目 |
+| **C** | 隔离守卫漏口 | `harness/scripts/embed-probe/probe-guard.mjs` ＋ `harness/scripts/la-run.mjs` | ① `scanConventionTree`（`probe-guard.mjs:323-347`）跳过**点目录**（`:338` `lower.startsWith('.')`）且**不查 `CONVENTION_RELATIVE`** ⇒ `execRoot/sub/.agents/AGENTS.md`、`dshHome/.agents/AGENTS.md` 包③ 0 命中；② `--negtest`（`:855` `negtest()`）未覆盖第 4 条 `DSH_AGENTS_HOME`；③ `la-run.mjs` `assertCleanAncestors`（`:133-151`）只查 `CONVENTION_TOP_LEVEL`＋`.git`，漏 `CONVENTION_RELATIVE`；④ `la-run.mjs:75-81` `sanitizeTaskId` 保留 `.`，`--task ..`／`.` 能过 | 逐条补齐（见判据 C） |
+| **D** | 默认全放行 | `harness/packages/plugin-approval-answerer/src/index.ts:97` | `DEFAULT_POLICY = 'approve'` —— `remote-answerer` 晚加载／未挂载／被静默禁用时，防线从 fail-closed 静默翻成**全部自动放行**；`test/smoke.mjs:103,109` 只测显式 `policy:'from-request'`＋`case=approve`，未测默认值 | 改 fail-closed：`'delegate'` 或 `'reject'`（**二选一，回报写理由**） |
+
+**合并理由（铁律 13）**：四件同出一份报告 tier2 行 ＋ 同批月月复核 ⇒ 合一单走一轮复验。**哪件动哪棵树**：
+- A／B → `harness/packages/plugin-s4-memory/{src/*.ts → pnpm build → lib/*.js}`；
+- D → `harness/packages/plugin-approval-answerer/{src/index.ts → lib}`；
+- C → `harness/scripts/embed-probe/probe-guard.mjs`、`harness/scripts/la-run.mjs`（无 build）。
+- ⚠️ **`.dsh-home/profiles/sdk/node_modules/@larryagent/plugin-s4-memory/lib/`** 与包 `lib/` 12-17 曾 5/5 同 SHA；改了 `lib/` 若发现探针走的是 profile 副本 ⇒ **先回报**，⛔ 不静默改 `.dsh-home`。
+
+**⛔ 不在本块范围**（⛔ 别顺手做）：
+- **tier1**：官方审批桥 e2e ／ `plugin-sdk-relay` 退役评估（月月：三端源码对上 ≠ e2e 过）；
+- **tier3**：`package.json` `files`／`peerDependencies`、`mapQuery || sessionQuery` 对调、`anyRows`（⚠️ 月月注：`index.ts:408` 注释称 `selectRecent` 不加 kind 过滤是有意「库非空」探针（区分 P8-d 控制臂）⇒ ⛔ **不能简单加 `WHERE kind='memory'`**，另定判据）、`workspace-probe` 标停用；
+- **tier4**：`requiredStartupEntryIds`（不改上游）、manifest 异步读盘／Map 清理／WAL（低优）；
+- 同链路**只记不改**：`index.ts:558` `setTimeout(..., 0)` 发审批；`write.ts:198` 的 unavailable 永久标记。
+
+### 1 · 判据（逐条可复跑；缺任一条即未闭合）
+
+**判据 A · write.ts**（`:memory:` SQLite 最小复现即可，零 key）
+- **A1**：已 `written` 的 stage 再调 `approveAndWrite` ⇒ ⛔ 不新增 memories 行（现状会再写一行）。
+- **A2**：`rejected` 的 stage 再以 `allowed-once` 过闸 ⇒ ⛔ 不写入，**status 保持 `rejected`**（现状被改回 `written` 并写入）。
+- **A3**：并发两次同一 pending stage（`Promise.all`）⇒ memories **恰 1 行**（现状两行）。
+- **A4**：INSERT memories ＋ UPDATE staging 同一事务、UPDATE 带 `status='pending'` 且 `changes===1` 才提交（否则回滚）。写法由实现方定。
+- **A5 顺修**：`index.ts:622` 的 `maybeRequestPendingApproval` 调用加 `isRealUserSource` 过滤（对照 `:595`／`:615`／`:767`）。
+- **A6 不回归**：`pnpm build` 通过；`probe-32c/migration-check.mjs`（无 key）复跑通过；需 key 的 `probe-32b`／`probe-32c/run-probe.mjs` 没 key 就标「未跑」并写明。
+
+**判据 B · manifest.ts**（临时目录，零 key）
+- **B0 先复现**（Antigravity／月月已复算）：3 行清单（1 有效 checksum=`850c6ba3cb7c`／`manifest_version:2` 行／`{broken-json` 行）→ 第 1 次 refresh：lines 3→1、`last_known=850c6ba3cb7c`；第 2 次：`last_known=null`。
+- **B1**：修后连续 2 次 refresh，`last_known` **不丢**。
+- **B2**：修后 refresh 后，原 `manifest_version:2` 行与 `{broken-json` 行**仍在**（不静默丢；连续 2 次仍在）。
+- **B3**：`unreadableEntry` 的条目能看到 `reason`。
+- **B4 不回归**：manifest 新增／更新／missing 既有语义不变；`archive-manifest` 相关无 key 探针能跑就复跑。
+
+**判据 C · probe-guard／la-run**（临时树，零 key）
+- **C1**：`scanConventionTree` 补 `CONVENTION_RELATIVE` ＋ 不跳点目录（⚠️ 月月注：两件**一起**改——「跳过点目录」会先把 `.agents` 剪掉）。修后复现：`execRoot/sub/.agents/AGENTS.md`、`dshHome/.agents/AGENTS.md` 命中；对照 `home2/AGENTS.md` 仍命中。
+- **C2**：`--negtest` 补第 4 条 `DSH_AGENTS_HOME` 负证；`node harness/scripts/embed-probe/probe-guard.mjs --negtest` 仍全过、条数**增加**（非替换）。
+- **C3**：`la-run.mjs` `assertCleanAncestors` 补 `CONVENTION_RELATIVE` 检查（与 probe-guard 包①同口径）。
+- **C4**：`sanitizeTaskId` 不产出 `.`／`..`（`--task ..` 不得越出 `D:\LA-runs`）。
+- **C5 不回归**：`--negtest` 全过；`harness/tests/guard.test.ts` 无新增红；`backend/tests/test_repo_hygiene.py` 不受影响。
+
+**判据 D · answerer**（零 key）
+- **D1**：`grep -n DEFAULT_POLICY harness/packages/plugin-approval-answerer/src/index.ts` ⇒ 非 `'approve'`。
+- **D2**：不显式配 policy 时 `decide()` 不再返回 `'allowed-once'`。
+- **D3**：说明 `from-request` 缺省分支 `caseOfRequest(req) || DEFAULT_POLICY`（`:153`）会跟着变；`test/smoke.mjs` 仍过。
+- **D4**：回报说明 33a／33b／mainchain 等既有探针是否依赖旧默认策略（若依赖，**报出来**，⛔ 别默默改探针）。
+
+**判据 E · 诚实边界（必写进回报）**
+- 本块只覆盖 tier2 四项；⛔ **不得声称**「Antigravity 报告全部销账」或「承重墙清完」。
+- tier1／tier3／tier4 未动。
+- 临时复现脚本不留在仓内；留下的仓外资产按 `exchange/asset-registry.md` 登记。
+
+### 2 · 判据前置
+- 0.3.0 已装（`harness/node_modules/@deepseek-ai/dsh` = `0.3.0-rc.2`，WB 12-21 核）；`pnpm` 可用；**本单零 key**（全部 :memory:／临时目录复跑）。
+- 动手前读 `exchange/log-zcode.md` 的 Antigravity 报告 §三·§四 tier2 与月月核验 §一／§三 nuance。
+- 前置不通过 → 停手报阻塞。
+
+### 3 · 交付物
+- 改动：`plugin-s4-memory/src/{write.ts,manifest.ts}`（＋`index.ts` 顺修）、`plugin-approval-answerer/src/index.ts`、`harness/scripts/embed-probe/probe-guard.mjs`、`harness/scripts/la-run.mjs` 及 rebuild 的 `lib/`。
+- 证据：`D:/Code/_trae-evidence/<自定名>/`（回报里写明）。
+- 回报写 `exchange/log-trae.md`〈📥 交付 · 承重墙 tier2 四项小修〉；提交署名 `修（沈知砚）：…`。
+
+### 4 · 参考件四要素
+- ① 路径：`exchange/log-zcode.md`〈📥 Antigravity 顺藤摸瓜深挖与核实报告〉＋〈📥 月月独立核验 · Antigravity 报告〉。
+- ② 怎么参考：读 §三「真正的承重墙」1–5 与 §四 tier2 行；月月 §一 复现读数表、§三 nuance。
+- ③ 参考程度：只借**事实与判据方向**。
+- ④ 不可参考：行号是 12-21 时点（WB 12-22 复核主要行号一致）；对不上以实物为准并回报。
+
+### 5 · 场地器材
+- node `v24.14.1`（Bash 通道，`D:\App\node\node.exe`）；⛔ 锁定 **pnpm**（禁 npm／yarn）。
+- 本单**零 key**；如需跑 DSH 探针，走 la-run 五字段：
+- **执行场地（涉及 DSH／live 探针／可能写文件时必填）**
+  - 仓库读根：`D:\Code\LarryAgent`（只读，按绝对路径访问）
+  - 执行根：`D:\LA-runs\<task-id>`（容器，一次性）／`cwd`／`processCwd`：`<执行根>\workspace`
+  - `DSH_HOME`：`<执行根>\home`
+  - 产物落点：已登记证据目录（⛔ 非 `<执行根>\evidence`）
+  - 目标机：本机
+
+  ⛔ 不以仓库根作 `cwd`；⛔ 执行根本身不作 `cwd`；⛔ `DSH_HOME` 不指向仓库内或真实 `~/.dsh`；执行根祖先链不得有 `.git`／`AGENTS.md`／`CLAUDE.md`。跑前、跑后各回报一次实际值。
+- **仓外资产**：跑完由创建者自行删除并确认不存在的可免登记；凡留下的（含一次性产物与 TEMP 内项目资产）均须按 `exchange/asset-registry.md` 登记，发现既有漏登也须补登；独立目录写 `_ASSET.md` 并在主表加行，已有登记目录内的新增内容更新该目录条目。
+
+### 6 · 回报格式
+- 结论先行：A／B／C／D 各 成立／部分／未闭合。
+- 逐条判据：命令 ＋ 输出原文（原样，禁人工改写／意译）。
+- 未闭合项单列；**自曝**（跑歪／判据要订正／矛盾）。
+- 「成因未知」是可接受结论，⛔ 别为叙事完整编一个。
+
+### 7 · 禁区
+- ⛔ 不碰 tier1／tier3／tier4（见 §0）；⛔ 不简单加 `WHERE kind='memory'`。
+- ⛔ 不改 `.dsh-home`（如需先报）；⛔ 不改 33a／33b／mainchain 等既有探针（如发现依赖旧 DEFAULT_POLICY，报出来）。
+- ⛔ 不放宽既有判据取绿；⛔ 不删既有判据编号。
+- ⛔ 凭据不落盘；测试数据不带真实身份（用 `用户A`／`foo`／`bar`，⛔ 六位 AI 的名字／昵称）；⛔ 不用 `git rm`；⛔ 不 push。
 
 ---
 

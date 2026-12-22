@@ -7,6 +7,8 @@
 
 ## 📮 在飞任务（状态区）
 
+> 📮 **2026-12-22 08:5x 已派发 Trae 1 件**：〈Antigravity 报告「承重墙」tier2 四项小修〉→ `exchange/log-trae.md`〈📮 派发 · Antigravity 报告「承重墙」tier2 四项小修〉（A `write.ts` 状态守卫＋事务／B `manifest.ts` 数据丢失／C `probe-guard`·`la-run` 漏口／D answerer `DEFAULT_POLICY` fail-closed）。**来路**：`exchange/log-zcode.md`〈📥 Antigravity 顺藤摸瓜深挖与核实报告〉§三·§四 tier2 ＋〈📥 月月独立核验 · Antigravity 报告〉（复算级 3 项全复现）；**老大 12-22 08:5x 交办：苏苏处理报告 → 做完在报告里回复 → Antigravity／月月独立验证销账**。⛔ 不含 tier1／tier3／tier4。
+> 🧹 **2026-12-22 08:5x · TODO 升锚转正 对账**：修 3 处过期（`⏳ 未跑` tail ×2 ＋ docs 方言引用「待 Qoder」→ 已清零 `c5094e4`）＋ 新增〈🔁 12-21 收工 · 未跑／未验清单〉（9 项）。取证：整日 evidence 目录与 git 时间线核过（381 rerun PASS 18/0/8/未验1；33a/33b 负向五臂；s0-e2e base exit 0 195s；s0-resume forward 修后 Trae 证据 PASS 235s）。
 > ✅ **2026-12-17 10:2x 复验成立**：②.2.1 `recallMinTop` 绝对下限兜底（Trae `0cdf26f`）—— WB 复跑 p221b 12/12、p221 13/13、backend 212；默认 0 不生效；`noFallback` 拦兜底。docs 已随后续单同步（tech-reference:231，见下一行）。
 > ✅ **2026-12-17 10:5x 复验成立**：`memories` 数据契约 **v1 定稿 → 落 docs**（Qoder `f3f2795`）—— §6.5（`:251`）＋ **字段字典 10 列**（四栏齐）＋ v1 定稿（六问逐问有答案）＋ **recallMinTop docs 同步**（`:231` 改真，`预留键` 0 命中）全过；harness 零改动、新三列代码 grep 0 命中。⚠️ 过程稿行号引用有偏移（正本 §6.5 无行号引用，不受影响）。过程段已清退。
 > ✅ **2026-12-17 09:2x 复验成立**：名录补 Antigravity ＋ `memories` 数据契约 v0 讨论稿（Qoder `2327e2e`）—— 3 处名录各 1 行（只加不改）＋ `exchange/discussion-memories-contract.md`（v0·未定案）；**待裁 6 问** → TODO。
