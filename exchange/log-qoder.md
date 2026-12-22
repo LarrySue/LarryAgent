@@ -27,7 +27,7 @@
 
 ## 📮 在飞任务（状态区）
 
-> 📮 **2026-12-22 15:5x 已派发 Qoder 1 件**：docs 同步 · E3 改判「库非空探针＝数 `kind='memory'` 行」（见下方〈📮 派发 · docs 同步：E3 改判〉）。
+> 📤 **已回报 · 待 WB 复验（Qoder 2026-12-22）**：docs 同步 · E3 改判（库非空探针＝`selectMemoryProbe` 只数 `kind='memory'`）＋ Antigravity 终核（`320cf20`）转 Qoder 清单之 terminology 补漏 ＋ E4 `workspace-probe` 停用沿革注（`3d4f8a8`）—— 见下方〈📥 交付 · docs 同步 E3 改判 ＋ E4 沿革注〉。
 > ✅ **WB 2026-12-17 16:3x 复验成立**：`docs/dsh/dsh-agents-md.md` 补 0.3.0 加载链变化（Qoder `98b85e6`）—— `DSH_AGENTS_HOME` docs 命中 12（dsh-agents-md 6／local-env 5／dsh README 1）；§3.1 表两 user-global 根第 2 行标 **0.3.0 起**；§3.7 内容对（双根优先级／同候选组／无本地覆盖／远程宿主 home／隔离后果）；`dsh-015-*` 0 命中、ai-governance 未动、3 文件 +29/−7。过程段已清退（回溯 `git log -p -- exchange/log-qoder.md`）。
 > ✅ **WB 2026-12-17 15:4x 复验成立**：docs 清零「方言修复件」引用（Qoder `c5094e4`）—— 判据 1/2 零违规（`grep -rn sandbox-dialect docs/` 16 命中全带沿革注、`已退役` 缺失 0；已删文件指向 0）；`dsh-migration` 仅 4 行改（LF 归一无噪点）；§4 非方言层（本地化/错误码/DENIAL_SIGNATURES）原样；harness 未动。过程段已清退（回溯 `git log -p -- exchange/log-qoder.md`）。
 > ✅ **WB 2026-12-17 10:5x 复验成立**：`memories` 数据契约 v1 定稿 → 落 docs（Qoder `f3f2795`）—— v1 定稿 ＋ §6.5 字段字典 10 列 ＋ recallMinTop docs 同步（`tech-reference.md:231` 改真）全过；harness 零改动。**小注：过程稿行号引用有偏移**（DDL 实 `:329-338`、索引实 `:388-389`、`:402/:405` 错位）——正本 §6.5 无行号引用不受影响，过程稿随清退不强改。过程段已清退（回溯 `git log -p -- exchange/log-qoder.md`）。
@@ -112,6 +112,37 @@
 
 ### 7 · 禁区
 - ⛔ 不改 `harness/`／`TODO.md`／`exchange/`（除自己 log 回报）；⛔ 不新增结论、不改历史沿革段落主旨；⛔ 不用 git rm；⛔ 不 push。
+
+---
+
+## 📥 交付 · docs 同步 E3 改判 ＋ E4 沿革注（Qoder 2026-12-22）
+
+**结论**：WB 派单〈📮 派发 · docs 同步：E3 改判〉4 处 ＋ Antigravity 终核（`320cf20`）转 Qoder 清单（terminology 补漏 1 处；E4 沿革注顺核）已落 docs；提交 `3d4f8a8`（4 files, +9/−8）。
+
+**E3 改判（新口径：库非空探针＝`selectMemoryProbe` 只数 `kind='memory'` 行）**
+- `docs/la-space/tech-reference.md:226`：`selectRecent`「保留整库非空探针语义（⛔ 不加 `kind` 过滤）…」→「库非空探针＝`selectMemoryProbe` 只数 `kind='memory'` 行（E3 改判 2026-12-22；原 `selectRecent` 不加 `kind` 过滤的整库探针已替下）⇒ 无 `kind='memory'` 行的库（真空白库／transcript-only）与「过滤后为空」区分」；同段「真空库不记此行」→「无 `kind='memory'` 行的库（真空库／transcript-only）不记此行」。
+- `docs/la-space/tech-reference.md:233`（空态与降级）→「**无 `kind='memory'` 行的库（真空白库／只有 transcript 流水，同形视同空库；2026-12-22 E3 改判）不写 gate 行**（也无零宽占位、无 `RECALL_EMPTY_MARK`、不跑 encode——`semanticRecallText` 开头早退 `emptyReason:'no-memory-rows'`）；**过滤后为空（有 `kind='memory'` 行但无跨会话 `memory` 向量候选）写 1 行**」；四项计数／`blocked_top`／`top1`／「不是改名」／降级路径原样保留。
+- `docs/la-space/tech-reference.md:283`（`kind` 字段行）：「`selectRecent` 不加 kind（全库非空探针）」→「`selectMemoryProbe` 只数 `kind='memory'` 行（库非空探针；2026-12-22 E3 改判）」。
+- `docs/dsh/dsh-migration.md:1449`：「`selectRecent` 不过滤（整库非空探针）」→「`selectMemoryProbe` 只数 `kind='memory'` 行（库非空探针；2026-12-22 E3 改判，原 `selectRecent` 不过滤整库探针已替下）」。
+- `docs/terminology.md:60`（`memories` 词条·补漏）：「`selectRecent` 保留整库探针语义」→「库非空探针 `selectMemoryProbe` 只数 `kind='memory'` 行；2026-12-22 E3 改判」。
+
+**E4 沿革注（裁定：加注；史实段落不动）**
+- `docs/local-env.md:927`（§18 A 类例子）：`workspace-probe` 后加「（⏭️ 0.3.0 已停用 · 2026-12-22 E4：`ctx.sessions.create` 移除，保留作史料）」。
+- `docs/local-env.md:957`（附二 5 入口）：句尾加同题沿革注。
+- `docs/dsh/dsh-migration.md:1221`：〈③ 承载〉标题下加沿革注一行（0.3.0 已停用；以下为 0.1.5 代当时记录）—— 管 1223–1225 三行。
+- `docs/dsh/dsh-migration.md:1545`（待实测清单 ① 归属列）：句尾加「（⏭️ 2026-12-22 E4：装置 `workspace-probe` 0.3.0 已停用——`ctx.sessions.create` 移除；文件保留作史料）」。
+
+**回扫证据**
+1. `grep -rn "selectMemoryProbe" docs/` → 4 命中：`tech-reference.md:226`／`:283`、`dsh-migration.md:1449`、`terminology.md:60`。
+2. `grep -rno "selectRecent[^F]" docs/` → 3 命中：`tech-reference.md:226`／`dsh-migration.md:1449`（均同行沿革「原 `selectRecent`…已替下」）、`dsh-migration.md:1360`（2026-10-18 日期边界注记里的当时 SQL 原文）⇒ 现行口径句零残留。
+3. 旧口径词全扫（`库非空|整库非空|整库探针|过滤后为空|transcript 流水|no-cross-session-vectors`）→ 命中全为改后新口径句；`selectRecentFiltered` 等非探针名不受影响。
+4. `grep -rn "workspace-probe" docs/local-env.md docs/dsh/dsh-migration.md` → 7 命中全带停用沿革（927／957／1221（沿革注行）／1223–1225（由 1221 统辖）／1545）。
+5. 改动面：`git show --stat 3d4f8a8` = 4 files changed, 9 insertions(+), 8 deletions(-)；`harness/`／`TODO.md`／其他 `log-*` 零改动。
+
+**未改／存疑单列**
+- `dsh-migration.md:1360`（原 1359）：2026-10-18 J6 边界注记，属当时事实证据句（非现行口径）→ 未改。
+- Antigravity 终核 11 项其余 9 项：其已自核「`git grep docs/` 未见与现行代码相反的契约句」；本单抽扫 `DEFAULT_POLICY`／`policy: approve|reject`／`write.ts`／`unavailable` 亦未见相反句。
+- 活日志清退衔接（Antigravity §二.3）：`log-zcode.md`／`log-antigravity.md` 已闭环段清退属 WB（ai-governance §3）权限——docs 面已同步、前置满足，留 WB。
 
 ---
 
