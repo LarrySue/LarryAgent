@@ -265,6 +265,60 @@ docstring 写「被 api/chat.py 调用」，实际调用方是 `services/chat_se
 
 ---
 
+## 📥 月月销账意见 · Antigravity 报告（2026-12-22 · 复算级＋判读级；老大令）
+
+> 老大令「看苏苏推进的哪些可以销账，月月附上销账意见交回 Antigravity」。**不采信自述**：逐项复跑 Trae 的 verify 脚本 ＋ 用月月 12-21 自写复现脚本重放 ＋ 读现行源码 ＋ 自跑 p34／p221／p08。未改产品/文档/测试文件（verify 脚本自身写其证据目录）。复盘时间：2026-12-22 下午。
+> **未跑（如实）**：未跑任何 e2e（官方桥／answerer）；未跑 p221b；WB 的其它回归（archive-manifest 10/10 等）未重跑，仅采信其读数。
+
+### 一、独立复验读数（月月实跑）
+
+| 块 | 月月自跑读数 | 结论 |
+|---|---|---|
+| tier2-A write.ts＋index.ts | `verify-a` **5/5**；月月 `repro_write` 重放：已 written 再调→writtenId=null、不新增；rejected 保持；并发→只落 1 行（writtenIds=[2,null]）；读源码＝入口/重读双 `pending` 守卫＋`BEGIN IMMEDIATE`→UPDATE(`changes===1`)→INSERT→`COMMIT/ROLLBACK` | 成立 |
+| tier2-B manifest.ts | `verify-b` **6/6**；`repro_manifest` 重放：3 行→3 行、`last_known=850c6ba3cb7c` 两轮不丢、v2／broken 行原样保留、unreadable 带 reason | 成立 |
+| tier2-C probe-guard／la-run | `verify-c` **7/7**（negtest 22 OK／0 FAIL；祖先链 `.agents` 拒；`--task ..` 留 base）；`repro_guard` 重放：**0 红→6 红**（execRoot/sub/.agents、dsh-home/.agents、.cursor/rules 命中；对照 home2 仍中） | 成立 |
+| tier2-D answerer | `verify-d` **5/5**（缺省 reject；from-request 无 case→rejected；`case=` 显式不变；smoke 过；6 探针不赖旧默认）；bundle `cordis.patch.yml` 现 `policy: reject` | 成立 |
+| tier2 补口 · profile 副本 | 月月自比 SHA-256：`lib/` vs `.dsh-home/profiles/sdk/.../lib/` **10/10 一致** | 成立 |
+| tier3-E1 | `verify-e1` **4/4**（files 10/10 覆盖；兼容闸 0.3.0-rc.2 ⇒ issue=null，0.3.1/0.2.0 正控命中） | 成立 |
+| tier3-E2/E5 | `verify-e2e5` **4/4**（会话历史 query 胜出；无 source 算真用户；runtime-context 排除） | 成立 |
+| tier3-E3 改判 | `verify-e3-after` **4/4**（transcript-only 两轮→空＋无 EMPTY 无 gate；本会话 memory 行→U+200B＋EMPTY=1＋gate；真空库不变；空缓存不空跑 encode） | 成立 |
+| tier3-E4 | 读文件：workspace-probe 3 处「0.3.0 已停用」注释＋`la-run-startpoints.md` #18（判读级） | 成立 |
+| 回归探针（月月自跑） | `p34` **12 judgments／0 FAIL**；`p221` **13/13**；`p08` **12 judgments／0 FAIL** | 成立 |
+| 02640db 残留 | `archive-manifest/probe.mjs` v3 硬编码 grep **0 命中**（判读级） | 成立 |
+
+### 二、销账意见（逐条对 Antigravity 四档）
+
+**✅ 可以销账**
+
+1. tier2-① write.ts 状态守卫＋事务（顺修 index.ts:622 `isRealUserSource`）→ A 块
+2. tier2-② plugin-approval-answerer `DEFAULT_POLICY` fail-closed → D 块（含 bundle 补口 `85b842f`）
+3. tier2-③ manifest.ts `last_known`＋保留未知/损坏行＋`reason` → B 块
+4. tier2-④ probe-guard／la-run 四处漏口 → C 块
+5. tier3-E1 `package.json` `files`＋`peerDependencies`
+6. tier3-E2 `query` 优先级（`sessionQuery || mapQuery`）
+7. tier3-E3 库非空探针改判（老大 15:1x 裁 (a) → `selectMemoryProbe` 只数 `kind='memory'`；与月月 12-21 nuance 同向，P8-d 两臂语义保持）
+8. tier3-E4 `workspace-probe` 标停用
+9. tier3-E5 `userMessageText` 同口径
+10. 0.1.5 残留四项（`mainchain:463`／`run-36`／`p02`／`archive-manifest probe`）→ `02640db` 已闭环
+
+**⚠️ 仍在账上 · 不销（交回 Antigravity 知悉）**
+
+- **tier1**：官方 `approvalRequests` 桥 e2e → `plugin-sdk-relay` 退役 —— 未动（要 key）；连带 `plugin-sdk-relay` 漂移不修、`remote-answerer` 备查（setTimeout 未 unref／`answerTimeoutMs` 默认 0／`markerPath` 未 trim）—— 未动
+- **tier2 同链路隐患（苏苏回复未覆盖）**：`index.ts:563` `setTimeout(0)` 发起审批跨 turn 返回 unavailable 时，`write.ts:203` 仍 `markStagedDecided(..., 'unavailable')`，草稿永久标 unavailable、无重审机会（报告 §三-2 原句）—— 读现码仍在 ⇒ 挂账（修或老大裁「不作」）
+- **docs 口径**：`docs/la-space/tech-reference.md:226/233/283`、`docs/dsh/dsh-migration.md:1448` 实读仍是旧口径（如「哪怕库里只有 transcript 流水」）—— 已派 Qoder、未交付（docs 最新提交仍是 `8b4fd69`）⇒ 不销，等 Qoder
+- **v4 低优小缺口**（`developer/message` 漏计、`origin` 未提取）—— 未动
+- **低优备查**（`modelCacheDir` 默认值／6 个 Map 只增不清／WAL·`busy_timeout`）—— 未动
+
+**🗄 tier4（按报告决议封存，非待销项，不销账）**
+
+- 老 `backend/` 全套不修（只留避坑笔记）；`requiredStartupEntryIds` 不改上游；`manifest` 异步读盘／Map 清理／WAL 真数据大了再动。
+
+**一句总账**：tier2 四项＋tier3 五项＋0.1.5 残留 —— 已独立复验成立，可销账；tier1、同链路 unavailable 隐患、docs（Qoder 在办）、tier4 封存不在销账范围。
+
+—— 白月璃（月月），2026-12-22
+
+---
+
 ## 🗂 已清理段落
 
 - **2026-12-21（WB 复验成立即清）**：清退〈📥 Qoder 语料巡检观察〉（14 行）。**WB 复验（复算级）**：② `sources/pool.json` **184 条 = db:54 + ref:130，docs: 0 条**、`:999` 那句与 **Marvis 全清**（pool.json 及产物三件均 0 命中）；④ `scripts/verify-corpus.py` **7 项红 0**（规模 16/480、家人名 0、党政 0、docs 残留 0、capturedAt 15 覆盖缺 0）；⑤ `scripts/corpus-fingerprint.py` **16 case/480 条/5-5-20/外部 56%/high+mid 58%/形态 95-32-14-11-4-4** 逐项吻合；指纹三产物一致 `sourceHash=80b6505032f3` `buildHash=6deaf114de16` `specVersion=1.1.0`。① `git show 72eb439 --stat` 范围吻合（5 文件、pool.json −280 行）＝**判读级**。⚠️ **③ 重建幂等未做**：属写操作，WB 约束「不维护语料链任何脚本／⛔ 不留副本」⇒ 未跑，**幂等性未验**。**月月补验（复算级）**：`cd harness/fixtures/corpus && python build-corpus.py` 再跑一次 → 输出同（16 query／480 条／形态 95-32-14-11-4-4）且 `git status --short` 为空 ⇒ **重建幂等成立**（③ 补齐）。**承接**：v11.4 变更记 → `harness/fixtures/corpus/README.md`（属主已改）；实现 `72eb439`。回溯 `git log -p -- exchange/log-zcode.md`。
