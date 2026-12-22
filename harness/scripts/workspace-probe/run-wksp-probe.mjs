@@ -2,6 +2,9 @@
 /**
  * DSH-3 · 待实测 ① · workspace 运行时行为实测 —— 验收驱动（判据 J1–J6）
  *
+ * ⛔ **0.3.0 已停用**（`ctx.sessions.create` 已移除 ⇒ 探针插件在 0.3.0 跑不了；不再维护／不再跑，文件仅作史料）。
+ *    要恢复需按 0.3.0 sessions API 重写（不是 tier3 收尾范围）。
+ *
  * 权威判据：docs/dsh/dsh-migration.md §3.6（本驱动只做实现，不重定义口径）
  * 两轮：
  *   positive：mount patch（WB 件）+ probe patch ⇒ 探针 ctx.inject 满足 ⇒ J1–J5 正轮

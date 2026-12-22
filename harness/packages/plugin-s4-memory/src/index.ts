@@ -723,14 +723,14 @@ export function apply(ctx: Context, userConfig: Partial<Config> = {}): void {
   const lastUserBySession = new Map<string, string>()
   const queryVectorCache = new Map<string, { text: string; vector: number[] }>()
 
-  /** 真用户消息的文本面（过滤 plugin/tool/system 注入） */
+  /** 真用户消息的文本面（过滤 plugin/tool/system 注入）；口径与 isRealUserSource 统一（tier3·E5） */
   function userMessageText(message: unknown): string {
     const m = message as {
       role?: string
       source?: { kind?: string }
       content?: Array<{ type?: string; text?: string }>
     }
-    if (m.role !== 'user' || m.source?.kind !== 'user') return ''
+    if (m.role !== 'user' || !isRealUserSource(m.source)) return ''
     return (m.content ?? [])
       .filter((block) => block.type === 'text' && typeof block.text === 'string')
       .map((block) => block.text as string)
@@ -897,7 +897,7 @@ export function apply(ctx: Context, userConfig: Partial<Config> = {}): void {
     if (!sessionId) return { text: '', emptyReason: 'no-session' }
     const sessionQuery = lastUserTextFromSession(agent?.session)
     const mapQuery = lastUserBySession.get(sessionId) ?? ''
-    const query = mapQuery || sessionQuery
+    const query = sessionQuery || mapQuery
     if (!query) return { text: '', emptyReason: 'no-query' }
 
     if (!embedder.ready()) {

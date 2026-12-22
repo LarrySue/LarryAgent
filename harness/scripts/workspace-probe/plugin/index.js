@@ -1,6 +1,9 @@
 /**
  * DSH-3 · 待实测 ① · workspace 运行时行为实测 —— 探针插件（被测件的消费面）
  *
+ * ⛔ **0.3.0 已停用**（`ctx.sessions.create` 已移除；J1/J3 等处调用的 sessions.create 在 0.3.0 不存在 ⇒ 不再维护／不再跑）。
+ *    保留文件仅作史料；要恢复需按 0.3.0 sessions API 重写（不是本单范围）。
+ *
  * 形态（先例：@larryagent/plugin-sandbox-dialect——实体复制进 profile 自身层 ＋ patch insert 行）：
  *   - 零 npm 依赖（node: 内建 only）⇒ 无共享层混代风险
  *   - 零静态 inject ⇒ 探针自身 fiber 立即 ACTIVE，apply 必跑（心跳帧）

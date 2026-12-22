@@ -61,7 +61,7 @@ Get-ChildItem -Recurse -File harness/scripts -Include *.mjs,*.sh,*.cjs,*.cmd | M
 | 15 | `verify-a-landing-profile.mjs` | A 落地生产 profile 验收 | 是（Driver） | `REPO` ❌ | 临时 ✅ | 无 | 直跑 |
 | 16 | `run-381-driver.mjs` | 3.8.1 driver 验收 | 是（Driver） | `REPO` ❌ | 临时 ✅ | 无 | 直跑 |
 | 17 | `381-driver-host.mjs` | 3.8.1 驱动宿主（被 #16 拉起） | 是（real 模式） | 继承 `REPO` ❌ | 参数传入 ✅ | 无 | 直跑 |
-| 18 | `workspace-probe/run-wksp-probe.mjs` | workspace 插件行为实测 | 是（CLI） | `REPO` ❌（可能有意） | 临时 ✅ | 无 | 直跑 |
+| 18 | `workspace-probe/run-wksp-probe.mjs` | workspace 插件行为实测 | 是（CLI） | `REPO` ❌（可能有意） | 临时 ✅ | 无 | ⛔ **0.3.0 已停用**（`ctx.sessions.create` 移除；文件保留作史料、不再维护／不再跑） |
 
 ### P3 · 起真 dsh，cwd/home 已相对安全
 
