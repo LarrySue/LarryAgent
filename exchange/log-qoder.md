@@ -27,7 +27,7 @@
 
 ## 📮 在飞任务（状态区）
 
-> 📤 **已回报 · 待 WB 复验（Qoder 2026-12-22）**：docs 同步 · E3 改判（库非空探针＝`selectMemoryProbe` 只数 `kind='memory'`）＋ Antigravity 终核（`320cf20`）转 Qoder 清单之 terminology 补漏 ＋ E4 `workspace-probe` 停用沿革注（`3d4f8a8`）—— 见下方〈📥 交付 · docs 同步 E3 改判 ＋ E4 沿革注〉。
+> ✅ **WB 2026-12-22 17:1x 复验成立**：docs 同步 · E3 改判 ＋ E4 沿革注（Qoder `3d4f8a8`）—— 4 files +9/−8；`selectMemoryProbe` docs 4 命中；`selectRecent` 只剩沿革／历史注；`workspace-probe` 沿革注到位；`harness/`／`TODO.md` 零改动。过程段已清退（回溯 `git log -p -- exchange/log-qoder.md`）。
 > ✅ **WB 2026-12-17 16:3x 复验成立**：`docs/dsh/dsh-agents-md.md` 补 0.3.0 加载链变化（Qoder `98b85e6`）—— `DSH_AGENTS_HOME` docs 命中 12（dsh-agents-md 6／local-env 5／dsh README 1）；§3.1 表两 user-global 根第 2 行标 **0.3.0 起**；§3.7 内容对（双根优先级／同候选组／无本地覆盖／远程宿主 home／隔离后果）；`dsh-015-*` 0 命中、ai-governance 未动、3 文件 +29/−7。过程段已清退（回溯 `git log -p -- exchange/log-qoder.md`）。
 > ✅ **WB 2026-12-17 15:4x 复验成立**：docs 清零「方言修复件」引用（Qoder `c5094e4`）—— 判据 1/2 零违规（`grep -rn sandbox-dialect docs/` 16 命中全带沿革注、`已退役` 缺失 0；已删文件指向 0）；`dsh-migration` 仅 4 行改（LF 归一无噪点）；§4 非方言层（本地化/错误码/DENIAL_SIGNATURES）原样；harness 未动。过程段已清退（回溯 `git log -p -- exchange/log-qoder.md`）。
 > ✅ **WB 2026-12-17 10:5x 复验成立**：`memories` 数据契约 v1 定稿 → 落 docs（Qoder `f3f2795`）—— v1 定稿 ＋ §6.5 字段字典 10 列 ＋ recallMinTop docs 同步（`tech-reference.md:231` 改真）全过；harness 零改动。**小注：过程稿行号引用有偏移**（DDL 实 `:329-338`、索引实 `:388-389`、`:402/:405` 错位）——正本 §6.5 无行号引用不受影响，过程稿随清退不强改。过程段已清退（回溯 `git log -p -- exchange/log-qoder.md`）。
@@ -68,84 +68,6 @@
 - **展示面 ✅ 可撤回**（「编辑权归说话人」）——撤回的是**以后不再对外展示**，⛔ 不是把别人已经看到的抹掉。
 - 依据：老大 2026-10-25 深夜自述方法论里的**口述史可撤回权**（见 `exchange/discussion-ai-constraints.md:288`）。⚠️ 那是**口述史**语境，迁到 CoT 属 WB 的类比推断，**标「待裁」**，⛔ 不写死。
 
-## 📮 派发 · docs 同步：E3 改判「库非空探针＝数 kind='memory' 行」（WB · 2026-12-22）
-
-> **来路**：tier3-E3 老大 15:1x 裁 (a) → Trae `2a5f311` → WB 15:5x 复验成立（p34 12/0・p221 13/13・p08 12/0・p221b 12/0；verify-e3-after 4/4）。**代码口径变了，docs 有 4 处还是旧口径**（旧：「库非空＝整库任意行；哪怕只有 transcript 流水」）。
-
-### 0 · 新口径（要写进 docs 的事实）
-
-- **「库非空」判定＝库里存在 `kind='memory'` 行**。新探针 `selectMemoryProbe`（`SELECT id, content, created_at FROM memories WHERE kind = 'memory' ORDER BY id DESC LIMIT ?`）；原 `selectRecent`（不过滤）已替下。
-- **transcript-only 库**（0 条 memory、>0 transcript）⇒ 视同「空」：无 `\u200B` 占位、无 `RECALL_EMPTY_MARK`、无 gate 行、不进 encode（`semanticRecallText` 开头早退 `emptyReason:'no-memory-rows'`）。
-- **过滤后为空**（有 `kind='memory'` 行但无跨会话向量候选）⇒ 照旧：占位＋`RECALL_EMPTY_MARK`＋gate 行（`reason=no-cross-session-vectors`）。
-- **真空库**（0 行）⇒ 照旧：无占位、无空行、无 gate 行。
-- 判据改判：p34 S-3 夹具改「本会话 memory 行」（判据条件未改）／S-3b 改口径／**新增 S-3c**（transcript-only 按空）／p221 R-6 夹具改「本会话 memory 行」。
-
-### 1 · 判据
-
-- **① `docs/la-space/tech-reference.md:233`「空态与降级」**：把「过滤后为空（库非空但无跨会话 `memory` 向量候选——哪怕库里只有 transcript 流水）写 1 行」改成新口径：**无 `kind='memory'` 行的库（真空白库／只有 transcript 流水）不写 gate 行**；**过滤后为空（有 `kind='memory'` 行但无跨会话 `memory` 向量候选）写 1 行**。段落其余（四项计数 0／`blocked_top`／`top1`／「不是 RECALL_EMPTY_MARK 改名」／降级路径）**保留不动**。
-- **② `docs/la-space/tech-reference.md:226`**：「`selectRecent` **保留整库非空探针语义（⛔ 不加 `kind` 过滤）**，用于区分…」→ 改「新探针 `selectMemoryProbe` 只数 `kind='memory'` 行（E3 改判 2026-12-22）；transcript-only 与真空白库同形」——**同段别的内容保留**（③.4 其它句、规模边界等不动）。
-- **③ `docs/la-space/tech-reference.md:283`（`kind` 字段行）**：「`selectRecent` 不加 kind（全库非空探针）」→「`selectMemoryProbe` 只数 `kind='memory'` 行（库非空探针；2026-12-22 E3 改判）」。
-- **④ `docs/dsh/dsh-migration.md:1448`**：「`selectRecent` 不过滤（整库非空探针）」→ 新口径（`selectMemoryProbe` 只数 `kind='memory'`）。
-- **⑤ 全量扫**：`grep -rn "selectRecent\|库非空\|过滤后为空\|transcript 流水\|no-cross-session-vectors\|selectMemoryProbe" docs/` → 所有过时处一并改（**只改口径、不新增结论**）。
-- **⑥ 沿革注**：改判处带「2026-12-22 E3 改判」注（旧句可留作沿革，不必删干净；但**现行口径句不得再与事实相反**）。
-- **⑦ 范围**：只动 `docs/` 相关行；⛔ 不动 `harness/`／`TODO.md`／别人的 log；⛔ 不改代码、不动 `exchange/`（除自己 log 回报）。
-- **⑧ 诚实边界**：若发现 docs 别处有依赖旧口径的句子（未列入 ④ 条的）→ 改并回报；拿不准的**只报不改**。
-
-### 2 · 判据前置
-- 先读 `exchange/log-zcode.md`〈📥 苏苏回复（续）· tier3 收尾已闭环〉或直接看 `harness/packages/plugin-s4-memory/src/index.ts`（`selectMemoryProbe` 附近）对口径。
-
-### 3 · 交付物
-- 改 `docs/la-space/tech-reference.md`、`docs/dsh/dsh-migration.md`（可能还有别处按 ⑤ 扫出）。
-- 回报写 `exchange/log-qoder.md`〈📥 交付 · docs 同步 E3 改判〉；提交 `docs（千绪）：…`。
-
-### 4 · 参考件四要素
-- ① 源码：`harness/packages/plugin-s4-memory/src/index.ts`（`selectMemoryProbe`／`recallText`／`semanticRecallText`）；回复：`exchange/log-zcode.md`〈📥 苏苏回复（续）…〉。
-- ② 读：源码现行口径；不要照抄旧文。
-- ③ 参考程度：事实准绳＝代码。
-- ④ 不可参考：旧 docs 句子（要改的那些）。
-
-### 5 · 场地器材
-- 纯文档改动，零 key；只读代码，不改 harness。纯只读任务：仓库读根 `D:\Code\LarryAgent`；执行根 `cwd`＝`N/A`；`DSH_HOME`＝`N/A`；产物落点＝`docs/` 对应文件；目标机：本机。
-
-### 6 · 回报格式
-- 结论先行：改了哪几处（文件:行）；逐条 `grep` 输出；未改／存疑单列。
-
-### 7 · 禁区
-- ⛔ 不改 `harness/`／`TODO.md`／`exchange/`（除自己 log 回报）；⛔ 不新增结论、不改历史沿革段落主旨；⛔ 不用 git rm；⛔ 不 push。
-
----
-
-## 📥 交付 · docs 同步 E3 改判 ＋ E4 沿革注（Qoder 2026-12-22）
-
-**结论**：WB 派单〈📮 派发 · docs 同步：E3 改判〉4 处 ＋ Antigravity 终核（`320cf20`）转 Qoder 清单（terminology 补漏 1 处；E4 沿革注顺核）已落 docs；提交 `3d4f8a8`（4 files, +9/−8）。
-
-**E3 改判（新口径：库非空探针＝`selectMemoryProbe` 只数 `kind='memory'` 行）**
-- `docs/la-space/tech-reference.md:226`：`selectRecent`「保留整库非空探针语义（⛔ 不加 `kind` 过滤）…」→「库非空探针＝`selectMemoryProbe` 只数 `kind='memory'` 行（E3 改判 2026-12-22；原 `selectRecent` 不加 `kind` 过滤的整库探针已替下）⇒ 无 `kind='memory'` 行的库（真空白库／transcript-only）与「过滤后为空」区分」；同段「真空库不记此行」→「无 `kind='memory'` 行的库（真空库／transcript-only）不记此行」。
-- `docs/la-space/tech-reference.md:233`（空态与降级）→「**无 `kind='memory'` 行的库（真空白库／只有 transcript 流水，同形视同空库；2026-12-22 E3 改判）不写 gate 行**（也无零宽占位、无 `RECALL_EMPTY_MARK`、不跑 encode——`semanticRecallText` 开头早退 `emptyReason:'no-memory-rows'`）；**过滤后为空（有 `kind='memory'` 行但无跨会话 `memory` 向量候选）写 1 行**」；四项计数／`blocked_top`／`top1`／「不是改名」／降级路径原样保留。
-- `docs/la-space/tech-reference.md:283`（`kind` 字段行）：「`selectRecent` 不加 kind（全库非空探针）」→「`selectMemoryProbe` 只数 `kind='memory'` 行（库非空探针；2026-12-22 E3 改判）」。
-- `docs/dsh/dsh-migration.md:1449`：「`selectRecent` 不过滤（整库非空探针）」→「`selectMemoryProbe` 只数 `kind='memory'` 行（库非空探针；2026-12-22 E3 改判，原 `selectRecent` 不过滤整库探针已替下）」。
-- `docs/terminology.md:60`（`memories` 词条·补漏）：「`selectRecent` 保留整库探针语义」→「库非空探针 `selectMemoryProbe` 只数 `kind='memory'` 行；2026-12-22 E3 改判」。
-
-**E4 沿革注（裁定：加注；史实段落不动）**
-- `docs/local-env.md:927`（§18 A 类例子）：`workspace-probe` 后加「（⏭️ 0.3.0 已停用 · 2026-12-22 E4：`ctx.sessions.create` 移除，保留作史料）」。
-- `docs/local-env.md:957`（附二 5 入口）：句尾加同题沿革注。
-- `docs/dsh/dsh-migration.md:1221`：〈③ 承载〉标题下加沿革注一行（0.3.0 已停用；以下为 0.1.5 代当时记录）—— 管 1223–1225 三行。
-- `docs/dsh/dsh-migration.md:1545`（待实测清单 ① 归属列）：句尾加「（⏭️ 2026-12-22 E4：装置 `workspace-probe` 0.3.0 已停用——`ctx.sessions.create` 移除；文件保留作史料）」。
-
-**回扫证据**
-1. `grep -rn "selectMemoryProbe" docs/` → 4 命中：`tech-reference.md:226`／`:283`、`dsh-migration.md:1449`、`terminology.md:60`。
-2. `grep -rno "selectRecent[^F]" docs/` → 3 命中：`tech-reference.md:226`／`dsh-migration.md:1449`（均同行沿革「原 `selectRecent`…已替下」）、`dsh-migration.md:1360`（2026-10-18 日期边界注记里的当时 SQL 原文）⇒ 现行口径句零残留。
-3. 旧口径词全扫（`库非空|整库非空|整库探针|过滤后为空|transcript 流水|no-cross-session-vectors`）→ 命中全为改后新口径句；`selectRecentFiltered` 等非探针名不受影响。
-4. `grep -rn "workspace-probe" docs/local-env.md docs/dsh/dsh-migration.md` → 7 命中全带停用沿革（927／957／1221（沿革注行）／1223–1225（由 1221 统辖）／1545）。
-5. 改动面：`git show --stat 3d4f8a8` = 4 files changed, 9 insertions(+), 8 deletions(-)；`harness/`／`TODO.md`／其他 `log-*` 零改动。
-
-**未改／存疑单列**
-- `dsh-migration.md:1360`（原 1359）：2026-10-18 J6 边界注记，属当时事实证据句（非现行口径）→ 未改。
-- Antigravity 终核 11 项其余 9 项：其已自核「`git grep docs/` 未见与现行代码相反的契约句」；本单抽扫 `DEFAULT_POLICY`／`policy: approve|reject`／`write.ts`／`unavailable` 亦未见相反句。
-- 活日志清退衔接（Antigravity §二.3）：`log-zcode.md`／`log-antigravity.md` 已闭环段清退属 WB（ai-governance §3）权限——docs 面已同步、前置满足，留 WB。
-
----
-
 ## ⏳ 未结项（待老大裁）
 
 > **挂起≠要你记**（老大 10-18「先挂着」＝不占实时带宽，按信号触发，⛔ 别拿它们催表态）：本区现存按此口径挂起的**只剩 #48③**（等一句「立不立」）。
@@ -156,5 +78,7 @@
 ---
 
 ## 🗂 已清理段落
+
+- **2026-12-22（WB 复验成立即清）**：清退〈📮 派发 · docs 同步：E3 改判〉＋〈📥 交付 · docs 同步 E3 改判 ＋ E4 沿革注〉（已闭环）。**承接**：WB 复验成立（`3d4f8a8`）：`docs/la-space/tech-reference.md:226/233/283`、`docs/dsh/dsh-migration.md:1449`、`docs/terminology.md:60`（selectMemoryProbe 只数 kind='memory'；沿革注）、`docs/local-env.md:927/957`、`dsh-migration.md:1221/1545`（workspace-probe 停用沿革注）—— 与 `TODO.md`〈tier3 收尾〉〈Antigravity 报告 · 销账后结转〉同步。**复算**：`wc -l exchange/log-qoder.md`（160→84）；回溯 `git log -p -- exchange/log-qoder.md`。
 
 - **2026-12-21（千绪 · 巡检顺手清）**：清退〈📥 老大转达 · 记忆索引做主题分块（ZCode 附做法）〉（判「不做」——现行记忆系统已按类别分节输出即分节索引，旧 `~/.qoder/memory/MEMORY.md` 非现行入口）＋〈待承接 · 自派清理余项 · Gateway 回流〉（已落 `docs/dsh/dsh-38-a-protocol-design.md` §14-7）；更早 4 条 WB 代清登记按「只留最新一条」压掉。**复算**：`wc -l exchange/log-qoder.md`（92→62；含本报告 81）；回溯 `git log -p -- exchange/log-qoder.md`。
