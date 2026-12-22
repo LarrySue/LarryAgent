@@ -20,10 +20,11 @@
 | **②.2.1 `recallMinTop` 绝对下限兜底**（相对门 top1 恒过门 → 补绝对下限） | **Trae** | `harness/packages/plugin-s4-memory/src/recall.ts` ／ `index.ts` ＋ `p221b` 探针 | ✅ **2026-12-17 WB 独立复验成立**（`0cdf26f`）：WB 复跑 p221b 12/12、p221 13/13、backend 212 passed；默认 0 不生效。过程段已清退 | 2026-12-17 |
 | **Antigravity 报告「承重墙」tier2 四项小修**（write.ts 状态守卫＋事务／manifest.ts 数据丢失／probe-guard·la-run 漏口／answerer DEFAULT_POLICY fail-closed） | **Trae** | `plugin-s4-memory/src/{write,manifest}.ts`＋`index.ts:622` ／ `plugin-approval-answerer/src/index.ts` ／ `scripts/{embed-probe/probe-guard.mjs,la-run.mjs}` | ✅ **2026-12-22 WB 独立复验成立**（`45a4c3f`；自跑 verify-a/b/c/d = 5/5・6/6・7/7・5/5 ＋ 回归 5 项；bundle 补口 WB `85b842f`）＋ profile 副本已同步（10/10 SHA）；过程段已清退 | 2026-12-22 |
 | **Antigravity 报告 tier3 收尾**（package.json `files`＋`peerDependencies`／`mapQuery||sessionQuery` 对调／`anyRows` 探针口径／`workspace-probe` 标停用／`userMessageText` 口径／E3 库非空探针改判） | **Trae** | `plugin-s4-memory/{package.json,src/index.ts}` ／ `scripts/embed-probe/{p34,p221}` ／ `scripts/workspace-probe/`（注释） | ✅ **2026-12-22 WB 独立复验成立**（E1/E2/E4/E5 `faa4188`；E3 老大裁 (a) → `2a5f311`；WB 自跑 p34 12/0・p221 13/13・p08 12/0・p221b 12/0）＋ docs 口径派 Qoder；过程段已清退 | 2026-12-22 |
+| **tier2 同链路隐患小修**（`unavailable` 草稿可重审：不永久标 unavailable；`approvalRequested` 放行重试） | **Trae** | `plugin-s4-memory/src/write.ts` ＋ `src/index.ts` | 📮 **2026-12-22 15:5x 派发**（老大 15:49 裁「小修一下」），见下方〈📮 派发 · tier2 同链路隐患小修〉 | 2026-12-22 |
 
 > ✅ **WB 2026-12-16 21:0x 复验成立**：完成线 A① 主链路端到端一键复跑（Trae `1fe9f6a`）—— **WB 独立跑 `run-mainchain-e2e.mjs` → EXIT 0，12/12 PASS**（main 7 ＋ noanswerer 5）；J0–J4／J5-A 同进程续轮／J5-B 新进程读盘还原全绿；跨进程 resume 被拒＝DSH-3.2 已定性 015 缺口（OBS，不进判据）。过程段已清退（回溯 `git log -p -- exchange/log-trae.md`）。
 > ✅ **WB 2026-12-16 19:5x 复验成立**：DSH-4 ④.1 记忆迁移 ＋ 召回等价性验收（Trae `88e9f9c`）—— 迁移脚本＋p41 探针 15/15（WB 独立复跑 PASS=15 FAIL=0）；现场源 0 行（后端 memories=0／.dsh-home 53 行 transcript 无 kind）；合成源 160 条全绿；pytest 212 passed。过程段已清退（回溯 `git log -p -- exchange/log-trae.md`）。
-> 📌 其余无在飞（tier3 收尾已复验成立并清退，见〈已清理段落〉）。F1／F3 归 Qoder（`log-qoder.md`）。
+> 📌 在飞 1 件：〈📮 派发 · tier2 同链路隐患小修〉（2026-12-22 15:5x 派发，见下）。F1／F3 归 Qoder（`log-qoder.md`）。
 
 > 🗂 **2026-12-01（WB）清理**：派发〈探针小修三合一〉段 ＋ 交付〈探针小修三合一〉段已清退（119 行）。**承接**：结论与 WB 独立复跑读数 → `TODO.md`〈探针技术债〉③／④／W-3 三条「已闭环（2026-12-01）」＋ 新增 ⑤（`OLD_HOME` 仓内临时根，`harness/` 下）。**实现 `b842a98`／交付 `329751a`／复验 `4d4cb0e`**；W-1 的 `waitForAllVectors` 加 `kind` 可选参数（默认分支 SQL 逐字不变）。回溯 `git log -p -- exchange/log-trae.md`。
 
@@ -31,6 +32,56 @@
 > **承接**：B1-b 结论与五条验收读数（含 junction 真绕过、④ 私有目录判定的实测认可、守卫≠运行时门禁的诚实边界）→ `TODO.md` B1-b「已闭环」段。实现 `eed2df8`／补齐 `909137b`／复验成立 2026-12-01 23:1x。⚠️ 旧 R-1～R-5 判据**已被 B1-b 吸收、⛔ 不再作为依据**（见下方旧段，仅存史料）。回溯 `git log -p -- exchange/log-trae.md`。
 
 > 🗂 **2026-12-01（WB）清理**：旧〈📮 派发 · 仓库根守卫 JS 半（R-1～R-4）〉段清退（64 行）—— **判据已全部被 `TODO.md` B1-b 吸收**，⛔ 不再作为依据。承接：事故来路（2026-11-04 探针在仓根生成 `AGENTS.md`、多家工具自动加载）＋「⛔ 不新建第二守卫件」理由（两处维护同一套 snapshot/diff 逻辑迟早分叉）→ 均在 `TODO.md` B1-b。实现见 `eed2df8`／`909137b`。回溯 `git log -p -- exchange/log-trae.md`。
+
+
+## 📮 派发 · tier2 同链路隐患小修：`unavailable` 草稿可重审（WB · 2026-12-22）
+
+> **来路**：Antigravity 报告 §三.2「同链路隐患」（🟡）第 2 句：`index.ts:558` `setTimeout(...,0)` 发审批，若跨出 turn 返回 `unavailable`，`write.ts:198` 会把草稿永久标成 `unavailable`、再无重审机会。tier2 四项当时划为「只记不改」；**月月销账意见**把它挂回账上（「tier2 同链路隐患（苏苏回复未覆盖）」）；**老大 2026-12-22 15:49 裁：「小修一下」**。
+
+### 0 · 目标
+
+**一句话**：`unavailable` 的草稿**不再被永久烧掉** —— 保持 pending，下一轮可重审。
+
+现状（WB 已核）：
+- `write.ts`：`requestApproval` 抛错 → catch `markStagedDecided(db, stageId, 'unavailable')`（`:203` 附近）；`outcome !== 'allowed-once'` 分支对着 `outcome === 'unavailable'` 也 `markStagedDecided(db, stageId, outcome)` → 永久 `unavailable`。
+- `index.ts` `maybeRequestPendingApproval`（`:546+`）：`approvalRequested` Set 按 stageId 去重；`add(key)` 后 `setTimeout(0)` → `approveAndWrite`；unavailable 后**不 delete** ⇒ 即使状态回来也不会再触发。
+- 语义（现有注释）：审批在**下一个 turn 内**发起（「turn 外 ask 直接 unavailable」）；`setTimeout(0)` 是跳出 `session/event` 发布栈。
+
+### 1 · 判据（零 key，`:memory:` SQLite 直调即可）
+
+- **H1 · unavailable 不标终态**：`requestApproval` 返回 `'unavailable'` ⇒ `approveAndWrite` 仍返回 `outcome:'unavailable'`，但 **staging.status 保持 `pending`**（不是 `unavailable`／`written`）；之后同 stageId 再以 `allowed-once` 调 ⇒ **能写入**（重审机会成立）。
+- **H2 · 抛错也同**：`requestApproval` 抛错 ⇒ 同上（outcome `unavailable`、status 仍 `pending`）。
+- **H3 · 终态不变**：`rejected` → `rejected`；`cancelled` → `cancelled`；`allowed-once` → `written` ＋ 写库（tier2-A 的守卫与事务规则照旧）。
+- **H4 · 可重触发**：`index.ts` 的 `approvalRequested` 在 outcome=`unavailable` 时 **delete(stageId)**（或等价），使下一次 `user/message` 触发审批时还能捞回这条 pending 草稿。
+- **H5 · 不回归**：`verify-a` **5/5**；`probe-32b` 的 `W-4:unavailable` 判据仍过（其 `decision` frame 取 `approveAndWrite` 返回值 ⇒ 仍 `unavailable`；W-4 断言只判 `memoryRowCount===0 && outcomeOf(r)===expected`，不含 staging 状态）；`probe-32c/migration-check.mjs` 4 条。
+- **H6 · 诚实边界**：unavailable 重审 ＝ 每来一条真用户消息重试一次（答者一直不在时每轮一条 `draft not approved: unavailable` 降级日志）—— 这是取舍，回报里写明；⛔ 不要为此加退避／次数机制。
+
+### 2 · 判据前置
+- 0.3.0-rc.2 已装；零 key。
+
+### 3 · 交付物
+- 改动：`plugin-s4-memory/src/write.ts`、`src/index.ts`（＋ `pnpm build` 的 `lib/`）。
+- 证据：`D:/Code/_trae-evidence/tier2-e6/`（或你的命名，回报里写明）。
+- 回报 `exchange/log-trae.md`〈📥 交付 · tier2 同链路隐患小修〉；提交 `修（沈知砚）：…`。
+- ⚠️ **build 后 profile 副本会再次陈旧 → 报 WB 同步**（⛔ 别改 `.dsh-home`）。
+
+### 4 · 参考件四要素
+- ① `exchange/log-zcode.md`：Antigravity 报告 §三.2「同链路隐患」原句；〈📥 月月销账意见〉「tier2 同链路隐患（苏苏回复未覆盖）」条。现码：`plugin-s4-memory/src/write.ts`、`src/index.ts`。
+- ② 读：相关段。
+- ③ 参考程度：只借事实与判据方向。
+
+### 5 · 场地器材
+- node `v24.14.1`（Bash 通道）；锁定 **pnpm**；**零 key**。
+- **执行场地**：纯源码改动＋`:memory:` 直调，不启 DSH ⇒ 仓库读根 `D://Code//LarryAgent`；执行根 `cwd`／`DSH_HOME`＝`N/A`；产物落点＝证据目录 `D:/Code/_trae-evidence/<自定名>/`；目标机：本机。如要跑 DSH 探针再走 la-run 五字段。
+- **仓外资产**：跑完由创建者自行删除并确认不存在的可免登记；凡留下的（含一次性产物与 TEMP 内项目资产）均须按 `exchange/asset-registry.md` 登记，发现既有漏登也须补登；独立目录写 `_ASSET.md` 并在主表加行，已有登记目录内的新增内容更新该目录条目。
+
+### 6 · 回报格式
+- 结论先行：H1–H5 各成立／未闭合；逐条命令＋输出原文；未闭合单列；自曝。
+
+### 7 · 禁区
+- ⛔ 不改 tier1／tier3 其它项；⛔ 不放宽既有判据；⛔ 不改 `.dsh-home`（build 后报 WB 同步）；⛔ 不动 `rejected`／`cancelled` 语义；⛔ 不加退避／重试次数机制；⛔ 凭据不落盘；⛔ 不用 `git rm`；⛔ 不 push。
+
+---
 
 ## 已清理段落（按交流区规矩）
 
