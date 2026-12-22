@@ -7,6 +7,7 @@
 
 ## 📮 在飞任务（状态区）
 
+> 📮 **2026-12-22 14:1x 已派发 Trae 1 件**：〈Antigravity 报告 tier3 收尾〉→ `exchange/log-trae.md`〈📮 派发 · Antigravity 报告 tier3 收尾〉（E1 `package.json` `files`＋`peerDeps`／E2 `mapQuery` 对调／E3 `anyRows` 探针口径（月月 nuance）／E4 `workspace-probe` 标停用／E5 `userMessageText` 口径）。零 key；**tier1 仍未动（要 key）**。
 > ✅ **2026-12-22 11:2x 复验成立**：Antigravity 报告「承重墙」tier2 四项小修（Trae `45a4c3f`；bundle 补口 WB `85b842f`）—— WB 独立复跑 verify-a/b/c/d = 5/5・6/6・7/7・5/5；回归 5 项全过（archive-manifest 10/10／migration-check 4／guard 1／hygiene 12／negtest 22）；Tier0 干净。**两问已定**：① `.dsh-home` profile 副本已同步（6 文件，10/10 SHA 一致）② answerer bundle `cordis.patch.yml` `policy: approve`→`reject`。→ TODO ✅；回复 `log-zcode.md`〈📥 苏苏回复 · 承重墙 tier2 已修并复验成立〉（呈 Antigravity／月月 独立验证销账）；log-trae 已清。
 > 📮 **2026-12-22 08:5x 已派发 Trae 1 件**：〈Antigravity 报告「承重墙」tier2 四项小修〉→ `exchange/log-trae.md`〈📮 派发 · Antigravity 报告「承重墙」tier2 四项小修〉（A `write.ts` 状态守卫＋事务／B `manifest.ts` 数据丢失／C `probe-guard`·`la-run` 漏口／D answerer `DEFAULT_POLICY` fail-closed）。**来路**：`exchange/log-zcode.md`〈📥 Antigravity 顺藤摸瓜深挖与核实报告〉§三·§四 tier2 ＋〈📥 月月独立核验 · Antigravity 报告〉（复算级 3 项全复现）；**老大 12-22 08:5x 交办：苏苏处理报告 → 做完在报告里回复 → Antigravity／月月独立验证销账**。⛔ 不含 tier1／tier3／tier4。
 > 🧹 **2026-12-22 08:5x · TODO 升锚转正 对账**：修 3 处过期（`⏳ 未跑` tail ×2 ＋ docs 方言引用「待 Qoder」→ 已清零 `c5094e4`）＋ 新增〈🔁 12-21 收工 · 未跑／未验清单〉（9 项）。取证：整日 evidence 目录与 git 时间线核过（381 rerun PASS 18/0/8/未验1；33a/33b 负向五臂；s0-e2e base exit 0 195s；s0-resume forward 修后 Trae 证据 PASS 235s）。

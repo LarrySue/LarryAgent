@@ -19,10 +19,11 @@
 | **完成线 A① · 主链路端到端一键复跑**（新建→回合含工具调用/审批→持久化→恢复） | **Trae** | `harness/scripts/run-mainchain-e2e.mjs` | ✅ **2026-12-16 21:0x WB 独立复验成立**（`1fe9f6a`）：**WB 带 key 独立跑 → 12/12 全 PASS**（两臂）；J5-A 同进程续轮＋J5-B 新进程读盘还原。过程段已清退 | 2026-12-16 |
 | **②.2.1 `recallMinTop` 绝对下限兜底**（相对门 top1 恒过门 → 补绝对下限） | **Trae** | `harness/packages/plugin-s4-memory/src/recall.ts` ／ `index.ts` ＋ `p221b` 探针 | ✅ **2026-12-17 WB 独立复验成立**（`0cdf26f`）：WB 复跑 p221b 12/12、p221 13/13、backend 212 passed；默认 0 不生效。过程段已清退 | 2026-12-17 |
 | **Antigravity 报告「承重墙」tier2 四项小修**（write.ts 状态守卫＋事务／manifest.ts 数据丢失／probe-guard·la-run 漏口／answerer DEFAULT_POLICY fail-closed） | **Trae** | `plugin-s4-memory/src/{write,manifest}.ts`＋`index.ts:622` ／ `plugin-approval-answerer/src/index.ts` ／ `scripts/{embed-probe/probe-guard.mjs,la-run.mjs}` | ✅ **2026-12-22 WB 独立复验成立**（`45a4c3f`；自跑 verify-a/b/c/d = 5/5・6/6・7/7・5/5 ＋ 回归 5 项；bundle 补口 WB `85b842f`）＋ profile 副本已同步（10/10 SHA）；过程段已清退 | 2026-12-22 |
+| **Antigravity 报告 tier3 收尾**（package.json `files`＋`peerDependencies`／`mapQuery||sessionQuery` 对调／`anyRows` 探针口径／`workspace-probe` 标停用／`userMessageText` 口径） | **Trae** | `plugin-s4-memory/{package.json,src/index.ts}` ／ `scripts/workspace-probe/`（注释） | 📮 **2026-12-22 14:1x 派发**，见下方〈📮 派发 · Antigravity 报告 tier3 收尾〉 | 2026-12-22 |
 
 > ✅ **WB 2026-12-16 21:0x 复验成立**：完成线 A① 主链路端到端一键复跑（Trae `1fe9f6a`）—— **WB 独立跑 `run-mainchain-e2e.mjs` → EXIT 0，12/12 PASS**（main 7 ＋ noanswerer 5）；J0–J4／J5-A 同进程续轮／J5-B 新进程读盘还原全绿；跨进程 resume 被拒＝DSH-3.2 已定性 015 缺口（OBS，不进判据）。过程段已清退（回溯 `git log -p -- exchange/log-trae.md`）。
 > ✅ **WB 2026-12-16 19:5x 复验成立**：DSH-4 ④.1 记忆迁移 ＋ 召回等价性验收（Trae `88e9f9c`）—— 迁移脚本＋p41 探针 15/15（WB 独立复跑 PASS=15 FAIL=0）；现场源 0 行（后端 memories=0／.dsh-home 53 行 transcript 无 kind）；合成源 160 条全绿；pytest 212 passed。过程段已清退（回溯 `git log -p -- exchange/log-trae.md`）。
-> 📌 其余无在飞（承重墙 tier2 已复验成立并清退，见〈已清理段落〉）。F1／F3 归 Qoder（`log-qoder.md`）。
+> 📌 在飞 1 件：〈📮 派发 · Antigravity 报告 tier3 收尾〉（2026-12-22 14:1x 派发，见下）。F1／F3 归 Qoder（`log-qoder.md`）。
 
 > 🗂 **2026-12-01（WB）清理**：派发〈探针小修三合一〉段 ＋ 交付〈探针小修三合一〉段已清退（119 行）。**承接**：结论与 WB 独立复跑读数 → `TODO.md`〈探针技术债〉③／④／W-3 三条「已闭环（2026-12-01）」＋ 新增 ⑤（`OLD_HOME` 仓内临时根，`harness/` 下）。**实现 `b842a98`／交付 `329751a`／复验 `4d4cb0e`**；W-1 的 `waitForAllVectors` 加 `kind` 可选参数（默认分支 SQL 逐字不变）。回溯 `git log -p -- exchange/log-trae.md`。
 
@@ -30,6 +31,99 @@
 > **承接**：B1-b 结论与五条验收读数（含 junction 真绕过、④ 私有目录判定的实测认可、守卫≠运行时门禁的诚实边界）→ `TODO.md` B1-b「已闭环」段。实现 `eed2df8`／补齐 `909137b`／复验成立 2026-12-01 23:1x。⚠️ 旧 R-1～R-5 判据**已被 B1-b 吸收、⛔ 不再作为依据**（见下方旧段，仅存史料）。回溯 `git log -p -- exchange/log-trae.md`。
 
 > 🗂 **2026-12-01（WB）清理**：旧〈📮 派发 · 仓库根守卫 JS 半（R-1～R-4）〉段清退（64 行）—— **判据已全部被 `TODO.md` B1-b 吸收**，⛔ 不再作为依据。承接：事故来路（2026-11-04 探针在仓根生成 `AGENTS.md`、多家工具自动加载）＋「⛔ 不新建第二守卫件」理由（两处维护同一套 snapshot/diff 逻辑迟早分叉）→ 均在 `TODO.md` B1-b。实现见 `eed2df8`／`909137b`。回溯 `git log -p -- exchange/log-trae.md`。
+
+## 📮 派发 · Antigravity 报告 tier3 收尾（WB · 2026-12-22）
+
+> **来路**：`exchange/log-zcode.md`〈📥 Antigravity 顺藤摸瓜深挖与核实报告〉§三.5 ＋ §四 tier3 行；同文件〈📥 月月独立核验 · Antigravity 报告〉§三.2（`anyRows` nuance）。tier2 四项今上午已闭环（`45a4c3f`＋`85b842f`，WB 复验成立，`d8c8491`）→ 本单是报告 tier3 的剩余尾项。**WB 2026-12-22 14:1x 读码复核过现状（`45a4c3f` 之后的行号）**。
+
+### 0 · 目标
+
+tier3「收尾随手」剩余小修（**全零 key**）：
+
+| # | 项 | 文件 | 现状（WB 已核） |
+|---|---|---|---|
+| **E1** | `files` 漏件 ＋ 无 `peerDependencies` | `harness/packages/plugin-s4-memory/package.json` | `files` 只列 `lib/{index,manifest}.{js,d.ts}`，漏 `lib/embedding.*`／`lib/recall.*`／`lib/write.*`（打包分发即 `ERR_MODULE_NOT_FOUND`）；无 `peerDependencies`（0.3.0 兼容闸不会校验它） |
+| **E2** | `query` 优先级写反 | `src/index.ts:898-900` | 注释 `:886-888` 写「优先读 `session.deriveMessages()`、map 作回退」，代码却是 `const query = mapQuery \|\| sessionQuery`（map 在前） ⇒ 写反了（`mapQuery` 滞留上一轮时会用旧 query 召回） |
+| **E3** | `anyRows` 探针误伤（⚠️ 月月 nuance） | `src/index.ts:408-412`（`selectRecent`）／`:855`／`:927` | 无 kind 过滤的「库非空」探针 ⇒「有 transcript、0 条 memory」的真实库里每轮吐 `\u200B`、空跑 `semanticRecallText`、刷 `RECALL_GATE_MARK`＋`RECALL_EMPTY_MARK`。**⛔ 不能简单加 `WHERE kind='memory'`**（`:408` 注释称是有意保留的「库非空」探针，用于区分 P8-d「真空白库」控制臂）⇒ **要另定判据**（如只数 memory 行／换探针 SQL），别误伤 P8-d 语义 |
+| **E4** | `workspace-probe` 在 0.3.0 下跑不了（`ctx.sessions.create()` 已移除） | `harness/scripts/workspace-probe/`（`plugin/index.js:54-56,104,126-127`）／ `la-run-startpoints.md` 对应行 | 不用就**标停用**、不花力气改 |
+| **E5**（顺手同型 · 可报可改） | `userMessageText` 口径不一 | `src/index.ts:733` | 写死 `m.source?.kind !== 'user'`，与 `isRealUserSource`（`source`／`kind` 缺省也算真用户）口径不一 |
+
+**合并理由（铁律 13）**：全出同一份报告 tier3 行（月月核验过）＋同属 `plugin-s4-memory` 与一个装置脚本 ⇒ 一单。**动哪棵树**：E1/E2/E3/E5 → `plugin-s4-memory`（改完 `pnpm build`）；E4 → 注释/文档 only。
+⚠️ **改完 `lib/` 后 `.dsh-home` profile 副本会再次陈旧**（今上午刚同步过）⇒ **报出来，WB 来同步**（⛔ 你别改 `.dsh-home`，同上午约定）。
+
+**⛔ 不在本块范围**：tier1（官方审批桥 e2e／`plugin-sdk-relay` 退役，要 key）／tier4（`requiredStartupEntryIds` 等）／低优备查三条（`modelCacheDir` Windows 绝对路径、会话级 Map 只增不清、SQLite WAL／busy_timeout）。
+
+### 1 · 判据
+
+**E1**
+- `files` 覆盖 `lib/` 全部 10 个文件（5 js＋5 d.ts）＝`ls harness/packages/plugin-s4-memory/lib` 的实际成员；改动后 `git diff` 只动 `package.json`。
+- `peerDependencies`：**先读** `dsh-app-boot/lib/index.js` 的 `evaluatePluginCompatibility`（`engines.dsh` 优先、否则逐 `@deepseek-ai/dsh`／`dsh-*` peer 对 runtime 版本匹配；prerelease 参与 range；`workspace:*` 等指 runtime）确认判定口径，再定写法：既有样本 `plugin-probe`／`plugin-sandbox-probe` 用 `@deepseek-ai/cordis: ^4.0.2`＋`peerDependenciesMeta optional`；实质 dsh 依赖（devDeps 里 `dsh-session`／`dsh-system-prompt`，类型级）按 12-17 方言件 peer 的既有口径 `0.3.0-rc.2`。**判据**＝运行时 `0.3.0-rc.2` 下不被兼容闸误禁（给出验证方式＋读数：静态调 `evaluatePluginCompatibility` 或 dump-config 都行）。**若判断加 peer 会误禁／有副作用 ⇒ 停手报**。
+- ⚠️ 别动 lock（若需要 `pnpm install` 先报）。
+
+**E2**
+- 改后 `grep -n "mapQuery || sessionQuery" src/index.ts` ⇒ 0 命中；新式 `sessionQuery || mapQuery` 有 1 命中。
+- 读码／小单测证明：`sessionQuery` 非空时不再看 `mapQuery`。
+
+**E3**
+- ① **先复现**：「有 transcript、0 条 memory」的库 → 现状读数（每轮 `\u200B`／`RECALL_GATE_MARK`＋`RECALL_EMPTY_MARK`），给命令＋输出原文。
+- ② **定新判据**（月月约束）：让「有 transcript 无 memory」不再当「库非空」；**同时 P8-d 真空白库控制臂语义不变**。
+- ③ 修完**复跑依赖 P8 语义的探针**（能零 key 跑的：`p08-recall-filter-probe`／`p221-gate-probe`／`p34-kind-recall-filter-probe` 等）→ 不回归（逐条报读数）。
+- ④ `:408` 注释更新成现行口径（⛔ 不删旧解释，加「改判」说明）。
+- ⑤ 若判断某条 P8 判据会被破 → **停手报矛盾**。
+
+**E4**
+- `workspace-probe` 的脚本头（和/或 `la-run-startpoints.md` 对应行）标「**0.3.0 已停用**（`ctx.sessions.create` 移除）」；⛔ 不删文件、不改逻辑。
+
+**E5**（可报可改）
+- 若改：`userMessageText` 改用 `isRealUserSource(m.source)`；说明与旧行为的差异；改后相关探针／测试必须过。没把握就只报不动。
+
+**判据 F · 不回归**
+- `pnpm build` 过；`guard.test.ts`、`test_repo_hygiene.py` 过；`git status` 净（除本单改动）。
+
+**判据 G · 诚实边界**
+- 本块是 tier3 收尾；⛔ 不声称「Antigravity 报告全部销账」（tier1／tier4 未动）。
+- 改完 lib 后 profile 副本陈旧 → 已报（见 §0）。
+
+### 2 · 判据前置
+- 0.3.0-rc.2 已装；零 key；`pnpm` 可用。
+- 前置不通过 → 停手报阻塞。
+
+### 3 · 交付物
+- 改动：`plugin-s4-memory/package.json`（＋`src/index.ts` 若 E2/E3/E5）、`scripts/workspace-probe/` 注释 ／ `la-run-startpoints.md`。
+- 证据：`D:/Code/_trae-evidence/<自定名>/`（回报写明）。
+- 回报写 `exchange/log-trae.md`〈📥 交付 · tier3 收尾〉；提交 `修（沈知砚）：…`。
+
+### 4 · 参考件四要素
+- ① `exchange/log-zcode.md`〈📥 Antigravity 顺藤摸瓜深挖与核实报告〉§三.5 ＋ §四 tier3；〈📥 月月独立核验〉§三.2。
+- ② 读：§三.5 第 5 条 ＋ 月月 nuance。
+- ③ 参考程度：只借事实与判据方向。
+- ④ 行号为 12-21 时点（WB 已复核到 `45a4c3f` 之后）。
+
+### 5 · 场地器材
+- node `v24.14.1`（Bash 通道）；锁定 **pnpm**（禁 npm／yarn）；**零 key**。
+- **执行场地（涉及 DSH／live 探针／可能写文件时必填）**
+  - 仓库读根：`D:\Code\LarryAgent`（只读，按绝对路径访问）
+  - 执行根：`D:\LA-runs\<task-id>`（容器，一次性）／`cwd`／`processCwd`：`<执行根>\workspace`
+  - `DSH_HOME`：`<执行根>\home`
+  - 产物落点：已登记证据目录（⛔ 非 `<执行根>\evidence`）
+  - 目标机：本机
+
+  ⛔ 不以仓库根作 `cwd`；⛔ 执行根本身不作 `cwd`；⛔ `DSH_HOME` 不指向仓库内或真实 `~/.dsh`；执行根祖先链不得有 `.git`／`AGENTS.md`／`CLAUDE.md`。跑前、跑后各回报一次实际值。
+- **仓外资产**：跑完由创建者自行删除并确认不存在的可免登记；凡留下的（含一次性产物与 TEMP 内项目资产）均须按 `exchange/asset-registry.md` 登记，发现既有漏登也须补登；独立目录写 `_ASSET.md` 并在主表加行，已有登记目录内的新增内容更新该目录条目。
+
+### 6 · 回报格式
+- 结论先行：E1–E5 各 成立／未动／停手。
+- 逐条判据命令 ＋ 输出原文（原样，禁改写）。
+- 未闭合项单列；**自曝**（跑歪／判据订正／矛盾）。
+- 「成因未知」可接受。
+
+### 7 · 禁区
+- ⛔ 不碰 tier1／tier4；⛔ 不简单加 `WHERE kind='memory'`（先复现、先定判据）。
+- ⛔ 不改 `.dsh-home`（改完 lib 报 WB 来同步）；⛔ 不改 33a／33b／mainchain 等既有探针。
+- ⛔ 不放宽既有判据取绿；⛔ 不删既有判据编号。
+- ⛔ 凭据不落盘；测试数据不带真实身份（用 `用户A`／`foo`／`bar`）；⛔ 不用 `git rm`；⛔ 不 push。
+
+---
 
 ## 已清理段落（按交流区规矩）
 
