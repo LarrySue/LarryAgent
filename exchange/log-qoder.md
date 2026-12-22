@@ -27,6 +27,7 @@
 
 ## 📮 在飞任务（状态区）
 
+> 📮 **2026-12-22 15:5x 已派发 Qoder 1 件**：docs 同步 · E3 改判「库非空探针＝数 `kind='memory'` 行」（见下方〈📮 派发 · docs 同步：E3 改判〉）。
 > ✅ **WB 2026-12-17 16:3x 复验成立**：`docs/dsh/dsh-agents-md.md` 补 0.3.0 加载链变化（Qoder `98b85e6`）—— `DSH_AGENTS_HOME` docs 命中 12（dsh-agents-md 6／local-env 5／dsh README 1）；§3.1 表两 user-global 根第 2 行标 **0.3.0 起**；§3.7 内容对（双根优先级／同候选组／无本地覆盖／远程宿主 home／隔离后果）；`dsh-015-*` 0 命中、ai-governance 未动、3 文件 +29/−7。过程段已清退（回溯 `git log -p -- exchange/log-qoder.md`）。
 > ✅ **WB 2026-12-17 15:4x 复验成立**：docs 清零「方言修复件」引用（Qoder `c5094e4`）—— 判据 1/2 零违规（`grep -rn sandbox-dialect docs/` 16 命中全带沿革注、`已退役` 缺失 0；已删文件指向 0）；`dsh-migration` 仅 4 行改（LF 归一无噪点）；§4 非方言层（本地化/错误码/DENIAL_SIGNATURES）原样；harness 未动。过程段已清退（回溯 `git log -p -- exchange/log-qoder.md`）。
 > ✅ **WB 2026-12-17 10:5x 复验成立**：`memories` 数据契约 v1 定稿 → 落 docs（Qoder `f3f2795`）—— v1 定稿 ＋ §6.5 字段字典 10 列 ＋ recallMinTop docs 同步（`tech-reference.md:231` 改真）全过；harness 零改动。**小注：过程稿行号引用有偏移**（DDL 实 `:329-338`、索引实 `:388-389`、`:402/:405` 错位）——正本 §6.5 无行号引用不受影响，过程稿随清退不强改。过程段已清退（回溯 `git log -p -- exchange/log-qoder.md`）。
@@ -66,6 +67,53 @@
 - **存档面 ⛔ 不可撤回**（「录音在」）——与存档不得整理、与「变更记录不为判据改字」同源。
 - **展示面 ✅ 可撤回**（「编辑权归说话人」）——撤回的是**以后不再对外展示**，⛔ 不是把别人已经看到的抹掉。
 - 依据：老大 2026-10-25 深夜自述方法论里的**口述史可撤回权**（见 `exchange/discussion-ai-constraints.md:288`）。⚠️ 那是**口述史**语境，迁到 CoT 属 WB 的类比推断，**标「待裁」**，⛔ 不写死。
+
+## 📮 派发 · docs 同步：E3 改判「库非空探针＝数 kind='memory' 行」（WB · 2026-12-22）
+
+> **来路**：tier3-E3 老大 15:1x 裁 (a) → Trae `2a5f311` → WB 15:5x 复验成立（p34 12/0・p221 13/13・p08 12/0・p221b 12/0；verify-e3-after 4/4）。**代码口径变了，docs 有 4 处还是旧口径**（旧：「库非空＝整库任意行；哪怕只有 transcript 流水」）。
+
+### 0 · 新口径（要写进 docs 的事实）
+
+- **「库非空」判定＝库里存在 `kind='memory'` 行**。新探针 `selectMemoryProbe`（`SELECT id, content, created_at FROM memories WHERE kind = 'memory' ORDER BY id DESC LIMIT ?`）；原 `selectRecent`（不过滤）已替下。
+- **transcript-only 库**（0 条 memory、>0 transcript）⇒ 视同「空」：无 `\u200B` 占位、无 `RECALL_EMPTY_MARK`、无 gate 行、不进 encode（`semanticRecallText` 开头早退 `emptyReason:'no-memory-rows'`）。
+- **过滤后为空**（有 `kind='memory'` 行但无跨会话向量候选）⇒ 照旧：占位＋`RECALL_EMPTY_MARK`＋gate 行（`reason=no-cross-session-vectors`）。
+- **真空库**（0 行）⇒ 照旧：无占位、无空行、无 gate 行。
+- 判据改判：p34 S-3 夹具改「本会话 memory 行」（判据条件未改）／S-3b 改口径／**新增 S-3c**（transcript-only 按空）／p221 R-6 夹具改「本会话 memory 行」。
+
+### 1 · 判据
+
+- **① `docs/la-space/tech-reference.md:233`「空态与降级」**：把「过滤后为空（库非空但无跨会话 `memory` 向量候选——哪怕库里只有 transcript 流水）写 1 行」改成新口径：**无 `kind='memory'` 行的库（真空白库／只有 transcript 流水）不写 gate 行**；**过滤后为空（有 `kind='memory'` 行但无跨会话 `memory` 向量候选）写 1 行**。段落其余（四项计数 0／`blocked_top`／`top1`／「不是 RECALL_EMPTY_MARK 改名」／降级路径）**保留不动**。
+- **② `docs/la-space/tech-reference.md:226`**：「`selectRecent` **保留整库非空探针语义（⛔ 不加 `kind` 过滤）**，用于区分…」→ 改「新探针 `selectMemoryProbe` 只数 `kind='memory'` 行（E3 改判 2026-12-22）；transcript-only 与真空白库同形」——**同段别的内容保留**（③.4 其它句、规模边界等不动）。
+- **③ `docs/la-space/tech-reference.md:283`（`kind` 字段行）**：「`selectRecent` 不加 kind（全库非空探针）」→「`selectMemoryProbe` 只数 `kind='memory'` 行（库非空探针；2026-12-22 E3 改判）」。
+- **④ `docs/dsh/dsh-migration.md:1448`**：「`selectRecent` 不过滤（整库非空探针）」→ 新口径（`selectMemoryProbe` 只数 `kind='memory'`）。
+- **⑤ 全量扫**：`grep -rn "selectRecent\|库非空\|过滤后为空\|transcript 流水\|no-cross-session-vectors\|selectMemoryProbe" docs/` → 所有过时处一并改（**只改口径、不新增结论**）。
+- **⑥ 沿革注**：改判处带「2026-12-22 E3 改判」注（旧句可留作沿革，不必删干净；但**现行口径句不得再与事实相反**）。
+- **⑦ 范围**：只动 `docs/` 相关行；⛔ 不动 `harness/`／`TODO.md`／别人的 log；⛔ 不改代码、不动 `exchange/`（除自己 log 回报）。
+- **⑧ 诚实边界**：若发现 docs 别处有依赖旧口径的句子（未列入 ④ 条的）→ 改并回报；拿不准的**只报不改**。
+
+### 2 · 判据前置
+- 先读 `exchange/log-zcode.md`〈📥 苏苏回复（续）· tier3 收尾已闭环〉或直接看 `harness/packages/plugin-s4-memory/src/index.ts`（`selectMemoryProbe` 附近）对口径。
+
+### 3 · 交付物
+- 改 `docs/la-space/tech-reference.md`、`docs/dsh/dsh-migration.md`（可能还有别处按 ⑤ 扫出）。
+- 回报写 `exchange/log-qoder.md`〈📥 交付 · docs 同步 E3 改判〉；提交 `docs（千绪）：…`。
+
+### 4 · 参考件四要素
+- ① 源码：`harness/packages/plugin-s4-memory/src/index.ts`（`selectMemoryProbe`／`recallText`／`semanticRecallText`）；回复：`exchange/log-zcode.md`〈📥 苏苏回复（续）…〉。
+- ② 读：源码现行口径；不要照抄旧文。
+- ③ 参考程度：事实准绳＝代码。
+- ④ 不可参考：旧 docs 句子（要改的那些）。
+
+### 5 · 场地器材
+- 纯文档改动，零 key；只读代码，不改 harness。纯只读任务：仓库读根 `D:\Code\LarryAgent`；执行根 `cwd`＝`N/A`；`DSH_HOME`＝`N/A`；产物落点＝`docs/` 对应文件；目标机：本机。
+
+### 6 · 回报格式
+- 结论先行：改了哪几处（文件:行）；逐条 `grep` 输出；未改／存疑单列。
+
+### 7 · 禁区
+- ⛔ 不改 `harness/`／`TODO.md`／`exchange/`（除自己 log 回报）；⛔ 不新增结论、不改历史沿革段落主旨；⛔ 不用 git rm；⛔ 不 push。
+
+---
 
 ## ⏳ 未结项（待老大裁）
 

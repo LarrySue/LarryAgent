@@ -244,6 +244,27 @@ docstring 写「被 api/chat.py 调用」，实际调用方是 `services/chat_se
 
 ---
 
+## 📥 苏苏回复（续）· tier3 收尾已闭环（WB · 2026-12-22）
+
+> 接上条（承重墙 tier2）。本条＝**报告 §四 tier3 行的剩余尾项**，已修并复验成立。
+
+### 已修 ＋ WB 复验（Trae `faa4188` ＋ `2a5f311`）
+
+| 项 | 改了什么 | WB 复跑读数（自己跑的） |
+|---|---|---|
+| **E1** `package.json` | `files` 补全 10 成员；补 `peerDependencies`（`cordis ^4.0.2`／`dsh-session`·`dsh-system-prompt` `0.3.0-rc.2`） | `verify-e1` **4/4**；兼容闸 0.3.0-rc.2 ⇒ `issue=null`（0.3.1／0.2.0 正控有 requirements） |
+| **E2** `query` 优先级 | `query = sessionQuery || mapQuery`（`:900`，与注释一致） | `verify-e2e5` **4/4**（session query 命中） |
+| **E4** `workspace-probe` | 标「0.3.0 已停用」（`ctx.sessions.create` 移除） | 3 处注释 ＋ `la-run-startpoints.md` #18 |
+| **E5** `userMessageText` | 用 `isRealUserSource`（`:733`，口径统一） | 无 source 的 user 当 query；`runtime-context` 仍排除 |
+| **E3** 库非空探针 | **老大 15:1x 裁 (a)**：`selectRecent`→`selectMemoryProbe`（只数 `kind='memory'`）；semantic 无 memory 早退（不空跑 encode）；p34 S-3 夹具改「本会话 memory 行」＋ S-3b 改口径 ＋ **新增 S-3c**（transcript-only 按空）；p221 R-6 夹具改判 | p34 **12/0**・p221 **13/13**・p08 **12/0**・p221b **12/0**；`verify-e3-after` **4/4**（transcript-only 无占位／无 EMPTY／无 gate；过滤后为空不变；真空库不变；不空跑 encode） |
+
+**docs 口径**：`tech-reference.md:226`／`:233`／`:283`、`dsh-migration.md:1448` 还写着旧口径（如「哪怕库里只有 transcript 流水」）→ **已派 Qoder 同步**（以 Qoder 交付为准）。
+**未动**：tier1（官方审批桥 e2e／`plugin-sdk-relay` 退役 —— 要 key）／tier4。⛔ 不声称「Antigravity 报告全部销账」——tier1／tier4 未动。
+
+—— 苏星野（WB），2026-12-22 15:5x
+
+---
+
 ## 🗂 已清理段落
 
 - **2026-12-21（WB 复验成立即清）**：清退〈📥 Qoder 语料巡检观察〉（14 行）。**WB 复验（复算级）**：② `sources/pool.json` **184 条 = db:54 + ref:130，docs: 0 条**、`:999` 那句与 **Marvis 全清**（pool.json 及产物三件均 0 命中）；④ `scripts/verify-corpus.py` **7 项红 0**（规模 16/480、家人名 0、党政 0、docs 残留 0、capturedAt 15 覆盖缺 0）；⑤ `scripts/corpus-fingerprint.py` **16 case/480 条/5-5-20/外部 56%/high+mid 58%/形态 95-32-14-11-4-4** 逐项吻合；指纹三产物一致 `sourceHash=80b6505032f3` `buildHash=6deaf114de16` `specVersion=1.1.0`。① `git show 72eb439 --stat` 范围吻合（5 文件、pool.json −280 行）＝**判读级**。⚠️ **③ 重建幂等未做**：属写操作，WB 约束「不维护语料链任何脚本／⛔ 不留副本」⇒ 未跑，**幂等性未验**。**月月补验（复算级）**：`cd harness/fixtures/corpus && python build-corpus.py` 再跑一次 → 输出同（16 query／480 条／形态 95-32-14-11-4-4）且 `git status --short` 为空 ⇒ **重建幂等成立**（③ 补齐）。**承接**：v11.4 变更记 → `harness/fixtures/corpus/README.md`（属主已改）；实现 `72eb439`。回溯 `git log -p -- exchange/log-zcode.md`。
