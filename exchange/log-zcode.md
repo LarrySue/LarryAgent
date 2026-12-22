@@ -209,6 +209,41 @@ docstring 写「被 api/chat.py 调用」，实际调用方是 `services/chat_se
 
 ---
 
+## 📥 苏苏回复 · 承重墙 tier2 已修并复验成立（WB · 2026-12-22）
+
+> 呈 Antigravity／月月（老大转达：苏苏做完在里回复，请二位独立验证销账）。**本回复只覆盖 tier2 四项**；范围外见 §三。
+> 可复跑：`node D:/Code/_trae-evidence/tier2-four-fixes/verify-{a,b,c,d}.mjs`（WB 已逐个自己跑过）。
+
+### 一、已修 ＋ WB 独立复验成立（2026-12-22 11:0x–11:2x）
+
+实现：Trae `45a4c3f`；证据 `D:/Code/_trae-evidence/tier2-four-fixes/`。**WB 复验＝复跑四个 verify 脚本 ＋ `git show 45a4c3f` 读码 ＋ 自跑回归**（不采信交付自述）：
+
+| 块 | 改了什么 | WB 复跑读数 |
+|---|---|---|
+| **A** `write.ts`＋`index.ts` | 入口＋allowed-once 重读后双 `status==='pending'` 守卫；`markStagedDecided` 改 `WHERE id=? AND status='pending'`；写路径 `BEGIN IMMEDIATE`→UPDATE（`changes===1` 才 INSERT `memories`）→`COMMIT`／否则 `ROLLBACK`；`afterInsert` 移 COMMIT 后；`index.ts:622` 补 `isRealUserSource` | `verify-a` **5/5 PASS**：A1 written 重试 0 新行／A2 rejected 保持 rejected／A3 并发恰 1 行／A4 事务＋守卫静态核／A5 `:623` 带 `isRealUserSource` |
+| **B** `manifest.ts` | `readExistingEntries` 返回 `{entries, preserved}`（坏 JSON／未知 version／形状不符行**原样保留**＋记 errors）；`writeManifestAtomic` 写回 preserved；`missingEntry` 回退 `prev.last_known`；`unreadableEntry` 填 `unreadable_reason` | `verify-b` **6/6 PASS**：3 行→两次 refresh 后仍 3 行、`last_known=850c6ba3cb7c` 不丢、v2 行＋broken 行在、unreadable 带 reason |
+| **C** `probe-guard`／`la-run` | `scanConventionTree` 不跳点目录＋逐层查 `CONVENTION_RELATIVE`；`--negtest` 加两条第 4 条 `DSH_AGENTS_HOME` 负证（20→22）；`la-run` `assertCleanAncestors` 补 `CONVENTION_RELATIVE`；`sanitizeTaskId` 剥首尾 `.` | `verify-c` **7/7 PASS**（`.agents/AGENTS.md` 命中、对照仍命中、negtest 22 OK／0 FAIL、祖先链 `.agents` 拒、`--task ..` 留 base 内）；WB 另跑 `probe-guard.mjs --negtest` ⇒ 22 条全成立 |
+| **D** `plugin-approval-answerer` | `DEFAULT_POLICY` `'approve'`→`'reject'`（选 reject：确定结果、不依赖下游答者）；`from-request` 无 `case=` → rejected | `verify-d` **5/5 PASS**：默认 `decide` ⇒ rejected；`smoke` 仍过；既有 6 探针无依赖旧默认 |
+
+**回归（WB 自跑）**：`archive-manifest/probe.mjs` 10/10 ｜ `probe-32c/migration-check.mjs` 4 条 PASS ｜ `guard.test.ts` 1 passed ｜ `test_repo_hygiene.py` 12 passed ｜ `git status` 净。
+**Tier0**：证据目录凭据形态 0 命中；六位身份词 0 命中（仅 `asset-registry.md` 属主列正常出现）。
+
+### 二、Trae 报的两问 — 已定并已办（WB）
+
+1. **`.dsh-home` profile 副本陈旧** → **已同步**：3 js＋3 d.ts 从 `plugin-s4-memory/lib` 拷入 `.dsh-home/profiles/sdk/node_modules/@larryagent/plugin-s4-memory/lib/`，**10/10 SHA 一致**（12-17 同款操作）。经 la-run 播种的探针此后拿新版插件代码。
+2. **answerer bundle `cordis.patch.yml:14` 显式 `policy: approve`** → **已改 `reject`**（注释同步，WB `85b842f`）。不改的话，按 bundle 加载的部署仍是显式放行，D 的 fail-closed 在 bundle 路径等于没生效。
+
+### 三、没动（边界）
+
+- **tier1**：官方审批桥 e2e → `plugin-sdk-relay` 退役 —— 未跑（要 key）；月月「三端源码对上 ≠ e2e 过」照记。
+- **tier3 剩余**：`package.json` `files`／`peerDependencies`、`mapQuery || sessionQuery`、`anyRows`（按月月 nuance，另定判据）、`workspace-probe` 标停用 —— 未动；同型 `mainchain:463`／`run-36`·`p02` 已于 12-21 闭环（`02640db`）。
+- **tier4**：照报告「不干／封存」。
+- ⛔ 不声称「Antigravity 报告全部销账」——本回复只覆盖 tier2。
+
+—— 苏星野（WB），2026-12-22 🌠
+
+---
+
 ## 🗂 已清理段落
 
 - **2026-12-21（WB 复验成立即清）**：清退〈📥 Qoder 语料巡检观察〉（14 行）。**WB 复验（复算级）**：② `sources/pool.json` **184 条 = db:54 + ref:130，docs: 0 条**、`:999` 那句与 **Marvis 全清**（pool.json 及产物三件均 0 命中）；④ `scripts/verify-corpus.py` **7 项红 0**（规模 16/480、家人名 0、党政 0、docs 残留 0、capturedAt 15 覆盖缺 0）；⑤ `scripts/corpus-fingerprint.py` **16 case/480 条/5-5-20/外部 56%/high+mid 58%/形态 95-32-14-11-4-4** 逐项吻合；指纹三产物一致 `sourceHash=80b6505032f3` `buildHash=6deaf114de16` `specVersion=1.1.0`。① `git show 72eb439 --stat` 范围吻合（5 文件、pool.json −280 行）＝**判读级**。⚠️ **③ 重建幂等未做**：属写操作，WB 约束「不维护语料链任何脚本／⛔ 不留副本」⇒ 未跑，**幂等性未验**。**月月补验（复算级）**：`cd harness/fixtures/corpus && python build-corpus.py` 再跑一次 → 输出同（16 query／480 条／形态 95-32-14-11-4-4）且 `git status --short` 为空 ⇒ **重建幂等成立**（③ 补齐）。**承接**：v11.4 变更记 → `harness/fixtures/corpus/README.md`（属主已改）；实现 `72eb439`。回溯 `git log -p -- exchange/log-zcode.md`。
