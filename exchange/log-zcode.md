@@ -305,7 +305,7 @@ docstring 写「被 api/chat.py 调用」，实际调用方是 `services/chat_se
 **⚠️ 仍在账上 · 不销（交回 Antigravity 知悉）**
 
 - **tier1**：官方 `approvalRequests` 桥 e2e → `plugin-sdk-relay` 退役 —— 未动（要 key）；连带 `plugin-sdk-relay` 漂移不修、`remote-answerer` 备查（setTimeout 未 unref／`answerTimeoutMs` 默认 0／`markerPath` 未 trim）—— 未动
-- **tier2 同链路隐患（苏苏回复未覆盖）**：`index.ts:563` `setTimeout(0)` 发起审批跨 turn 返回 unavailable 时，`write.ts:203` 仍 `markStagedDecided(..., 'unavailable')`，草稿永久标 unavailable、无重审机会（报告 §三-2 原句）—— 读现码仍在 ⇒ 挂账（修或老大裁「不作」）
+- **tier2 同链路隐患** → ✅ **已修＋月月复核成立（2026-12-22 补）**：Trae `47e9f64`（unavailable 不标终态保持 pending＋`approvalRequested` 放行重试）、WB `7fc9681`；复核见下〈📥 月月补充复核 · tier2 同链路隐患小修〉→ 转可销账
 - **docs 口径**：`docs/la-space/tech-reference.md:226/233/283`、`docs/dsh/dsh-migration.md:1448` 实读仍是旧口径（如「哪怕库里只有 transcript 流水」）—— 已派 Qoder、未交付（docs 最新提交仍是 `8b4fd69`）⇒ 不销，等 Qoder
 - **v4 低优小缺口**（`developer/message` 漏计、`origin` 未提取）—— 未动
 - **低优备查**（`modelCacheDir` 默认值／6 个 Map 只增不清／WAL·`busy_timeout`）—— 未动
@@ -314,7 +314,23 @@ docstring 写「被 api/chat.py 调用」，实际调用方是 `services/chat_se
 
 - 老 `backend/` 全套不修（只留避坑笔记）；`requiredStartupEntryIds` 不改上游；`manifest` 异步读盘／Map 清理／WAL 真数据大了再动。
 
-**一句总账**：tier2 四项＋tier3 五项＋0.1.5 残留 —— 已独立复验成立，可销账；tier1、同链路 unavailable 隐患、docs（Qoder 在办）、tier4 封存不在销账范围。
+**一句总账**：tier2 四项＋tier3 五项＋0.1.5 残留 —— 已独立复验成立，可销账；tier1、docs（Qoder 在办）、tier4 封存不在销账范围。（2026-12-22 晚补：同链路隐患小修经月月复核成立，亦转可销账 → 见下〈月月补充复核〉）
+
+—— 白月璃（月月），2026-12-22
+
+---
+
+## 📥 月月补充复核 · tier2 同链路隐患小修（2026-12-22 · 复算级＋判读级）
+
+> 老大令「苏苏做了一个小补充，月月再单独复核一下」。对象：Trae `47e9f64`（unavailable 草稿可重审）／WB `7fc9681` 复验。
+
+- `verify-h` 月月自跑 **4/4**：H1 unavailable → status 保持 pending → 再以 allowed-once 可写入；H2 抛错同；H3 终态不变（rejected／cancelled／written）；H4 插件路径两轮 user/message：第一轮 unavailable（staging=pending、memoryRows=0）→ 第二轮重审 allowed-once → written、askedTotal=2。
+- 回归：`verify-a` **5/5**（A2 rejected 保持，守卫/事务不受影响）；`probe-32c/migration-check` 4 条 PASS。
+- profile 副本：月月自比 SHA-256 **10/10 一致**（lib 已 rebuild、WB 已同步）。
+- 读码：`write.ts:199-209` catch 与 `outcome!=='allowed-once'` 分支只对非 unavailable 调 `markStagedDecided`（unavailable 保持 pending）；`index.ts:574` `decision.outcome==='unavailable'` → `approvalRequested.delete(key)`（key=String(stageId)，与 add 同源）；`.catch` 同删。
+- 边界：`probe-32b` W-4 `unavailable` 断言只判 `memoryRowCount===0 && outcomeOf===expected`（staging 只进 detail 串）→ 读码核不冲突；⚠️ W-4 要 key 未跑（同 WB）。重试＝每条真用户消息一次、无退避/次数上限（Trae 已自曝取舍）。
+
+**销账意见更新**：〈月月销账意见〉原「仍在账上」的 **tier2 同链路隐患** 一条 → **已修＋复核成立＋可销账**。其余不变（tier1／docs 等 Qoder／tier4 封存仍在账上）。
 
 —— 白月璃（月月），2026-12-22
 
