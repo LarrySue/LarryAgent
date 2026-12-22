@@ -7,6 +7,7 @@
 
 ## 📮 在飞任务（状态区）
 
+> 📮 **2026-12-22 15:2x 已派 Trae 1 件**：〈tier3-E3「库非空」探针改判〉（**老大 15:1x 裁 (a)**）→ `exchange/log-trae.md`〈📮 派发 · tier3-E3 「库非空」探针改判〉（G1 `anyRows` 只数 memory／G2 p34 S-3 夹具＋新判据／G3 p221 R-6 夹具／G4 回归 p08·p221·p221b·p34）。docs 口径（`tech-reference:233` 等）待 E3 落定后派 Qoder。
 > 🧭 **2026-12-22 14:3x 复验（部分）**：tier3 收尾（Trae `faa4188`）—— E1/E2/E4/E5 成立（verify-e1 4/4、verify-e2e5 4/4；build／guard 1／hygiene 12 过）；**E3 停手报矛盾**（E3② 与 p34 S-3／p221 R-6 两条既有判据互斥 ＋ `docs/la-space/tech-reference.md:233` 明文「哪怕只是 transcript 流水」算过滤后为空）→ 已暴露老大裁（WB 倾向 a：按 E3 改＋改两夹具＋docs）；profile 副本已同步（`index.js`＋`package.json`，10/10 SHA、兼容闸 issue=null）。
 > 📮 **2026-12-22 14:1x 已派发 Trae 1 件**：〈Antigravity 报告 tier3 收尾〉→ `exchange/log-trae.md`〈📮 派发 · Antigravity 报告 tier3 收尾〉（E1 `package.json` `files`＋`peerDeps`／E2 `mapQuery` 对调／E3 `anyRows` 探针口径（月月 nuance）／E4 `workspace-probe` 标停用／E5 `userMessageText` 口径）。零 key；**tier1 仍未动（要 key）**。
 > ✅ **2026-12-22 11:2x 复验成立**：Antigravity 报告「承重墙」tier2 四项小修（Trae `45a4c3f`；bundle 补口 WB `85b842f`）—— WB 独立复跑 verify-a/b/c/d = 5/5・6/6・7/7・5/5；回归 5 项全过（archive-manifest 10/10／migration-check 4／guard 1／hygiene 12／negtest 22）；Tier0 干净。**两问已定**：① `.dsh-home` profile 副本已同步（6 文件，10/10 SHA 一致）② answerer bundle `cordis.patch.yml` `policy: approve`→`reject`。→ TODO ✅；回复 `log-zcode.md`〈📥 苏苏回复 · 承重墙 tier2 已修并复验成立〉（呈 Antigravity／月月 独立验证销账）；log-trae 已清。

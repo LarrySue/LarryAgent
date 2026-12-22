@@ -19,11 +19,11 @@
 | **完成线 A① · 主链路端到端一键复跑**（新建→回合含工具调用/审批→持久化→恢复） | **Trae** | `harness/scripts/run-mainchain-e2e.mjs` | ✅ **2026-12-16 21:0x WB 独立复验成立**（`1fe9f6a`）：**WB 带 key 独立跑 → 12/12 全 PASS**（两臂）；J5-A 同进程续轮＋J5-B 新进程读盘还原。过程段已清退 | 2026-12-16 |
 | **②.2.1 `recallMinTop` 绝对下限兜底**（相对门 top1 恒过门 → 补绝对下限） | **Trae** | `harness/packages/plugin-s4-memory/src/recall.ts` ／ `index.ts` ＋ `p221b` 探针 | ✅ **2026-12-17 WB 独立复验成立**（`0cdf26f`）：WB 复跑 p221b 12/12、p221 13/13、backend 212 passed；默认 0 不生效。过程段已清退 | 2026-12-17 |
 | **Antigravity 报告「承重墙」tier2 四项小修**（write.ts 状态守卫＋事务／manifest.ts 数据丢失／probe-guard·la-run 漏口／answerer DEFAULT_POLICY fail-closed） | **Trae** | `plugin-s4-memory/src/{write,manifest}.ts`＋`index.ts:622` ／ `plugin-approval-answerer/src/index.ts` ／ `scripts/{embed-probe/probe-guard.mjs,la-run.mjs}` | ✅ **2026-12-22 WB 独立复验成立**（`45a4c3f`；自跑 verify-a/b/c/d = 5/5・6/6・7/7・5/5 ＋ 回归 5 项；bundle 补口 WB `85b842f`）＋ profile 副本已同步（10/10 SHA）；过程段已清退 | 2026-12-22 |
-| **Antigravity 报告 tier3 收尾**（package.json `files`＋`peerDependencies`／`mapQuery||sessionQuery` 对调／`anyRows` 探针口径／`workspace-probe` 标停用／`userMessageText` 口径） | **Trae** | `plugin-s4-memory/{package.json,src/index.ts}` ／ `scripts/workspace-probe/`（注释） | 📥 **2026-12-22 已交付**（E1／E2／E4／E5 成立 `faa4188`；**E3 停手报矛盾**待裁），见下方〈📥 交付 · tier3 收尾〉 | 2026-12-22 |
+| **Antigravity 报告 tier3 收尾**（package.json `files`＋`peerDependencies`／`mapQuery||sessionQuery` 对调／`anyRows` 探针口径／`workspace-probe` 标停用／`userMessageText` 口径） | **Trae** | `plugin-s4-memory/{package.json,src/index.ts}` ／ `scripts/workspace-probe/`（注释） | ✅ **E1／E2／E4／E5 WB 复验成立**（`faa4188`）；**E3 老大 15:1x 裁 (a)** → 已派改判（见下〈📮 派发 · tier3-E3 「库非空」探针改判〉） | 2026-12-22 |
 
 > ✅ **WB 2026-12-16 21:0x 复验成立**：完成线 A① 主链路端到端一键复跑（Trae `1fe9f6a`）—— **WB 独立跑 `run-mainchain-e2e.mjs` → EXIT 0，12/12 PASS**（main 7 ＋ noanswerer 5）；J0–J4／J5-A 同进程续轮／J5-B 新进程读盘还原全绿；跨进程 resume 被拒＝DSH-3.2 已定性 015 缺口（OBS，不进判据）。过程段已清退（回溯 `git log -p -- exchange/log-trae.md`）。
 > ✅ **WB 2026-12-16 19:5x 复验成立**：DSH-4 ④.1 记忆迁移 ＋ 召回等价性验收（Trae `88e9f9c`）—— 迁移脚本＋p41 探针 15/15（WB 独立复跑 PASS=15 FAIL=0）；现场源 0 行（后端 memories=0／.dsh-home 53 行 transcript 无 kind）；合成源 160 条全绿；pytest 212 passed。过程段已清退（回溯 `git log -p -- exchange/log-trae.md`）。
-> 📌 上表「tier3 收尾」已交付待复验／待裁：E1／E2／E4／E5 成立（`faa4188`）；**E3 停手报矛盾**（E3② 与既有判据 p34 S-3／p221 R-6 直接互斥，见下方〈📥 交付 · tier3 收尾〉）。F1／F3 归 Qoder（`log-qoder.md`）。
+> 📌 在飞：**tier3-E3 改判**（老大 15:1x 裁 (a)）→ 见下方〈📮 派发 · tier3-E3 「库非空」探针改判〉。E1／E2／E4／E5 已 WB 复验成立（`faa4188`）。F1／F3 归 Qoder（`log-qoder.md`）。
 
 > 🗂 **2026-12-01（WB）清理**：派发〈探针小修三合一〉段 ＋ 交付〈探针小修三合一〉段已清退（119 行）。**承接**：结论与 WB 独立复跑读数 → `TODO.md`〈探针技术债〉③／④／W-3 三条「已闭环（2026-12-01）」＋ 新增 ⑤（`OLD_HOME` 仓内临时根，`harness/` 下）。**实现 `b842a98`／交付 `329751a`／复验 `4d4cb0e`**；W-1 的 `waitForAllVectors` 加 `kind` 可选参数（默认分支 SQL 逐字不变）。回溯 `git log -p -- exchange/log-trae.md`。
 
@@ -188,6 +188,73 @@ E3-repro-r6-transcript-only  库内 kind={"transcript":2}；text 空=true；fall
 3. 自曝：E1 的 `peerDependencies` 用**精确钉** `0.3.0-rc.2`（照 12-17 方言件口径）——好处是兼容闸真起校验作用，代价是下一个小版本就要改 range；若 WB 想放宽（如 `^0.3.0-rc.2`）说一声。
 4. 自曝：E6 无——本单没发现新 bug；E2/E5 的实际行为差异只在「有 deriveMessages／inbox-claimed 且 map 与 session 不一致／source 缺失」的场景，日常探针夹具两种口径结果相同。
 5. `verify-e2e5.mjs` 会加载真嵌入模型（`D:/Code/_models`）数秒，零 key、临时库。
+
+---
+
+## 📮 派发 · tier3-E3 「库非空」探针改判（老大裁 (a) · WB · 2026-12-22）
+
+> **来路**：tier3-E3 停手报矛盾（`exchange/log-trae.md`〈📥 交付 · tier3 收尾〉§E3；证据 `D:/Code/_trae-evidence/tier3-tidy/e3-conflict.txt`）。**老大 2026-12-22 15:1x 裁：按 WB 倾向 (a) 做** —— `anyRows` 只数 `kind='memory'` 行；p34 S-3／p221 R-6 的「过滤后为空」夹具改成「有 memory 行但全属本会话」；`tech-reference.md:233` 等 docs 口径由 Qoder 另单同步。
+
+### 0 · 目标
+
+把「库非空」判定从「整库任意行」（＝ transcript-only 也算非空）改成「**库里存在 `kind='memory'` 行**」：
+
+- **transcript-only 库**（0 memory、>0 transcript）⇒ 按「空」处理：无 `\u200B` 占位、无 `RECALL_EMPTY_MARK`、无 gate 行、不空跑 encode。
+- **有 memory 但全属本会话** ⇒ 仍「过滤后为空」：占位＋`RECALL_EMPTY_MARK`＋gate 行（`reason=no-cross-session-vectors`）—— **判据强度不变**。
+- **真空库**（0 行）⇒ 维持现状（P8-d 控制臂不变）。
+
+| # | 文件 | 改什么 |
+|---|---|---|
+| **G1** | `plugin-s4-memory/src/index.ts` | `selectRecent`（`:410` 附近）加 `WHERE kind='memory'`（或等价新「anyMemory」探针；`:855`／`:927` 两处 anyRows 同源）；`:408` 注释改写「E3 裁 (a) 2026-12-22：库非空探针＝数 memory 行」并保留旧解释为改判注 |
+| **G2** | `embed-probe/p34-kind-recall-filter-probe.mjs` · **S-3** | 夹具从「只有跨会话 transcript」改「**本会话 memory 行**」；S-3 判据条件（`assembly.text==='' && fallback===PLACEHOLDER && emptyMarkerHits===1 && gateHit!==''`）**原样不改**；`S-3b-selectRecent-sees-transcript` 按新口径改（原 `memoryRows===0 && transcriptRows===2` 不成立）；**新增**判据：transcript-only 库 ⇒ 无占位／无 EMPTY／无 gate 行 |
+| **G3** | `embed-probe/p221-gate-probe.mjs` · **R-6-filtered-empty** | `phaseEmpty(seedCurrentOnly=true)` 夹具改「本会话 memory 行」；判据条件原样；真空库臂不动 |
+| **G4** | 回归探针 | `p08-recall-filter-probe`／`p221-gate-probe`／`p221b-mintop-probe`／`p34-kind-recall-filter-probe` 全过（p08 的 P8-d 两臂本来就用「本会话 memory 行」，应不受影响） |
+
+**⚠️ 探针读 `.dsh-home` 部署副本**：改完 `pnpm build` 后部署副本陈旧（p34 S-7 会 exit 2）⇒ **build 完就回报「已 build，待 WB 同步」**（⛔ 别动 `.dsh-home`）—— WB 同步后你（或 WB）再跑探针出读数。
+
+### 1 · 判据
+
+- **G1**：`grep -n "kind='memory'" src/index.ts` 看 anyRows 探针按 memory 过滤；两处 anyRows（`:855`／`:927`）走同一新口径（读码确认）。
+- **G2**：p34 全绿（S-1／S-2／S-3（改夹具）／S-3b（改）／S-3c（新 · transcript-only 空态）／S-4／S-7／S-8）。
+- **G3**：p221 全绿（R-6 改夹具后仍 `EMPTY=1`＋`gate≥1`；真空库臂不变）。
+- **G4**：p08 全绿（含 P8-d 两臂）；p221b 全绿。
+- **E3 现象消解**：transcript-only 库读数对比 `repro-e3.mjs`（改前：两轮 fallback=`\u200B`、EMPTY×2、GATE×2）→ 改后：fallback 空、`RECALL_EMPTY_MARK=0`、`RECALL_GATE_MARK=0`。
+- **不弱化**：⛔ 不改判据强度（`=== 1`、`!== ''` 等）；⛔ 不删既有判据编号（改夹具者保留原编号，可加「（2026-12-22 E3 改判）」注）；⛔ 不动 S-4／P8-d 真空库臂。
+- **诚实边界**：若改后发现还有别的判据被破 → 停手报矛盾。
+
+### 2 · 判据前置
+- 0.3.0-rc.2 已装；零 key；`pnpm`。
+- 改完 build → 回报「待 WB 同步」→ WB 同步 → 跑探针 → 回报读数。
+
+### 3 · 交付物
+- 改动：`plugin-s4-memory/src/index.ts`（＋ `lib/` rebuild）、`p34-kind-recall-filter-probe.mjs`、`p221-gate-probe.mjs`。
+- 证据：`D:/Code/_trae-evidence/<自定名>/`；回报 `exchange/log-trae.md`〈📥 交付 · tier3-E3 改判〉；提交 `修（沈知砚）：…`。
+
+### 4 · 参考件四要素
+- ① `exchange/log-trae.md`〈📥 交付 · tier3 收尾〉§E3 ＋ `D:/Code/_trae-evidence/tier3-tidy/e3-conflict.txt`／`repro-e3.mjs`。
+- ② 读 E3 矛盾原文与两处 repro 读数。
+- ③ 参考程度：借事实与夹具改法。
+- ④ 改判后 S-3 旧文案（「只有跨会话 transcript」）的注释／标题需同步改。
+
+### 5 · 场地器材
+- node `v24.14.1`（Bash 通道）；锁定 **pnpm**（禁 npm／yarn）；**零 key**。
+- **执行场地（涉及 DSH／live 探针／可能写文件时必填）**
+  - 仓库读根：`D:\Code\LarryAgent`（只读，按绝对路径访问）
+  - 执行根：`D:\LA-runs\<task-id>`（容器，一次性）／`cwd`／`processCwd`：`<执行根>\workspace`
+  - `DSH_HOME`：`<执行根>\home`
+  - 产物落点：已登记证据目录（⛔ 非 `<执行根>\evidence`）
+  - 目标机：本机
+
+  ⛔ 不以仓库根作 `cwd`；⛔ 执行根本身不作 `cwd`；⛔ `DSH_HOME` 不指向仓库内或真实 `~/.dsh`；执行根祖先链不得有 `.git`／`AGENTS.md`／`CLAUDE.md`。跑前、跑后各回报一次实际值。
+- **仓外资产**：跑完由创建者自行删除并确认不存在的可免登记；凡留下的（含一次性产物与 TEMP 内项目资产）均须按 `exchange/asset-registry.md` 登记，发现既有漏登也须补登；独立目录写 `_ASSET.md` 并在主表加行，已有登记目录内的新增内容更新该目录条目。
+
+### 6 · 回报格式
+- 结论先行：G1–G4 ＋ 现象消解 各成立／未闭合。
+- 逐条判据命令 ＋ 输出原文（原样，禁改写）。
+- 未闭合项单列；**自曝**（跑歪／判据订正／矛盾）。
+
+### 7 · 禁区
+- ⛔ 不改 `.dsh-home`（build 完报 WB 同步）；⛔ 不放宽判据取绿；⛔ 不删判据编号；⛔ 不碰 tier1／tier4；⛔ 不回改 E1／E2／E4／E5；⛔ 凭据不落盘；测试数据不带真实身份；⛔ 不用 `git rm`；⛔ 不 push。
 
 ---
 
