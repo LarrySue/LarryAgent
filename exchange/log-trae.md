@@ -19,11 +19,11 @@
 | **完成线 A① · 主链路端到端一键复跑**（新建→回合含工具调用/审批→持久化→恢复） | **Trae** | `harness/scripts/run-mainchain-e2e.mjs` | ✅ **2026-12-16 21:0x WB 独立复验成立**（`1fe9f6a`）：**WB 带 key 独立跑 → 12/12 全 PASS**（两臂）；J5-A 同进程续轮＋J5-B 新进程读盘还原。过程段已清退 | 2026-12-16 |
 | **②.2.1 `recallMinTop` 绝对下限兜底**（相对门 top1 恒过门 → 补绝对下限） | **Trae** | `harness/packages/plugin-s4-memory/src/recall.ts` ／ `index.ts` ＋ `p221b` 探针 | ✅ **2026-12-17 WB 独立复验成立**（`0cdf26f`）：WB 复跑 p221b 12/12、p221 13/13、backend 212 passed；默认 0 不生效。过程段已清退 | 2026-12-17 |
 | **Antigravity 报告「承重墙」tier2 四项小修**（write.ts 状态守卫＋事务／manifest.ts 数据丢失／probe-guard·la-run 漏口／answerer DEFAULT_POLICY fail-closed） | **Trae** | `plugin-s4-memory/src/{write,manifest}.ts`＋`index.ts:622` ／ `plugin-approval-answerer/src/index.ts` ／ `scripts/{embed-probe/probe-guard.mjs,la-run.mjs}` | ✅ **2026-12-22 WB 独立复验成立**（`45a4c3f`；自跑 verify-a/b/c/d = 5/5・6/6・7/7・5/5 ＋ 回归 5 项；bundle 补口 WB `85b842f`）＋ profile 副本已同步（10/10 SHA）；过程段已清退 | 2026-12-22 |
-| **Antigravity 报告 tier3 收尾**（package.json `files`＋`peerDependencies`／`mapQuery||sessionQuery` 对调／`anyRows` 探针口径／`workspace-probe` 标停用／`userMessageText` 口径） | **Trae** | `plugin-s4-memory/{package.json,src/index.ts}` ／ `scripts/workspace-probe/`（注释） | 📮 **2026-12-22 14:1x 派发**，见下方〈📮 派发 · Antigravity 报告 tier3 收尾〉 | 2026-12-22 |
+| **Antigravity 报告 tier3 收尾**（package.json `files`＋`peerDependencies`／`mapQuery||sessionQuery` 对调／`anyRows` 探针口径／`workspace-probe` 标停用／`userMessageText` 口径） | **Trae** | `plugin-s4-memory/{package.json,src/index.ts}` ／ `scripts/workspace-probe/`（注释） | 📥 **2026-12-22 已交付**（E1／E2／E4／E5 成立 `faa4188`；**E3 停手报矛盾**待裁），见下方〈📥 交付 · tier3 收尾〉 | 2026-12-22 |
 
 > ✅ **WB 2026-12-16 21:0x 复验成立**：完成线 A① 主链路端到端一键复跑（Trae `1fe9f6a`）—— **WB 独立跑 `run-mainchain-e2e.mjs` → EXIT 0，12/12 PASS**（main 7 ＋ noanswerer 5）；J0–J4／J5-A 同进程续轮／J5-B 新进程读盘还原全绿；跨进程 resume 被拒＝DSH-3.2 已定性 015 缺口（OBS，不进判据）。过程段已清退（回溯 `git log -p -- exchange/log-trae.md`）。
 > ✅ **WB 2026-12-16 19:5x 复验成立**：DSH-4 ④.1 记忆迁移 ＋ 召回等价性验收（Trae `88e9f9c`）—— 迁移脚本＋p41 探针 15/15（WB 独立复跑 PASS=15 FAIL=0）；现场源 0 行（后端 memories=0／.dsh-home 53 行 transcript 无 kind）；合成源 160 条全绿；pytest 212 passed。过程段已清退（回溯 `git log -p -- exchange/log-trae.md`）。
-> 📌 在飞 1 件：〈📮 派发 · Antigravity 报告 tier3 收尾〉（2026-12-22 14:1x 派发，见下）。F1／F3 归 Qoder（`log-qoder.md`）。
+> 📌 上表「tier3 收尾」已交付待复验／待裁：E1／E2／E4／E5 成立（`faa4188`）；**E3 停手报矛盾**（E3② 与既有判据 p34 S-3／p221 R-6 直接互斥，见下方〈📥 交付 · tier3 收尾〉）。F1／F3 归 Qoder（`log-qoder.md`）。
 
 > 🗂 **2026-12-01（WB）清理**：派发〈探针小修三合一〉段 ＋ 交付〈探针小修三合一〉段已清退（119 行）。**承接**：结论与 WB 独立复跑读数 → `TODO.md`〈探针技术债〉③／④／W-3 三条「已闭环（2026-12-01）」＋ 新增 ⑤（`OLD_HOME` 仓内临时根，`harness/` 下）。**实现 `b842a98`／交付 `329751a`／复验 `4d4cb0e`**；W-1 的 `waitForAllVectors` 加 `kind` 可选参数（默认分支 SQL 逐字不变）。回溯 `git log -p -- exchange/log-trae.md`。
 
@@ -122,6 +122,72 @@ tier3「收尾随手」剩余小修（**全零 key**）：
 - ⛔ 不改 `.dsh-home`（改完 lib 报 WB 来同步）；⛔ 不改 33a／33b／mainchain 等既有探针。
 - ⛔ 不放宽既有判据取绿；⛔ 不删既有判据编号。
 - ⛔ 凭据不落盘；测试数据不带真实身份（用 `用户A`／`foo`／`bar`）；⛔ 不用 `git rm`；⛔ 不 push。
+
+---
+
+## 📥 交付 · tier3 收尾（砚砚 · 2026-12-22）
+
+**结论先行**：**E1 成立／E2 成立／E4 成立／E5 成立；E3 停手报矛盾（未改行为、未改探针）**；F 过（build／guard／hygiene）。实现 `faa4188`；证据 `D:/Code/_trae-evidence/tier3-tidy/`（已更新 EX-02／`_ASSET.md`）；零 key；未起 dsh。
+
+### E1 · package.json `files` ＋ `peerDependencies`（成立）
+
+- `files` 补全为 `lib/` 实际 10 成员：`index`／`manifest`／`write`／`recall`／`embedding` 各 `.js`＋`.d.ts`（与 `ls lib` 逐项一致，无缺无多；`git diff` E1 只动 `package.json`）。
+- `peerDependencies`：`@deepseek-ai/cordis: ^4.0.2`（样本口径，闸不读非 dsh-* 名）＋ `@deepseek-ai/dsh-session: 0.3.0-rc.2`＋`@deepseek-ai/dsh-system-prompt: 0.3.0-rc.2`（12-17 方言件既有口径，精确钉运行版；均 optional meta）。
+- 口径核对：读 `dsh-app-boot/lib/index.js:1399-1473` `evaluatePluginCompatibility`（`engines.dsh` 优先、否则逐个 `@deepseek-ai/dsh`／`dsh-*` peer；prerelease 参与；`workspace:*` 指 runtime）。实调（`verify-e1.mjs`）：
+  - runtime 0.3.0-rc.2 ⇒ `issue=undefined`（**不被兼容闸误禁**）；
+  - 正向对照 runtime 0.3.1／0.2.0 ⇒ `requirements={"@deepseek-ai/dsh-session":"0.3.0-rc.2","@deepseek-ai/dsh-system-prompt":"0.3.0-rc.2"}`（证明这两条 peer 确被闸读到，不是摆设）。
+- `pnpm-lock.yaml` 未动（未跑 `pnpm install`；`git status` 无 lock）。⚠️ 注意：peer 精确钉 `0.3.0-rc.2` ⇒ 升到 0.3.1／0.3.0 正式版时须同步改这两条 range，否则会被闸禁（与方言件同性质）。
+
+### E2 · `query` 优先级对调（成立）
+
+- `src/index.ts:900`：`const query = mapQuery || sessionQuery` → **`const query = sessionQuery || mapQuery`**（与 `:886-888` 注释「优先读 `session.deriveMessages()`、map 作回退」一致）。
+- 静态：`lib/index.js` 中 `mapQuery || sessionQuery` ×0 ／ `sessionQuery || mapQuery` ×1。
+- 行为（`verify-e2e5.mjs` 臂 `E2-behavior-session-query-wins`）：fake ctx 同 p08 范式，`deriveMessages` 给 query A、并把旧 query B 经 `agent/inbox/claimed` 放进 map；库里两行 memory 各预写 A／B 的向量（同款 bge-small-zh，cosine 1.0 vs 0.499963，`recallLimit=1`）。召回命中 A 行、不含 B 行 ⇒ `sessionQuery` 非空时确实不再看 `mapQuery`。
+
+### E4 · `workspace-probe` 标停用（成立）
+
+- `harness/scripts/workspace-probe/plugin/index.js` 头 ＋ `run-wksp-probe.mjs` 头 ＋ `la-run-startpoints.md` 表 #18「现状」列：标 **⛔ 0.3.0 已停用（`ctx.sessions.create` 已移除）**，文件保留作史料，未删文件、未改逻辑。
+
+### E5 · `userMessageText` 口径统一（成立）
+
+- `src/index.ts:731`：`m.source?.kind !== 'user'` → `!isRealUserSource(m.source)`；注释补「口径与 isRealUserSource 统一」。
+- 行为差异：`source` 缺失或 `kind` 缺失的 user 消息（0.1.5 真用户消息形状）现在**算真用户**（可作 query）；`plugin`／`runtime-context` 等合成 kind 仍排除。实证（`verify-e2e5.mjs`）：
+  - 正证：`deriveMessages` 给无 `source` 的 user 消息 ⇒ 被当 query，命中预知行（旧代码 `no-query`）。
+  - 负证：`source.kind='runtime-context'` ⇒ 仍不当 query（`RECALL_EMPTY_MARK reason=no-query`）。
+- 相关探针夹具（p08/p221/p34 的 `emitUserMessage` 不带 source）：它们走的是 `session/event` 第二监听器（`isRealUserSource` 已是现行口径），`userMessageText` 只被 `inbox/claimed` 与 `deriveMessages` 路径调用 ⇒ 行为不变。
+
+### E3 · **停手报矛盾**（未改任何代码／探针）
+
+**派单要求（E3②）**：「让『有 transcript 无 memory』不再当『库非空』」——即 transcript-only 库不再每轮吐 `\u200B` 占位、不再空跑 `semanticRecallText`、不再刷 `RECALL_GATE_MARK`＋`RECALL_EMPTY_MARK`。**这一条与两条既有判据直接互斥**：
+
+1. `p34-kind-recall-filter-probe.mjs` **S-3**（`:399-425`）：`seedRows` 只种跨会话 `transcript` ＋ `emitUserMessage` ⇒ 库内 `memory=0／transcript=2`；判据 `S-3-filtered-empty-distinguishable` 要求 `assembly.fallback === PLACEHOLDER('\u200B')` ＋ `RECALL_EMPTY_MARK === 1` ＋ `gateHit !== ''`（`reason=no-cross-session-vectors`）。
+2. `p221-gate-probe.mjs` **R-6-filtered-empty**（`:424-443`）：`phaseEmpty(seedCurrentOnly=true)` 只 `emitUserMessage` ⇒ 库里只有插件落的 2 条 `transcript`、0 条 `memory`；判据要求 `emptyMarkerHits === 1` ＋ `gateEmptyHits >= 1`。
+
+⇒ 两条判据要的正是 E3② 要去掉的产物（占位／EMPTY／gate）；而 E3③ 又要求复跑 p08／p221／p34「不回归」，⑤ 规定「若判断某条 P8 判据会被破 → 停手报矛盾」，禁区 ⛔ 不改既有探针／不放宽判据。故 **E3 未动**。
+
+**现状复现**（`repro-e3.mjs`，未改代码，两臂都 PASS＝现状成立）：
+```
+E3-repro-transcript-only-every-turn  库内 kind={"transcript":3}；两轮 fallback 均=U+200B=true；text 均空=true；RECALL_EMPTY_MARK×2；RECALL_GATE_MARK×2；gate[0]="[S36-MEMORY] recall gate: candidates=0 kept=0 blocked=0 truncated=0 blocked_top=none top1=none delta=0.2 limit=8 minTop=…"
+E3-repro-r6-transcript-only  库内 kind={"transcript":2}；text 空=true；fallback=U+200B=true；RECALL_EMPTY_MARK=1；RECALL_GATE_MARK=1
+```
+（另：`semanticRecallText` 里 `await embedder.encode(query)` 在 `selectVectorRows` 之前 ⇒ 现在是每轮都空跑一次编码，现状复现的 gate 行来自 `rows.length===0` 分支。）
+**需裁**（详 `e3-conflict.txt`）：a) 按原意改行为＋同步改两条既有判据的「过滤后为空」臂夹具（改判据，本单禁区）；b) 维持现状不做 E3；c) 只避免空跑 encode、保留占位/日志（仍破 S-3 的 gate 行，不推荐）。我倾向 a（E3 报告本意正确：transcript 不进召回，不该算「库非空」；P8-d 本会话 memory 行那两臂不受影响），但需放行改判据。
+
+### 判据 F · 不回归
+
+- `pnpm --filter @larryagent/plugin-s4-memory run build` → `$ tsc -p tsconfig.json`，`EXIT_BUILD=0`。
+- `pnpm test:isolated` → `Test Files 1 passed / Tests 1 passed`，`EXIT_GUARD=0`。
+- `PYTHONPATH=backend python -m pytest backend/tests/test_repo_hygiene.py -q` → `12 passed`，`EXIT_HYG=0`。
+- ⚠️ p08／p221／p34 指向 `.dsh-home` **部署副本**（`DEPLOYED`）且 p34 S-7 先比 SHA ⇒ 本单 rebuild 后部署副本陈旧 ⇒ 拿它们复跑只能跑到旧件（p34 会 exit 2 停手），**未作为新代码回归读数**；E2／E5 改由 `verify-e2e5.mjs` 直调源码 `lib/index.js` 取证。
+- `git status` 本单外仅 `.workbuddy/memory/2026-12-22.md`（WB 自己的）未跟踪。
+
+### 判据 G · 诚实边界 ／ 自曝
+
+1. 本块是 **tier3 收尾**（E1／E2／E4／E5）；⛔ 不声称「Antigravity 报告全部销账」（tier1 要 key 未动、tier4 未动；E3 未动待裁）。
+2. **profile 副本再次陈旧（⛔ 未改 `.dsh-home`）**：源码 `lib/index.js` SHA `550DD214E842…` ↔ `.dsh-home/.../plugin-s4-memory/lib/index.js` `AB60799D8C19…`（仅 `index.js` 一个文件不同——今晨同步后本单只改了 index.ts 编译产物；其余 9 个文件仍同 SHA；见 `lib-vs-profile-sha.txt`）。请 WB 同步。
+3. 自曝：E1 的 `peerDependencies` 用**精确钉** `0.3.0-rc.2`（照 12-17 方言件口径）——好处是兼容闸真起校验作用，代价是下一个小版本就要改 range；若 WB 想放宽（如 `^0.3.0-rc.2`）说一声。
+4. 自曝：E6 无——本单没发现新 bug；E2/E5 的实际行为差异只在「有 deriveMessages／inbox-claimed 且 map 与 session 不一致／source 缺失」的场景，日常探针夹具两种口径结果相同。
+5. `verify-e2e5.mjs` 会加载真嵌入模型（`D:/Code/_models`）数秒，零 key、临时库。
 
 ---
 
