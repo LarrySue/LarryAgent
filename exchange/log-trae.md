@@ -18,11 +18,11 @@
 | **DSH-4 ④.1 · 记忆迁移 ＋ 召回等价性验收** | **Trae** | `harness/scripts/migrate-backend-memories.mjs` ＋ `p41` 探针 ／ `plugin-s4-memory` | ✅ **2026-12-16 WB 独立复验成立**（`88e9f9c`）：15/15 全绿；现场源 0 行（0→0）、合成源 160 条 160/160；漂移 1.69e-7；召回 16/16。过程段已清退 | 2026-12-16 |
 | **完成线 A① · 主链路端到端一键复跑**（新建→回合含工具调用/审批→持久化→恢复） | **Trae** | `harness/scripts/run-mainchain-e2e.mjs` | ✅ **2026-12-16 21:0x WB 独立复验成立**（`1fe9f6a`）：**WB 带 key 独立跑 → 12/12 全 PASS**（两臂）；J5-A 同进程续轮＋J5-B 新进程读盘还原。过程段已清退 | 2026-12-16 |
 | **②.2.1 `recallMinTop` 绝对下限兜底**（相对门 top1 恒过门 → 补绝对下限） | **Trae** | `harness/packages/plugin-s4-memory/src/recall.ts` ／ `index.ts` ＋ `p221b` 探针 | ✅ **2026-12-17 WB 独立复验成立**（`0cdf26f`）：WB 复跑 p221b 12/12、p221 13/13、backend 212 passed；默认 0 不生效。过程段已清退 | 2026-12-17 |
-| **Antigravity 报告「承重墙」tier2 四项小修**（write.ts 状态守卫＋事务／manifest.ts 数据丢失／probe-guard·la-run 漏口／answerer DEFAULT_POLICY fail-closed） | **Trae** | `plugin-s4-memory/src/{write,manifest}.ts`＋`index.ts:622` ／ `plugin-approval-answerer/src/index.ts` ／ `scripts/{embed-probe/probe-guard.mjs,la-run.mjs}` | 📮 **2026-12-22 派发**，见下方〈📮 派发 · Antigravity 报告「承重墙」tier2 四项小修〉 | 2026-12-22 |
+| **Antigravity 报告「承重墙」tier2 四项小修**（write.ts 状态守卫＋事务／manifest.ts 数据丢失／probe-guard·la-run 漏口／answerer DEFAULT_POLICY fail-closed） | **Trae** | `plugin-s4-memory/src/{write,manifest}.ts`＋`index.ts:622` ／ `plugin-approval-answerer/src/index.ts` ／ `scripts/{embed-probe/probe-guard.mjs,la-run.mjs}` | 📥 **2026-12-22 已交付**（实现 `45a4c3f`，待 WB 复验），见下方〈📥 交付 · 承重墙 tier2 四项小修〉 | 2026-12-22 |
 
 > ✅ **WB 2026-12-16 21:0x 复验成立**：完成线 A① 主链路端到端一键复跑（Trae `1fe9f6a`）—— **WB 独立跑 `run-mainchain-e2e.mjs` → EXIT 0，12/12 PASS**（main 7 ＋ noanswerer 5）；J0–J4／J5-A 同进程续轮／J5-B 新进程读盘还原全绿；跨进程 resume 被拒＝DSH-3.2 已定性 015 缺口（OBS，不进判据）。过程段已清退（回溯 `git log -p -- exchange/log-trae.md`）。
 > ✅ **WB 2026-12-16 19:5x 复验成立**：DSH-4 ④.1 记忆迁移 ＋ 召回等价性验收（Trae `88e9f9c`）—— 迁移脚本＋p41 探针 15/15（WB 独立复跑 PASS=15 FAIL=0）；现场源 0 行（后端 memories=0／.dsh-home 53 行 transcript 无 kind）；合成源 160 条全绿；pytest 212 passed。过程段已清退（回溯 `git log -p -- exchange/log-trae.md`）。
-> 📌 在飞 1 件见上表（**承重墙 tier2 四项小修**，2026-12-22 派发，见下方〈📮 派发 · Antigravity 报告「承重墙」tier2 四项小修〉）。F1／F3 归 Qoder（`log-qoder.md`）。
+> 📌 上表「承重墙 tier2 四项小修」已交付待复验（实现 `45a4c3f`，2026-12-22，见下方〈📥 交付 · 承重墙 tier2 四项小修〉）。F1／F3 归 Qoder（`log-qoder.md`）。
 
 > 🗂 **2026-12-01（WB）清理**：派发〈探针小修三合一〉段 ＋ 交付〈探针小修三合一〉段已清退（119 行）。**承接**：结论与 WB 独立复跑读数 → `TODO.md`〈探针技术债〉③／④／W-3 三条「已闭环（2026-12-01）」＋ 新增 ⑤（`OLD_HOME` 仓内临时根，`harness/` 下）。**实现 `b842a98`／交付 `329751a`／复验 `4d4cb0e`**；W-1 的 `waitForAllVectors` 加 `kind` 可选参数（默认分支 SQL 逐字不变）。回溯 `git log -p -- exchange/log-trae.md`。
 
@@ -129,6 +129,106 @@
 - ⛔ 不改 `.dsh-home`（如需先报）；⛔ 不改 33a／33b／mainchain 等既有探针（如发现依赖旧 DEFAULT_POLICY，报出来）。
 - ⛔ 不放宽既有判据取绿；⛔ 不删既有判据编号。
 - ⛔ 凭据不落盘；测试数据不带真实身份（用 `用户A`／`foo`／`bar`，⛔ 六位 AI 的名字／昵称）；⛔ 不用 `git rm`；⛔ 不 push。
+
+---
+
+## 📥 交付 · 承重墙 tier2 四项小修（砚砚 · 2026-12-22）
+
+**结论先行**：**A 成立／B 成立／C 成立／D 成立**（D 缺省选 `'reject'`，理由见 D）。
+实现 `45a4c3f`；证据 `D:/Code/_trae-evidence/tier2-four-fixes/`（verify-a/b/c/d.mjs ＋ findings ＋ 原始输出；已更新登记表 EX-02 与 `_ASSET.md`）；**零 key**（全部 `:memory:`／临时目录，未起 dsh）；`probe-32b`／`probe-32c/run-probe.mjs` 需 key ⇒ **未跑**。
+
+### 改动（按块）
+
+- **A · `plugin-s4-memory/src/write.ts` ＋ `index.ts:622`**
+  - 状态守卫（两处）：入口 `readStaged` 后与 `allowed-once` 重读后都要求 `status === 'pending'`；非 pending ⇒ 不表决／不写／不改状态，返回 `outcome:'unavailable'` ＋ `error:"stage not pending (status=…)"`。
+  - `markStagedDecided` 改 `WHERE id = ? AND status = 'pending'`（返回是否命中）。
+  - 写路径同一事务：`BEGIN IMMEDIATE` → `UPDATE … SET status='written' … WHERE id=? AND status='pending'`，**`changes===1`** 才 `INSERT memories` → `COMMIT`；否则 `ROLLBACK`（返回 unavailable）；异常 `ROLLBACK` 后 rethrow；`hooks.afterInsert` 改在 COMMIT 之后调。
+  - `index.ts:622` `maybeRequestPendingApproval` 调用加 `isRealUserSource` 过滤（现 :622-624）。
+- **B · `plugin-s4-memory/src/manifest.ts`**
+  - `readExistingEntries` 返回 `{entries, preserved}`：坏 JSON／未知 `manifest_version`／形状不符的行**原样留进 preserved** 并记 errors（如 `manifest line preserved (unsupported shape/version=2)`）。
+  - `writeManifestAtomic(path, entries, preserved)`：写 entries ＋ preserved 原文行（不再覆写即删）。
+  - `missingEntry`：无 `checksum` 时回退 `prev.last_known`（对齐 `unreadableEntry` 口径）。
+  - `unreadableEntry`：把 `reason` 写进条目 `unreadable_reason`（`ManifestEntry` 加 optional 字段）。
+- **C · `scripts/embed-probe/probe-guard.mjs` ＋ `scripts/la-run.mjs`**
+  - `scanConventionTree`：**不跳点目录**（只跳 `DEEP_SKIP_DIRS`），每层检查 `CONVENTION_RELATIVE`。
+  - `negtest`：对照臂临时注入隔离 `DSH_AGENTS_HOME`（见自曝①）；**新增**两条第 4 条负证：`④在真实home`／`④未设置回落真实home`（20→22 条）。
+  - `la-run.mjs`：`assertCleanAncestors` 补 `CONVENTION_RELATIVE`；`sanitizeTaskId` 剥首尾 `.`／`-`（`--task ..`／`.` ⇒ `''` ⇒ 走缺省 `run-<ts>-<pid>`）。
+- **D · `plugin-approval-answerer/src/index.ts`**
+  - `DEFAULT_POLICY = 'reject'`（原 `'approve'`）。**选 reject 不选 delegate 的理由**：显式拒绝是确定结果，不依赖下游 waterfall 有没有别的答者、不指望超时兜底；官方桥／远端真人要接时由部署方显式配 `policy: delegate`（或 `from-request`）。
+  - D3：`from-request` 的 `caseOfRequest(req) || DEFAULT_POLICY` 无 `case=` 时跟着变 `'rejected'`；`case=approve/reject/delegate` 显式选择不变。
+
+### 逐条判据（命令 ＋ 输出原文）
+
+**构建**：`pnpm --filter @larryagent/plugin-s4-memory run build` → `$ tsc -p tsconfig.json` `EXIT1=0`；`pnpm --filter @larryagent/plugin-approval-answerer run build` → `$ tsc -p tsconfig.json` `EXIT2=0`。
+
+**A**：`node D:\Code\_trae-evidence\tier2-four-fixes\verify-a.mjs`
+```
+PASS  A1-written-retry-no-new-row  first.writtenId=1 second.writtenId=null second.outcome=unavailable second.error="stage not pending (status=written)" memories=1 status=written
+PASS  A2-rejected-stays-rejected  reject.outcome=rejected statusAfterReject=rejected again.outcome=unavailable again.writtenId=null again.error="stage not pending (status=rejected)" memories=0 statusFinal=rejected
+PASS  A3-concurrent-exactly-one-row  outcomes=["allowed-once","unavailable"] writtenIds=[1,null] errors=[null,"stage not pending (status=written)"] memories=1 hookCalls=1 status=written
+PASS  A4-transaction-and-status-guard  {"beginImmediate":true,"commit":true,"rollback":true,"updateGuard":true,"entryGuard":true,"insertInsideTx":true}
+PASS  A5-index-622-isRealUserSource  callLine=623; stmt=maybeDraft(session, event, sid, count) } if (type === 'user/message' && isRealUserSource((event as unknown as UserMessageLike).data?.source)) { maybeRequestPendingApproval(sid, parentOfCurrentTurn())
+summary: 5/5 PASS
+```
+
+**B**：`node D:\Code\_trae-evidence\tier2-four-fixes\verify-b.mjs`
+```
+PASS  B0/B1-refresh1-last_known  missing=1 archive_state=missing last_known="850c6ba3cb7c" errors=["manifest line preserved (unsupported shape/version=2)","manifest line parse failed: Expected property name or '}' in JSON at position 1 (line 1 column 2)"]
+PASS  B1-refresh2-last_known-kept  lines=3->3 last_known="850c6ba3cb7c" missing=1
+PASS  B2-unknown-version-and-broken-preserved  lines=3 v2Kept=true brokenKept=true errors=["manifest line preserved (unsupported shape/version=2)","manifest line parse failed: Expected property name or '}' in JSON at position 1 (line 1 column 2)"]
+PASS  B2b-third-refresh-stable  lines=3 errors=["manifest line preserved (unsupported shape/version=2)","manifest line parse failed: Expected property name or '}' in JSON at position 1 (line 1 column 2)"]
+PASS  B4-present-update-missing-semantics  added=1 updated=1 missing=1 state=present->present->missing hashChanged=true lastKnownKept=true
+PASS  B3-unreadable-reason-visible  denyExit=0 unreadable=1 state=unreadable reason="sessions/ws3/sess3/session.v4.jsonl.zstd: read failed: EPERM: operation not permitted, open 'D:\\Temp\\Sys\\tier2-b-uQCs0F\\home-c\\sessions\\ws3\\sess3\\session.v4.jsonl.zstd'"
+summary: 6/6 PASS
+```
+（B3 用 Windows ACL 拒读同一文件后 `icacls /remove:d` 复原，临时目录 finally 删除。）
+
+**C**：`node D:\Code\_trae-evidence\tier2-four-fixes\verify-c.mjs`
+```
+PASS  C1-execRoot-sub-agents  red=6 pkgs=③:exec-root:…\exec-root\sub\.agents | ③:exec-root:…\exec-root\sub\.agents\AGENTS.md | ③:dsh-home:…\.cursor\rules | ③:dsh-home:…\.agents | ③:dsh-home:…\.agents\AGENTS.md | ④:dsh-home:…\.cursor
+PASS  C1-dshHome-agents-and-cursor-rules  agentsHit=true cursorRulesHit=true
+PASS  C1-control-home2-AGENTS  red=1 where=③:dsh-home
+PASS  C2-negtest-all-green-and-fourth  exit=1 OK=22 FAIL=0 fourthNeg=true
+PASS  C3-ancestor-relative-rejected  exit=2 msg=[la-run] 执行根祖先链不干净（1 项）：D:\Temp\Sys\tier2-c-31YjHb\anc\x\.agents
+PASS  C3-clean-ancestors-pass  exit=0 guardLine=[la-run] GUARD green  exit=0  elapsed_ms=699.376
+PASS  C4-dotdot-taskid-stays-in-base  exit=0 baseEntries=["run-2026-12-22T02-19-34-486Z-21572"] rootLine=2 执行根 cwd：D:\Temp\Sys\tier2-c-31YjHb\c4base\run-2026-12-22T02-19-34-486Z-21572\workspace
+summary: 7/7 PASS
+```
+（C2 退出码 1 是 negtest 既有设计「守卫如预期变红」；完整输出见 `c2-negtest-output.txt`。C3/C4 的 `c3-*`／`c4-dotdot` 跑场均用临时 base，临时目录 finally 删除。）
+
+**D**：`node D:\Code\_trae-evidence\tier2-four-fixes\verify-d.mjs`
+```
+PASS  D1-default-policy-not-approve  srcLine=const DEFAULT_POLICY: NonNullable<Config['policy']> = 'reject'
+PASS  D2-default-decide-not-allowed  source=local-policy:reject decide={}=>"rejected" decide(undefined policy)=>"rejected"
+PASS  D3-from-request-fallback-and-explicit  noCase=>"rejected" case=approve=>"allowed-once" case=reject=>"rejected" case=delegate=>"delegate"
+PASS  D3-smoke-still-passes  exit=0 tail=… | [plugin-approval-answerer] activate pid=7512 scope=first source=local-policy:reject injected=false config=given
+PASS  D4-existing-probes-not-on-default  files=6 relyOnDefault=(none) bundleCordisPatch=["policy: approve"]
+summary: 5/5 PASS
+```
+
+**不回归**
+- `P32C_OUT=… node harness/scripts/probe-32c/migration-check.mjs` → `PASS Y-1a-old-table-migration`／`Y-1b-idempotent`／`Y-2-original-immutable`／`Y-3-author-recorded`，`EXIT_MIG=0`（A6）。
+- `node harness/scripts/archive-manifest/probe.mjs` → `summary: 10/10 PASS`，`EXIT_AM=0`（B4）。
+- `pnpm test:isolated`（harness）→ `tests/guard.test.ts (1 test) 1 passed`，`EXIT_GUARD=0`（C5）。
+- `PYTHONPATH=backend python -m pytest backend/tests/test_repo_hygiene.py -q` → `12 passed`，`EXIT_HYG=0`（C5）。
+
+### 未闭合项／未跑
+- `probe-32b/run-probe.mjs`、`probe-32c/run-probe.mjs`：需 key ⇒ **未跑**（A6 已声明）。
+- 未起 dsh（本单判据不需要；无 live 探针）。
+
+### 自曝
+1. **negtest 改前基线是红的**：直跑 `node harness/scripts/embed-probe/probe-guard.mjs --negtest` ⇒ `FAIL 1/20 —— ["assert/对照通过"]`。原因：12-17 加第 4 条后，`DSH_AGENTS_HOME` 未设时回落真实 `~/.agents` ⇒ 对照臂自己 fail-closed（与 WB 12-17 记的「未设时直跑 assert 第4条抛错」同源，属 **stale 前提**）。修法：对照臂临时注入隔离 `DSH_AGENTS_HOME`（不动断言），另加两条第 4 条负证 ⇒ 现 **22 OK / 0 FAIL**（条数增加非替换）。
+2. **`.dsh-home` profile 副本已陈旧（⛔ 未改）**：重建后源码 `lib/{index,manifest,write}.js` 与 `.dsh-home/profiles/sdk/node_modules/@larryagent/plugin-s4-memory/lib/` 不再同 SHA（3 js ＋ 3 d.ts 不同；`index.js AB60799D8C19↔1EECECBADB03`／`manifest.js 7F6559117A0A↔AF63C2F4BDD3`／`write.js D53684FA47AF↔DFD9C1214D8E`；证据 `lib-vs-profile-sha.txt`）。`la-run` 的 `seedProfileHome` 从源 profile 拷贝 ⇒ **经 la-run 播种的 DSH 探针仍会拿到旧版插件**。是否同步 profile 副本请老大／WB 拍（按派单 ⛔ 不静默改）。
+3. **answerer bundle 显式写 `policy: approve`**：`harness/packages/plugin-approval-answerer/cordis.patch.yml:14` 显式 `policy: approve`（`:6` 注释也写「缺省 approve」）⇒ `DEFAULT_POLICY` 改动只影响「未显式配 policy」路径；按该 bundle 行加载的部署仍显式 approve。bundle 行／注释要不要改不在本单判据，**未动，报出来**。
+4. D4 读法：既有 6 个探针（33a／33b／mainchain／381／32b／32c）都**显式**配了 `policy`（`from-request` 或 `approve`），无依赖旧默认者；`.dsh-home` profile 本身未挂 answerer（证据 `d4-probe-policy-scan.json`）。
+5. A3 并发在单线程事件循环下是「第二臂在批准后重读处被状态守卫拦下」（`outcome=unavailable`）；事务里的 `changes===1` 是 **SQL 级第二道防线**，本次没构造出越过重读守卫的交错，如实说明。
+6. A1／A2 非 pending 时返回 `outcome:'unavailable'`（沿用原 `staged===undefined` 的返回形），区别放 `error` 串；若上游想要单独词汇，说一声。
+7. manifest 里「有效 JSON 但形状不符」的现行也被 `preserved`（与未知版本同路），`errors` 串为 `manifest line preserved (unsupported shape/version=…)`；`archive-manifest/probe.mjs` 的 `readManifest` 是逐行 `JSON.parse`——若真清单混入坏行，该探针会在读清单处抛错（既有行为，未改探针）。
+
+### E · 诚实边界
+- 本块只覆盖 **tier2 四项**；⛔ 不声称「Antigravity 报告全部销账」或「承重墙清完」；**tier1／tier3／tier4 未动**。
+- 临时复现脚本在仓外 `D:/Code/_trae-evidence/tier2-four-fixes/`（保留，已按 `exchange/asset-registry.md` 更新 EX-02 条目）。
+- 无凭据落盘；测试数据为 synthetic fixture／`probe-author`／`s-tier2-a` 等中性内容。
 
 ---
 
