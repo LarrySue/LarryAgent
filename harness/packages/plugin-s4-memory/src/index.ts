@@ -407,8 +407,13 @@ export function apply(ctx: Context, userConfig: Partial<Config> = {}): void {
   // P8：两条召回路径的最终过滤都在 SQL 层（⛔ 别一边 SQL 一边 JS）。
   //   selectRecent 保留为「库非空」探针（不过滤），用于区分「过滤后为空」与「真空白库」。
   // ③.4：两条召回路都只取 kind='memory'（transcript 流水不得混入长期记忆召回）。
-  const selectRecent = db.prepare(
-    'SELECT id, content, created_at FROM memories ORDER BY id DESC LIMIT ?'
+  // ⚠️ 改判（tier3·E3 · 老大裁 (a) 2026-12-22）：「库非空」探针改为**只数 kind='memory' 行**
+  //   （selectMemoryProbe，原 selectRecent 已被替下；旧定义留作注：`SELECT id, content, created_at FROM memories ORDER BY id DESC LIMIT ?`）。
+  //   原口径不过滤 kind ⇒「有 transcript、0 条 memory」的真实库被当成库非空：每轮吐 \u200B 占位、
+  //   空跑 encode、刷 RECALL_GATE_MARK＋RECALL_EMPTY_MARK。transcript 不进召回，不该算「有记忆」；
+  //   现行口径＝「库非空」当且仅当存在 kind='memory' 摘要；P8-d 两臂（本会话 memory 行／真空白库）语义不变。
+  const selectMemoryProbe = db.prepare(
+    "SELECT id, content, created_at FROM memories WHERE kind = 'memory' ORDER BY id DESC LIMIT ?"
   )
   const selectRecentFiltered = db.prepare(
     "SELECT id, content, created_at FROM memories WHERE kind = 'memory' AND session_id <> ? ORDER BY id DESC LIMIT ?"
@@ -847,12 +852,12 @@ export function apply(ctx: Context, userConfig: Partial<Config> = {}): void {
   /**
    * provider 面：P8 过滤后的时间倒序；过滤后为空时返回零宽占位，
    * 保住注入条让 system-prompt/assemble 瀑布把最终文本（语义或空）替换进来。
-   * ⚠️ 真空白库（一行都没有）不产生注入条 ⇒ 与「过滤后为空」不同形（P8-d）。
+   * ⚠️ 无 kind='memory' 行（真空白库／transcript-only，E3 改判后同形）不产生注入条 ⇒ 与「过滤后为空」不同形（P8-d）。
    */
   const recallText = (context: unknown): string => {
     const sessionId = sessionIdOf(context)
     if (!sessionId) return ''
-    const anyRows = selectRecent.all(1) as unknown as RecallRow[]
+    const anyRows = selectMemoryProbe.all(1) as unknown as RecallRow[]
     if (anyRows.length === 0) return ''
     return fallbackRecallText(sessionId) || RECALL_PLACEHOLDER
   }
@@ -895,6 +900,11 @@ export function apply(ctx: Context, userConfig: Partial<Config> = {}): void {
     const agent = (context as { agent?: { session?: { id?: unknown } } }).agent
     const sessionId = sessionIdOf(context)
     if (!sessionId) return { text: '', emptyReason: 'no-session' }
+    // tier3·E3 裁 (a)：库里没有任何 kind='memory' 行 ⇒ 召回必空：不查 query、不 encode、不写 gate
+    // （transcript-only 不再每轮空跑编码／刷日志；真空库同形）。
+    if ((selectMemoryProbe.all(1) as unknown as RecallRow[]).length === 0) {
+      return { text: '', emptyReason: 'no-memory-rows' }
+    }
     const sessionQuery = lastUserTextFromSession(agent?.session)
     const mapQuery = lastUserBySession.get(sessionId) ?? ''
     const query = sessionQuery || mapQuery
@@ -923,8 +933,9 @@ export function apply(ctx: Context, userConfig: Partial<Config> = {}): void {
 
       if (rows.length === 0) {
         // ②.2.1 R-6：过滤后候选池为空 ⇒ 必写被挡记录；但**真空库**保持 P8-d 控制臂（不写）。
-        // 判别：库里一行都没有（anyRows=0）＝真空库；有记忆但无跨会话候选＝过滤后为空。
-        const anyRows = selectRecent.all(1) as unknown as RecallRow[]
+        // 判别（E3 改判 2026-12-22）：库里没有任何 kind='memory' 行（anyRows=0）＝无摘要库（含 transcript-only）⇒ 不写；
+        //   有 memory 行但无跨会话候选（全属本会话）＝过滤后为空 ⇒ 写。
+        const anyRows = selectMemoryProbe.all(1) as unknown as RecallRow[]
         if (anyRows.length > 0) {
           writeGate(
             `${RECALL_GATE_MARK} candidates=0 kept=0 blocked=0 truncated=0 blocked_top=none top1=none delta=${delta} limit=${limit} minTop=${minTop} reason=no-cross-session-vectors sentinel=${P221_DEPLOY_SENTINEL} sentinel34=${P34_DEPLOY_SENTINEL}`,

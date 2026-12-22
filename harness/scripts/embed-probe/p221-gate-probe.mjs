@@ -405,6 +405,8 @@ judge('R-4-gate-line', (narrow.result.gateLine.match(/delta=0.05/) ?? []).length
 
 // ══════════════════════════════════════════════════════════════════════════
 // R-6：过滤后候选池为空 ⇒ RECALL_EMPTY_MARK ＋ 被挡记录；真空库仍 0 条
+// （2026-12-22 E3 改判：「库非空」探针只数 kind='memory' 行 ⇒「过滤后为空」夹具＝本会话 memory 行；
+//   判据条件原样不改；真空库臂不动）
 // ══════════════════════════════════════════════════════════════════════════
 async function phaseEmpty(tag, seedCurrentOnly) {
   const home = makeHome(tag)
@@ -424,6 +426,11 @@ async function phaseEmpty(tag, seedCurrentOnly) {
     if (seedCurrentOnly) {
       emitUserMessage(ctx, 'A', 1, QUERY)
       emitUserMessage(ctx, 'A', 2, 'P221 同会话第二条：只用于把 A 会话填出候选过滤条件。')
+      // 2026-12-22 E3 改判：补「本会话 memory 行」夹具（库非空＝有 kind='memory' 行；全属 A ⇒ 两条召回都被会话过滤掉）。
+      seedRows(dbPath, [
+        { sessionId: 'A', seq: 101, content: 'P221 本会话记忆行一：只属于 A，被会话过滤', embedding: Buffer.from([0]) },
+        { sessionId: 'A', seq: 102, content: 'P221 本会话记忆行二：只属于 A，被会话过滤', embedding: Buffer.from([0]) },
+      ])
     }
     const assembly = await runAssembly(ctx, seedCurrentOnly ? 'A' : 'CTRL')
     const gateLines = logLines(gateLog)

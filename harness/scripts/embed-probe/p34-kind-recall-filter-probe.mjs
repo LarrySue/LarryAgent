@@ -3,7 +3,8 @@
  * P34 · DSH-4 ③.4 读侧分流探针（WB 2026-11-22 派发 · 判据 S-1～S-4、S-7～S-8）
  *
  * 目标：两条长期记忆召回路（时间倒序降级路 selectRecentFiltered ＋ 语义 top-k 路
- * selectVectorRows）都只取 kind='memory'；selectRecent 仍不过滤（库非空探针）。
+ * selectVectorRows）都只取 kind='memory'；「库非空」探针 selectMemoryProbe 也只数 kind='memory'
+ *   （E3 改判 2026-12-22：原 selectRecent 不过滤 kind，transcript-only 库会被当成库非空）。
  *
  * 判据：
  *   S-1 语义路混合数据：Q（本会话 transcript）／M（他会话 memory）／T（他会话 transcript，
@@ -11,9 +12,11 @@
  *       另读库确认三行仍在（防「删行」冒充过滤）。
  *   S-2 降级路混合数据：空模型缓存触发时间倒序降级；T 比 M 新。最终视图含 M、不含 T／Q；
  *       格式仍只有「时间＋正文」，无分数／来源前缀。
- *   S-3 只有跨会话 transcript：最终正文为空；RECALL_EMPTY_MARK 恰好 1 条；
- *       gate 行含 reason=no-cross-session-vectors；provider 占位（=\u200B）证明
- *       selectRecent 仍看得见 transcript。
+ *   S-3 过滤后为空可辨（E3 改判：夹具＝本会话 memory 行；判据条件原样）：最终正文为空；
+ *       RECALL_EMPTY_MARK 恰好 1 条；gate 行含 reason=no-cross-session-vectors；provider 占位（=\u200B）。
+ *   S-3b 夹具行核对（E3 改判；原 S-3b-selectRecent-sees-transcript）：本会话 memory 行与
+ *       transcript 行都在库，两条召回路看不见它们。
+ *   S-3c transcript-only 库按空处理（E3 新增）：无注入条／无占位、RECALL_EMPTY_MARK=0、无 gate 行。
  *   S-4 真空白库：无注入条、RECALL_EMPTY_MARK=0、无 gate 行（与 S-3 不同形）。
  *   S-7 部署件同步：源码 lib/*.js 与部署件同 SHA-256；哨兵 p34-kind-recall-filter-v1
  *       在部署件内命中；本探针 import 的是部署件。
@@ -377,10 +380,67 @@ async function phaseS2() {
 }
 
 // ══════════════════════════════════════════════════════════════════════════
-// S-3 · 只有跨会话 transcript（过滤后为空可辨）
+// S-3 · 过滤后为空可辨（2026-12-22 E3 改判：夹具＝本会话 memory 行；判据条件原样不改）
 // ══════════════════════════════════════════════════════════════════════════
 async function phaseS3() {
   const home = makeArmHome('s3')
+  process.env.DSH_HOME = home
+  const dbPath = join(home, 'memory.db')
+  const degradedLog = join(home, 'degraded.log')
+  const gateLog = join(home, 'gate.log')
+  const dedupLog = join(home, 'dedup.log')
+  tempDbPaths.push(dbPath)
+  const ctx = applyPlugin(plugin, {
+    dbPath,
+    modelCacheDir: MODEL_DIR,
+    degradedLogPath: degradedLog,
+    recallGateLogPath: gateLog,
+    recallDedupLogPath: dedupLog,
+    recallLimit: 8,
+  })
+  try {
+    // 2026-12-22 E3 改判：原夹具「只有跨会话 transcript」在新口径（库非空＝存在 kind='memory' 行）下
+    // 属于「无摘要库」；「过滤后为空」改用「本会话 memory 行」夹具：库里非空、但两条召回都被会话过滤掉。
+    seedRows(dbPath, [
+      { sessionId: 'A', seq: 101, content: 'S3-本会话记忆行一：只属于当前会话 A', kind: 'memory' },
+      { sessionId: 'A', seq: 102, content: 'S3-本会话记忆行二：只属于当前会话 A', kind: 'memory' },
+    ])
+    emitUserMessage(ctx, 'A', 1, Q_TEXT)
+    const assembly = await runAssembly(ctx, 'A')
+    const degraded = logLines(degradedLog)
+    const gateLines = logLines(gateLog)
+    const emptyMarkerHits = degraded.filter((line) => line.includes(plugin.RECALL_EMPTY_MARK)).length
+    const gateHit = gateLines.find((line) => line.includes('reason=no-cross-session-vectors')) ?? ''
+    const rows = dbAll(dbPath, 'SELECT kind, COUNT(*) AS n FROM memories GROUP BY kind')
+    const memoryRows = Number(rows.find((row) => row.kind === 'memory')?.n ?? 0)
+    const transcriptRows = Number(rows.find((row) => row.kind === 'transcript')?.n ?? 0)
+    const result = {
+      dbPath,
+      fallbackText: assembly.fallback,
+      finalText: assembly.text,
+      emptyMarkerHits,
+      gateLine: gateHit,
+      memoryRows,
+      transcriptRows,
+      degradedLogLines: degraded,
+      gateLines,
+    }
+    saveJson('S3-current-session-memory.json', result)
+    judge('S-3-filtered-empty-distinguishable',
+      assembly.text === '' && assembly.fallback === PLACEHOLDER && emptyMarkerHits === 1 && gateHit !== '',
+      `最终正文空=${assembly.text === ''}；provider 占位=${assembly.fallback === PLACEHOLDER}；RECALL_EMPTY_MARK=${emptyMarkerHits}；gate 行含 reason=no-cross-session-vectors=${gateHit !== ''}`)
+    judge('S-3b-fixture-rows（2026-12-22 E3 改判；原 S-3b-selectRecent-sees-transcript）', memoryRows === 2 && transcriptRows === 1,
+      `库内 memory=${memoryRows}／transcript=${transcriptRows}（本会话 memory 行在库、两条召回路看不见它）`)
+  } finally {
+    ctx.dispose()
+  }
+}
+
+// ══════════════════════════════════════════════════════════════════════════
+// S-3c · transcript-only 库按空处理（2026-12-22 E3 新增）
+// ══════════════════════════════════════════════════════════════════════════
+async function phaseS3c() {
+  const home = makeArmHome('s3c')
   process.env.DSH_HOME = home
   const dbPath = join(home, 'memory.db')
   const degradedLog = join(home, 'degraded.log')
@@ -402,7 +462,6 @@ async function phaseS3() {
     const degraded = logLines(degradedLog)
     const gateLines = logLines(gateLog)
     const emptyMarkerHits = degraded.filter((line) => line.includes(plugin.RECALL_EMPTY_MARK)).length
-    const gateHit = gateLines.find((line) => line.includes('reason=no-cross-session-vectors')) ?? ''
     const rows = dbAll(dbPath, 'SELECT kind, COUNT(*) AS n FROM memories GROUP BY kind')
     const memoryRows = Number(rows.find((row) => row.kind === 'memory')?.n ?? 0)
     const transcriptRows = Number(rows.find((row) => row.kind === 'transcript')?.n ?? 0)
@@ -411,18 +470,16 @@ async function phaseS3() {
       fallbackText: assembly.fallback,
       finalText: assembly.text,
       emptyMarkerHits,
-      gateLine: gateHit,
+      gateLineCount: gateLines.length,
       memoryRows,
       transcriptRows,
       degradedLogLines: degraded,
       gateLines,
     }
-    saveJson('S3-transcript-only.json', result)
-    judge('S-3-filtered-empty-distinguishable',
-      assembly.text === '' && assembly.fallback === PLACEHOLDER && emptyMarkerHits === 1 && gateHit !== '',
-      `最终正文空=${assembly.text === ''}；provider 占位=${assembly.fallback === PLACEHOLDER}；RECALL_EMPTY_MARK=${emptyMarkerHits}；gate 行含 reason=no-cross-session-vectors=${gateHit !== ''}`)
-    judge('S-3b-selectRecent-sees-transcript', memoryRows === 0 && transcriptRows === 2,
-      `库内 memory=${memoryRows}／transcript=${transcriptRows}（transcript 在库、两条召回路看不见它）`)
+    saveJson('S3c-transcript-only.json', result)
+    judge('S-3c-transcript-only-treated-empty（2026-12-22 E3 新增）',
+      memoryRows === 0 && transcriptRows === 2 && assembly.fallback === '' && assembly.text === '' && emptyMarkerHits === 0 && gateLines.length === 0,
+      `transcript-only：库内 memory=${memoryRows}／transcript=${transcriptRows}；provider 占位=${JSON.stringify(assembly.fallback)}；最终正文空=${assembly.text === ''}；RECALL_EMPTY_MARK=${emptyMarkerHits}；gate 行=${gateLines.length}`)
   } finally {
     ctx.dispose()
   }
@@ -477,6 +534,7 @@ try {
   // 语义臂先跑；降级臂（空 cache）随后并阻断下载，避免后台预取干扰
   await phaseS1()
   await phaseS3()
+  await phaseS3c()
   await phaseS4()
   const oldEndpoint = process.env.HF_ENDPOINT
   process.env.HF_ENDPOINT = 'http://127.0.0.1:9'
