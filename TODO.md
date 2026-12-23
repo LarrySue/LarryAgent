@@ -20,7 +20,7 @@
 ### DSH-3 · 核心能力 prototype ✅ **整段闭环并归档（2026-10-18 · 核心链路达 P4 等价）** ——⚠️ **例外：`DSH-3.8` 整体延后，见本段内同名子段**（扫读标题时别连它也跳过）
 
 > **基线 `0.1.5-rc.2`**（老大 2026-09-15 拍定挪，解除 DSH-2.6「不升基线」——那条是 09-11 的判定，按当时状况成立）⇒ 破坏性清单与迁移复核 = `docs/dsh/dsh-migration.md` §2.3 ／ §3.4〈基线收口复核〉；⭐ **升级当独立动作、⛔ 不在切片里顺手再升**（该纪律 2026-10-19 已归位 §2.3）。
-> 📌 **2026-12-21 事实补记（不改上句定调）**：`0.1.5-rc.2` → `0.3.0-rc.2` 升锚转正自 12-17 进行中（老大 12-17 11:34 拍），本段 DSH-3 的验收基准仍按 1.5 记；**两侧版本现为两代并存** —— `harness/package.json` ＋ `node_modules` 已 `0.3.0-rc.2`，`.dsh-home/profiles/sdk/node_modules/@deepseek-ai/*` 仍 `0.1.5-rc.2`（dsh-agent／agent-loop／api-gateway 等，WB 2026-12-21 实测；千绪同日在 `docs/local-env.md` 记〈代际状态更新〉）。
+> 📌 **2026-12-21 事实补记（不改上句定调）**：`0.1.5-rc.2` → `0.3.0-rc.2` 升锚转正自 12-17 进行中（老大 12-17 11:34 拍），本段 DSH-3 的验收基准仍按 1.5 记；**两侧版本现为两代并存** —— `harness/package.json` ＋ `node_modules` 已 `0.3.0-rc.2`，`.dsh-home/profiles/sdk/node_modules/@deepseek-ai/*` 仍 `0.1.5-rc.2`（dsh-agent／agent-loop／api-gateway 等，WB 2026-12-21 实测；千绪同日在 `docs/local-env.md` 记〈代际状态更新〉）。〔**2026-12-23 补**：升锚转正已完成（见 `archive/roadmap-history.md`〈2026-12-23 整理 · 升锚转正〉）。〕
 > **权威落点**：判据／验收基准／负向对照矩阵／参考实现登记表／待实测 ① 判据 ⇒ `docs/dsh/dsh-migration.md` §3.6｜环境与凭据 ⇒ `docs/production-env.md` §12｜方言修复件范式 ⇒ `docs/local-env.md` §4.3｜完成态快照 ⇒ `archive/roadmap-history.md`「DSH-3.0」～「DSH-3.9」各段（子阶段划分与原计划稿溯源已归位该文件「DSH-3」段头）。
 > 📌 **本区已无在飞内容**（3.8 ⏸ 延后至 DSH-5 形态适配前重启 ⇒ 见下方活块）；已归档各子阶段见下方指针，⛔ 正文不在此。
 
@@ -205,7 +205,7 @@
 > 原文：`exchange/log-antigravity.md`〈📥 入队初审 · 全仓阅读理解与战略看法（2026-12-17）〉（commit `1d2f483`；`git show 1d2f483:exchange/log-antigravity.md` 永久可回溯）；以下只是要点摘录、不是全文。
 
 **已吸收（已落地）**
-- 升锚窗口建议（0.1.5→0.3.0 防「白做税」）→ 已成行：spike → **转正**（2026-12-17，进行中）
+- 升锚窗口建议（0.1.5→0.3.0 防「白做税」）→ 已成行：spike → **转正**（2026-12-17 启动，2026-12-23 完成）
 - `recallMinTop` 绝对下限兜底 → Trae `0cdf26f`（WB 2026-12-17 复验成立）
 - `memories` 数据契约 → v1 定稿落 `docs/la-space/tech-reference.md` §6.5
 - 备份「异物理盘／冷备」→ 已在 `docs/la-space/move-in-plan.md` §4 登记
@@ -227,6 +227,8 @@
   - **tier1 · 官方审批桥 e2e** → ✅ **2026-12-23 复验成立**（Trae `4767e8a`；WB 自跑 10 臂 **11/11 PASS**，证据 `D:/Code/_wb-verify/20261223-verify/t1/`）：allowed-once→执行／rejected→不执行／throw·四种非法值→unavailable／silent→cancelled（**dsh 自身无超时语义**，工具侧 `timeoutMs:30000` 到点 abort）／off→收不到＋unavailable／nohandler→unavailable。**下一步待老大裁：是否整包退役 `plugin-sdk-relay` 并瘦身 `plugin-approval-remote-answerer`（未动）**。原验证内容——验证 DSH `0.3.0-rc.2` 官方 `dsh-sdk-client` `approvalRequests: true` ＋ `client.onRequest()`（含超时／抛错／非法返回归一化为 `unavailable`）→ 实测通过后再评估整包退役 `plugin-sdk-relay` 并瘦身 `plugin-approval-remote-answerer`。未退役前挂账备查：`remote-answerer` 的 `setTimeout` 未 `unref`、`answerTimeoutMs` 默认 `0`、`markerPath` 未 `.trim()`。
   - **低优备查（按需触发）**：v4 格式 `developer/message`（`environment_prompt` 漏计）与 header `origin` 未提取；`plugin-s4-memory` 默认 `modelCacheDir: 'D:/Code/_models'` 跨 Linux/CVM 路径拼接；6 个会话级 `Map`/`Set` 只增不清；SQLite `WAL`/`busy_timeout`。
   - **tier4 封存（按大历史原则，非待办）**：老 `backend/` 全套不修代码（仅留设计避坑笔记）；`dsh-app-boot` 硬编码 `requiredStartupEntryIds` 不改上游（留生产启动器外层兜底）；`manifest.ts` 异步读盘与跨进程写锁待真数据量上来再动。
+
+- [ ] 📌 **升锚收口 · 结转 3 小项 ＋ DSH-6 解冻（2026-12-23）**：① 32b `W-7:bypass-must-red` 历史既红（bypass 臂未接短路机制——修脚本 or 降级注释，待定）② `sandbox-probe/mount-artifact-replay` 缺输入 `D://Code//sandbox-probe//mount-probe.json` ③ `embed-probe/compare.mjs` 缺 `python-vectors.json` ④ **DSH-6 解冻时点待老大定**。原载 `archive/roadmap-history.md`〈2026-12-23 整理 · 升锚转正〉。
 
 - [ ] 🔒 **L2 · harness 探针运行时隔离（`DSH_HOME` 临时根）**（老大 2026-11-06；⏸ 只挂未派｜建议 Trae）
   - **现状**：L1 pytest 已封（`conftest.py` 会话级 `LARRY_CONFIG`＋双断言）；L3 取证制度已立（`exchange/asset-registry.md`）；L2＝harness 探针／真链路未封（`probe-guard` 只事后 diff、默认盯 2 个文件；`sessions/` 帧会被重新加载进上下文）。

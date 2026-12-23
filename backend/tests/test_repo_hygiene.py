@@ -48,7 +48,7 @@
 
 与其他模块的关系
 ----------------
-- 判据来源：`docs/ai-governance.md:58`（第一组）／`TODO.md`〈K 单〉＋ `exchange/log-trae.md`〈K 单〉（第二组）
+- 判据来源：`docs/ai-governance.md:58`（第一组）／`archive/roadmap-history.md`〈2026-12-23 整理 · 待派发区办结 4 条〉（K 单，第二组）
 - 配套的事后扫（内容层：六位名字／特征词）：`verify-ai-delivery` S3「同批自查第二项」
 - 配套的出稿约束（上游不产生）：`dispatch-ai-task` 铁律 21
 - 同族守卫：探针侧的 `harness/scripts/embed-probe/probe-guard.mjs`（盯的是 `~/.dsh`）
@@ -650,7 +650,7 @@ def test_persona_tokens_not_increasing():
         f"也会随证据落进 `_trae-evidence/` 被后来的人读到。\n"
         f"⇒ 素材一律用**事务性偏好**（如「导出统一用 CSV / 编码 GBK」），\n"
         f"⛔ 不用「谁喜欢什么／谁的性格／谁的物种」。\n"
-        f"规则正本：`TODO.md`〈K 单〉／`exchange/log-trae.md`〈📮 派发 · K 单〉"
+        f"规则正本：`archive/roadmap-history.md`〈2026-12-23 整理 · 待派发区办结 4 条〉"
     )
 
 

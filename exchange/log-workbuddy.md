@@ -7,6 +7,7 @@
 
 ## 📮 在飞任务（状态区）
 
+> ✅ **2026-12-23 11:1x 复验成立 · Qoder 归档整理**（`014ac20`）：19 块冷存 archive（升锚转正＋0.3.0 收尾批 18＋④.1）；TODO `[ ]` 53→53 零丢失、`[x]` 19→0、379→289 行（chars 54889→27662）；docs 四处「进行中」→已完成（`grep "升锚转正.*进行中"` → 0）＋映射指针 1 处。WB 侧补：**TODO 结转活项 1 条**（3 小缺口＋DSH-6 解冻）、旧注 2 处改常态、代码注释 3 处改指 archive（`test_repo_hygiene.py`×2／`migrate-backend-memories.mjs`×1，repo_hygiene 12 passed）。log-qoder 清退。
 > ✅ **2026-12-23 10:3x · Qoder docs 复验成立 → 升锚转正勾 ✅ → 派归档单**：Qoder docs 同步 J6 改判（`928b066`，+2/−1）复验成立（`:1352` 人审闸写 `kind='memory'`＋沿革注；`:1359` J6-h；旧口径仅剩沿革注 1 处）→ log-qoder 清退；**`TODO.md` 升锚转正 已勾 `[x]` ✅（2026-12-23）**；老大 10:38 交办 → 已派 Qoder〈TODO 归档整理 ＋ 转正常态同步〉（已闭环块冷存 `archive/roadmap-history.md`；docs／README 三处「升锚转正进行中」→ 常态）。
 > ✅ **2026-12-23 10:2x 复验成立 3 件**：① tier1 官方审批桥 e2e（`4767e8a`）—— WB 自跑 10 臂 **11/11 PASS**；② J6 判据改判（`131eed0`）—— WB 带 key 自跑 **14 findings 全 PASS**（含 J6-h）＋ j5 5/5；③ p02 修复（`36e7d8e`）—— WB 同步 profile（10/10 SHA）→ **p02 2/2**＋回归 p34 12/0・p221 13/13・p221b 12/0・p08 12/0・j5 5/5・32b W-1～W-6 全过。log-trae 三段清退＋〈已清理段落〉登记；TODO 更新。
 > 🔎 **2026-12-23 10:0x · p02 归因（诊断副本实跑）**：挂 gate/dedup/degraded 日志 → `gate.log` kept=2 top1=0.7798（**语义算对了、query 正常**）；真因＝0.3.0 `refreshContext` 重跑 context provider 冲掉「语义 top-」文本（sections 面保住、context 面被冲）→ **已派 Trae 第 3 件**（`log-trae.md`〈📮 派发 · p02 归因修复〉）；证据 `_wb-verify/20261223-unrun/p02-diag/`。另：tier1 交付 `4767e8a`／`3c0e665` 已到（待 WB 复验）；`run-36-memory.mjs` 正被砚砚改（J6）。

@@ -2,7 +2,7 @@
 /**
  * DSH-4 ④.1 · 老 backend 长期记忆摘要 → DSH 侧（plugin-s4-memory 的 memories 表，kind='memory'）
  *
- * 口径正本：docs/dsh/dsh-migration.md:1451〈记忆迁移（④.1）口径〉；TODO.md DSH-4 ④.1。
+ * 口径正本：docs/dsh/dsh-migration.md:1451〈记忆迁移（④.1）口径〉；archive/roadmap-history.md〈DSH-4 · ④.1 记忆迁移 ＋ 召回等价性验收〉。
  *
  * 字段映射（唯一定义，改之前先看这里）：
  *   content          ← 源 `memories.content` 逐字（不 strip、不改写）
