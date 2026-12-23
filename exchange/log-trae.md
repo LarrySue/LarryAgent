@@ -23,12 +23,12 @@
 | **tier2 同链路隐患小修**（`unavailable` 草稿可重审：不永久标 unavailable；`approvalRequested` 放行重试） | **Trae** | `plugin-s4-memory/src/write.ts` ＋ `src/index.ts` | ✅ **2026-12-22 WB 独立复验成立**（`47e9f64`；自跑 verify-h 4/4 ＋ verify-a 5/5 ＋ 32c migration-check；profile 副本已同步；32b W-4 要 key 未跑·读码核） | 2026-12-22 |
 | **tier1 · 官方审批桥 e2e**（`approvalRequests:true`＋`client.onRequest()`：allowed-once／rejected／抛错／非法返回／超时；⛔ 不退役 relay） | **Trae** | `harness/scripts/run-t1-approval-bridge-e2e.mjs`（新） | 📥 已交付（2026-12-23，`4767e8a`）：10 臂 **11/11 findings PASS**，证据 `D:/Code/_trae-evidence/t1-approval-bridge/2026-12-23T01-55-43-699Z/`；待 WB 复验 | 2026-12-23 |
 | **J6 判据改判落地（装置）**（A 臂走人审闸写 `kind='memory'` ／ J6-a 同口径 ／ **新增 J6-h transcript-only 不召回**；老大 09:57 裁 A） | **Trae** | `harness/scripts/run-36-memory.mjs` `phaseJ6` | 📮 已派发（2026-12-23），待交付 | 2026-12-23 |
+| **p02 归因修复**（0.3.0 `refreshContext` 重跑 provider → context 面语义文本被冲回 fallback；让 `recallText` provider 认语义缓存） | **Trae** | `plugin-s4-memory/src/index.ts`（build 后报 WB 同步 profile） | 📮 已派发（2026-12-23），待交付 | 2026-12-23 |
 
 > ✅ **WB 2026-12-16 21:0x 复验成立**：完成线 A① 主链路端到端一键复跑（Trae `1fe9f6a`）—— **WB 独立跑 `run-mainchain-e2e.mjs` → EXIT 0，12/12 PASS**（main 7 ＋ noanswerer 5）；J0–J4／J5-A 同进程续轮／J5-B 新进程读盘还原全绿；跨进程 resume 被拒＝DSH-3.2 已定性 015 缺口（OBS，不进判据）。过程段已清退（回溯 `git log -p -- exchange/log-trae.md`）。
 > ✅ **WB 2026-12-16 19:5x 复验成立**：DSH-4 ④.1 记忆迁移 ＋ 召回等价性验收（Trae `88e9f9c`）—— 迁移脚本＋p41 探针 15/15（WB 独立复跑 PASS=15 FAIL=0）；现场源 0 行（后端 memories=0／.dsh-home 53 行 transcript 无 kind）；合成源 160 条全绿；pytest 212 passed。过程段已清退（回溯 `git log -p -- exchange/log-trae.md`）。
-> 📮 **2026-12-23 已派 Trae 2 件**：①〈tier1 · 官方审批桥 e2e〉（0.3.0 官方 SDK `approvalRequests:true` ＋ `client.onRequest()`／`approval/request` 全臂；✅ 只验证、⛔ 不退役 `plugin-sdk-relay`；**要 key——老大直接把 key 发给接单人**）→ 见下方〈📮 派发 · tier1 官方审批桥 e2e〉。
-> 📮 ②〈J6 判据改判落地（装置）〉（**老大 09:57 裁 A**：A 臂改走人审闸写 `kind='memory'`、J6-a 同口径、**新增 J6-h transcript-only 不召回**；要 key）→ 见下方〈📮 派发 · J6 判据改判落地（装置）〉。
-> 📌 在飞 2 件（tier1、J6 装置改判）。其余无在飞（tier2 同链路隐患小修已复验成立并清退，见〈已清理段落〉）。F1／F3 归 Qoder（`log-qoder.md`）。
+> 📮 **2026-12-23 已派 Trae 3 件**：①〈tier1 · 官方审批桥 e2e〉（📥 已交付 `4767e8a`／`3c0e665`，**待 WB 复验**）②〈J6 判据改判落地（装置）〉（老大 09:57 裁 A；📮 在飞）③〈p02 归因修复〉（📮 新派：0.3.0 `refreshContext` 重跑 provider 冲掉 context 面语义文本）→ 见下方各〈📮 派发〉。
+> 📌 在飞 2 件（J6 装置改判、p02 归因修复）；tier1 交付待复验。其余无在飞（见〈已清理段落〉）。F1／F3 归 Qoder（`log-qoder.md`）。
 
 > 🗂 **2026-12-01（WB）清理**：派发〈探针小修三合一〉段 ＋ 交付〈探针小修三合一〉段已清退（119 行）。**承接**：结论与 WB 独立复跑读数 → `TODO.md`〈探针技术债〉③／④／W-3 三条「已闭环（2026-12-01）」＋ 新增 ⑤（`OLD_HOME` 仓内临时根，`harness/` 下）。**实现 `b842a98`／交付 `329751a`／复验 `4d4cb0e`**；W-1 的 `waitForAllVectors` 加 `kind` 可选参数（默认分支 SQL 逐字不变）。回溯 `git log -p -- exchange/log-trae.md`。
 
@@ -134,6 +134,37 @@
 - 同 run-36 现行形态：临时 home、`seedProfileHome`、`assertDshHomeIsolated`、`markUnguarded`、`S36_EVIDENCE_DIR`＋`S36_RUN`。
 - ⛔ 不动 `docs/`（J6 口径文字另派 Qoder）。
 - commit（⛔ 不 push）＋ `exchange/log-trae.md` 回报：改了什么、逐条 findings 读数、实跑命令。
+
+## 📮 派发 · p02 归因修复：context 面语义召回被 0.3.0 `refreshContext` 冲掉（WB · 2026-12-23）
+
+> **来路**：12-23 清账 `p02-dsh-integration` FAIL（`P4-dsh-context-face-semantic`）→ WB 12-23 10:0x 带诊断副本实跑归因（证据 `D:/Code/_wb-verify/20261223-unrun/p02-diag/`）。
+> **要 key**：否（p02 是 0 token 无 key 探针）。
+
+### 0 · 归因（已实证）
+
+诊断副本 ＝ p02 ＋ 给 s4-memory 挂 `recallGateLogPath`／`recallDedupLogPath`／`degradedLogPath`（写进临时 home 的 patch，不改产品）：
+
+- `gate.log`：**`candidates=24 kept=2 blocked=22 blocked_top=0.543077 top1=0.779806 delta=0.2 limit=6 minTop=0 reason=ok`**
+  ⇒ **语义召回算对了**（top1 0.7798＝target id=1；kept=2）；`query` 取到了（不是 no-query）；`degraded.log` 不存在。
+- 但 context 面实际文本仍是 **`## LarryAgent 记忆召回（最近 6 条）`**（时间倒序 fallback）→ P4 红。
+
+**根因**：0.3.0 的 `step()` 在 waterfall 之后又调 `systemPrompt.refreshContext(assembly, context)`（`dsh-agent-loop/lib/index.js` `step()`：`refreshContext(...)` → `renderContextSections` → `runtimeContext.project`，在 append 之前）；而 **`refreshContext` 对每个 context 条目重新 `resolveContext(provider, context)`**（`dsh-system-prompt/lib/index.js:564-586`）→ 把 s4-memory 注册的 provider `recallText(context)` 再求值一次，返回 `fallbackRecallText`（最近 N 条）→ **覆盖掉 waterfall 里刚替换上的「语义 top-」文本**。
+- 即：`system-prompt/assemble` 的替换只保住 `sections`（→ `assembly.systemUpdates` 的 system/message 帧；j5 的 injectSection 面今天仍 PASS），**没保住 context 面（默认注入面 `injectContext: true`）**。
+- 0.1.5 没这层（p02 12-17 09:52 旧证 2/2），升锚后新出现。
+
+### 1 · 要做的（⛔ 不动 p02 判据）
+
+让 context 面在 0.3.0 下也拿到语义文本。方向供参考（可选更稳的）：
+
+- **最小改法**：waterfall handler 里把 `semanticRecallText` 的结果按 session 存一份（如 `lastSemanticBySession.set(sessionId, semantic.text)`），provider `recallText(context)` 优先返回该缓存（无缓存才走原 fallback 逻辑）；⚠️ 下一轮 waterfall 会刷新缓存、别串轮（缓存与 query/session 绑定）；`anyRows=0`（E3）等空态语义别被改坏。
+- 或：看 0.3.0 有无「refreshContext 之后的替换点／runtimeContext 官方面」可用。
+- ⚠️ 改完 `pnpm --filter @larryagent/plugin-s4-memory run build`，**报 WB 同步 `.dsh-home` profile 副本**（⛔ 别自己改 `.dsh-home`）。
+
+### 2 · 判据 ＋ 回归
+
+- `node harness/scripts/embed-probe/p02-dsh-integration.mjs` → **2/2 PASS**：`P4-dsh-context-face-semantic` 含「语义 top-」＋ target id=1 正文；`P4-dsh-single-block` 标题 1 次。
+- 回归（WB 会复跑）：`p34` 12/0／`p221` 13/13／`p08` 12/0／`p221b` 12/0／`run-36` j5（J5-a/b/c）／`32b` W-1～W-6。
+- ⛔ 不改 p02 断言、⛔ 不动 docs。
 
 ## 已清理段落（按交流区规矩）
 
