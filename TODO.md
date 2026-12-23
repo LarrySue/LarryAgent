@@ -94,6 +94,8 @@
 
 ### DSH-6 · 测试 + 验收
 
+> 🔓 **2026-12-23 16:09 老大确认解冻**（升锚转正完成、`0.3.0-rc.2` 基线）—— 开工切法待 WB 出稿。
+
 - [ ] 测试资产**按 DSH 四层体系重建**（mock LLM → snapshot replay；单测约五成可平移 Vitest；conftest 隔离 / fail-fast 断言 DSH-2 重做；四层对照表见 `docs/dsh/dsh-migration.md` §3.6）。
   - 📊 输入件已定稿：`docs/test-asset-inventory.md`（191 行；13 有主归／4 只间接／14 零用例）。⚠️ 14 个零用例须按 §2.1.1 拆类（无实现 12／有实现零测试 0／部分 1／形态 1），⛔ 合成一笔欠账。
   - [x] ✅ **两条假覆盖已处置**（原：重建前先处置 `#41 test_vector_store_client_creation_failure`／`#42 test_delete_by_memory_id_chromadb_failure` 恒真断言）：顾衡 `199a068`（2026-12-05 23:33）；**WB 2026-12-06 独立复跑 7 passed**。Test 5 改 `assertRaises` ＋ `assertIsNone(vs._client/_collection)`（`setUp` 每次重置单例，不靠运气）；Test 6 改调**真实** `api.memory.delete_memory(999)`（旧版是 mock 自抛异常再 `assertTrue(True)`）⇒ 不再恒真。⚠️ 「断言咬产品代码」为**文献级**（读 `rag/vector_store.py:59`／`api/memory.py:126-150`），**未做变异测试**。**重建任务本身（上一条）仍未做**，本条只销前置。
@@ -228,7 +230,7 @@
   - **低优备查（按需触发）**：v4 格式 `developer/message`（`environment_prompt` 漏计）与 header `origin` 未提取；`plugin-s4-memory` 默认 `modelCacheDir: 'D:/Code/_models'` 跨 Linux/CVM 路径拼接；6 个会话级 `Map`/`Set` 只增不清；SQLite `WAL`/`busy_timeout`。
   - **tier4 封存（按大历史原则，非待办）**：老 `backend/` 全套不修代码（仅留设计避坑笔记）；`dsh-app-boot` 硬编码 `requiredStartupEntryIds` 不改上游（留生产启动器外层兜底）；`manifest.ts` 异步读盘与跨进程写锁待真数据量上来再动。
 
-- [ ] 📌 **升锚收口 · 结转 3 小项 ＋ DSH-6 解冻（2026-12-23）**：① 32b `W-7:bypass-must-red` 历史既红（bypass 臂未接短路机制——修脚本 or 降级注释，待定）② `sandbox-probe/mount-artifact-replay` 缺输入 `D://Code//sandbox-probe//mount-probe.json` ③ `embed-probe/compare.mjs` 缺 `python-vectors.json` ④ **DSH-6 解冻时点待老大定**。原载 `archive/roadmap-history.md`〈2026-12-23 整理 · 升锚转正〉。
+- [ ] 📌 **升锚收口 · 结转 3 小项 ＋ DSH-6 解冻（2026-12-23）**：① 32b `W-7:bypass-must-red` 历史既红（bypass 臂未接短路机制——修脚本 or 降级注释，待定）② `sandbox-probe/mount-artifact-replay` 缺输入 `D://Code//sandbox-probe//mount-probe.json` ③ `embed-probe/compare.mjs` 缺 `python-vectors.json` ④ ✅ **DSH-6 已解冻**（老大 2026-12-23 16:09 确认）。原载 `archive/roadmap-history.md`〈2026-12-23 整理 · 升锚转正〉。
 
 - [ ] 🔒 **L2 · harness 探针运行时隔离（`DSH_HOME` 临时根）**（老大 2026-11-06；⏸ 只挂未派｜建议 Trae）
   - **现状**：L1 pytest 已封（`conftest.py` 会话级 `LARRY_CONFIG`＋双断言）；L3 取证制度已立（`exchange/asset-registry.md`）；L2＝harness 探针／真链路未封（`probe-guard` 只事后 diff、默认盯 2 个文件；`sessions/` 帧会被重新加载进上下文）。

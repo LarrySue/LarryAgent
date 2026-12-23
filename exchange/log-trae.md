@@ -24,11 +24,13 @@
 | **tier1 · 官方审批桥 e2e**（`approvalRequests:true`＋`client.onRequest()`：allowed-once／rejected／抛错／非法返回／超时；⛔ 不退役 relay） | **Trae** | `harness/scripts/run-t1-approval-bridge-e2e.mjs`（新） | ✅ **2026-12-23 WB 独立复验成立**（`4767e8a`；WB 自跑 10 臂 **11/11 PASS**，exit 0，guard green，证据 `D:/Code/_wb-verify/20261223-verify/t1/`） | 2026-12-23 |
 | **J6 判据改判落地（装置）**（A 臂走人审闸写 `kind='memory'` ／ J6-a 同口径 ／ **新增 J6-h transcript-only 不召回**；老大 09:57 裁 A） | **Trae** | `harness/scripts/run-36-memory.mjs` `phaseJ6` | ✅ **2026-12-23 WB 独立复验成立**（`131eed0`；WB 带 key 自跑 **14 findings 全 PASS**（含 J6-h；真调用 4 次 ≤10）；j5 回归 5/5；证据 `_wb-verify/20261223-verify/36j6/`） | 2026-12-23 |
 | **p02 归因修复**（0.3.0 `refreshContext` 重跑 provider → context 面语义文本被冲回 fallback；让 `recallText` provider 认语义缓存） | **Trae** | `plugin-s4-memory/src/index.ts`（build 后报 WB 同步 profile） | ✅ **2026-12-23 WB 独立复验成立**（`36e7d8e`；WB 同步 profile 10/10 SHA 后自跑 **p02 2/2 PASS**；回归 p34 12/0・p221 13/13・p221b 12/0・p08 12/0・j5 5/5・32b W-1～W-6 PASS） | 2026-12-23 |
+| **tier1 收尾 · 退役评估**（`plugin-sdk-relay` 整包退役？＋`plugin-approval-remote-answerer` 瘦身：依赖面／差异／选项／代价——**只评估不改码**） | **Trae** | 评估报告（`exchange/log-trae.md` 回报或 `exchange/discussion-tier1-retire.md`） | 📮 已派发（2026-12-23 16:1x），待交付 | 2026-12-23 |
 
 > ✅ **WB 2026-12-16 21:0x 复验成立**：完成线 A① 主链路端到端一键复跑（Trae `1fe9f6a`）—— **WB 独立跑 `run-mainchain-e2e.mjs` → EXIT 0，12/12 PASS**（main 7 ＋ noanswerer 5）；J0–J4／J5-A 同进程续轮／J5-B 新进程读盘还原全绿；跨进程 resume 被拒＝DSH-3.2 已定性 015 缺口（OBS，不进判据）。过程段已清退（回溯 `git log -p -- exchange/log-trae.md`）。
 > ✅ **WB 2026-12-16 19:5x 复验成立**：DSH-4 ④.1 记忆迁移 ＋ 召回等价性验收（Trae `88e9f9c`）—— 迁移脚本＋p41 探针 15/15（WB 独立复跑 PASS=15 FAIL=0）；现场源 0 行（后端 memories=0／.dsh-home 53 行 transcript 无 kind）；合成源 160 条全绿；pytest 212 passed。过程段已清退（回溯 `git log -p -- exchange/log-trae.md`）。
 > ✅ **2026-12-23 10:2x 复验成立 3 件（同日派 3 件全闭环）**：① tier1 官方审批桥 e2e（`4767e8a`）— WB 自跑 10 臂 **11/11 PASS**；② J6 判据改判（`131eed0`）— WB 带 key 自跑 **14 findings PASS** ＋ j5 5/5；③ p02 归因修复（`36e7d8e`）— WB 同步 profile（10/10 SHA）后 **p02 2/2** ＋ 回归 p34/p221/p221b/p08/j5/32b(W-1~6) 全过。过程段已清退（回溯 `git log -p -- exchange/log-trae.md`）。
-> 📌 无在飞。F1／F3 归 Qoder（`log-qoder.md`）。
+> 📮 **2026-12-23 16:1x 已派 Trae 1 件**：〈tier1 收尾 · 退役评估〉（官方审批桥 e2e 已成立 → 评估 `plugin-sdk-relay` 能否整包退役、`plugin-approval-remote-answerer` 如何瘦身；**只评估不改码**）→ 见下方〈📮 派发 · tier1 收尾 · 退役评估〉。
+> 📌 在飞 1 件（tier1 退役评估）。F1／F3 归 Qoder（`log-qoder.md`）。
 
 > 🗂 **2026-12-01（WB）清理**：派发〈探针小修三合一〉段 ＋ 交付〈探针小修三合一〉段已清退（119 行）。**承接**：结论与 WB 独立复跑读数 → `TODO.md`〈探针技术债〉③／④／W-3 三条「已闭环（2026-12-01）」＋ 新增 ⑤（`OLD_HOME` 仓内临时根，`harness/` 下）。**实现 `b842a98`／交付 `329751a`／复验 `4d4cb0e`**；W-1 的 `waitForAllVectors` 加 `kind` 可选参数（默认分支 SQL 逐字不变）。回溯 `git log -p -- exchange/log-trae.md`。
 
@@ -37,6 +39,26 @@
 
 > 🗂 **2026-12-01（WB）清理**：旧〈📮 派发 · 仓库根守卫 JS 半（R-1～R-4）〉段清退（64 行）—— **判据已全部被 `TODO.md` B1-b 吸收**，⛔ 不再作为依据。承接：事故来路（2026-11-04 探针在仓根生成 `AGENTS.md`、多家工具自动加载）＋「⛔ 不新建第二守卫件」理由（两处维护同一套 snapshot/diff 逻辑迟早分叉）→ 均在 `TODO.md` B1-b。实现见 `eed2df8`／`909137b`。回溯 `git log -p -- exchange/log-trae.md`。
 
+
+## 📮 派发 · tier1 收尾 · 退役评估（WB · 2026-12-23）
+
+> **来路**：tier1 官方审批桥 e2e 已复验成立（`4767e8a`；WB 自跑 10 臂 11/11 PASS，证据 `D:/Code/_wb-verify/20261223-verify/t1/`）→ 原阈值「实测通过后再评估整包退役 `plugin-sdk-relay` 并瘦身 `plugin-approval-remote-answerer`」到点。老大 16:09 同意先出评估。
+> **要 key**：否（纯静态读码＋评估）。
+
+### 要回答的（只评估；⛔ 不改代码／⛔ 不动 `.dsh-home`／⛔ 不派子任务）
+
+回报写在本文件下方（或另起 `exchange/discussion-tier1-retire.md`，二选一，写明）：
+
+1. **`plugin-sdk-relay` 是什么、谁在用它**：它的职责（SDK server 复制体？relay 什么？）、被谁依赖（profile `cordis.patch.yml` 条目？其他插件？探针／脚本 import？测试？文档？）——列清单（文件:行）。
+2. **官方桥 vs 现状的差距**：tier1 e2e 只证了同进程 `client.onRequest`；**跨进程／远端**（remote-answerer 的场景）官方桥有没有对应面？如实说「已覆盖／未覆盖／部分」。
+3. **选项与代价**：
+   - A 整包退役 `plugin-sdk-relay`（删包＋删 patch 条目＋改依赖它的探针／脚本）；
+   - B 保留但降级（deprecated／默认不装）；
+   - C 不动（留作跨进程路径）。
+   各给改动面（文件清单＋大致行数）、风险、推荐。
+4. **挂账项继承**：`remote-answerer` 的 `setTimeout` 未 `unref`、`answerTimeoutMs` 默认 `0`、`markerPath` 未 `.trim()` —— 退役／瘦身之后还在不在。
+
+⛔ 本单只出评估、不改任何代码；拍板归老大。
 
 ## 已清理段落（按交流区规矩）
 
