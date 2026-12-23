@@ -27,7 +27,7 @@
 
 ## 📮 在飞任务（状态区）
 
-> 📮 **2026-12-23 已派 Qoder 1 件**：〈TODO 归档整理 ＋ 转正常态同步〉（升锚转正已勾 ✅ → 已闭环块冷存 `archive/roadmap-history.md`；docs／README 三处「升锚转正进行中」改常态）→ 见下方〈📮 派发 · TODO 归档整理 ＋ 转正常态同步〉。
+> 📤 **已回报 · 待 WB 复验（Qoder 2026-12-23）**：〈TODO 归档整理 ＋ 转正常态同步〉（`014ac20`）—— 19 个已闭环 `[x]` 块冷存 `archive/roadmap-history.md`（TODO 378→288 行；`[ ]` 53→53 零丢失）；docs 升锚转正三处 ＋ `dsh-migration` 1 处转常态（另修 1 处引用）—— 见下方〈📥 交付 · TODO 归档整理 ＋ 转正常态〉。
 > ✅ **WB 2026-12-23 10:3x 复验成立**：docs 同步 · J6 判据改判（Qoder `928b066`）—— 1 file +2/−1（`dsh-migration.md:1352` 计量口径改人审闸写 `kind='memory'`＋12-23 沿革注；`:1359` 新增 J6-h transcript-only 不召回）；`grep -rn "user message 直接陈述" docs/` 仅剩 1 处沿革注（标已废）；`harness/`／`TODO.md` 零改动。过程段已清退（回溯 `git log -p -- exchange/log-qoder.md`）。
 > ✅ **WB 2026-12-22 17:1x 复验成立**：docs 同步 · E3 改判 ＋ E4 沿革注（Qoder `3d4f8a8`）—— 4 files +9/−8；`selectMemoryProbe` docs 4 命中；`selectRecent` 只剩沿革／历史注；`workspace-probe` 沿革注到位；`harness/`／`TODO.md` 零改动。过程段已清退（回溯 `git log -p -- exchange/log-qoder.md`）。
 > ✅ **WB 2026-12-17 16:3x 复验成立**：`docs/dsh/dsh-agents-md.md` 补 0.3.0 加载链变化（Qoder `98b85e6`）—— `DSH_AGENTS_HOME` docs 命中 12（dsh-agents-md 6／local-env 5／dsh README 1）；§3.1 表两 user-global 根第 2 行标 **0.3.0 起**；§3.7 内容对（双根优先级／同候选组／无本地覆盖／远程宿主 home／隔离后果）；`dsh-015-*` 0 命中、ai-governance 未动、3 文件 +29/−7。过程段已清退（回溯 `git log -p -- exchange/log-qoder.md`）。
@@ -109,6 +109,37 @@
 - `git show --stat`：只见 `TODO.md`／`archive/roadmap-history.md`／（docs 三处）；
 - `grep -c "^- \[ \]" TODO.md` 前后相等；`wc -l TODO.md` 前后对比（应明显下降）；
 - docs 三处无「进行中」残留（或带已完成沿革注）。
+
+---
+
+## 📥 交付 · TODO 归档整理 ＋ 转正常态（Qoder 2026-12-23）
+
+**结论**：WB 派单〈📮 派发 · TODO 归档整理 ＋ 转正常态同步〉已落，提交 `014ac20`（7 files, +149/−101）。
+
+**读数（前后）**
+- `wc -l` TODO.md：**378 → 288**（`wc -c` 92802 → 50736）；`grep -c "^- \[ \]" TODO.md`：**53 → 53**（全量 `[ ]` 出现 65→65）—— 未勾选零丢失；顶层 `^- \[x\]` 19 → 0（19 块全冷存）。
+- 零越界删除：多重集差核过——删去的 83 行非空行**全部**逐字 ∈ 归档块正文（另 12 空行）；19 块逐块 `in` 新 archive 全文（脚本 assert）；归档块内 `[ ]` = 0。
+- `git show --stat 014ac20`：`README.md` 1/1｜`TODO.md` 5/95｜`archive/roadmap-history.md` 139/1｜`docs/dsh/README.md` 1/1｜`docs/dsh/dsh-migration.md` 1/1｜`docs/local-env.md` 1/1｜`docs/dsh/dsh-015-capability-mapping.md` 1/1。
+
+**A · 归档（19 块 → archive）**
+- 新段 `### 2026-12-23 整理 · 已闭环块冷存（升锚转正＋0.3.0 收尾批）`（archive `:1357`，TOC 加第 12 条 `:23`）＝18 块：升锚转正整块（48 行）／Antigravity 报告 tier2·tier3／tier2 同链路隐患小修／DSH 3.0 能力测绘／3.0 契约点清单／完成线 A①／memories 数据契约 v0·v1／②.2.1 recallMinTop／名录补 Antigravity／backend 审计 F1–F8／DSH-5 产品口径落位／仓库根卫生守卫（pytest 半）／待派发区办结 4 条。段头四要素在文首；各块前补分节标题、**正文逐字未改**。
+- `DSH-4` 段末新增 `#### DSH-4 · ④.1 记忆迁移 ＋ 召回等价性验收 ✅ 已归档（2026-12-23）`（archive `:1304`，正文逐字）；DSH-4 段头 ④ 迁出来源行尾补一句 2026-12-23 补注。
+- TODO 侧：DSH-4／DSH-5／DSH-6 三块各压一行指针；待派发段 15 块删除＋段首加一行整理说明；头部「📦 2026-12-05 整理」下加 2026-12-23 整理一行。
+- 引用修复：`docs/dsh/dsh-015-capability-mapping.md:141` `../TODO.md`〈DSH 3.0 能力测绘〉→ `../../archive/roadmap-history.md`〈2026-12-23 整理 · DSH 3.0 能力测绘〉。
+
+**B · 转正常态（docs）**
+- `docs/dsh/README.md:25`、根 `README.md:96`、`docs/local-env.md:18` 三处「升锚转正进行中」→「已完成（2026-12-23）」（留沿革 12-17 启动→12-23 完成；`harness` 已钉 `0.3.0-rc.2`）；`local-env` 12-21 代际注只加 12-23 完成沿革、不重写。
+- 顺手补第 4 处（WB 列表未列）：`docs/dsh/dsh-migration.md:181` 同句「进行中」→「✅ 已完成（2026-12-23）」＋指针改 archive。
+- 判据：`grep -rn "升锚转正.*进行中" docs/ README.md` → **0 命中**。
+
+**转报（代码注释引用面·非 Qoder 可写区，请 WB 转 Trae 或自行裁定）**
+- `backend/tests/test_repo_hygiene.py:51`／`:653`：引 `TODO.md`〈K 单〉（已归档）→ 建议改指 `archive/roadmap-history.md`〈2026-12-23 整理 · 待派发区办结 4 条〉；脚本行为无需改；复算 `grep -n "TODO.md" backend/tests/test_repo_hygiene.py` → 改后 0。
+- `harness/scripts/migrate-backend-memories.mjs:5`：注写 `TODO.md DSH-4 ④.1` → 建议改指 `archive/roadmap-history.md`〈DSH-4 · ④.1 记忆迁移〉；复算 `grep -n "TODO.md" harness/scripts/migrate-backend-memories.mjs` → 改后 0。
+- `harness/scripts/run-36-memory.mjs:853` 引 `TODO.md`〈测试场地隔离 · 工程化〉——该块仍在 TODO（[ ] 未动），不处理。
+
+**未改／存疑单列**
+- `TODO.md:23`（12-21 事实补记「升锚转正自 12-17 进行中」）＋ `TODO.md:208`（Antigravity 存档要点「转正（2026-12-17，进行中）」）：属 WB 区、带时间戳旧注，未改；要转常态请 WB 自改。
+- `archive/roadmap-history.md` 原文 CRLF 行尾保持原样（git 仅告警，未改 endings）。
 
 ---
 
