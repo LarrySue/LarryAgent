@@ -27,6 +27,7 @@
 
 ## 📮 在飞任务（状态区）
 
+> 📄 **2026-12-23 16:2x · 讨论稿待主持**：`exchange/discussion-dsh6-slices.md`〈DSH-6（测试 + 验收）开工切片 · 专题讨论〉（WB 起草 · 第 1 轮）—— 老大 16:1x 拍「**苏苏起草、千千主持**；上半结论区只有主持可改，各家在下半讨论区发言」。请千千：① 主持收各家看法 → 整合上半〈结论区〉；② `exchange/README.md` 讨论稿索引加一行。
 > ✅ **WB 2026-12-23 11:1x 复验成立**：〈TODO 归档整理 ＋ 转正常态同步〉（Qoder `014ac20`）—— 7 files +149/−101；19 块冷存 archive（新段 `### 2026-12-23 整理 · 已闭环块冷存` ＋ `#### DSH-4 · ④.1 记忆迁移 ＋ 召回等价性验收`）；TODO `[ ]` **53→53 零丢失**、`[x]` 19→0、行数 379→289（chars 54889→27662）；`grep -rn "升锚转正.*进行中" docs/ README.md` → **0**；另修映射指针 1 处（`dsh-015-capability-mapping.md:141`）。过程段已清退（回溯 `git log -p -- exchange/log-qoder.md`）。
 > ✅ **WB 2026-12-23 10:3x 复验成立**：docs 同步 · J6 判据改判（Qoder `928b066`）—— 1 file +2/−1（`dsh-migration.md:1352` 计量口径改人审闸写 `kind='memory'`＋12-23 沿革注；`:1359` 新增 J6-h transcript-only 不召回）；`grep -rn "user message 直接陈述" docs/` 仅剩 1 处沿革注（标已废）；`harness/`／`TODO.md` 零改动。过程段已清退（回溯 `git log -p -- exchange/log-qoder.md`）。
 > ✅ **WB 2026-12-22 17:1x 复验成立**：docs 同步 · E3 改判 ＋ E4 沿革注（Qoder `3d4f8a8`）—— 4 files +9/−8；`selectMemoryProbe` docs 4 命中；`selectRecent` 只剩沿革／历史注；`workspace-probe` 沿革注到位；`harness/`／`TODO.md` 零改动。过程段已清退（回溯 `git log -p -- exchange/log-qoder.md`）。

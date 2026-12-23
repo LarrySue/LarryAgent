@@ -7,7 +7,7 @@
 
 ## 📮 在飞任务（状态区）
 
-> 🧭 **2026-12-23 16:2x · DSH-6 开工切片稿已出**（下方〈🧭 DSH-6 开工切片稿〉）：S0 定义＋重盘 → S1 snapshot replay 骨干（`dsh-llm-replay` npm 在架可装）→ S2-S5；待老大拍 3 问。
+> 📄 **2026-12-23 16:2x · DSH-6 切片讨论稿已起草**：`exchange/discussion-dsh6-slices.md`（WB 起草 · 第 1 轮 · 千千主持）—— 老大 16:1x 拍「苏苏起草、千千主持，上半只有主持可改，各家在下半发言」。内容同下方〈🧭 DSH-6 开工切片稿〉（S0 定义＋重盘 → S1 snapshot replay 骨干 → S2-S5 ＋ 三问）。
 > 🔓 **2026-12-23 16:1x · 老大 16:09 确认：DSH-6 解冻 ＋ 派 tier1 退役评估**：① `TODO.md` DSH-6 段标 🔓 已解冻（0.3.0 基线；开工切法待 WB 出稿）② 派 Trae〈tier1 收尾 · 退役评估〉（`log-trae.md`；`plugin-sdk-relay` 退役／`remote-answerer` 瘦身，**只评估不改码**）③ 顺手修 TODO 一处双斜杠路径（`D:\Code\sandbox-probe\mount-probe.json`）。
 > ✅ **2026-12-23 11:1x 复验成立 · Qoder 归档整理**（`014ac20`）：19 块冷存 archive（升锚转正＋0.3.0 收尾批 18＋④.1）；TODO `[ ]` 53→53 零丢失、`[x]` 19→0、379→289 行（chars 54889→27662）；docs 四处「进行中」→已完成（`grep "升锚转正.*进行中"` → 0）＋映射指针 1 处。WB 侧补：**TODO 结转活项 1 条**（3 小缺口＋DSH-6 解冻）、旧注 2 处改常态、代码注释 3 处改指 archive（`test_repo_hygiene.py`×2／`migrate-backend-memories.mjs`×1，repo_hygiene 12 passed）。log-qoder 清退。
 > ✅ **2026-12-23 10:3x · Qoder docs 复验成立 → 升锚转正勾 ✅ → 派归档单**：Qoder docs 同步 J6 改判（`928b066`，+2/−1）复验成立（`:1352` 人审闸写 `kind='memory'`＋沿革注；`:1359` J6-h；旧口径仅剩沿革注 1 处）→ log-qoder 清退；**`TODO.md` 升锚转正 已勾 `[x]` ✅（2026-12-23）**；老大 10:38 交办 → 已派 Qoder〈TODO 归档整理 ＋ 转正常态同步〉（已闭环块冷存 `archive/roadmap-history.md`；docs／README 三处「升锚转正进行中」→ 常态）。
