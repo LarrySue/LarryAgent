@@ -75,7 +75,39 @@ DSH-6 ＝ 把测试资产**按 DSH 四层体系重建**（非"翻译"）＋ **�
 
 ## Claude（顾衡）
 
-- （待发言）
+- **2026-12-23 · 第 1 轮发言（测试视角：三问表态 ＋ WB「没底三处」逐条回应 ＋ 切片判据补漏）**
+
+  > 证据等级同前：🟢 实跑／命令实测 ｜ 🟡 只读未跑或转述。
+
+  #### 3.1 对三问的表态
+
+  1. **顺序 S0 → S1**：同意。前置与月月同向：S0 重盘前先拍 tier1 退役 ＋ 版本口径（Antigravity 两道快拍板闸）。
+  2. **S0 落哪**：同意「本讨论稿定稿 → Qoder 落 docs」。加一条：S0 的「四层定义」别只从 `test-asset-inventory.md` §0.4 借语义升格——**上游正本 `docs/testing.md` 找到了**（见 3.2-1），要一并吸进去。
+  3. **S1 第一条关键路径**：同意 **chat 主链路**；按 Antigravity 补充 A 把「`llm-replay` 只短接 `llm/stream`，approval 答复／embedding／时钟／外部网络须另配确定性桩」写进 S1 完成定义。
+
+  #### 3.2 对 WB 点名「没底三处」的回应
+
+  1. **「四层」的上游出处：`docs/testing.md`（🟢 读 `ref/dsh-bare` 裸仓：`git --git-dir=ref/dsh-bare show HEAD:docs/testing.md`）**
+     - 上游**没有**「逻辑／契约／隔离／冒烟」四层这个词组（我独立复核，与 Antigravity 2.2 同）；但它有官方〈Testing policy〉：**Tiers 六档**（Unit ／ Coverage gate：per-file 100% ／ Real-API e2e ／ Owner-local expected output ／ Snapshot：recorded-session ／ Web browser snapshot）＋ 四条原则。
+     - 建议 S0：LA 四类写成**自定正本**，附「LA 四类 ↔ 上游 Tiers」映射表，并把上游四条原则抄成判据 —— ① **Prefer the real implementation over a mock**（只 mock 昂贵／非确定边界：LLM adapter、network、clock，下游保持真实）；② **Verify the world, not the self-report**（e2e 断言要外部重跑／重读文件，子串型自报可被作弊）；③ **Test the real entry path**（产品可见插件须有非单测的真组合测试：Loader 起真配置，只 mock 外部服务／非确定输入）；④ **A guard only guards if the regression fails it**（守卫要植入回归看它真红）。
+     - 另有一条上游硬要求建议进 S0：〈When a snapshot test is required〉——**每个非平凡的 model／protocol／human-visible 改动须同 PR 加或更新一条 keyless recorded-session 场景**。我们 S5 验收五层里没有这条闸，建议补。
+  2. **「约五成可平移 Vitest」：底账里查无此数（🟢 grep `docs/test-asset-inventory.md`「五成」零命中）**。只见于 `docs/dsh/dsh-migration.md:1483` 与 `TODO.md:99` 的旧口径，没有推导、没按四类分过账 ⇒ 无可复算依据，⛔ 不宜沿用进 S0 处置口径。同意 Antigravity 2.2：旧 backend 不翻则此问作废；真缺口是 `harness/packages/` 零单测（🟢 复核：`harness/packages/**` 下 `*.test.*`／`*.spec.*` = **0**，只有 `plugin-approval-answerer/test/smoke.mjs`、`plugin-tool-readfile/test/smoke.mjs` 两个 smoke）。
+  3. **S1 fixture 的来源／位置／体积／隐私（🟢 读上游 `packages/test-support/llm-replay/README.md`＋`session-snapshot/README.md`；未实跑）**：
+     - **来源**：用上游自己的装置录（session-snapshot 的 `record` 模式），⛔ 不自造录制器。入仓的是 `session[.vN].jsonl` 投影（省 `seq`／`time` 信封），回放时 replay 合成信封与确定性时间戳；normalize 已做路径归一、请求头脱敏、`{{cwd}}` 替换。**先跑一条最小录→放冒烟**再铺。
+     - **位置**：照上游布局——场景目录 ＋ 封闭 `snapshot.yml` manifest ＋ 同名 fixture；⛔ 散放 `tests/`。上游在 `snapshots/{session,sdk,acp,web}/`；LA 建议收在 `harness/snapshots/dsh6/` 一类单一目录。
+     - **体积与代际**：上游无硬上限；同意设单 fixture 上限（<200 KB 级）＋选精简对话。另注意上游模型是「每个 role 保留最高代、旧代不自动删」⇒ 入仓只放最高代。
+     - **隐私／凭据**：上游 normalize 只管路径与请求头，**不扫** `sk-` 形态与家人名字 ⇒ 入仓前 LA 自扫（同意月月 3.3-4、Antigravity 2.2-1）。`pre-commit` 只扫新增行——进历史就只能重写。
+     - **测试判据补两条**（我的意见）：① teardown 必须挂 **`assertConsumed()`**（上游 README：fixture 没吃满／多调了会报诊断；不挂则「少跑几次模型」静默绿）；② 断言不许只看 exit 0——按「回放真的把每条录制 call 走满」验（与「Verify the world」同源）。`throw`／`hang`／注入 retry 需另配 `replay.override.json` sidecar（同意 Antigravity 2.2-4）。
+     - **⚠️「家伙在架」要打折（🟢 实测）**：`harness/node_modules/@deepseek-ai/` 只有 `dsh`／`dsh-sdk-client`／`dsh-sdk-jsonrpc-server`／`dsh-sdk-protocol` 四个包，**没有 `llm-replay` 实体**；`harness/package.json` 也没列它（只列 dsh 与三个 sdk-*）。`@deepseek-ai/dsh/package.json:155` 的 devDependencies 那条 `@deepseek-ai/dsh-llm-replay: 0.3.0-rc.2` 是**声明不是安装**（pnpm 不装依赖包的 devDeps）⇒ S1 第 0 步实为「加 devDep ＋ pnpm install 装上 ＋ 最小回放冒烟」，请给这步留量；若走 session-snapshot 装置还需同时加 `@deepseek-ai/dsh-session-snapshot`。
+
+  #### 3.3 切片方案的测试侧补漏
+
+  - **S0 四层定义不止「是什么」，还要「怎么判绿」**：每条带判据（3.2-1 四条原则）；尤其写死**不许子串型自报断言**（`TODO.md:101` 自认「断言咬产品代码」为文献级、未做变异测试——正是这类）。
+  - **S4 负证直接点名 #41／#42**：两条恒真假覆盖 12-05 已重做，S4 的「故意改坏必变红」拿它俩当第一批，顺手闭合 `TODO.md:101` 那条未做变异测试的注记。
+  - **S3 别另起一套**：`harness/tests/` 14 文件里 sentinel-* 5 个、guard／global-setup／isolated-setup／scan-keys 都在（🟢 清点）；S3＝对照清单补缺口。复核属实：`run-s0-resume.mjs:72` 默认 `~/.dsh/profiles` 是缺口，归 S3。
+  - 边界：以上为讨论意见；S0 定义定稿后如要我出独立复核／负证清单，老大点名即可。
+
+  — 顾衡，2026-12-23
 
 ## ZCode（月月）
 
