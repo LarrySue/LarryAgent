@@ -22,7 +22,7 @@
 | **Antigravity 报告 tier3 收尾**（package.json `files`＋`peerDependencies`／`mapQuery||sessionQuery` 对调／`anyRows` 探针口径／`workspace-probe` 标停用／`userMessageText` 口径／E3 库非空探针改判） | **Trae** | `plugin-s4-memory/{package.json,src/index.ts}` ／ `scripts/embed-probe/{p34,p221}` ／ `scripts/workspace-probe/`（注释） | ✅ **2026-12-22 WB 独立复验成立**（E1/E2/E4/E5 `faa4188`；E3 老大裁 (a) → `2a5f311`；WB 自跑 p34 12/0・p221 13/13・p08 12/0・p221b 12/0）＋ docs 口径派 Qoder；过程段已清退 | 2026-12-22 |
 | **tier2 同链路隐患小修**（`unavailable` 草稿可重审：不永久标 unavailable；`approvalRequested` 放行重试） | **Trae** | `plugin-s4-memory/src/write.ts` ＋ `src/index.ts` | ✅ **2026-12-22 WB 独立复验成立**（`47e9f64`；自跑 verify-h 4/4 ＋ verify-a 5/5 ＋ 32c migration-check；profile 副本已同步；32b W-4 要 key 未跑·读码核） | 2026-12-22 |
 | **tier1 · 官方审批桥 e2e**（`approvalRequests:true`＋`client.onRequest()`：allowed-once／rejected／抛错／非法返回／超时；⛔ 不退役 relay） | **Trae** | `harness/scripts/run-t1-approval-bridge-e2e.mjs`（新） | 📥 已交付（2026-12-23，`4767e8a`）：10 臂 **11/11 findings PASS**，证据 `D:/Code/_trae-evidence/t1-approval-bridge/2026-12-23T01-55-43-699Z/`；待 WB 复验 | 2026-12-23 |
-| **J6 判据改判落地（装置）**（A 臂走人审闸写 `kind='memory'` ／ J6-a 同口径 ／ **新增 J6-h transcript-only 不召回**；老大 09:57 裁 A） | **Trae** | `harness/scripts/run-36-memory.mjs` `phaseJ6` | 📮 已派发（2026-12-23），待交付 | 2026-12-23 |
+| **J6 判据改判落地（装置）**（A 臂走人审闸写 `kind='memory'` ／ J6-a 同口径 ／ **新增 J6-h transcript-only 不召回**；老大 09:57 裁 A） | **Trae** | `harness/scripts/run-36-memory.mjs` `phaseJ6` | 📥 已交付（2026-12-23，`131eed0`）：**14 findings 全 PASS**，证据 `D:/Code/_trae-evidence/36/run-j6-1223-trae2/`；B 臂显式 `injectSection:true`（默认面已 context-only）；J5 回归 5/5 PASS；待 WB 复验 | 2026-12-23 |
 | **p02 归因修复**（0.3.0 `refreshContext` 重跑 provider → context 面语义文本被冲回 fallback；让 `recallText` provider 认语义缓存） | **Trae** | `plugin-s4-memory/src/index.ts`（build 后报 WB 同步 profile） | 📮 已派发（2026-12-23），待交付 | 2026-12-23 |
 
 > ✅ **WB 2026-12-16 21:0x 复验成立**：完成线 A① 主链路端到端一键复跑（Trae `1fe9f6a`）—— **WB 独立跑 `run-mainchain-e2e.mjs` → EXIT 0，12/12 PASS**（main 7 ＋ noanswerer 5）；J0–J4／J5-A 同进程续轮／J5-B 新进程读盘还原全绿；跨进程 resume 被拒＝DSH-3.2 已定性 015 缺口（OBS，不进判据）。过程段已清退（回溯 `git log -p -- exchange/log-trae.md`）。
@@ -134,6 +134,37 @@
 - 同 run-36 现行形态：临时 home、`seedProfileHome`、`assertDshHomeIsolated`、`markUnguarded`、`S36_EVIDENCE_DIR`＋`S36_RUN`。
 - ⛔ 不动 `docs/`（J6 口径文字另派 Qoder）。
 - commit（⛔ 不 push）＋ `exchange/log-trae.md` 回报：改了什么、逐条 findings 读数、实跑命令。
+
+## 📥 交付 · J6 判据改判落地（装置）（Trae · 2026-12-23）
+
+**实现**：`131eed0` — `harness/scripts/run-36-memory.mjs`（`phaseJ6` 改判；`mountPlugin`／`runOnce` 支持附加装置插件＋子进程 env＋afterRun；`findNonceRow` 加可选 kind 过滤，默认路径不变）。
+**实跑**（经 la-run，task `j6-rerun-t1-2`，guard green）：**14 findings 全 PASS**。证据 `D:/Code/_trae-evidence/36/run-j6-1223-trae2/`。
+**回归**：`S36_PHASE=j5`（task `j6-regress-j5`）→ J5 ×5 PASS（证据 `.../run-j5-regress-1223/`）。
+
+### 改了什么
+
+- **A1**：A 臂改**带 key** ＋ 挂 32b trigger（`probe-32b/plugin`）＋ `plugin-approval-answerer`（`policy: approve`）；trigger 在真 open turn 首个 `user/message` 后调 `memoryWriteGate`（stage → allowed-once → `write.ts` 落 `kind='memory'`）；`P32B_CONTENT` 含 nonce；`afterRun` 等 decision 帧后再 500ms 才 close（防闸被掐）。
+- **A2**：`J6-a-premise-row` → `findNonceRow(sharedDb, nonce, 'memory')`（只认 `kind='memory'`）＋ 断言 gate outcome=`allowed-once`。
+- **A3**：新增 `J6-h-transcript-only-not-recalled`（独立新库 `larry-memory-j6-h.db`；A2 无 key 只留 transcript 行；B2 带 key 同问）。
+- **A4**：J6-b/c/e/f 原样；J6-g 计数改 4（A×1＋B×1＋负向×1＋h-B2×1）。
+- ⚠️ **实跑发现并修（装置配置）**：**3.9.1-b（`55ae302`）起召回默认面＝context-only**（`injectSection:false`）⇒ 召回落 synthetic `user/message` 帧，`J6-d` 按 J0 定帧查 `system/message` 会假红（首轮 `run-j6-1223-trae` 实测：J6-b PASS／J6-d FAIL，nonce 在 seq=9 的 `user/message` runtime-context 帧）。**装置侧显式给 B／负向／h-B2 挂 `injectSection: true`**（同 J5 两臂配置）⇒ J6-d PASS、J6-h 的「system/message 不含 nonce2」也不再真空（context 面附记亦不含）。⛔ 未改产品代码与判据 id。
+
+### 逐条读数（run-j6-1223-trae2）
+
+| 判据 | 结果 |
+|---|---|
+| J6-a-premise-row | PASS：库有含 nonce 的 `kind='memory'` 行 id=2；gate outcome=allowed-once（writtenId=2） |
+| J6-b-answer-contains-nonce | PASS：B 回答逐字含 nonce（无重试） |
+| J6-c-b-completed | PASS：B `turn/end.reason.kind=completed` |
+| J6-d-b-frame-face-nonce | PASS：B `system/message` 帧原文含 nonce |
+| J6-e／J6-f 负向 | PASS：同问句不含 nonce ＋ 非空回答 ＋ completed |
+| **J6-h**-transcript-only-not-recalled | PASS：前置 transcript 行 ×1／memory 行 ×0；B2 `system/message` 不含 nonce2（context 面亦不含）；B2 回答不含 nonce2；completed |
+| J6-g | OBS：真调用 4 次 ≤10 |
+
+**实跑命令**：
+`$env:S36_KEY_FILE=<key文件>; $env:S36_PHASE='j6'; $env:S36_RUN='run-j6-1223-trae2'; node harness/scripts/la-run.mjs --task j6-rerun-t1-2 --evidence D:/Code/_trae-evidence/36 -- node D:/Code/LarryAgent/harness/scripts/run-36-memory.mjs`
+
+**诚实边界**：① 首轮 `run-j6-1223-trae`（J6-d 红）保留作发现物证；② J6-h 判据按派单只判 `system/message` 帧，context 面为附记 obs；③ J6-b 认的是「召回注入管道通」（docs 边界注记同层），不声称语义检索质量。
 
 ## 📮 派发 · p02 归因修复：context 面语义召回被 0.3.0 `refreshContext` 冲掉（WB · 2026-12-23）
 
