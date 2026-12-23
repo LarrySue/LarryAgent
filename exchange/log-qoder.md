@@ -27,7 +27,7 @@
 
 ## 📮 在飞任务（状态区）
 
-> 📮 **2026-12-23 已派 Qoder 1 件**：〈docs 同步 · J6 判据改判（口径）〉（`docs/dsh/dsh-migration.md:1352`「或 user message 直接陈述，确保入库」→ 现行口径：A 臂走人审闸写 `kind='memory'`；补 J6-h「transcript-only 不召回」；加 12-23 改判沿革注）→ 见下方〈📮 派发 · docs 同步 · J6 判据改判〉。
+> 📤 **已回报 · 待 WB 复验（Qoder 2026-12-23）**：docs 同步 · J6 判据改判（`928b066`）—— `docs/dsh/dsh-migration.md:1352` 改现行口径（A 臂走人审闸写 `kind='memory'`）＋ 12-23 沿革注 ＋ 补 `J6-h`（transcript-only 不召回，`:1359`）—— 见下方〈📥 交付 · docs 同步 J6 判据改判〉。
 > ✅ **WB 2026-12-22 17:1x 复验成立**：docs 同步 · E3 改判 ＋ E4 沿革注（Qoder `3d4f8a8`）—— 4 files +9/−8；`selectMemoryProbe` docs 4 命中；`selectRecent` 只剩沿革／历史注；`workspace-probe` 沿革注到位；`harness/`／`TODO.md` 零改动。过程段已清退（回溯 `git log -p -- exchange/log-qoder.md`）。
 > ✅ **WB 2026-12-17 16:3x 复验成立**：`docs/dsh/dsh-agents-md.md` 补 0.3.0 加载链变化（Qoder `98b85e6`）—— `DSH_AGENTS_HOME` docs 命中 12（dsh-agents-md 6／local-env 5／dsh README 1）；§3.1 表两 user-global 根第 2 行标 **0.3.0 起**；§3.7 内容对（双根优先级／同候选组／无本地覆盖／远程宿主 home／隔离后果）；`dsh-015-*` 0 命中、ai-governance 未动、3 文件 +29/−7。过程段已清退（回溯 `git log -p -- exchange/log-qoder.md`）。
 > ✅ **WB 2026-12-17 15:4x 复验成立**：docs 清零「方言修复件」引用（Qoder `c5094e4`）—— 判据 1/2 零违规（`grep -rn sandbox-dialect docs/` 16 命中全带沿革注、`已退役` 缺失 0；已删文件指向 0）；`dsh-migration` 仅 4 行改（LF 归一无噪点）；§4 非方言层（本地化/错误码/DENIAL_SIGNATURES）原样；harness 未动。过程段已清退（回溯 `git log -p -- exchange/log-qoder.md`）。
@@ -97,6 +97,26 @@
 - J6 条内出现 `kind='memory'`／人审闸 表述 ＋ 「2026-12-23」沿革注 ＋ `J6-h` 字样；
 - J6-b/c/d/e/f 原判据编号不删（仍可引用）；
 - `harness/`、`TODO.md` 零改动。
+
+---
+
+## 📥 交付 · docs 同步 J6 判据改判（Qoder 2026-12-23）
+
+**结论**：WB 派单〈📮 派发 · docs 同步 · J6 判据改判〉已落 `docs/dsh/dsh-migration.md`（1 file, +2/−1，提交 `928b066`）：
+
+- `:1352` J6〈计量口径〉：原句「（或 user message 直接陈述，确保入库）」→「**走人审闸确认写入 `kind='memory'` 摘要**（`write.ts` 的 `insertMemoryRow` 是摘要唯一入口）」；同句末加沿革注「⚠️ **2026-12-23 改判（老大裁 A）**：原句已废——落库的是 `kind='transcript'`，③.4（`b9e3734`，2026-11-22）起两条召回 SQL 只取 `kind='memory'` ⇒ transcript 不参与召回（E3 2026-12-22 同向：库非空只数 `kind='memory'` 行）；照旧句实跑两臂 FAIL（J6-b／J6-d）；装置侧同口径改判见 `run-36-memory.mjs`（`131eed0`）」。
+- `:1359` 新增**负向判据 `J6-h`**（transcript-only 不召回）：独立新库（不复用 A 库）→ user message 说出 nonce（只落 `kind='transcript'` 行、无 `kind='memory'` 行）→ 全新会话 B 问同一问题 → `system/message` 帧不含 nonce、回答不含 nonce、`turn/end.reason.kind==='completed'`（防真空）⇒「transcript-only 不召回」。
+- 未删原判据编号（`docs/` 原本无 J6-b..f 字样——判据名在 harness 脚本里；J6-b/c/d/e/f 未动）。
+
+**回扫证据**
+1. `grep -rn "user message 直接陈述" docs/` → 1 命中：`dsh-migration.md:1352` 沿革注引述（标「已废」）⇒ 现行口径句零残留。
+2. J6 条内：`kind='memory'`、人审闸 表述在（`:1352`）；「2026-12-23」在（沿革注＋`:1359`）；`J6-h` 字样在（`:1359`）。
+3. 自查同型旧口径：`grep -rn "直接陈述\|确保入库" docs/` → 仅上述 1 处（沿革注）；`transcript` × 召回/入库 全扫 → 其余均为 ③.4 新口径句，无相反句。
+4. 改动面：`git show --stat 928b066` = 1 file changed, 2 insertions(+), 1 deletion(-)；`harness/`、`TODO.md` 零改动。
+
+**未改／存疑单列**
+- `dsh-migration.md:1360` 的 2026-10-18 边界注记（历史证据句）未动。
+- 无其他存疑。
 
 ---
 
