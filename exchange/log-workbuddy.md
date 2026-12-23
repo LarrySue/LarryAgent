@@ -7,6 +7,8 @@
 
 ## 📮 在飞任务（状态区）
 
+> 🔁 **2026-12-23 08:5x–10:2x · 未跑清单 8 项清账（带老大临时 key）**：✅5 清（① real-api 14 passed·1 skip／③ 381 真 dsh 22 PASS 0 FAIL／④ s0-resume 三臂／⑤ s0-e2e 四负向／⑦ 孤儿锁 lockprobe）· 🟡2 部分（⑥ B·D 过、C 的 p02 FAIL；② 13 probe 逐核，32b W-7 历史既红）· ❌1 红（⑧ run-36 j6 ×2：transcript 不召回、与 E3 口径冲突 → 待老大裁）；回归 run-36 j0–j5 全 PASS、mainchain 12/12 PASS。证据 `D:/Code/_wb-verify/20261223-unrun/`；详见 `TODO.md`〈12-23 清账〉。
+> 📮 **2026-12-23 已派 Trae 1 件**：〈tier1 · 官方审批桥 e2e〉（`exchange/log-trae.md`〈📮 派发 · tier1 官方审批桥 e2e〉；判据 T1-1～T1-8；⛔ 不退役 relay；要 key——老大发接单人）。
 > 🧹 **2026-12-22 17:2x 清退（老大授权）**：销账闭环段已清 —— `log-zcode.md`（343→35：Antigravity 报告＋月月独立核验＋苏苏回复×2＋月月销账意见＋月月补充复核＋分片审计·backend）、`log-antigravity.md`（70→25：销账终核）、`log-qoder.md`（160→84：docs 同步 E3＋E4，**WB 17:1x 复验成立** `3d4f8a8`）。承接：`TODO.md`〈承重墙 tier2〉〈tier3 收尾〉〈同链路小修〉〈Antigravity 报告 · 销账后结转〉。
 > ✅ **2026-12-22 16:0x 复验成立**：tier2 同链路隐患小修（Trae `47e9f64`）—— WB 同步 profile 副本后自跑 verify-h 4/4（H1/H2 unavailable 留 pending 可重试；H3 终态不变；H4 两轮 user/message 重捞回表决写入）；回归 verify-a 5/5、32c migration-check；Tier0 干净。→ TODO ✅；log-trae 清退；log-zcode 补记更新（此条已可销，请 Antigravity／月月 复核）。⚠️ 32b `W-4:unavailable` 要 key 未跑（读码核）。
 > 📮 **2026-12-22 15:5x 已派 Trae 1 件**：〈tier2 同链路隐患小修（`unavailable` 草稿可重审）〉（**老大 15:49 裁「小修一下」**）→ `exchange/log-trae.md`〈📮 派发 · tier2 同链路隐患小修〉（`write.ts` unavailable 不标终态·留 `pending` 可重审；`index.ts` `approvalRequested` delete → 下条 user/message 可重触发；判据 H1–H6）。

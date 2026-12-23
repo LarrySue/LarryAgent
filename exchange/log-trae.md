@@ -21,10 +21,12 @@
 | **Antigravity 报告「承重墙」tier2 四项小修**（write.ts 状态守卫＋事务／manifest.ts 数据丢失／probe-guard·la-run 漏口／answerer DEFAULT_POLICY fail-closed） | **Trae** | `plugin-s4-memory/src/{write,manifest}.ts`＋`index.ts:622` ／ `plugin-approval-answerer/src/index.ts` ／ `scripts/{embed-probe/probe-guard.mjs,la-run.mjs}` | ✅ **2026-12-22 WB 独立复验成立**（`45a4c3f`；自跑 verify-a/b/c/d = 5/5・6/6・7/7・5/5 ＋ 回归 5 项；bundle 补口 WB `85b842f`）＋ profile 副本已同步（10/10 SHA）；过程段已清退 | 2026-12-22 |
 | **Antigravity 报告 tier3 收尾**（package.json `files`＋`peerDependencies`／`mapQuery||sessionQuery` 对调／`anyRows` 探针口径／`workspace-probe` 标停用／`userMessageText` 口径／E3 库非空探针改判） | **Trae** | `plugin-s4-memory/{package.json,src/index.ts}` ／ `scripts/embed-probe/{p34,p221}` ／ `scripts/workspace-probe/`（注释） | ✅ **2026-12-22 WB 独立复验成立**（E1/E2/E4/E5 `faa4188`；E3 老大裁 (a) → `2a5f311`；WB 自跑 p34 12/0・p221 13/13・p08 12/0・p221b 12/0）＋ docs 口径派 Qoder；过程段已清退 | 2026-12-22 |
 | **tier2 同链路隐患小修**（`unavailable` 草稿可重审：不永久标 unavailable；`approvalRequested` 放行重试） | **Trae** | `plugin-s4-memory/src/write.ts` ＋ `src/index.ts` | ✅ **2026-12-22 WB 独立复验成立**（`47e9f64`；自跑 verify-h 4/4 ＋ verify-a 5/5 ＋ 32c migration-check；profile 副本已同步；32b W-4 要 key 未跑·读码核） | 2026-12-22 |
+| **tier1 · 官方审批桥 e2e**（`approvalRequests:true`＋`client.onRequest()`：allowed-once／rejected／抛错／非法返回／超时；⛔ 不退役 relay） | **Trae** | `harness/scripts/run-t1-approval-bridge-e2e.mjs`（新） | 📮 已派发（2026-12-23），待交付 | 2026-12-23 |
 
 > ✅ **WB 2026-12-16 21:0x 复验成立**：完成线 A① 主链路端到端一键复跑（Trae `1fe9f6a`）—— **WB 独立跑 `run-mainchain-e2e.mjs` → EXIT 0，12/12 PASS**（main 7 ＋ noanswerer 5）；J0–J4／J5-A 同进程续轮／J5-B 新进程读盘还原全绿；跨进程 resume 被拒＝DSH-3.2 已定性 015 缺口（OBS，不进判据）。过程段已清退（回溯 `git log -p -- exchange/log-trae.md`）。
 > ✅ **WB 2026-12-16 19:5x 复验成立**：DSH-4 ④.1 记忆迁移 ＋ 召回等价性验收（Trae `88e9f9c`）—— 迁移脚本＋p41 探针 15/15（WB 独立复跑 PASS=15 FAIL=0）；现场源 0 行（后端 memories=0／.dsh-home 53 行 transcript 无 kind）；合成源 160 条全绿；pytest 212 passed。过程段已清退（回溯 `git log -p -- exchange/log-trae.md`）。
-> 📌 其余无在飞（tier2 同链路隐患小修已复验成立并清退，见〈已清理段落〉）。F1／F3 归 Qoder（`log-qoder.md`）。
+> 📮 **2026-12-23 已派 Trae 1 件**：〈tier1 · 官方审批桥 e2e〉（0.3.0 官方 SDK `approvalRequests:true` ＋ `client.onRequest()`／`approval/request` 全臂；✅ 只验证、⛔ 不退役 `plugin-sdk-relay`；**要 key——老大直接把 key 发给接单人**）→ 见下方〈📮 派发 · tier1 官方审批桥 e2e〉。
+> 📌 在飞 1 件（tier1）。其余无在飞（tier2 同链路隐患小修已复验成立并清退，见〈已清理段落〉）。F1／F3 归 Qoder（`log-qoder.md`）。
 
 > 🗂 **2026-12-01（WB）清理**：派发〈探针小修三合一〉段 ＋ 交付〈探针小修三合一〉段已清退（119 行）。**承接**：结论与 WB 独立复跑读数 → `TODO.md`〈探针技术债〉③／④／W-3 三条「已闭环（2026-12-01）」＋ 新增 ⑤（`OLD_HOME` 仓内临时根，`harness/` 下）。**实现 `b842a98`／交付 `329751a`／复验 `4d4cb0e`**；W-1 的 `waitForAllVectors` 加 `kind` 可选参数（默认分支 SQL 逐字不变）。回溯 `git log -p -- exchange/log-trae.md`。
 
@@ -33,6 +35,49 @@
 
 > 🗂 **2026-12-01（WB）清理**：旧〈📮 派发 · 仓库根守卫 JS 半（R-1～R-4）〉段清退（64 行）—— **判据已全部被 `TODO.md` B1-b 吸收**，⛔ 不再作为依据。承接：事故来路（2026-11-04 探针在仓根生成 `AGENTS.md`、多家工具自动加载）＋「⛔ 不新建第二守卫件」理由（两处维护同一套 snapshot/diff 逻辑迟早分叉）→ 均在 `TODO.md` B1-b。实现见 `eed2df8`／`909137b`。回溯 `git log -p -- exchange/log-trae.md`。
 
+
+## 📮 派发 · tier1 官方审批桥 e2e（WB · 2026-12-23）
+
+> **来路**：`TODO.md`〈Antigravity 报告 · 销账后结转〉tier1 条（原 Antigravity 报告）。老大 2026-12-23 交办把「未跑清单」清掉，tier1 一并开工。
+> **要 key**：是 —— **老大直接把 key 发给接单人**（⛔ 不用 WB 转）。
+
+### 0 · 目标
+
+在 0.3.0-rc.2 上实测官方 SDK 审批桥（WB 已静态读过源码，接口在）：
+- 客户端选项：`new DeepSeekHarness({ approvalRequests: true, ... })`（`dsh-sdk-client/src/api.ts:30,81`；`initialize({approvalRequests:true})`）
+- 装 handler：`client.onRequest(handler)` —— 注释明写 **"install client.onRequest() after client.start() and before harness.start()"**（`dsh-sdk-client/src/types.ts:69`；实现 `client.ts:323`）
+- 协议：`approval/request`，params = `{sessionId, toolName, callId?, reason?}`，result = `{outcome: 'allowed-once' | 'rejected' | 'cancelled'}`（`dsh-sdk-protocol/src/types.ts:227-247`）
+
+✅ 本单**只做验证**（新 e2e 脚本 ＋ 证据 ＋ findings）。
+⛔ **不做**：退役 `plugin-sdk-relay` ／瘦身 `plugin-approval-remote-answerer` ／改产品代码（那些等 e2e 成立后另议）。
+
+### 1 · 判据（逐条落 findings 行：id / 期望 / 实际）
+
+| # | 判据 | 期望 |
+|---|---|---|
+| **T1-1** | 装 `plugin-approval-probe`（带审批的探针工具）＋ `approvalRequests:true` ＋ `client.onRequest(handler)` → 一条 prompt 触发工具 → handler 收到 `approval/request`，params：`sessionId` 非空 ／ `toolName` 为实际名 ／ `callId`／`reason` 有则原样 | 收到 ≥1 条，字段齐 |
+| **T1-2** | handler 返回 `{outcome:'allowed-once'}` ⇒ 工具真的执行（probe-executed=1；tool/result 有执行痕迹；turn completed） | 执行 |
+| **T1-3** | handler 返回 `{outcome:'rejected'}` ⇒ 不执行（probe-executed=0）；tool/result 的 outcome=rejected | 不执行 |
+| **T1-4** | handler **抛错**（throw）⇒ dsh 侧归一到 `unavailable`（fail-closed，不执行） | unavailable |
+| **T1-5** | handler 返回**非法值**（如 `{outcome:'bogus'}`／`null`／`{}`／非对象）⇒ 归一到 `unavailable` | unavailable |
+| **T1-6** | handler **不回**（promise 不 settle）⇒ 实测 dsh 的时限行为：等多久？超时后落什么 outcome？（如实记录，⛔ 不预设；若官方无超时 ⇒ 写明「官方桥无超时语义」也是结论） | 观察 ＋ 如实记 |
+| **T1-7** | 正控：同一装置但**不设** `approvalRequests:true` ⇒ client **收不到** `approval/request`（「omission leaves existing answerers in control」） | 收不到 |
+| **T1-8** | （可得则做）`approvalRequests:true` 但**不装** onRequest ⇒ 实际发生什么？如实记 | 观察 |
+
+⚠️ **否定项（T1-4/5/6）必须同时断言「本轮确实收到过 approval/request」（正锚）** —— 否则「没收到请求」会假绿。
+⚠️ 判据细节可按实测定，但**每一条要有 findings 行**；改动要写明为什么。
+
+### 2 · 场地／纪律
+
+- 新脚本放 `harness/scripts/`（建议名 `run-t1-approval-bridge-e2e.mjs`），照 `run-33a-answerer-e2e.mjs` / `run-mainchain-e2e.mjs` 既有形态：临时 home（cpSync profile 副本 ＋ 删 `.modules.yaml`）／`assertDshHomeIsolated`／`markUnguarded`／evidence 落 `D:/Code/_trae-evidence/t1-approval-bridge/`。
+- 跑：经 `la-run`（`node harness/scripts/la-run.mjs --task <id> --evidence <dir> -- node ...`）。
+- key：只判存在性＋透传 env；⛔ 不打印／不落盘／不进证据。
+- ⛔ 不改 `.dsh-home`（要同步 profile 副本找 WB）。
+- 新脚本是起 dsh 的入口 ⇒ 在 `harness/scripts/la-run-startpoints.md` 登记。
+
+### 3 · 交付
+
+- 代码 commit（⛔ 不 push）＋ 证据目录 ＋ `exchange/log-trae.md` 回报：每条判据读数 ＋ 一句「官方桥能否替代 `plugin-sdk-relay`」（仅建议，不实施）。
 
 ## 已清理段落（按交流区规矩）
 
