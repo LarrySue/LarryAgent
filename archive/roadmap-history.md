@@ -20,6 +20,7 @@
 9. DSH-核心能力 prototype ✅ **整段闭环（2026-10-18）**：`### DSH-3`（3.0～3.7 全族 ＋ 3.9 收口；⚠️ **3.8 延后至 DSH-5 前、不在归档内**）
 10. DSH-差异化能力迁移（部分子阶段）：`### DSH-4`（③.4 读侧分流已归档；其余子阶段仍在 `TODO.md`）
 11. 执行边界政策 · B1-c 迁移 ✅（2026-12-06 归档；远端 5 承接位仍在 `TODO.md`）：`### B1-c 迁移 · 执行边界政策`
+12. 2026-12-23 整理 · 已闭环块冷存（升锚转正／DSH 3.0 重判／Antigravity 报告销账／backend 审计 等）：`### 2026-12-23 整理 · 已闭环块冷存（升锚转正＋0.3.0 收尾批）`
 
 ### P0 - 最小聊天闭环 ✅
 
@@ -1065,7 +1066,7 @@ harness/package.json                         # 加 test:isolated 脚本
 > ① **阶段身份**：DSH-4 · 差异化能力迁移。本段收录 DSH-4 已闭环子阶段的完成态快照（逐段归档，见下方各小节）；未归档子阶段仍在 `TODO.md`（多因嵌有活跃判据须先落 `docs/` 再搬，或有未决项须先落位）。
 > ② **冷快照声明**：本段为锁定快照，⛔ 不进讨论、不勾状态、不就地更新；现行实现事实以 `docs/` 为准。
 > ③ **坐标系**：段内裸 `:N` ＝ 归档前 `TODO.md` 行号；形如 `index.ts:395` ／ `docs/...§6.3` 的引用＝该文件自身坐标，不受本次搬家影响。
-> ④ **迁出来源**：2026-11-22 由 `TODO.md`「DSH-4 · P1 · ③」段迁出（正文逐字，仅统一去除原嵌套缩进 6 空格）。**未决项不载于本段**：③.3 语义字段口径（待老大裁）／④.1 记忆迁移／p08 等待条件技术债（〈待派发〉〈探针技术债〉④）仍在 `TODO.md`。
+> ④ **迁出来源**：2026-11-22 由 `TODO.md`「DSH-4 · P1 · ③」段迁出（正文逐字，仅统一去除原嵌套缩进 6 空格）。**未决项不载于本段**：③.3 语义字段口径（待老大裁）／④.1 记忆迁移／p08 等待条件技术债（〈待派发〉〈探针技术债〉④）仍在 `TODO.md`。（2026-12-23 补：④.1 记忆迁移已归档 → 见下方〈DSH-4 · ④.1 记忆迁移 ＋ 召回等价性验收〉）
 > ⚠️ **编号 ≠ 时序**：③.4 编号由 ③.1 的 B 案派生，按「错的优先」提前于 ③.3 落地（③.3 暂缓）⇒ 编号顺序不代表执行顺序。
 
 #### DSH-4 · ③.4 读侧分流 ✅ **已归档（2026-11-22）**
@@ -1300,6 +1301,14 @@ harness/package.json                         # 加 test:isolated 脚本
         - ✅ **`last_hit_at` 移至 2.4.4（老大 2026-11-22 裁）**：本期不实现、不迁移，⛔ 不为凑「字段非空」写成第二个 `created_at`。到保鲜与代谢阶段先定义「命中」及保留权重消费者，再与 `priority` 一起决定字段和更新点；模型是否真正「使用」不可可靠观测，不拿它当命中判据。
         - 📌 **记忆维护新口径（老大 2026-11-22 定，后续设计用，不形成当前代码派单）**：DSH 不承接「用户手动删除单条记忆」入口，允许 AI 自己管理记忆；控制对象是**整代数据版本／快照**，不是单条 active 标记，记忆库与向量派生应基于原始数据做全量更新。⚠️ 若删除表示「以后也不要恢复」，删除意图必须作为后续重建的输入／规则保留，否则全量重建会把它重新生成。当前 DSH 已是 SQLite＋向量同表，旧 backend 的 DELETE API 与 Chroma 形态不直接搬进新设计。
 
+#### DSH-4 · ④.1 记忆迁移 ＋ 召回等价性验收 ✅ **已归档（2026-12-23）**
+
+> **来源**：2026-12-23 由 `TODO.md`「DSH-4」段迁出（正文逐字）；冷快照，⛔ 不就地更新；段内 `:N` ＝归档前 `TODO.md` 行号，`file:N` 为该文件自身坐标。
+
+- [x] ✅ **④.1 记忆迁移 ＋ 召回等价性验收**（Trae `88e9f9c`，WB 2026-12-16 19:5x 复验成立）：无需全量重嵌（漂移 `2.2e-7`；硬前提＝预处理严格对齐，任一项不对齐会产生 0.77 级假漂移，须写成判据）＋ 迁移前后召回抽样比对。⚠️ P8 已覆盖部分不重演（`embedding` 列／54 行 id·content sha／回填=54，`b07b65f`）；③.3 三字段均不在本期迁移；旧 Chroma「只能重灌」约束已解除。
+  - **复验（WB 2026-12-16 19:5x）**：交付 `harness/scripts/migrate-backend-memories.mjs` ＋ `p41-migrate-equivalence-probe.mjs` / `p41-python-embed.py`；**WB 独立复跑 p41 → PASS=15 FAIL=0**；pytest `212 passed, 3 skipped`。现场：后端 `larry.db:memories` **0 行**、老 Chroma **0 向量** ⇒ 实库 **0→0**（无存量可迁）；`.dsh-home/larry-memory.db` 53 行无 kind ＝ transcript 流水（非摘要）。合成源 160 条：迁到位 160/160（id|content sha）、幂等（重跑 0 迁 160 sk）、dry-run 零写；漂移 N=176 cosine min 0.9999999999995641 / maxAbsDiff 1.69e-7；**预处理四项逐条判据过**（lowercase / CLS pooling / L2 normalize / max_length 512）；召回等价 Q=16 → top-1 16/16、top-5 16/16、排序 16/16。**接受**：`session_id='legacy-backend'`、`source_event_seq`=源 id 两个语义决定；**P-4 边界（超长文本 SEP 缺 1 token → cos 0.9994）本轮不动**（留观测）。
+  - ⚠️ **老大 2026-12-16 19:55 评**：迁移意义不大 —— 目前纯测试数据（memories 0 行），还没真实数据迁入。本单交付（迁移脚本＋p41 探针）**仅作将来有存量时的备用件，不计完成线功劳**；A 档 ③ 实为「空集」（无活资产可迁）。
+
 ### B1-c 迁移 · 执行边界政策（2026-12-06 归档）
 
 > **阶段身份**：执行边界政策 B1 系列 · B1-c 迁移（脚本断言接入／a-1″ 播种／P1 证据元数据／015 复验）；收口依据＝WB 2026-12-06「十项全绿」。
@@ -1344,6 +1353,135 @@ harness/package.json                         # 加 test:isolated 脚本
       ✅ **孤例确认（WB 2026-12-05 17:0x 查）**：12 个靠播种的入口里，只有 `015` 靠「源 profile 已有插件」；`32a`／`32b`／`32c`／`34`／`36`／`381`／`wksp` **都自带插件**（从 `harness/packages/` `cpSync`／`junction` 到 `@larryagent/` ＋ `--patch` insert）⇒ 不受影响。**故今日 `32c`／`34`／`p02` 真通过不是运气。**
       ④ 叠加：`run-probe.mjs:92` 无条件读 `<OUT_ROOT>/probe.json`，**文件存在就读旧的**，`:94` 的 `catch` 永不触发 ⇒ **静默拿旧数据冒充本轮**。
       ⇒ **处置：不重装、不重跑**（结论已在 `docs/dsh/dsh-015-capability-mapping.md` 与 `dsh-migration.md:1509`）。⚠️ **此装置现属「会静默骗人」类，⛔ 勿引用 `_trae-015/runs/*.probe.json` 为任何一轮的证据**（属主砚砚处置，见 `log-trae.md`）。
+
+### 2026-12-23 整理 · 已闭环块冷存（升锚转正＋0.3.0 收尾批）
+
+> **段头四要素（Qoder 2026-12-23 迁入注记）**：① **阶段身份**＝`TODO.md` 2026-12-15～12-23 期间已闭环的 18 个 `[x]` 块（另 1 块「DSH-4 ④.1 记忆迁移」归 `### DSH-4` 段末）；② **冷快照声明**：正文逐字取自 `TODO.md`（2026-12-23 整理前），⛔ 不进讨论、不勾状态、不就地更新，现行事实以 `docs/` 与 `TODO.md` 为准；③ **坐标系**：段内裸 `:N` ＝归档前 `TODO.md` 行号（按「日期＋关键词」检索），`file:N` 等为该文件自身坐标，文中「上方／下方／本段」按原 `TODO.md` 语境理解；④ **迁出来源**：2026-12-23 整理（WB 派发〈TODO 归档整理 ＋ 转正常态同步〉），**未决项不载于本段**（仍见 `TODO.md`）。各块前补分节标题，块正文逐字未改。
+
+#### 升锚转正（0.1.5-rc.2 → 0.3.0-rc.2）✅ 已闭环（2026-12-23）
+
+- [x] ✅ **升锚转正（0.1.5-rc.2 → 0.3.0-rc.2）— 已闭环（2026-12-23 勾 ✅；老大 2026-12-17 11:34 拍「正式启动转正」）**：Antigravity 入队初审提议「趁 e2e＋7 点契约刚齐、自研插件还少，现在升锚成本最低」。**WB 升锚成本评估已出**（`exchange/log-workbuddy.md`〈🧭 升锚成本评估〉）：改代码小活（7 点／6 文件／几十行）＋验证大活（14 包·14 测试·11 脚本·13 探针重跑；guide 280 篇筛 111 篇）。**WB 建议：先做 timeboxed 升锚 spike（装 0.3.0 → 按 7 点改 → 跑 mainchain e2e 看红面）再拍原路/新路**。⏸ ② DSH-6 挂起（原「未拍前」；**2026-12-17 11:34 已拍正式转正** ⇒ 该条件已过期；解冻时点待老大定）。
+  - **WB 2026-12-17 11:0x–11:5x 已做 spike**（分支 `spike/dsh-030`，未合）：7 点改（6 点做、015 探针未做）→ **`run-mainchain-e2e.mjs` 两臂 12/12 PASS（EXIT 0）**；321 功能 13 条全 PASS；36 记忆 j0–j5 PASS（j6 缺 key 文件未跑；iso 红 3＝疑似老判据 V1 两条 ＋ V2 失败策略变）。**3 个清单外发现**：① 0.3.0 插件兼容闸（profile 旧 sandbox-dialect 副本被禁 → 6 entries pending）；② 非 required 插件 apply 抛错不再终止启动（fail-loud 弱化 → 需决策 required）；③ `tool/result` 事件改 `data.message.content[0].text` 直挂（e2e/33a/33b 已兼容）。**结论：可切，待老大拍**。详见 `exchange/log-workbuddy.md`〈🧭 升锚 spike 结果〉。
+  - **转正进度（WB 12:0x · 12-21 订正）**：✅ 合分支 `23185c8` ｜ ✅ profile 副本同步（gitignore：s4-memory／sandbox-dialect 的 lib＋package.json → peer 0.3.0）｜ ✅ 015 探针适配 `71215d4`（B/C/D 全过）｜ ⚪ vitest 无新增红（3 红＝反向哨兵设计如此）｜ ✅ 判据按 0.3.0 官方语义修正 `ba3be51`：36 iso PASS 17/17 ／ 34 j1 PASS 3/3 ／ j2 PASS 2/2 ｜ ✅ 381 适配 `d866fef`（initialize 超时 10s→30s／宿主 60s）→ PASS 22/0 ｜ ✅ 方言修复件退役 `cb7a9f6`（官方自带方言；372 单态 PASS；docs 引用已清零——Qoder `c5094e4`，WB 12-17 复验成立）｜ ⏳ 未跑（12:0x 时点）：33a／33b／s0-e2e／s0-resume／real-api／13 probe／guide 111 篇（同日下午起陆续补跑，收工现况见本段末〈🔁 12-21 收工 · 未跑／未验清单〉）
+  - 🔁 **12-21 订正未跑清单（WB）**：原清单含 `372`／`381`，实为**过期**——两者都已跑过，但**证据时点不同**：**372** 于 12-17 15:29（`cb7a9f6`）跑，**在方言退役（15:26 改源 profile）之后** ⇒ 退役后已验；**381** 于 12-17 12:17（`e717556`）PASS 22/0，**早于** 15:26 的源 profile 变更（381 用 `seedProfileHome` 复制源 profile）⇒ 退役后**状态未知**。⇒ **12-21 10:37 经 `la-run` 重跑 381**（`task=381-rerun-1221b`，证据 `D:/Code/_wb-verify/381-rerun-20261221/run-2026-12-21T02-37-50-218Z`）→ **PASS 18 ／ FAIL 0 ／ OBS 8 ／ 未验 1，exit 0，守卫 green**（无 key · 桩 dsh · 零 LLM 回合，不烧额度；initialize 26.7s）。⚠️ **未验 1 ＝ `J4-real` ／ `J5-b` 真 dsh 变体**（无 key ⇒ 按派发稿 §2-P2 走 (b) 分支，桩路为替代证据）⇒ **仍需 key 才能补验**。⇒ 未跑清单订正为：33a／33b／s0-e2e／s0-resume／real-api／13 probe／guide 111 篇 ＋ **381 真 dsh 变体**（**10:37 时点**；同日下午 33a／33b、s0-e2e base、s0-resume forward 已补跑 → 收工现况见本段末）。
+  - 🔍 **12-21 A 档 · upgrade-guide 核验（WB · 纯静态 · 零额度）**：复算筛选式 **280 → 111 篇**（log 的 19 关键词，与 log 一致）；111 篇全在 v0.2.1～v0.2.3，**v0.3.0 一篇不沾**。按契约点反查命中 27 篇（approval 16／startActivation 6／jsonl 5，去重），逐篇读正文 ＋ 我方代码反查，**两条产出**：
+    - **① ✅ 已闭环（2026-12-21 · Trae `a28d16f` · WB 独立复验成立）**：`harness/scripts/probe-32a/plugin/index.js` 原用 `subagents.list()`（`:59` 有 try／**`:145` 裸调用**）＋ `subagents.start()`（`:150`）——**两者在 0.3.0-rc.2 的 `SubagentRuntime` 上都不存在**（`dsh-subagent/lib/index.js:3263+`）⇒ `:145` 会直接 TypeError、P-3 走不到。**迁移后**：provider 枚举改 `getProvider(name)` 探测、delegation 改 `startActivation({provider,label,prompt,parent,signal,delivery:'caller'})`。**WB 复验**：① 独立 `grep "subagents\.list()\|subagents\.start("` → **exit=1（0 命中）**；② 证据 `D:/Code/_trae-evidence/probe-32a/2026-12-21T03-38-43-066Z/`（6 文件）`summary.json` 的 `P-1/P-2/P-2-agent/P-3/P-4/P-5/guard-real-home-untouched` **全 `ok:true`**，`finalResponse:"OK"` ＝**真 LLM 回复**（非桩）；③ 天然标记核：目录名 `03:38:43`→`summary.when 03:39:13` ＝ 30s，与 `elapsed 30.7s` 吻合；④ 判据标识改前 7 改后 7，**一条未删**；⑤ Tier0：凭据形态 0 命中、六位 AI 身份 0 命中；⑥ 改动仅 `plugin/index.js`（42 行）。⚠️ **诚实边界**：只证 32a 这一个探针可跑，⛔ 不声称「0.3.0 subagent 面全绿」。
+      - 🔁 **出稿方订正三条（WB 认账 · 铁律 13 回填）**：**(a)** 派单写「provider 枚举改用 0.3.0 存在的 API」并点名 `listDescendants` —— **错**：`listDescendants` 是递归列子会话目录，**不代替 provider 枚举**；官方 `v0.2.1-rc.2/subagent-service-methods` 明确替代是 **`getProvider(name)`**（服务不再枚举全部名）。Trae 按指南纠正、未照错稿写。**(b)** 派单写证据落点 `_trae-evidence\32a\` —— **错**：32a 现行约定是 `_trae-evidence\probe-32a\<STAMP>\`（`run-probe.mjs:33`，历史三跑均在此）。**(c)** 派单写「`P-1`～`P-6` 一条不删」—— **错**：实际只有 `P-1`～`P-5`，**`P-6` 从未实现**，只活在文件头注释「判据（WB 派发 P-1～P-6）」里（该注释是 WB 当年派发时写的）。
+      - 📌 **教训**：(a)(c) 同型 —— **派单里的"现状描述"抄自旧注释／旧印象，未回源核**。同 2026-12-21 上午「判据落在读不到的地方」是近亲：写的时候没验它是否属实。
+    - **② ✅ 疑点已解除（2026-12-21 11:5x · WB 实测）**：`plugin-approval-probe:202` 的 `tools.register(definition)` 在 0.3.0 **正常工作**（33a `PASS J1-探针工具注册 tool-registered 1 行`；33b 亦注册成功）。`tool-registry-roots` 称的「`register(tool, {when})` 移除」**不适用于我方单参调用形态** ⇒ 上午那条「待实测疑点」判错，已撤销。
+    - **④ ✅ 已闭环（2026-12-21 · Trae `46663f1` · WB 独立复验成立）**：**33a／33b 会话日志采集硬编码 v3** ⇒ 0.3.0 落 `session.v4.jsonl.zstd` ⇒ `sessionRows` 空 ⇒ `audit` 空 ⇒ **4 条假红**（33a `J4`；33b `J2-③`／`J2-④`／`J3a`）。**修法**：`findSessionLog(dir)` 扫目录 ＋ 正则 `/^session\..+\.jsonl\.zstd$/`，**命中数 ≠1 即 `console.error` 点名目录与命中列表并 `process.exit(1)`**（⛔ 不静默取第一个／不静默跳过 —— 静默跳过正是假红成因）；项目级＋session 级双 `isDirectory()` 守卫；证据落盘文件名改 `basename(s.path)` ⇒ **版本无关**（写死 v4 会在 0.4.0 再失效）。**WB 复验**：① 独立 `grep "session\.v3\.jsonl\.zstd"` → **exit=1（0 命中）**；② 读实现确认「≠1 即报错中止」＋ 双守卫 ＋ `decodeSessionLog` 未动；③ 证据 `D:/Code/_trae-evidence/33a/main/summary.json` **9 条全 ok**（`J4 asked=6 decided=6`、`audit.json` 12 行非空）、`33b/main/summary.json` **12 条全 ok**（三条原假红 outcome 原文 `allowed-once`／`rejected`／`cancelled` 全命中）；④ 天然标记核 `when` UTC 07:00/07:02 ↔ mtime 本地 15:00/15:02 吻合；⑤ Tier0 凭据 0 命中、六位 AI 身份 0 命中；⑥ 改动仅两脚本各 19 行。
+      - ✅ **负向臂已补验（2026-12-21 15:1x · WB 用测试 key 实跑 · 五臂全绿）**：
+        | 臂 | 关键判据 | 读数 |
+        |---|---|---|
+        | 33a `scopeoff` | `J6②` 关掉 scope-filter ⇒ 非目标 agent 也被收到 | 答者收到**两个** agent（main 臂只收目标）⇒ **scope filter 确实在起作用** |
+        | 33a `noanswerer` | `J6①` 不注册答者 ⇒ unavailable（fail-closed） | `outcomes` 6 个全 `unavailable`、`probe-executed=0` ⇒ **一律不放行** |
+        | 33b `answertimeout` | `J3b` 答者侧自建超时 ⇒ unavailable（**不是 cancelled**） | 对端 `收到=1 作答=0`；`outcome=["unavailable"]`、dsh 侧终结事件只 `remote-timeout` |
+        | 33b `noanswerer` | `J6①` 不装远端答者 ⇒ unavailable、动作 0 次 | `remote-send` 打点 **0 行**（无出站）、`probe-executed=0` |
+        | 33b `nohandler` | `J6②` 对端未装 handler ⇒ 天然 `-32601` ⇒ 归一化 unavailable | 原始帧原文 `{"code":-32601,"message":"method not found: approval/request"}`；`outcome=["unavailable"]`、`probe-executed=0`、对端确实收到出站 1 条 |
+        ⇒ **J6 负向对照成立**、**fail-closed 全链路成立**（含「对端消失」「超时收尾」「取消传播」三类）。
+      - ⚠️ **仍未验**：孤儿锁两轮均 `aLock=none` ⇒ 0.3.0 有锁行为未知（未动锁逻辑）。（→ 12-23 已验：`lockprobe`，见〈12-23 清账〉⑦）⛔ **不得声称**「0.3.0 审批面全绿」（本轮只覆盖 33a／33b 六臂）。
+      - 📌 **判据数值会波动（Trae 自曝 · WB 核实）**：`J4` 本轮 `asked=6 decided=6`，WB 那轮 `5/5` —— 多出的一条是**非目标 agent B** 的 `approve`（`outcome="unavailable"`，J2-② 对照臂的预期行为）。**模型是否让 B 发 approve 属自然波动，不是采集缺陷**；`J4` 只判「>0 且 asked==decided」，故仍成立。
+      - ⚠️ **WB 自曝两处口径缺陷**：**(a)** 首轮取证用单次 `zstdDecompressSync` 读 v4 得「只有 1 行、asked=0」——**错**，会话日志是**多帧 zstd**，单次只解第一帧；改用 33a 自己的 `decodeSessionLog`（MAGIC 分帧）后读出 61 行。**(b)** 复验 33b audit 时用 `r.get('data',{}).get('outcome')` 得 `None`——**路径错**，33b 是**扁平结构**（`outcome` 在顶层，33a 才是 `data` 嵌套）。⇒ 两处都是「取空值先疑路径」的实例，**差点据此报假结论**。
+    - **③ 不适用（我方确实未用 · grep 0 命中）**：`ApprovalService`／`sessionProjections`（我方接 `ctx.approval` seam，非自定义 Service）、`drainChildren`／`listChildren`、`prepareContinuable`／`continuable`、`Service.config`／`resolveConfig`／`cordis.metadata`／`Config.merge`／`ctx.isolate`／`ctx.parallel`／`ctx.intercept`、`frameEvents`（我方用默认 JSONL，指南称"只有替换 provider 才受影响"）、`sandboxPolicy.resolve`／`registerWritableRoot`。**已迁移完毕**：`ctx.root`（`ROOT_CTX_KEY = Symbol.for('cordis.root')`，裸调用 0 命中）、jsonl 默认导出（7 点清单已记）。**无关**（我方无此面）：CUA 6／desktop 3／office 1／ptc 1（`transcriptConflict` 子串误命中）。
+    - ⚠️ **诚实边界**：「我方未用」全部基于 **grep**，检索式完备性有限 ⇒ 只对**这 27 篇**成立，⛔ 不得外推成「111 篇只有 2 条要处理」。
+    - **⑤ ✅ 已闭环（2026-12-21 · Trae `02640db` · WB 独立复验成立）**：**主链路已验 ＋ 同型残留清零**。
+      - **`s0-e2e base` PASS**（WB 195s／Trae 复跑 305s）：四项判据全绿 —— 日志落 **v4**、`containsNonce:true`、`read_file` 真调用、`turn/end completed` ⇒ **0.3.0 主链路（SDK→建会话→agent loop→真工具→真 LLM→落盘→回读）跑通**。
+      - **`s0-resume forward` 假红已修**：原 FAIL 根因＝判据③ `expect(logs.length).toBe(2)` 实测 4 条（多出两条是 `trae-015-probe-*`，源 profile 挂载的 015 探针自建 session）。**修法**：`is015ProbeLog(path)` 过滤 ＋ **仍严格 `toBe(2)`**（⛔ 未放宽成 4／≥2），并**多加**一条 `expect(new Set(ids).size).toBe(2)`（两次必须不同 session id ＝ 加强）。**WB 核**：`sessionLogs` 仍 4 条、015 探针会话仍在 ⇒ **没靠关探针取绿**；p1／p2 均 ok。
+      - **`clientPackage` 字段**：`triple.clientPackage` 原写死 `0.1.5-rc.2` 并标「实物」；改 `clientPackageLabel()` 运行时读 `harness/node_modules/@deepseek-ai/dsh-sdk-client/package.json` ⇒ 证据原文已是 `@deepseek-ai/dsh-sdk-client 0.3.0-rc.2（harness/node_modules，实物）`。**WB 核**：独立 grep `0\.1\.5-rc\.2` → **exit=1**。
+      - **同型项 B／C／D（静态已改 · 运行时未验）**：**B** `archive-manifest/probe.mjs` v3 命中 **0**（原 4 处；新增 `findSessionLog` 命中数≠1 报前置缺失 exit=2，⛔ 不静默；**真实 sessions 里 `session-a403f6ea…` 仍是 v3** ⇒ 未触发"需老大确认取哪个 session"的条件，沿用原 id）；**C** `run-36:657`＋`p02:129` 改 `kind === 'plugin' || kind === 'runtime-context'`（**保留 `plugin`，未只改一种**；0.3.0 实际 kind 从 33a 证据的 `decoded.jsonl` 读出）；**D** `run-mainchain-e2e.mjs` v3 命中 **0**（原 `:463` 改名伪造 v4→v3，改 `basename(log1.path)`）。**WB 核**：三处硬编码 grep 全 0。
+      - ⚠️ **Trae 自曝①afterAll 清理超时（装置侧）**：修完判据③后首轮 test 已 `1 passed` 但套件 `exit=1` —— `afterAll` 里 `rmSync(home)` 删含 `node_modules` 副本的临时 home 实测 ~153s，超 vitest 默认 hook 10s 超时；加显式 `300_000`（**不改判据语义**）后 exit=0。⇒ **与判据③ 是两个独立问题**，WB 那轮只暴露前者（test 先红）。
+      - ⚠️ **Trae 自曝②两条默认 profile 源口径不同**：`run-s0-resume.mjs:72` 未传 `DSH_REAL_API_PROFILE_HOME` 时默认填**真实 `~/.dsh/profiles`**（只读复制，未改源），而 `s0-e2e` 默认用**仓内 `.dsh-home/profiles`**。⇒ **隔离口径不一致**，按派单未改，留老大知悉（与 `probe-guard`/`la-run` 隔离漏口同族）。
+      - ⚠️ **仍未验**：`s0-resume` 的 `reverse`／`key`／`same-proc`；`s0-e2e` 四条负向对照（`no-bundle`／`wrong-key`／`no-session-dir`／`kill-client`）；B／C／D 运行时。（→ 12-23 已验：见〈12-23 清账〉④⑤⑥）⛔ **不得声称**「s0-resume 全臂绿」或「0.3.0 主链路全绿」。
+    - 🔁 **12-21 收工 · 未跑／未验清单（WB 12-22 08:5x 对账重订 · 15:5x 更新）**：✅ 12-21 已补：probe-32a（`a28d16f`）／33a·33b main（`46663f1`）＋ 负向五臂（`ba10b49`）／s0-e2e base PASS 195s／s0-resume forward（`02640db`）／381 重跑 18·0·8·未验1／upgrade-guide 27 篇已核。✅ 12-22 已补：**upgrade-guide 111 篇全核**（见下条；并纠「84」之误）。⏳ **仍未跑／未验（8 项）**：① `real-api` ② 13 probe 目录 ③ 381 真 dsh 变体（J4-real／J5-b，需 key）④ s0-resume `reverse`／`key`／`same-proc` ⑤ s0-e2e 四条负向对照（`no-bundle`／`wrong-key`／`no-session-dir`／`kill-client`）⑥ 同型 B／C／D 运行时 ⑦ 33a／33b 孤儿锁（两轮均 `aLock=none`，有锁行为未知）⑧ `run-36` j6（spike 时缺 key 文件未跑，之后未见补跑记载；需 key）。⛔ **不得声称**「0.3.0 审批面／主链路全绿」。
+    - 🔁 **12-23 · 清账（WB · 用老大临时 key 实跑；证据全在 `D:/Code/_wb-verify/20261223-unrun/`）**：8 项 **✅5 清 · 🟡2 部分 · ❌1 红**（→ 10:2x 三单修复后 **6 清 · 1 部分 · 0 红**，见段末）——
+      - ✅ ① `real-api`：**14 passed｜1 skipped**（skip＝R2 开关关闭态哨兵 `it.runIf(!ENABLED)`，设计如此）。
+      - ✅ ③ 381 真 dsh 变体：**22 PASS／0 FAIL／11 OBS**，判据成立（J4-real-a／J4-real-b PASS）；「未验 1」清零。
+      - ✅ ④ s0-resume reverse／key／same-proc：三臂 PASS（81s／166s／173s）。
+      - ✅ ⑤ s0-e2e 四负向（no-bundle／wrong-key／no-session-dir／kill-client）：4/4 PASS（113s／173s／167s／168s）。
+      - ✅ ⑦ 33a／33b 孤儿锁（独立实验 `lockprobe`）：0.3.0 的 `dsh plugin add` **不创建／不使用／不受 `profiles/node_modules.lock` 影响**（无锁基线成功且全程无该锁；死 PID 锁 999999→成功、锁原样留；活 PID 锁→成功、锁原样留）；0.3.0 依赖树该锁名 0 命中；`dsh-atomic-write` 已带 `takeOverExitedLock`（死 PID 自动接管）⇒ 0.1.5 的「A 锁永不回收」在 0.3.0 不适用，33a／33b 的 `releaseOrphanLock` 无事可做（aLock=none 合理）。
+      - 🟡 ⑥ 同型 B／C／D：B（archive-manifest）**10/10 PASS**；D（mainchain）**12/12 PASS**；C：run-36 j5 `J5-c-context-face-obs` 含 nonce ✓ ／ **p02-dsh-integration FAIL**（见下 ⚠️）。
+      - 🟡 ② 13 probe 目录逐核：archive-manifest 10/10 ✓／p02-recall 21/0 ✓／p02b ✓／p222 12/12 ✓／p223 10/10 ✓／p31 ✓／probe-32c Y-3～Y-6 全 PASS ✓／sandbox-denial-probe ✓／denial-dialect-forensics ✓／015 探针 12-17 已过（未重跑）／p08·p221·p221b·p34 12-22 已过／32a 12-21 已过／32b **W-1～W-6 PASS**（W-4:unavailable → staging=pending ✓）**W-7 FAIL＝与 12-02／12-05 历史同红**（bypass 臂脚本未接机制）／mount-artifact-replay ⛔ 缺 `D:\Code\sandbox-probe\mount-probe.json`／compare ⛔ 缺 python-vectors.json／workspace-probe 已停用（0.3.0）／cvm-probes 远端未跑。
+      - ✅ 回归：run-36 j0／j1j2／j3／j4／j5 全 PASS。
+      - ❌ ⑧ **run-36 j6 FAIL ×2**（J6-b-answer-contains-nonce／J6-d-b-frame-face-nonce）：A 会话写入 3 行全 `kind='transcript'`、embedding NULL ⇒ ③.4（11-22 起）召回只取 `kind='memory'` ⇒ B 不召回（回答无 nonce、system/message 无 nonce）。**非 0.3.0 回归**：J6 判据原文「或 user message 直接陈述，确保入库」与现行口径冲突 → **待老大裁**。
+      - ⚠️ **p02-dsh-integration FAIL**（P4-dsh-context-face-semantic）：context 面实得「最近 6 条」fallback、非「语义 top-」（P4-single-block PASS）→ **✅ 已归因（12-23 10:0x 诊断副本实跑 `_wb-verify/20261223-unrun/p02-diag/`）**：挂 gate/dedup/degraded 日志后 `gate.log` = `candidates=24 kept=2 blocked=22 ... top1=0.779806 delta=0.2 limit=6 minTop=0 reason=ok` ⇒ **语义召回算对了、query 正常**（不是 no-query、不是 E5）；真因＝0.3.0 `step()` 在 waterfall 之后再调 `refreshContext`（`dsh-system-prompt/lib/index.js:564-586`）**重跑 context provider**（`recallText` → fallback「最近 N 条」）→ 覆盖掉 waterfall 刚替换的「语义 top-」文本 ⇒ **sections 面保住（j5 的 injectSection 仍 PASS）、context 面（默认注入面）被冲掉**；0.1.5 无此层（12-17 旧证 2/2）→ 升锚回归。→ ✅ 已修已验（`36e7d8e`，见下条 10:2x）。
+      - 📌 **12-23 待裁／待查（3 条 → 现况）**：① ✅ **j6 已裁 A**（老大 12-23 09:57）→ 已修已验（`131eed0`，见下条）；Qoder docs 口径同步（`dsh-migration.md:1352`）**已复验成立**（Qoder `928b066`）② ✅ **p02 已归因＋已修已验**（`36e7d8e`，见下条）③ **32b W-7 历史既红**（bypass 臂从未实现短路——修脚本 or 降级注释，待定）。另：**tier1 官方审批桥 e2e 已复验成立**（`4767e8a`；是否退役 relay 待老大裁）。
+      - ✅ **12-23 10:2x · 三单复验成立**：⑧ j6 改判（`131eed0`）→ WB 带 key 自跑 **14 findings 全 PASS**（含 J6-h；j5 回归 5/5）；⑥ p02 修复（`36e7d8e`）→ WB 同步 profile（10/10 SHA）后 **p02 2/2 PASS** ＋ 回归 p34 12/0・p221 13/13・p221b 12/0・p08 12/0・j5 5/5・32b W-1～W-6 全过；**tier1 官方审批桥 e2e**（`4767e8a`）→ WB 自跑 10 臂 **11/11 PASS** ⇒ 官方桥机制成立。⇒ 8 项状态：**6 清 · 1 部分（② 余 3 小缺口：mount-artifact-replay 缺输入／compare 缺 vectors／32b W-7 历史既红）· 0 红**（🟡⑥→✅、❌⑧→✅）。证据 `D:/Code/_wb-verify/20261223-verify/`。
+      - 🏁 **12-23 收口（WB）**：未跑清单 8 项 → **6 清·1 部分·0 红**；三单修复复验成立（j6 `131eed0`／p02 `36e7d8e`／tier1 `4767e8a`）；Qoder docs 口径同步复验成立（`928b066`）⇒ **升锚转正完成（2026-12-23 勾 ✅）**。⏳ 结转不销：② 余 3 小缺口（mount-artifact-replay 缺输入／compare 缺 vectors／32b W-7 历史既红）；DSH-6 解冻时点待老大定。
+    - 🔍 **12-22 · upgrade-guide 剩余篇核验（WB · 纯静态 · 零 key）**：**先纠一处算术错**——原写「111 篇余 84 篇」＝111−27，**错**：那 27 篇（approval 16／startActivation 6／jsonl 5）是 **280 全量**按契约点反查出来的，只有 **15 篇**落在 111 关键词集内（另 12 篇在 111 之外）⇒ 111 里未核的是 **96 篇**。**96 篇逐篇核完 → 111/111 覆盖**（方法：96 篇 Change 段全读 ＋ 涉我方 API/配置的 ~30 篇细读 ＋ grep 源码核）。**结论：无新增待改**——**已处理**：`#53` ctx.root→`ctx[Context.root]`（0.3.0 迁移 7 点已改）；`#83/84/86/90/94` sessionData／sessions.prepare·enter·announce 新 API（015 探针 `71215d4` 已适配；types-only `@deepseek-ai/dsh-session` import 仍合法）；**不适用**（抽样核过我方无对应用法）：`#7`/`#27`（无 `mode`／`DSH_TOOLS_MODE`）、`#16`（`system-prompt/assemble` 监听只改 sections/contexts、不读 tools；tools.register 单参）、`#10`（无 throttle/debounce）、`#36`（无 SandboxUnsupportedPolicyError）、`#39`（无 LlmError）、`#49`（无 append 包装）、`#71`（无 inspectSession）、`#78`（无 ctx.emit）、`#79`（无同轮注销）、`#65`（无 working_directory）、`#87`、`#57`；**仅记录（不影响判据）**：`#22`/`#76` sdk profile 工具/上下文面新增（present／ask_user_question／tool-schedule／file-reference／time-context／cordis_inspect）；`#63` subagent 初始任务 `user/message` source 改 `agent-message`（我方 `isRealUserSource` 白名单排除它、一致）；`#70` SDK prompt 带时区；`#42` `run()` 仍用 `finalResponse`（兼容）。⚠️ 边界：其余 ~66 篇按 description＋Change 段判「不涉我方」（多为 Web/Desktop UI、pi-ai 目录、CUA、office、forge、team 等）；「不适用」全基于 grep 我方源码、完备性有限。
+
+#### Antigravity 报告「承重墙」tier2 四项小修
+
+- [x] ✅ **Antigravity 报告「承重墙」tier2 四项小修 — 已闭环（Trae `45a4c3f` · WB 2026-12-22 复验成立）**：**A** `plugin-s4-memory/src/write.ts` 加 `status==='pending'` 守卫＋单事务（`BEGIN IMMEDIATE`→UPDATE `changes===1`→INSERT→COMMIT；顺修 `index.ts:622` `isRealUserSource`）｜**B** `manifest.ts` 保 `prev.last_known`＋保留未知版本／损坏行（`preserved` 原样回写）＋填 `unreadable_reason`｜**C** `probe-guard` 深扫补 `CONVENTION_RELATIVE`／不跳点目录＋`--negtest` 补第 4 条两条（20→22）＋`la-run` 祖先链＋`sanitizeTaskId`｜**D** `plugin-approval-answerer` `DEFAULT_POLICY='reject'`（fail-closed）＋ bundle `cordis.patch.yml` `policy: approve`→`reject`（WB `85b842f`）。**WB 复验**：自跑 verify-a/b/c/d = 5/5・6/6・7/7・5/5；回归 5 项＝`archive-manifest` 10/10／`migration-check` 4／`guard.test` 1 passed／`test_repo_hygiene` 12 passed／`negtest` 22 条全成立；Tier0 干净、`git status` 净。**两问已定**（Trae 自曝）：① `.dsh-home` profile 副本已同步（6 文件；10/10 SHA 一致）② bundle 行已改 reject。**来路**：Antigravity 报告 §三·§四 tier2 ＋ 月月独立核验（原载 `exchange/log-zcode.md`，**12-22 17:2x 已清退**——回溯 `git log -p -- exchange/log-zcode.md`）。**已销账**（月月复验 `a210c3b`／`2e9bb0b`；Antigravity 终核 `320cf20`）⛔ 不在本块：tier1（官方审批桥 e2e／`plugin-sdk-relay` 退役，要 key）／tier3 剩余（`package.json` `files`・`peerDeps`／`mapQuery||sessionQuery`／`anyRows`／`workspace-probe` 标停用）／tier4。
+
+#### Antigravity 报告 tier3 收尾
+
+- [x] ✅ **Antigravity 报告 tier3 收尾 — 已闭环（Trae `faa4188`＋`2a5f311` · WB 2026-12-22 复验成立）**：**E1** `package.json` `files` 补全 10 成员 ＋ `peerDependencies`（cordis ^4.0.2／dsh-session·dsh-system-prompt 0.3.0-rc.2；兼容闸 0.3.0-rc.2 ⇒ issue=null，0.3.1/0.2.0 正控命中）｜**E2** `query = sessionQuery || mapQuery`（`:900`）｜**E4** `workspace-probe` 标「0.3.0 已停用」｜**E5** `userMessageText` 用 `isRealUserSource`（`:733`）｜**E3 老大 15:1x 裁 (a) → `2a5f311`**：`selectRecent`→`selectMemoryProbe`（只数 `kind='memory'`）＋ semantic 无 memory 早退（不空跑 encode）＋ p34 S-3 夹具改「本会话 memory 行」／S-3b 改口径／**新增 S-3c transcript-only 按空** ＋ p221 R-6 夹具改判。**WB 复验**：自跑 p34 12/0・p221 13/13・p08 12/0・p221b 12/0；verify-e3-after 4/4（A transcript-only 空／B 过滤后为空不变／C 真空库不变／D 不空跑 encode）；verify-e1 4/4、verify-e2e5 4/4；profile 副本已同步（lib 10 文件 SHA 一致、pkg SAME）；Tier0 干净。**docs 口径** 已同步并 WB 复验（Qoder `3d4f8a8`：`tech-reference:226/233/283`、`dsh-migration:1449`、`terminology:60`＋E4 沿革注）。**已销账**（`320cf20`）。⛔ 未动：tier1（官方审批桥 e2e，要 key）／tier4。
+
+#### tier2 同链路隐患小修
+
+- [x] ✅ **tier2 同链路隐患小修 — 已闭环（Trae `47e9f64` · WB 2026-12-22 15:5x 复验成立）**：`write.ts` unavailable（返回或抛错）不再 `markStagedDecided('unavailable')` → staging 保持 `pending` 可重审；`index.ts` `approvalRequested` 在 unavailable 时 delete（终态不删）→ 下一条 user/message 可重触发；rejected／cancelled／written 终态不变。**WB 复验**：自跑 verify-h 4/4（H1 unavailable 留 pending 可重试；H2 抛错同；H3 终态不变；H4 两轮 user/message → 被重新捞回表决 allowed-once 写入）；回归 verify-a 5/5、32c migration-check 过；profile 副本已同步（lib 10 文件 SHA 一致）；Tier0 干净。⚠️ 未跑：32b `W-4:unavailable`（要 key）——读码核其断言只判 `memoryRowCount===0 && outcomeOf===expected`、不含 staging 状态。→ **12-23 已跑**：32b 全 cases，W-4:unavailable **PASS**（outcome=unavailable、rows=0、staging=pending）；W-1～W-6 全 PASS，W-7 历史既红（见〈12-23 清账〉）。
+
+#### DSH 3.0 能力测绘（轻量双轨跟随）
+
+- [x] ✅ **DSH 3.0 能力测绘（轻量双轨跟随 · 2026-12-15 派发 Qoder，WB 2026-12-16 复验成立）**：把 `docs/dsh/dsh-015-capability-mapping.md` 的 31 子项按 `dsh-v0.3.0-rc.2` 基线重判，产出差量表（🟢🟡🔴 档位沿用），标「3.0 已明确具有、我方仍在自研/参考社区」的**轻量承接候选**。
+  - **背景**：老大 2026-12-15 定战略「轻量双轨跟随」——跟 1.5，3.0 已明确有的只做低成本最低运行要求，1.5 改造完再快速切 3.0。
+  - **结论（千绪 `62ee5bb`，WB 2026-12-16 抽验）**：31 项重判 🟢13／🟡15／🔴3（1.5 为 🟢12／🟡15／🔴4）——升 🟢 1 项（2.3.2 对话体验，主因我方客户端形态已改）、🔴→🟡 1 项（2.9.1 时间感知，3.0 新增 `time-context`+`latest-reminder`）、其余 29 项档位不变、降级 0。**「轻量承接」候选 10 项**：2.3.1、2.3.2、2.3.3、2.3.4、2.3.5、2.8.3、2.9.1、2.9.2、2.10.1、2.10.2。
+  - **WB 抽验过**：表格 31 行齐、档位分布与自述一致；`time-context` 在 3.0 确有；`redact.ts` 1.5 的 fail-open TODO 在 3.0 已修（源码级）；`upgrade-guide` 最早只到 `v0.1.7-rc.2`（0.1.5→0.1.7 无升级说明，砚砚那条成立）；`product-positioning` 的「对手侧（DSH 0.1.5）」是 **31 处**（WB 派单原写 32 有误，千千订正）。
+  - **未改 docs／代码**（本单只测绘）；`product-positioning` 31 行逐行清单与 3.0 重判的 docs 更新 → **待下单一**。
+  - ✅ **下一单（2026-12-16 15:1x 派发 Qoder）已复验成立**（`c7e720c`，WB 2026-12-16 15:2x 抽验）：`docs/dsh/dsh-015-capability-mapping.md` 并排加 3.0 列（31 行，1.5 列原样未动、0 差异；3.0 分布 🟢13／🟡15／🔴3；升档 2 项 2.3.2→🟢、2.9.1→🟡；§2.1 变化点＋§2.2 轻量承接候选 10 项标「未定案」）；`docs/product-positioning.md` 31 处「对手侧（DSH 0.1.5）」→ 0、**「对手侧（DSH 0.3.0）」= 31**（🟢13／🟡15／🔴3，2 项改判对）；模板行 `:129` 未动；`c7e720c` 只动 2 份 docs。**Qoder 另报 4 条越界一致性发现（未改）→ 待老大裁**。
+  - ✅ **DSH 3.0 重判 · 4 条一致性补件（2026-12-16 15:2x 派发 Qoder；WB 2026-12-16 15:4x 复验成立，`728cce0`）**：① `docs/dsh/README.md` 补「能力映射另含 3.0 列」说明（**不改**「上游基线=0.1.5」定调）；② `docs/dsh/dsh-migration.md` §3.6 表头加「3.0 重判指针」（评估**不加列**；31 行表零改动）；③ `docs/product-positioning.md` 2.3.2 计划两条加「3.0 官方已提供；是否删除待老大裁」标注（原条目未删）；④ `docs/dsh/dsh-015-capability-mapping.md:329` §7 联动表加一行。4 files +6/-4。**③ 的「是否删〈计划〉条目」留老大裁。**
+    - 📌 **行号引用订正（WB 2026-12-21 · 千绪 `8b4fd69` 改 docs 的连带漂移）**：本条原写 `dsh-migration.md:1488`（现为**空行**，该指针实际在 **:1492**）与 `product-positioning.md:178-179`（2.3.2〈计划〉段现为 **:163 与 :176**）⇒ **已删行号**，改按段名引用，避免再漂。`dsh-015-capability-mapping.md:329` 经核**未漂移**，保留。
+  - ✅ **删 product-positioning 2.3.2〈计划〉两条（2026-12-16 16:3x 派发 Qoder；WB 2026-12-16 17:5x 复验成立，`565e24c`）**：`docs/product-positioning.md` 仅 -2 行（SSE 中断恢复／常驻 banner 两条含标注整行已删）；另两条〈计划〉保留；`SSE 中断恢复` 0 命中、`是否删除待老大裁` 0 命中。**⚠️ 判据 2 口径订正**：原判据「`常驻 banner` 全档 0 命中」与禁区「不动〈对手侧〉行」冲突 → 裁为「2.3.2 **〈计划〉段内**零命中」（现成立）；〈对手侧〉行 `:171` 的 1 命中属正常（「…不再自做」句），不改。**老大已裁删、文本在 `HUMAN_NOTE.md` 待删区（`d0c2a65`）留半个记录。**
+
+#### 3.0 契约点清单（切换预备）
+
+- [x] ✅ **3.0 契约点清单（切换预备 · 2026-12-16 18:3x 派发 Qoder，WB 2026-12-16 19:5x 复验成立）**（`365a843`）：五类依赖面（`ctx.*` 约 24 点／事件 11／config 5 组／`cordis.patch.yml` 9 份／包名 11）逐条对 `dsh-v0.3.0-rc.2` 核。**受影响 7 条**：**会崩 2**（`ctx.root` 移除 → `plugin-sdk-relay:92`、`plugin-approval-remote-answerer:276` 拿 `ctx.root`；`dsh-session-persistence-jsonl` 默认导出移除 → `scripts/321-lease-child.mjs:66`）＋**静默变 5**（`user/message` 的 `source.kind` plugin→runtime-context → `plugin-s4-memory:572/592/744` 的 `=== 'plugin'` 过滤失效；`ctx.subagents.start/list`→`startActivation`；`ctx.sandbox.confine` 同步→异步；`ctx.sessions.create` 移除；SDK server 复制体漂移）。**WB 抽验过**（ctx.root／jsonl 导出／source.kind／startActivation／confine／sessions.create 全对）。→ 切 3.0 时按此清单改。
+
+#### 完成线 A① · 主链路端到端一键复跑
+
+- [x] ✅ **完成线 A① · 主链路端到端一键复跑（2026-12-16 20:1x 派发 Trae；WB 2026-12-16 21:0x 复验成立，`1fe9f6a`）**：1.5 基线上**一条真实会话**走通 **新建 → 模型回合（含工具调用）→ 审批（真批准）→ 持久化 → 恢复**，**一条命令**跑完＋输出（不靠单点探针）。现有 s0-e2e／s0-resume／33a·33b 都在、**未串成一条**。派单原载 `exchange/log-trae.md`〈📮 派发 · 完成线 A① · 主链路端到端一键复跑〉（**已清退**·回溯 git）。**完成线 A 档 ①**（体检项）。
+  - 🔁 **2026-12-16 20:2x 裁（判据 ⑤ 口径订正）**：Trae 报 `harness/scripts/run-mainchain-e2e.mjs` 两臂已跑（**J0–J4 PASS／J6 PASS**）；**J5「新进程 resume 同 session」被拒**（`session "..." already exists`）＝ DSH-3.2 已定性 015 真缺口（`archive:618`；跨进程 resume 在 015 不可用）。**裁：采 C**——⑤ 改为 **J5-A 同进程续轮 ＋ J5-B 新进程读盘还原** 两段都要过；跨进程被拒单列「已定性缺口，非本单回归」；其余不动。
+  - **✅ 复验（WB 2026-12-16 21:0x）**：**WB 带 key 独立跑 `node harness/scripts/run-mainchain-e2e.mjs` → EXIT 0，12/12 PASS**（main 7＋noanswerer 5）。J1 新建（真 sessionId＋header.cwd 临时 workspace）／J2 回合（turn/end completed＋approval_probe 真调用）／J3 审批因果（asked→decided allowed-once→tool/result 次序＋answerer decision ≤ probe-executed）／J4 持久化（zstd 解码＋24 行回读）／**J5-A 同进程续轮**（同 session 第二轮 completed、答出 allowed-once、日志 24→32 行）／**J5-B 新进程读盘还原**（另起 node 子进程解码，历史可取回）／J6 fail-closed（noanswerer：unavailable、probe-executed=0、executed=false）。跨进程 resume 被拒＝DSH-3.2 已定性 015 缺口（OBS，不进判据）。断言与代码只改 `run-mainchain-e2e.mjs`（+226/-70 行）；s0-e2e 等四件未动（diff 0）。**A 档：④✅ ①✅ ＋ ③空集 → 实质 2/4；剩 ② DSH-6。**
+
+#### memories 数据契约 v0 已裁
+
+- [x] ✅ **memories 数据契约 v0 已裁（2026-12-17 10:02 老大）**：① **A**（加 `uuid` 列，`id` 留本地行号）＋**表内字段注释要写清楚（包括其他老字段）**；② **最小三列**：`uuid`＋`provenance`＋`deleted_at`（本轮不加 `agent_id`／`valid_from`·`valid_to`／`domain`·`status`）；③ `created_at` 新行写**带偏移** ISO8601。另：`agent_id` 不加（归属＝独立库＋物理隔离）；staging 三字段不纳；uuid 版本不锁（契约只写「不透明·全局唯一·写入方生成」）。稿：`exchange/discussion-memories-contract.md`。
+
+#### memories 数据契约 v1 定稿 → 落 docs
+
+- [x] ✅ **memories 数据契约 v1 定稿 → 落 docs（2026-12-17 10:0x 派发 Qoder；WB 10:5x 复验成立，`f3f2795`）**：照裁定升 v1 定稿 ＋ **字段字典（memories 全 10 列：是什么／谁写／谁读／边界）** ＋ 落 docs。**复验（WB 10:5x）**：`f3f2795` 3 files —— `docs/la-space/tech-reference.md` 新增 §6.5（`:251`）＋ `exchange/discussion-memories-contract.md` 升 v1（`已定 · 2026-12-17 老大裁` 1 命中、六问逐问有答案）＋ `exchange/README.md` 索引行 v0→v1；**顺带 recallMinTop docs 同步**：`tech-reference.md:231` 改真（`预留键` 0 命中）；**字段字典 10 列**逐列四栏齐（`id`/`uuid`/`session_id`/`source_event_seq`/`content`/`created_at`/`embedding`/`kind`/`provenance`/`deleted_at`）；**harness/ 零改动**、新三列在 `plugin-s4-memory/src/` grep 0 命中（现状依据成立）。⚠️ 小注：过程稿行号引用有偏移（DDL 写 `:322-330` 实 `:329-338`；索引 `:380-382` 实 `:388-389`；`：402/405` 错位）——docs 正本 §6.5 无行号引用、不受影响，过程稿随清退不强改。**实现面（ALTER TABLE／写入方／读侧过滤／DDL 就地注释）另派未开。**
+
+#### ②.2.1 recallMinTop 绝对下限兜底
+
+- [x] ✅ **②.2.1 `recallMinTop` 绝对下限兜底（2026-12-17 09:0x 派发 Trae；WB 10:2x 复验成立，`0cdf26f`）**：Antigravity 初审点出（`recall.ts` 相对门 `score >= top1 − recallDelta` ⇒ top1 恒过门；`recallMinTop` 在 config 只声明零读取）→ 落成绝对下限 `max(top1 − recallDelta, recallMinTop)`；默认保守值写依据；正负实测＋不破现有。派单原载 `exchange/log-trae.md`〈📮 派发 · ②.2.1 `recallMinTop` 绝对下限兜底〉（**已清退**·回溯 git）。**（安）：对应 HUMAN.md「向量召回阈值危险预感」**。
+  - **复验（WB 2026-12-17 10:2x）**：**WB 独立复跑 `p221b-mintop-probe.mjs` → 12/12 PASS**；`p221-gate-probe` 13/13 PASS；`backend` 212 passed 3 skipped。改：`recall.ts` `applyRecallGate(scored,delta,limit,minTop?)`（minTop 有限且>0 才生效，阈值 `max(top1−delta,minTop)`；top1<minTop ⇒ kept=[] 整轮不注入）；`index.ts` DEFAULT `recallMinTop:0`＋配置读取＋gate 行加 `minTop=`＋`noFallback` 拦掉时间倒序兜底（否则等于把刚挡掉的又注回去）。**默认 0（不生效＝旧行为）**——依据：真命中最低 0.3446/0.357 vs 噪声最高 0.509/0.5106 两带重叠 ⇒ 宁保守；启用建议从 0.30 起。**⚠️ docs 待同步**：`docs/la-space/tech-reference.md:231`「recallMinTop 是预留键、当前不生效」已过时（⛔ Qoder 改，另派）。**（安）：对应 HUMAN.md「向量召回阈值危险预感」**。
+
+#### 名录补 Antigravity ＋ memories 数据契约 v0 讨论稿
+
+- [x] ✅ **名录补 Antigravity ＋ `memories` 数据契约 v0 讨论稿（2026-12-17 09:0x 派发 Qoder；WB 09:2x 复验成立，`2327e2e`）**：A 名录 3 处（`docs/ai-governance.md` §3 ／ `exchange/README.md` ／ 根 `README.md`）；B `exchange/discussion-memories-contract.md`（现状 schema／缺口 uuid·agent_id·provenance·版本链·时区／tech-reference:238 代价／选项与推荐，未定案）。派单原载 `exchange/log-qoder.md`〈📮 派发 · 名录补 Antigravity ＋ memories 数据契约 v0 讨论稿〉（**已清退**·回溯 git）。
+  - **复验（WB 2026-12-17 09:2x）**：4 files +139/-0（只加不改）：`docs/ai-governance.md:64` ／ `exchange/README.md:16`（＋:27 讨论稿索引一行，自曝）／ 根 `README.md:230` 各 1 行；`exchange/discussion-memories-contract.md`（v0 · 未定案·待老大拍）：现状 schema（CREATE TABLE 原文＋embedding/kind 迁移＋两路 id 排序＋localtime 无偏移）→ 缺口 G1–G7 → 代价（tech-reference:238）→ **方案 A 最小加列（倾向）vs B 换 uuid 主键** → 待裁 6 问 → 对齐 requirements:199／move-in-plan:60。**待裁 6 问见〈⚖️ memories 契约 v0 待老大拍〉**。
+
+#### backend 审计 F1–F8
+
+- [x] ✅ **backend 审计 F1–F8（ZCode 12-07 分片；WB 2026-12-15 复验：F1–F6 全部成立，F5 核销、F7 不成立、F8 不派）**：正本原载 `exchange/log-zcode.md`〈📥 分片审计 · backend〉（**2026-12-22 17:2x 已清退**；回溯 `git log -p -- exchange/log-zcode.md`）。
+  - **F4/F2/F6 已复验成立（WB 2026-12-15）**：实现 `5738f59`（F4＋F2）／`0c2ca2a`（F6）。**F4**：`chunk_text('a'*501)` 8s 内返回 2 块（修前 exit 124 挂死）；`'a'*500`=1 块、`501,500,0` 正常；入口校验 `chunk_size<=0` / `overlap<0` / `overlap>=chunk_size` 全抛 ValueError；新增 `tests/test_chunker.py` 11 passed；全量 `212 passed, 3 skipped`。**F2**：docstring 已标「未接入，备用」（全仓零调用方复核实证）。**F6**：`requirements.txt` 显式 `pydantic>=2.0` / `starlette>=0.46.0`。
+  - **F1/F3 已复验成立（WB 2026-12-15）**：实现 `002e4c5`（纯注释层，零行为改动）。**F1**：`grep -n "TODO" backend/rag/chunker.py` 零命中（exit 1）；「实现已存在」的过期 TODO 改成「已知限制」；`semantic_chunk` 的「超长降级」声明经千千实核失实（`semantic_chunk('x'*3000,1000)` → 1 块 [3000]），docstring 一并改真。**F3**：`engine.py` 调用方改 `services/chat_service.py`（实测 api/chat.py 零命中）；`db/memories.py:11` 自核「被 memory/engine.py 调用」不实（engine 不 import db.memories），改「被 api/memory.py 调用」。
+  - **WB 复核订正：F7 不成立**（`backend/tests/conftest.py:246` 已有 `_assert_test_db_isolation` session autouse；负向臂 `LARRY_TEST_BREAK_ISOLATION=real` 实跑 fail、正常臂 18 passed）⇒ 不派。F5 核销（ZCode 自核）、F8 登记不派。
+
+#### DSH-5 产品口径落位：部署形态 cwd＝用户授权工作区
+
+- [x] ✅ **产品口径落位：部署形态 cwd＝用户授权工作区** —— 已落 `docs/product-positioning.md` §2.3.3（Qoder `5204a3f`）；本节不再承载正文。
+
+#### 仓库根卫生守卫（pytest 半）
+
+- [x] ✅ **仓库根卫生守卫（pytest 半）已落**（`backend/tests/test_repo_hygiene.py`，基线 179→186）：约定名／祖先链／未跟踪 `.md` 硬失败，其他未跟踪项只警告；负证成立。**剩两件**（JS 侧探针守卫／docs 落地）已移入〈待派发〉。
+
+#### 待派发区办结 4 条（2026-10-30 ／ 2026-11-05）
+
+- [x] ✅ **`backend/config.example.yaml` 与实例键集合同构**（2026-10-30 复验成立）：递归键 `69=69`、差集空、模板零真值；缺口 11 已补（`search` 段／`roles.science`／`tools.enabled_tools`），读数见 git 史。
+- [x] ✅ **仓外资产登记表 —— 已落交流区**（正本 `exchange/asset-registry.md`；老大 17:04 定「不派 Qoder、不进 docs」）：登记时点＝建目录当场（`_ASSET.md`＋主表一行）；状态与处置必须分列、⛔「🟢在用＋待清」；只登记项目技术资产、⛔ 私人目录；反向校验 `scripts/verify-assets.py` 已落。
+- [x] ⛔ **「语料专项清理」案 —— 不作**（老大 2026-11-05 17:01 用登记表取代）：证据不能改、改完还会长、真风险是「不知道它是什么」⇒ 立标化解；现行口径「取证可读，取料不可」（`exchange/asset-registry.md`〈四〉）。
+- [x] ✅ **K 单 · 测试语料库（8 探针素材收口＋15 处特征文案替换）已闭环**（2026-11-05；`1a972d2`）：原检索式 0 命中、8 探针零残留、后端 189 passed；六条范式已迁 `docs/local-env.md` §16（`25828b4`）；派发稿已清退（`git show 1a972d2^:exchange/log-trae.md`）。
 
 ### 零碎条目（跨阶段 · 已办结）
 
