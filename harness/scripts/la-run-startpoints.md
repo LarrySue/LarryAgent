@@ -78,6 +78,7 @@ Get-ChildItem -Recurse -File harness/scripts -Include *.mjs,*.sh,*.cjs,*.cmd | M
 | 22 | `run-s0-resume.mjs` | 3.2 resume 复跑 → vitest | 间接 | 同上 | 测试侧临时 | 无 | 直跑 |
 | 23 | `s0-run-with-file-key.mjs` | 凭据文件→env 桥（包装 #21/#22） | 间接 | `HARNESS` | 测试侧 | 无 | 直跑 |
 | 24 | `run-real-api.mjs` | 真实调用 vitest 入口 | 间接 | `HARNESS` | 测试侧 | 无 | 直跑 |
+| 25 | `run-t1-approval-bridge-e2e.mjs` | tier1 官方审批桥 e2e（`approvalRequests:true`＋`client.onRequest`） | 是（SDK） | 临时 workspace ✅ | 临时 home ✅ | 无 | 已接入 `assertDshHomeIsolated`＋`markUnguarded`（2026-12-23） |
 
 ## 2 · 远端入口（CVM／WSL，5，本轮不迁只登记）
 
