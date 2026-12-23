@@ -23,7 +23,7 @@
 | **tier2 同链路隐患小修**（`unavailable` 草稿可重审：不永久标 unavailable；`approvalRequested` 放行重试） | **Trae** | `plugin-s4-memory/src/write.ts` ＋ `src/index.ts` | ✅ **2026-12-22 WB 独立复验成立**（`47e9f64`；自跑 verify-h 4/4 ＋ verify-a 5/5 ＋ 32c migration-check；profile 副本已同步；32b W-4 要 key 未跑·读码核） | 2026-12-22 |
 | **tier1 · 官方审批桥 e2e**（`approvalRequests:true`＋`client.onRequest()`：allowed-once／rejected／抛错／非法返回／超时；⛔ 不退役 relay） | **Trae** | `harness/scripts/run-t1-approval-bridge-e2e.mjs`（新） | 📥 已交付（2026-12-23，`4767e8a`）：10 臂 **11/11 findings PASS**，证据 `D:/Code/_trae-evidence/t1-approval-bridge/2026-12-23T01-55-43-699Z/`；待 WB 复验 | 2026-12-23 |
 | **J6 判据改判落地（装置）**（A 臂走人审闸写 `kind='memory'` ／ J6-a 同口径 ／ **新增 J6-h transcript-only 不召回**；老大 09:57 裁 A） | **Trae** | `harness/scripts/run-36-memory.mjs` `phaseJ6` | 📥 已交付（2026-12-23，`131eed0`）：**14 findings 全 PASS**，证据 `D:/Code/_trae-evidence/36/run-j6-1223-trae2/`；B 臂显式 `injectSection:true`（默认面已 context-only）；J5 回归 5/5 PASS；待 WB 复验 | 2026-12-23 |
-| **p02 归因修复**（0.3.0 `refreshContext` 重跑 provider → context 面语义文本被冲回 fallback；让 `recallText` provider 认语义缓存） | **Trae** | `plugin-s4-memory/src/index.ts`（build 后报 WB 同步 profile） | 📮 已派发（2026-12-23），待交付 | 2026-12-23 |
+| **p02 归因修复**（0.3.0 `refreshContext` 重跑 provider → context 面语义文本被冲回 fallback；让 `recallText` provider 认语义缓存） | **Trae** | `plugin-s4-memory/src/index.ts`（build 后报 WB 同步 profile） | 📥 已交付（2026-12-23，`36e7d8e`）：build 过；staging profile 自验 **p02 2/2 PASS**；p08 12/0／j5 5/5；p221／p221b／p34 仅差**部署件同源哨兵**（待 WB 同步 `.dsh-home` 副本后复跑）；待 WB 复验 | 2026-12-23 |
 
 > ✅ **WB 2026-12-16 21:0x 复验成立**：完成线 A① 主链路端到端一键复跑（Trae `1fe9f6a`）—— **WB 独立跑 `run-mainchain-e2e.mjs` → EXIT 0，12/12 PASS**（main 7 ＋ noanswerer 5）；J0–J4／J5-A 同进程续轮／J5-B 新进程读盘还原全绿；跨进程 resume 被拒＝DSH-3.2 已定性 015 缺口（OBS，不进判据）。过程段已清退（回溯 `git log -p -- exchange/log-trae.md`）。
 > ✅ **WB 2026-12-16 19:5x 复验成立**：DSH-4 ④.1 记忆迁移 ＋ 召回等价性验收（Trae `88e9f9c`）—— 迁移脚本＋p41 探针 15/15（WB 独立复跑 PASS=15 FAIL=0）；现场源 0 行（后端 memories=0／.dsh-home 53 行 transcript 无 kind）；合成源 160 条全绿；pytest 212 passed。过程段已清退（回溯 `git log -p -- exchange/log-trae.md`）。
@@ -196,6 +196,17 @@
 - `node harness/scripts/embed-probe/p02-dsh-integration.mjs` → **2/2 PASS**：`P4-dsh-context-face-semantic` 含「语义 top-」＋ target id=1 正文；`P4-dsh-single-block` 标题 1 次。
 - 回归（WB 会复跑）：`p34` 12/0／`p221` 13/13／`p08` 12/0／`p221b` 12/0／`run-36` j5（J5-a/b/c）／`32b` W-1～W-6。
 - ⛔ 不改 p02 断言、⛔ 不动 docs。
+
+## 📥 交付 · p02 归因修复（Trae · 2026-12-23）
+
+**实现**：`36e7d8e` — `harness/packages/plugin-s4-memory/src/index.ts`（+15 行；`pnpm --filter @larryagent/plugin-s4-memory run build` 已过；lib 未入库）。
+**改法**：装配瀑布算出 `finalText` 后按 `sessionId` 存 `{query, text}`（`lastRecallBySession`）；provider `recallText(context)` 被 `refreshContext` 重跑时 —— `anyRows=0`（E3）仍先返回 `''`；缓存命中且当前 query 一致（`currentRecallQuery`＝`lastUserTextFromSession || lastUserBySession`，与 `semanticRecallText` 同一取法）⇒ 原样返回瀑布最终文本（语义 top-N／minTop `noFallback` 的空串都保住）；无缓存或 query 变了 ⇒ 原时间倒序 fallback／占位逻辑不变。⛔ 未改 p02 断言、未改 docs、未动 `.dsh-home`。
+
+**自验（正式件待 WB 同步部署件）**：
+- ⚠️ 正式 `p02-dsh-integration.mjs` 把 `.dsh-home` profile 的 `node_modules` junction 进来 ⇒ 同步前跑的是**旧部署件**（本单不代为同步）。
+- **staging profile 自验**（临时副本 D:/Temp/p02-stage：其余 `node_modules` 项 junction 源，仅 `plugin-s4-memory` 换源构建件；p02 副本仅改 `SRC_SDK`／`EVIDENCE` 两行，经 la-run 跑，跑完即删）：**2/2 PASS** — `P4-dsh-context-face-semantic`（含「语义 top-」＋ target id=1 正文）／`P4-dsh-single-block`（标题 ×1）；物证 `D:/Code/_trae-evidence/p02-vector-recall/pre-sync-staged-P4-dsh-integration.json`。
+- **回归（本机实测）**：`p08` **12/0 PASS**；`run-36 j5` **5/5 PASS**（`_trae-evidence/36/run-j5-regress-p02fix/`）；`p221` **12/13**、`p221b` **11/12** —— 唯一 FAIL 均为**部署件同源哨兵**（`R-8-deployed-sentinel`／`F-0-deploy-sync`：`.dsh-home` 副本与源构建 sha 不同）；`p34` 因同一哨兵**停手 exit 2**（功能面未跑）。WB 同步 `.dsh-home/profiles/sdk/node_modules/@larryagent/plugin-s4-memory/lib` 后应全消。
+- **待 WB**：同步部署件后复跑 p02 ＋ p34／p221／p221b（＋32b W-1～W-6 回归）。
 
 ## 已清理段落（按交流区规矩）
 
