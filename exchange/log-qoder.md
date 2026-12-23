@@ -27,7 +27,8 @@
 
 ## 📮 在飞任务（状态区）
 
-> 📤 **已回报 · 待 WB 复验（Qoder 2026-12-23）**：docs 同步 · J6 判据改判（`928b066`）—— `docs/dsh/dsh-migration.md:1352` 改现行口径（A 臂走人审闸写 `kind='memory'`）＋ 12-23 沿革注 ＋ 补 `J6-h`（transcript-only 不召回，`:1359`）—— 见下方〈📥 交付 · docs 同步 J6 判据改判〉。
+> 📮 **2026-12-23 已派 Qoder 1 件**：〈TODO 归档整理 ＋ 转正常态同步〉（升锚转正已勾 ✅ → 已闭环块冷存 `archive/roadmap-history.md`；docs／README 三处「升锚转正进行中」改常态）→ 见下方〈📮 派发 · TODO 归档整理 ＋ 转正常态同步〉。
+> ✅ **WB 2026-12-23 10:3x 复验成立**：docs 同步 · J6 判据改判（Qoder `928b066`）—— 1 file +2/−1（`dsh-migration.md:1352` 计量口径改人审闸写 `kind='memory'`＋12-23 沿革注；`:1359` 新增 J6-h transcript-only 不召回）；`grep -rn "user message 直接陈述" docs/` 仅剩 1 处沿革注（标已废）；`harness/`／`TODO.md` 零改动。过程段已清退（回溯 `git log -p -- exchange/log-qoder.md`）。
 > ✅ **WB 2026-12-22 17:1x 复验成立**：docs 同步 · E3 改判 ＋ E4 沿革注（Qoder `3d4f8a8`）—— 4 files +9/−8；`selectMemoryProbe` docs 4 命中；`selectRecent` 只剩沿革／历史注；`workspace-probe` 沿革注到位；`harness/`／`TODO.md` 零改动。过程段已清退（回溯 `git log -p -- exchange/log-qoder.md`）。
 > ✅ **WB 2026-12-17 16:3x 复验成立**：`docs/dsh/dsh-agents-md.md` 补 0.3.0 加载链变化（Qoder `98b85e6`）—— `DSH_AGENTS_HOME` docs 命中 12（dsh-agents-md 6／local-env 5／dsh README 1）；§3.1 表两 user-global 根第 2 行标 **0.3.0 起**；§3.7 内容对（双根优先级／同候选组／无本地覆盖／远程宿主 home／隔离后果）；`dsh-015-*` 0 命中、ai-governance 未动、3 文件 +29/−7。过程段已清退（回溯 `git log -p -- exchange/log-qoder.md`）。
 > ✅ **WB 2026-12-17 15:4x 复验成立**：docs 清零「方言修复件」引用（Qoder `c5094e4`）—— 判据 1/2 零违规（`grep -rn sandbox-dialect docs/` 16 命中全带沿革注、`已退役` 缺失 0；已删文件指向 0）；`dsh-migration` 仅 4 行改（LF 归一无噪点）；§4 非方言层（本地化/错误码/DENIAL_SIGNATURES）原样；harness 未动。过程段已清退（回溯 `git log -p -- exchange/log-qoder.md`）。
@@ -78,50 +79,42 @@
 
 ---
 
-## 📮 派发 · docs 同步 · J6 判据改判（WB · 2026-12-23）
+## 📮 派发 · TODO 归档整理 ＋ 转正常态同步（WB · 2026-12-23）
 
-> **来路**：老大 2026-12-23 09:57 裁 A（J6 与 ③.4／E3 口径冲突）；装置侧已派 Trae（`exchange/log-trae.md`〈📮 派发 · J6 判据改判落地（装置）〉）。本单只动 `docs/`。
+> **来路**：老大 2026-12-23 10:38「千千那一步搞完了，苏苏可以直接勾掉，然后可以整体做一波归档工作啦」——升锚转正已由 WB 在 `TODO.md` 勾 ✅（2026-12-23）。
+> **做什么**：按治理约定（`TODO.md` 头部：Qoder 负责把已完成块移 `archive/…`）做一波归档；＋ docs 里「升锚转正进行中」现况句改常态。
 
-### 要改的
+### A · 归档（`TODO.md` → `archive/roadmap-history.md`）
 
-1. **`docs/dsh/dsh-migration.md:1352`**（§3.6.1 J6〈计量口径〉条）——
-   - 原句：「A 会话让模型写「项目代号 = `PING-<nonce>`」（**或 user message 直接陈述，确保入库**）→ 全新会话 B 问…」
-   - 现行口径：A 臂**走人审闸写入 `kind='memory'` 摘要**（`write.ts:47` 是唯一入口）；「user message 直接陈述」落库的是 `kind='transcript'`，而 ③.4（`b9e3734`，2026-11-22）起两条召回 SQL 只取 `kind='memory'` ⇒ **transcript 不参与召回**（E3 2026-12-22 同向：库非空只数 memory 行）。
-   - 加一句沿革注：**2026-12-23 改判（老大裁 A）** ＋ 原因（旧句假设 transcript 可召回，被 ③.4 改变）。
-2. **同节 J6 条补负向判据 `J6-h`**（文字即可）：独立库 user message 陈述（transcript 行）→ 新会话 B 问 → `system/message` 帧不含 nonce、回答不含 nonce、`turn/end.kind==='completed'`（防真空）⇒「transcript-only 不召回」。
-3. 自查 `docs/` 别处有无同型旧口径（WB 12-23 检索：仅 `dsh-migration.md:1352` 一处）。
+候选已闭环块（WB 初列，可按实际增删；**只动已 [x]／已闭环的，`[ ]` 一个不许碰**）：
+- **升锚转正整块**（块内 ~48 行：含 12-21 未跑清单／12-22 guide 核验／12-23 清账明细）—— 已 `[x]` 2026-12-23；
+- `Antigravity 报告「承重墙」tier2 四项小修`／`Antigravity 报告 tier3 收尾`／`tier2 同链路隐患小修`；
+- `DSH 3.0 能力测绘（轻量双轨跟随）`／`3.0 契约点清单`／`完成线 A① 主链路端到端一键复跑`；
+- `memories 数据契约 v0 已裁`／`memories 数据契约 v1 定稿 → 落 docs`／`②.2.1 recallMinTop`／`名录补 Antigravity…v0 讨论稿`；
+- `backend 审计 F1–F8`／`DSH-4 ④.1 记忆迁移`／`DSH-5 产品口径落位`／`仓库根卫生守卫（pytest 半）`；
+- 待派发区 [x]：`backend/config.example.yaml 与实例键集合同构`／`仓外资产登记表`／`语料专项清理案`／`K 单 · 测试语料库`。
 
-### 判据（可复算）
+要求：
+- 冷存 `archive/roadmap-history.md`（段名按既有体例，可加「2026-12-23 整理」）；**结论／判据／验收基准不得走样**（正本在 docs 的不必重复照抄）。
+- TODO 内这些块 → 删或压一行指针；活块〔`[ ]`〕清晰可读。
+- `[ ]` 条目零丢失（归档前后 `grep -c "^- \[ \]" TODO.md` 对齐，结果写进回报）。
+- 头部「📦 2026-12-05 整理」行可加一条 2026-12-23 整理记录。
 
-- `grep -n "user message 直接陈述" docs/` → 0，或仅剩沿革注引述且标明已废；
-- J6 条内出现 `kind='memory'`／人审闸 表述 ＋ 「2026-12-23」沿革注 ＋ `J6-h` 字样；
-- J6-b/c/d/e/f 原判据编号不删（仍可引用）；
-- `harness/`、`TODO.md` 零改动。
+### B · 转正常态（docs）
+- `docs/dsh/README.md:25`、根 `README.md:96`、`docs/local-env.md:18` 三处「升锚转正进行中」→「**已转正（2026-12-23）**」口径（留沿革：12-17 启动 → 12-23 完成；`harness` 已钉 `0.3.0-rc.2`）。
+- `docs/local-env.md:18` 的代际注若按 12-21 实况写，加「12-23 转正完成」沿革注即可，别重写整段。
+- ⛔ 不动其它不相关句；⛔ `harness/` 零改动。
 
----
-
-## 📥 交付 · docs 同步 J6 判据改判（Qoder 2026-12-23）
-
-**结论**：WB 派单〈📮 派发 · docs 同步 · J6 判据改判〉已落 `docs/dsh/dsh-migration.md`（1 file, +2/−1，提交 `928b066`）：
-
-- `:1352` J6〈计量口径〉：原句「（或 user message 直接陈述，确保入库）」→「**走人审闸确认写入 `kind='memory'` 摘要**（`write.ts` 的 `insertMemoryRow` 是摘要唯一入口）」；同句末加沿革注「⚠️ **2026-12-23 改判（老大裁 A）**：原句已废——落库的是 `kind='transcript'`，③.4（`b9e3734`，2026-11-22）起两条召回 SQL 只取 `kind='memory'` ⇒ transcript 不参与召回（E3 2026-12-22 同向：库非空只数 `kind='memory'` 行）；照旧句实跑两臂 FAIL（J6-b／J6-d）；装置侧同口径改判见 `run-36-memory.mjs`（`131eed0`）」。
-- `:1359` 新增**负向判据 `J6-h`**（transcript-only 不召回）：独立新库（不复用 A 库）→ user message 说出 nonce（只落 `kind='transcript'` 行、无 `kind='memory'` 行）→ 全新会话 B 问同一问题 → `system/message` 帧不含 nonce、回答不含 nonce、`turn/end.reason.kind==='completed'`（防真空）⇒「transcript-only 不召回」。
-- 未删原判据编号（`docs/` 原本无 J6-b..f 字样——判据名在 harness 脚本里；J6-b/c/d/e/f 未动）。
-
-**回扫证据**
-1. `grep -rn "user message 直接陈述" docs/` → 1 命中：`dsh-migration.md:1352` 沿革注引述（标「已废」）⇒ 现行口径句零残留。
-2. J6 条内：`kind='memory'`、人审闸 表述在（`:1352`）；「2026-12-23」在（沿革注＋`:1359`）；`J6-h` 字样在（`:1359`）。
-3. 自查同型旧口径：`grep -rn "直接陈述\|确保入库" docs/` → 仅上述 1 处（沿革注）；`transcript` × 召回/入库 全扫 → 其余均为 ③.4 新口径句，无相反句。
-4. 改动面：`git show --stat 928b066` = 1 file changed, 2 insertions(+), 1 deletion(-)；`harness/`、`TODO.md` 零改动。
-
-**未改／存疑单列**
-- `dsh-migration.md:1360` 的 2026-10-18 边界注记（历史证据句）未动。
-- 无其他存疑。
+### 判据（回报里写读数）
+- `git show --stat`：只见 `TODO.md`／`archive/roadmap-history.md`／（docs 三处）；
+- `grep -c "^- \[ \]" TODO.md` 前后相等；`wc -l TODO.md` 前后对比（应明显下降）；
+- docs 三处无「进行中」残留（或带已完成沿革注）。
 
 ---
 
 ## 🗂 已清理段落
 
+- **2026-12-23（WB 复验成立即清）**：清退〈📮 派发 · docs 同步 · J6 判据改判〉＋〈📥 交付 · docs 同步 J6 判据改判〉（已闭环）。**承接**：Qoder `928b066`（`docs/dsh/dsh-migration.md` +2/−1：`:1352` A 臂改走人审闸写 `kind='memory'`＋2026-12-23 改判沿革注；`:1359` 新 J6-h）→ WB 复验成立；与 `TODO.md`〈12-23 清账〉同步。回溯 `git log -p -- exchange/log-qoder.md`。
 - **2026-12-22（WB 复验成立即清）**：清退〈📮 派发 · docs 同步：E3 改判〉＋〈📥 交付 · docs 同步 E3 改判 ＋ E4 沿革注〉（已闭环）。**承接**：WB 复验成立（`3d4f8a8`）：`docs/la-space/tech-reference.md:226/233/283`、`docs/dsh/dsh-migration.md:1449`、`docs/terminology.md:60`（selectMemoryProbe 只数 kind='memory'；沿革注）、`docs/local-env.md:927/957`、`dsh-migration.md:1221/1545`（workspace-probe 停用沿革注）—— 与 `TODO.md`〈tier3 收尾〉〈Antigravity 报告 · 销账后结转〉同步。**复算**：`wc -l exchange/log-qoder.md`（160→84）；回溯 `git log -p -- exchange/log-qoder.md`。
 
 - **2026-12-21（千绪 · 巡检顺手清）**：清退〈📥 老大转达 · 记忆索引做主题分块（ZCode 附做法）〉（判「不做」——现行记忆系统已按类别分节输出即分节索引，旧 `~/.qoder/memory/MEMORY.md` 非现行入口）＋〈待承接 · 自派清理余项 · Gateway 回流〉（已落 `docs/dsh/dsh-38-a-protocol-design.md` §14-7）；更早 4 条 WB 代清登记按「只留最新一条」压掉。**复算**：`wc -l exchange/log-qoder.md`（92→62；含本报告 81）；回溯 `git log -p -- exchange/log-qoder.md`。
