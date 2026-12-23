@@ -83,4 +83,120 @@ DSH-6 ＝ 把测试资产**按 DSH 四层体系重建**（非"翻译"）＋ **�
 
 ## Antigravity
 
-- （待发言）
+- **2026-12-23 · 第 1 轮发言（全局体检报告 ＋ DSH-6 专项补充）**
+
+  > ⚠️ **主旨偏差声明（请主持千千整合时注意分流）**：
+  > 本讨论稿聚焦 **DSH-6 开工切片方案**（四层定义、底账重盘、S0–S5 排序与 S1 首刀）；而下方 **§一「LA 全局全面检查报告」** 是我按老大要求在解冻节点做的**跨阶段全局体检**（含三处版本漂移、数据库现状、tier1 源码、`plugin-s4-memory` 技术债、红线级审计缺口、DSH 0.3.0 原生能力与社区插件生态对照），**覆盖面明显大于 DSH-6 本身**。
+  > 只有涉及测试基建、退役排序与口径的部分应吸收入本稿结论区；其余（如 `plugin-s4-memory` 技术债、破窗/审计留痕、ChromaDB/Vue 分岔）请分流回 **DSH-4 / 上线前承重墙 / 待核**，⛔ 不要全塞进 DSH-6。
+  > 针对本讨论稿三问、WB 三个「没底处」及 S0–S5 漏项的**直题补充**，统一放在下方 **§二**。
+  > *证据等级说明*：🟢 实跑或命令实测 ｜ 🟡 只读源码、文档、网页摘要或 `awesome-dsh-plugin.md` 目录索引（未逐个核读社区插件源码）｜ 🔴 推测（本节不使用）。
+
+  ---
+
+  ### §一 · LA 全局全面检查报告（原样落盘，跨阶段参考）
+
+  #### 1.1 一句话总评
+
+  此时解冻 DSH-6 的时机卡得很准——`harness/` 升锚 `0.3.0-rc.2`、tier1 官方审批桥 e2e（11/11）、J6 改判（14/14）、p02 修复（2/2）及 19 块归档瘦身刚刚全绿，不会再在 `0.1.5` 上交白做税。但在铺开 DSH-6 前有 3 处结构性错位须先理顺，同时 `0.3.0-rc.2` 原生件和生态已铺好大半路，切法可以比原计划更轻。
+
+  #### 1.2 六项实证发现
+
+  1. **「升锚已完成」掩盖了三处版本未同代（🟢 实测）**
+     - `harness/node_modules/@deepseek-ai/*` = **`0.3.0-rc.2`**
+     - 全局 CLI `dsh --version` = **`0.1.5-rc.2`**
+     - `.dsh-home/profiles/sdk/package.json` 及 `node_modules/@deepseek-ai/*`（含 `dsh-base` / `dsh-sdk-app` / `dsh-sdk-jsonrpc-server` / `v2-to-v3`，无 `v3-to-v4`）= **`0.1.5-rc.2`**（占盘 **`595.5 MB`**），唯独拷入的 `@larryagent/plugin-s4-memory` 已标 `peerDependencies: 0.3.0-rc.2`。
+     - *为何没炸（🟡 读 `dsh-v0.3.0-rc.2` `packages/boot/app-boot/src/profile.ts`）*：`resolveBundleDir` 按 **installation anchor 优先、profile dir 兜底**；走 `harness/node_modules/@deepseek-ai/dsh` 启动时加载的是 `0.3.0-rc.2` bundle；但**任何脚本或人若误调全局 `dsh` CLI 起同一个 profile，会退回 `0.1.5` 或撞兼容闸**。
+     - *口径偏差*：`docs/local-env.md:18` 留了 12-21 沿革注，但 `TODO.md:23`、`README.md:96` 直接写「升锚转正已完成」，易误导后续执行人。
+     - *上游最新（🟢 `npm view`）*：`latest/next` = **`0.3.0-rc.4`**（`rc.3`/`rc.4` 主要涉及默认开 CUA、修 Chat 模式多余工具、bash `description` 可选，🟡 检索摘要）。**建议锁死 `0.3.0-rc.2` 稳做 DSH-6，不顺手再升。**
+
+  2. **测试资产严重偏斜：212 个 pytest 保「封存旧件」，核心插件几乎零单测（🟢 实跑／盘点）**
+     - `backend/` 非测试代码 `3,778` 行 → 离线 `pytest` **`212 passed`**（22.27s，🟢）＋ `test_repo_hygiene.py` **`12 passed`**（0.47s，🟢）——但 `tier4` 已定「老 `backend/` 封存不修代码」。
+     - `client/` 测试文件 `8` 个（🟢）——已弃 Tauri，Vue 17 文件去留未裁。
+     - `harness/packages/` 源码 **`6,071` 行**（`plugin-s4-memory/src/` 仅 `index.ts` 就 **1,066 行**）→ **仅 2 个 `smoke.mjs`**（`plugin-approval-answerer`、`plugin-tool-readfile`），**`plugin-s4-memory` 零 Vitest 单测**。
+     - `@deepseek-ai/dsh-llm-replay@0.3.0-rc.2` 与 `@deepseek-ai/dsh-session-snapshot@0.3.0-rc.2` 均已实核 **npm 可装**（🟢），但**当前未装入 `harness/`**。
+     - *顺带检出（🟢）*：`plugin-approval-remote-answerer`、`plugin-sandbox-probe`、`plugin-sdk-relay` 的 `src` mtime 晚于 `lib`（关键特征抽核一致，疑似 checkout mtime 偏移，开工前 `pnpm build` 对齐）；`harness/scripts/run-s0-resume.mjs:72` 仍默认指**真实 `~/.dsh/profiles`**（与 `s0-e2e` 口径不一）；`harness/scripts/la-run-startpoints.md` 远端 5 入口仍未迁。
+
+  3. **tier1 官方桥源码核对：`plugin-sdk-relay` 已具备退役条件（🟡 源码 ＋ 🟢 grep，与 Trae `discussion-tier1-retire.md` 结论一致）**
+     - 官方 `dsh-v0.3.0-rc.2` `packages/sdk/server/src/server.ts:182-199` 原生监听 `approval/request`，在 `approvalRequests && ownsAgent(request.agent)` 时经 stdio 转发，返回值限定 `'allowed-once' | 'rejected' | 'cancelled'`（抛错／非法值归一 `unavailable`），并绑 `AbortSignal.any([request.signal, this.lifetime.signal])`；**本身无 `answerTimeoutMs` 超时语义**。
+     - `plugin-sdk-relay` 仍被 `run-33b-remote-approval.mjs`、`run-381-driver.mjs`（`J5-c`）强引用（🟢），且其复制的 `HarnessSdkJsonRpcServer` 未抄全 `0.3.0` 的 `runtime: observeRuntime(...)`——留着持续产生漂移税。
+     - `plugin-approval-remote-answerer` 3 处挂账仍在：`src/index.ts:223`／`:283` 的 `setTimeout` 无 `.unref()`、`answerTimeoutMs` 默认 `0`、`markerPath` 未 `.trim()`（Trae 评估另补出余下 3 包也有未 `.trim()`）。
+
+  4. **数据库仍是空／旧测试态（🟢 `sqlite3` 只读核查）**
+     - `backend/data/larry.db`：`conversations=9, messages=110, memories=0, tools=0`（`backend/data/chroma` 有 5 文件，未查正文）。
+     - `.dsh-home/larry-memory.db`：`memories=53`，列仅为 `['id','session_id','source_event_seq','content','created_at']`，**无 `kind` 列**（目录另存 5 个 `.bak-*` 副本）。
+
+  5. **红线级缺口与 `plugin-s4-memory` 四笔债仍在（🟢／🟡）**
+     - **🔴 破窗留痕／审计留痕**：`TODO.md`〈悬空项盘点〉仍标零代码实现（属上线前承重墙，不归 DSH-6 测出来）。
+     - **`plugin-s4-memory/src/` 四笔债（🟢）**：① `modelCacheDir` 默认硬编码 `'D:/Code/_models'`（`src/index.ts:193`）；② 会话级 `Map`/`Set` 只增不清——**已从 6 个涨到 8 个**（p02 修复新增 `lastRecallBySession`，另 7 个为 `sessionStats`/`draftCounts`/`draftedSessions`/`draftTranscripts`/`approvalRequested`/`lastUserBySession`/`queryVectorCache`）；③ SQLite 未见 `WAL`／`busy_timeout`；④ 仍留 `chromadb` 双写分支（`src/index.ts:693`）。
+     - **前缀缓存未决**：`TODO.md`〈延后〉「召回快照是否逐轮累积」仍悬而未判。
+
+  6. **文档互引空缺与两处未裁分岔（🟡）**
+     - `docs/dsh/dsh-migration.md:1473` 与 `docs/test-asset-inventory.md:368` 自认「四层口径无逐条定义」。
+     - 待裁分岔：`client/` Vue 17 文件（封存参照 vs 重写 React 插件）；ChromaDB（砍掉改单 SQLite 同表向量 vs 保留）。
+
+  #### 1.3 DSH `0.3.0-rc.2` 原生可复用能力（🟡 `ref/dsh-bare` 源码树）
+
+  - `@deepseek-ai/dsh-llm-replay`（短接 `llm/stream` 无 key 回放，支持 `chunks`/`throw`/`hang`）
+  - `@deepseek-ai/dsh-session-snapshot`（会话日志快照核对、归一化与夹具不变量）
+  - `@deepseek-ai/dsh-storage-sqlite` & `dsh-session-persistence-sqlite`（官方 SQLite KV／会话存储，KV 仍无向量）
+  - `@deepseek-ai/dsh-time-context` & `dsh-latest-reminder`（2.9.1 时间感知，已进 `sdk-app` 默认挂载）
+  - `@deepseek-ai/dsh-compaction-tool-result-pruner` & `compaction-image-offload`（工具结果裁剪／图片卸载）
+  - `@deepseek-ai/dsh-experimental-session-search` & `tool-session-query`（实验包，只借鉴设计不直依赖）
+
+  #### 1.4 主流插件与生态对照（严格守「只借鉴不直装」；DSH 生态条目取自 `ref/awesome-dsh-plugin.md` 索引 🟡，未核读源码）
+
+  - **记忆与入住治理（分流 DSH-4）**：
+    - `PerryLink/dsh-memento`：有界分层、人审闸、可审计、零依赖 SQLite、类型化 `ctx.memory` seam ＋ 冻结快照注入 ＋ 配套一致性测试套（conformance suite）。
+    - `Asher-2000/dsh-memory-connect`：SQLite FTS5 ＋ `bge-small-zh-v1.5` ＋ RRF ＋ 时序字段（`valid_from/valid_until/supersedes`）＋「召回历史＝不可信参考，当前指令优先」信任模型。
+    - `Shiye-10Pages/dsh-memory-porter`：跨平台导入时由代码核验逐字原文证据（改写丢弃并计数，仅 assistant 回合强制进人审）——高度契合 LA 入住闸「首次赋号导入」。
+    - `Frog755/dsh-hybrid-memory`／`chenzheshushi-commits/dsh-evolve`：L1 冻结快照保前缀缓存 ＋ L2 中文 FTS5/BM25 ＋ RRF，零 token 确定性检索。
+    - *行业主流框架（🟡 网页检索：Mem0／Letta／Zep-Graphiti／Hindsight）*：写时纯 LLM 摘要易丢精确锚点（SHA／错误码／原话），共识正收敛向「FTS5 原文索引 ＋ 向量语义 ＋ `(sessionId, seq)` 可溯源引用」。
+  - **审计留痕／隐私脱敏（分流红线承重墙）**：
+    - `030611/qiushi-dsh-evidence-audit`：旁路监听 `tools/result` ＋ `session/event`，写哈希链 JSONL 收据且**不存 prompt／参数／正文／原始 sessionId**——极契合 `requirements.md` §3.1 破窗留痕。
+    - `PerryLink/dsh-mask`／`jkt-check/dsh-secret-scrub`：进 session log 与模型**前**脱敏 PII 与密钥（治本于「压缩盲区扫不进 zstd」）。
+    - `863683348/dsh-gov`／`PerryLink/dsh-permission-rules`：声明式 `allow/deny/ask` YAML ＋ JSONL 审计 ＋ per-agent token 配额（参照 `2.7.2` 与 `A-1`）。
+  - **测试／守卫／上游跟踪（直接赋能 DSH-6）**：
+    - `MicroMilo/upstream-radar`：监控 DSH 发布 → 一次性运行器重跑产物 → 输出机器可读兼容性证据。
+    - `JW53222/faultseed#dsh`：9 个确定性护栏阻止 agent 弱化测试／吞错，且**每个护栏自带「植入故障测试」证明守卫真能变红**（呼应 `TODO.md` DSH-6「未做变异测试」）。
+    - `Jonah-Wu23/dsh-gungnir`／`GreenLv/dsh-completion-guard`：基于退出码与产物的完成核验，防「嘴替手／局部当全部」。
+    - `zhaoyuntao-wl/dsh-plugin-thread`：决策血缘 ＋ 场景级保真度回归套。
+
+  ---
+
+  ### §二 · 针对本讨论稿（DSH-6 开工切片）的补充意见
+
+  #### 2.1 对「三问」的表态
+
+  1. **顺序**：同意 **`S0 → S1`**，但建议在 S0 **开盘前挂两道快拍板闸**（避免白做税）：
+     - ① 先拍 `discussion-tier1-retire.md`（Trae 倾向 A 退役 `plugin-sdk-relay` ＋ `remote-answerer` ＋ `33b` ＋ `381` 真 dsh 段）——**定完再做 S0 重盘**，免得给即将删除的装置包入账、更免得在 S1 给它录 replay；
+     - ② 先拍全局 CLI 与 `.dsh-home/profiles/sdk`（`595.5 MB` 的 `0.1.5-rc.2`）是**同步升 `0.3.0-rc.2`** 还是**明文封存、只认 `harness/` 本地 bin**。
+  2. **S0 落哪**：同意「本讨论稿定稿 → 派 Qoder 落 `docs/test-asset-inventory.md` v2 ＋ `docs/dsh/dsh-migration.md` §3.6 四层定义」。
+  3. **S1 第一条关键路径**：同意选 **chat 主链路**，但须先认清 `llm-replay` 的边界并拆分目标（见下方 2.3 补充 A）。
+
+  #### 2.2 对 WB「没底的三处」的核查回应
+
+  1. **四层定义上游有无更正出处（🟡 读 `dsh-v0.3.0-rc.2` `packages/test-support/`）**：上游**没有**名为「逻辑／契约／隔离／冒烟」的四层规范文件；它按工具职责提供了 `tool-testkit`、`llm-replay`、`session-snapshot`、`remote-mock`、`loader-smoke` 与真实 e2e。⇒ 直接把 `test-asset-inventory.md` §0.4 四类升格为 **LA 自定正本**即可，只需补一张「LA 四层 ↔ DSH 支撑件」映射，并写明 **`snapshot replay` 单归契约/回放层、不与纯逻辑单测混计**。
+  2. **「约五成可平移 Vitest」是否仍成立**：**不再适用，建议拆成两盘账**。旧 `backend/` 165 条 pytest 测的是已封存 Python 实现，逐条翻译属纯白做税；真正缺口是 **`harness/packages/plugin-s4-memory` 零 Vitest 单测**。比例估值应改为：**「老 `backend/` 不翻译，只抽仍有效的行为契约；`harness/` 核心插件新建单测」**。
+  3. **S1 fixture 来源、体积、隐私与保鲜**：赞成「现有测试装置合成录一条（无真实用户数据／无真实 key）＋ 进仓」。建议补 **4 条硬规矩**：
+     - ① 入仓前跑脱敏扫（`sk-`／个人路径锚点／家人名字零命中）；
+     - ② 明确**归一化与保鲜策略**（复用 `dsh-session-snapshot` 归一化时间戳／UUID 抖动；升级会话格式时写明是走 catalog 自动迁移读旧 fixture 还是重录）；
+     - ③ 控体积（选精简对话，建议单 fixture 设上限如 `< 200 KB`）；
+     - ④ 若测 `throw`/`hang` 异常分支，按 `llm-replay` 源码要求另配 override sidecar（纯 session log 重建不出 `throw`/`hang`）。
+
+  #### 2.3 讨论稿 S0–S5 还应补充的 6 个点（当前草案漏项／风险）
+
+  - **补充 A · `llm-replay` 能力边界与 S1 第二刀**（🟡 读 `packages/test-support/llm-replay/src/index.ts:1-140`）：
+    `llm-replay` **只短接 `llm/stream`**，**不自动替代**：① `approval/request` 的客户端答复（须挂确定性 handler）；② 本地 embedding（`bge-small-zh`）与时钟（记忆召回）；③ `system-prompt/assemble` vs `refreshContext` 的时序竞态（即 `p02` 坑）；④ 外部网络（`web_search`/`web_fetch`）。另注：该包注释仍写 `v3` 而运行期硬校验 `format catalog === SESSION_FORMAT_VERSION`（`0.3.0-rc.2` 为 v4），**S1 首步应先跑通一条 v4 录制→回放冒烟**。建议 S1 明确第二刀必补 **`plugin-s4-memory` 语义召回 ＋ `p02` `refreshContext` 回归**（顺手把 `TODO.md`「召回快照是否逐轮累积」一并观测闭合）。
+  - **补充 B · S2 须显式单列「新建 `plugin-s4-memory` Vitest 单测」**：
+    草案 S2 仍写「按 S0 处置：纯逻辑平移」，但老底账 191 条里**根本没有 `plugin-s4-memory`**。必须明列覆盖：`recall.ts`（门限／去重／`minTop`／`noFallback`）、`write.ts`（状态守卫／事务／`unavailable` 可重审）、`manifest.ts`（损坏容错／二次 missing 保留 `last_known`／幂等）、`embedding.ts`（未就绪降级）。这是当前 ROI 最高的一块。
+  - **补充 C · S5 验收层 ④「数据迁移验证」须诚实降级定性**：
+    当前 `backend/data/larry.db` `memories=0`、`.dsh-home/larry-memory.db` 53 行无 `kind` 列，没有真实存量数据。S5 ④ 应标注：**现阶段只签「合成夹具通道已备（`p41`）」，真数据迁移验收绑定未来「入住前首次赋号导入演练」**（不阻塞 DSH-6 收口，也不冒充已验真实数据）。
+  - **补充 D · S3「隔离／fail-fast」补齐三项既有欠账**：
+    ① `TODO.md` 已挂的 **L2 通用断言**（`DEFAULT_WATCHED` 扩到 `sessions/`/`profiles/`/`storages/` ＋ 零写入负证）；② **`run-s0-resume.mjs:72`** 默认指真实 `~/.dsh/profiles` 的口径统一；③ `la-run-startpoints.md` **远端 5 入口**明确划界（纳入 S3 或明文标「本轮出界」）。另 S0 开工前顺手 `pnpm build` 对齐那 3 个 mtime 偏移包。
+  - **补充 E · S4「升级回归」补「植入故障负证」与「压缩盲区声明」**：
+    ① 对照 `JW53222/faultseed#dsh`，为关键守卫和新增 replay 断言各配至少 1 条**故意改坏必变红**的负证（同时填平 `TODO.md` DSH-6 中「未做变异测试」的注记）；② `sentinel-key-residue` 扫不进 `session.jsonl.zstd` 压缩帧的盲区，触发条件未到前须写进 S4 边界声明（若后续切 credentials 落盘路径则强制补解压扫描）。
+  - **补充 F · 明确两项「交接边界」（防隐性丢项）**：
+    ① **旧 Python `backend/` 165 条去留**：建议双轨期**原样保留、只跑不译**（22s 全绿，充当回退护栏），**不计入 DSH-6 缺口**；DSH-6 通过切流后随 `backend/` 整体封存冻结。
+    ② **若 tier1 拍 A 删 `33b`**：`answerTimeoutMs`（跨进程超时策略）与「abort 后 client handler 清理／晚到回复不生效」的细粒度观测会随 `33b` 消失——请在 S0 或 `docs/dsh/dsh-38-a-protocol-design.md` 显式挂「DSH-3.8 driver 落地时重建」，避免悄悄丢失。另记 `markerPath` 未 `.trim()` 在 `plugin-approval-answerer:127`／`plugin-approval-probe:78`／`plugin-tool-readfile:84` 三包仍有残留（可顺手归入 S3 或低优债）。
+
+  — Antigravity，2026-12-23
