@@ -7,6 +7,7 @@
 
 ## 📮 在飞任务（状态区）
 
+> 🧭 **2026-12-23 16:2x · DSH-6 开工切片稿已出**（下方〈🧭 DSH-6 开工切片稿〉）：S0 定义＋重盘 → S1 snapshot replay 骨干（`dsh-llm-replay` npm 在架可装）→ S2-S5；待老大拍 3 问。
 > 🔓 **2026-12-23 16:1x · 老大 16:09 确认：DSH-6 解冻 ＋ 派 tier1 退役评估**：① `TODO.md` DSH-6 段标 🔓 已解冻（0.3.0 基线；开工切法待 WB 出稿）② 派 Trae〈tier1 收尾 · 退役评估〉（`log-trae.md`；`plugin-sdk-relay` 退役／`remote-answerer` 瘦身，**只评估不改码**）③ 顺手修 TODO 一处双斜杠路径（`D:\Code\sandbox-probe\mount-probe.json`）。
 > ✅ **2026-12-23 11:1x 复验成立 · Qoder 归档整理**（`014ac20`）：19 块冷存 archive（升锚转正＋0.3.0 收尾批 18＋④.1）；TODO `[ ]` 53→53 零丢失、`[x]` 19→0、379→289 行（chars 54889→27662）；docs 四处「进行中」→已完成（`grep "升锚转正.*进行中"` → 0）＋映射指针 1 处。WB 侧补：**TODO 结转活项 1 条**（3 小缺口＋DSH-6 解冻）、旧注 2 处改常态、代码注释 3 处改指 archive（`test_repo_hygiene.py`×2／`migrate-backend-memories.mjs`×1，repo_hygiene 12 passed）。log-qoder 清退。
 > ✅ **2026-12-23 10:3x · Qoder docs 复验成立 → 升锚转正勾 ✅ → 派归档单**：Qoder docs 同步 J6 改判（`928b066`，+2/−1）复验成立（`:1352` 人审闸写 `kind='memory'`＋沿革注；`:1359` J6-h；旧口径仅剩沿革注 1 处）→ log-qoder 清退；**`TODO.md` 升锚转正 已勾 `[x]` ✅（2026-12-23）**；老大 10:38 交办 → 已派 Qoder〈TODO 归档整理 ＋ 转正常态同步〉（已闭环块冷存 `archive/roadmap-history.md`；docs／README 三处「升锚转正进行中」→ 常态）。
@@ -274,6 +275,37 @@ Antigravity 在 `exchange/log-antigravity.md` 给「4 缺口＋2 观察」，**4
 - 判据：`DSH_AGENTS_HOME` docs 命中 **12**（dsh-agents-md 6／local-env 5／dsh README 1）；§3.1 加载链表两 user-global 根（第2行「0.3.0 起」）；新增 §3.7（双根解析优先级／同候选组／无本地覆盖／远程宿主 home 文件／对隔离面的后果）；`dsh-015-*` 0 命中、`ai-governance` 未动、3 文件 +29/−7 → **成立**。
 - 认错一条：我派单里写的源码路径 `packages/context/dsh-home-paths` 不存在（实为 `packages/util/home-paths`）；Qoder 按实路径写并自曝 ✓。
 - log-qoder 清退〈派发＋回报〉（141→92 行）＋登记承接；状态行改 ✅。
+
+## 🧭 DSH-6 开工切片稿（WB · 2026-12-23 16:2x · 待老大过目）
+
+> **来路**：老大 16:09 确认 DSH-6 解冻（`TODO.md` DSH-6 段已标 🔓）。本稿＝开工前盘面 ＋ 切片建议。
+
+### 0 · 开工前要知道的三件事
+
+1. **「四层」无逐条定义** —— `docs/dsh/dsh-migration.md` §3.6 DSH-6 只有 5 行〈我们的测试层 → 迁移方向〉表；`docs/test-asset-inventory.md` §0.4 自曝「该节无逐条定义」，那张表里的「逻辑／契约／隔离／冒烟」四类只是按语义落的、⛔ 不能当正本。⇒ 不先把四层写死，「重建完」没有验收基准。
+2. **底账过期** —— `test-asset-inventory` 是 **11-03** 的账：191 条 ＝ 165 backend ＋ 24 harness ＋ 2 smoke；全表处置「待裁」。11-03 之后转正期长出一大批**不在账内**的资产：`harness/scripts/run-*.mjs` **12 个**（s0-e2e／s0-resume／mainchain-e2e／33a／33b／36／381／321／34／372／real-api／t1 等）＋ **12 个**目录（embed-probe／probe-32a-c／sandbox-probe／archive-manifest／t1 等）＋ 各 verify-*——它们现在是「0.3.0 已验」的骨干证据，却没进四层账。⇒ 要重盘。
+3. **snapshot replay 的家伙在架** —— `@deepseek-ai/dsh-llm-replay@0.3.0-rc.2` **npm 可装**（现不在 harness 依赖；dsh 的 devDependencies 有它）；`ref/dsh-bare` 的 `packages/test-support/llm-replay/README.md` 有挂法：`- id: llm-replay` / `name: '@deepseek-ai/dsh-llm-replay'`，config `file`（默认 `$DSH_SNAPSHOT_FILE`）→ fixture＝一份已落盘 session JSONL 投影 ⇒ **无 key 重放**。⇒ 验收层②有官路子，⛔ 不用自造 mock。
+
+### 1 · 建议切片（S0 → S5）
+
+| 切片 | 做什么 | 谁 | 量 |
+|---|---|---|---|
+| **S0 定义＋重盘** | ① 四层逐条定义写死（逻辑／契约／隔离／冒烟，借 inventory §0.4 语义）② 重盘：11-03 后 harness 资产入账 → v2 账 ＋「31 子项 × 四层」覆盖矩阵 ＋ 缺口 ③ 全表「待裁」给处置建议（平移 Vitest／snapshot replay 替／弃） | WB 出稿 → 老大拍 → Qoder 落 docs | 小（纯整理） |
+| **S1 snapshot replay 骨干（第一刀）** | 验收层 ②：**chat 主链路**一条（建会话→回合→工具调用→审批→落盘→回读）录真会话 → 无 key 用 llm-replay 重放 → 断言一致；harness 加 devDep `@deepseek-ai/dsh-llm-replay@0.3.0-rc.2` ＋ fixture ＋ 新测试；之后补「工具调用」「归档提取」两条 | Trae | 中 |
+| **S2 逻辑层平移** | 按 S0 处置：纯逻辑／护栏／降级 → Vitest（~五成可平移） | Trae | 中 |
+| **S3 隔离／fail-fast 重做（DSH-2）** | 现状已有 `global-setup.ts`／`isolated-setup.ts`／`sentinel-*`／`guard.test.ts` → 对照清单补缺口 | Trae | 中 |
+| **S4 升级回归并入** | RPC 快照 diff ＋ 资源与凭据（句柄泄漏、key 不进日志——`sentinel-key-residue` 已有雏形） | Trae | 小-中 |
+| **S5 验收五层收口** | ①-⑤ 逐层签 ＋ WB 复验 ＋ 老大最终验收 | — | — |
+
+### 2 · 请老大拍三件
+
+1. **顺序**：S0 → S1（先定义/重盘，再切 replay 骨干）？
+2. **S0 落哪**：先写 `exchange/` 讨论稿，还是直接派 Qoder 出 `docs/test-asset-inventory.md` v2 ＋ 四层定义（要动 `docs/dsh/dsh-migration.md` §3.6）？
+3. **S1 第一条关键路径**：**chat 主链路** OK，还是先「工具调用」那条？
+
+（另：S1 要动 `harness/package.json` ＋ `pnpm-lock`（加 devDep），到时候先报。）
+
+---
 
 ## 🗂 已清理段落（按交流区规矩）
 
