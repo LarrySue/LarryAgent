@@ -731,6 +731,9 @@ export function apply(ctx: Context, userConfig: Partial<Config> = {}): void {
   //  P0②：同一事件顺带记下该会话最新 user/message 文本，作为下一轮召回 query。
   const lastUserBySession = new Map<string, string>()
   const queryVectorCache = new Map<string, { text: string; vector: number[] }>()
+  // P02 修复（0.3.0 `refreshContext` 重跑 provider）：装配瀑布算出的**最终召回文本**按 session＋query
+  // 缓存；provider `recallText` 被重求值时原样返回，否则会被时间倒序 fallback 覆盖（语义 top-N 丢失）。
+  const lastRecallBySession = new Map<string, { query: string; text: string }>()
 
   /** 真用户消息的文本面（过滤 plugin/tool/system 注入）；口径与 isRealUserSource 统一（tier3·E5） */
   function userMessageText(message: unknown): string {
@@ -863,7 +866,17 @@ export function apply(ctx: Context, userConfig: Partial<Config> = {}): void {
     if (!sessionId) return ''
     const anyRows = selectMemoryProbe.all(1) as unknown as RecallRow[]
     if (anyRows.length === 0) return ''
+    // P02 修复：同一轮装配的缓存命中（session＋query 绑定）⇒ 返回瀑布算出的最终文本（含语义 top-N／
+    // minTop 整轮不注入时的空串）；query 变了（下一轮）或没缓存 ⇒ 原时间倒序回退逻辑。
+    const cached = lastRecallBySession.get(sessionId)
+    if (cached !== undefined && cached.query === currentRecallQuery(sessionId, context)) return cached.text
     return fallbackRecallText(sessionId) || RECALL_PLACEHOLDER
+  }
+
+  /** 当前轮召回 query（与 semanticRecallText 同一取法：session 最后真用户消息，map 作回退） */
+  function currentRecallQuery(sessionId: string, context: unknown): string {
+    const agent = (context as { agent?: { session?: unknown } }).agent
+    return lastUserTextFromSession(agent?.session) || lastUserBySession.get(sessionId) || ''
   }
 
   /** 会话历史里的最后一条「真用户消息」（source.kind='user'；过滤 plugin/tool/system 注入） */
@@ -1005,6 +1018,8 @@ export function apply(ctx: Context, userConfig: Partial<Config> = {}): void {
         // ②.2.1 minTop：绝对下限判定「整轮不注入」（noFallback）时 ⛔ 不落回时间倒序兜底——
         // 那些候选刚被 minTop 判为不够相关，落回兜底等于把无关记忆换格式又注进上下文。
         const finalText = semantic.noFallback === true ? '' : (semantic.text || fallbackRecallText(sessionId))
+        // P02 修复：把本轮最终文本按 session＋query 存下，供 0.3.0 `refreshContext` 重跑 provider 时原样复用
+        lastRecallBySession.set(sessionId, { query: currentRecallQuery(sessionId, context), text: finalText })
         const sections = replace(assembled.sections, finalText)
         const contexts = replace(assembled.contexts, finalText)
         if (!sections.hit && !contexts.hit) return assembled
