@@ -41,6 +41,9 @@ function assertDshBoundary(label, dshHome) {
 }
 const SRC_SDK = join(REPO, '.dsh-home', 'profiles', 'sdk')
 const PLUGIN_DIR = join(HARNESS, 'packages', 'plugin-s4-memory')
+/** ③.2b 人审闸触发装置（⛔ 产品部署不要装）＋ 本地策略答者（J6-A 走人审闸用） */
+const TRIGGER_SRC = join(HARNESS, 'scripts', 'probe-32b', 'plugin')
+const ANSWERER_SRC = join(HARNESS, 'packages', 'plugin-approval-answerer')
 const EVIDENCE = process.env.S36_EVIDENCE_DIR ?? join(resolve(HARNESS, '..', '..'), '_trae-evidence', '36')
 const PHASE = process.env.S36_PHASE ?? 'j0'
 const OUT = join(EVIDENCE, process.env.S36_RUN ?? `run-${PHASE}`)
@@ -103,7 +106,7 @@ function isWithinPath(parent, child) {
   return rel === '' || (!rel.startsWith('..') && !isAbsolute(rel))
 }
 
-function mountPlugin(home, tag, config) {
+function mountPlugin(home, tag, config, extras = []) {
   stripMemoryInsert(join(home, 'profiles', 'sdk', 'cordis.patch.yml'))
   // 场地隔离断言（10-30）要求 dbPath 落在 home 内；本装置的证据库在 OUT（home 之外）
   // ⇒ 显式豁免（插件会留一行审计 stderr），⛔ 不指真实 ~/.dsh。
@@ -117,14 +120,25 @@ function mountPlugin(home, tag, config) {
   // ⇒ 先删副本再 junction，语义仍是「被测代码 ≡ 本次构建」
   rmSync(join(nmDir, 'plugin-s4-memory'), { recursive: true, force: true })
   symlinkSync(PLUGIN_DIR, join(nmDir, 'plugin-s4-memory'), 'junction')
+  const render = (v) => {
+    // allowOutsideHome 是 strict boolean（插件按 === true 判）；YAML 的 'true' 是字符串 ⇒ 不加引号
+    if (typeof v === 'boolean') return String(v)
+    return `'${String(v).replaceAll('\\', '/').replaceAll("'", "''")}'`
+  }
   const lines = ['- insert:', `    - id: larry-s4-memory`, `      name: '@larryagent/plugin-s4-memory'`]
   if (effective && Object.keys(effective).length > 0) {
     lines.push('      config:')
-    for (const [k, v] of Object.entries(effective)) {
-      // allowOutsideHome 是 strict boolean（插件按 === true 判）；YAML 的 'true' 是字符串 ⇒ 不加引号
-      const val = typeof v === 'boolean' ? String(v) : String(v).replaceAll('\\', '/').replaceAll("'", "''")
-      const rendered = typeof v === 'boolean' ? val : `'${val}'`
-      lines.push(`        ${k}: ${rendered}`)
+    for (const [k, v] of Object.entries(effective)) lines.push(`        ${k}: ${render(v)}`)
+  }
+  // J6-A：附加装置插件（实体复制进临时 home 的 node_modules，⛔ 不碰源 profile）
+  for (const extra of extras) {
+    const dest = join(nmDir, extra.dest)
+    rmSync(dest, { recursive: true, force: true })
+    cpSync(extra.src, dest, { recursive: true })
+    lines.push(`    - id: ${extra.id}`, `      name: '${extra.name}'`)
+    if (extra.config && Object.keys(extra.config).length > 0) {
+      lines.push('      config:')
+      for (const [k, v] of Object.entries(extra.config)) lines.push(`        ${k}: ${render(v)}`)
     }
   }
   const overlayName = `overlay-${tag}.yml`
@@ -135,8 +149,9 @@ function mountPlugin(home, tag, config) {
 /** 跑一轮会话（缺省无 key；opts.key 注入 child env——仅 J6 用，值 ⛔ 不进日志/证据/提交） */
 async function runOnce(tag, config, prompt, opts = {}) {
   const home = makeHome()
-  const overlay = mountPlugin(home, tag, config)
+  const overlay = mountPlugin(home, tag, config, opts.extras ?? [])
   const env = childEnvOf(home)
+  if (opts.env) Object.assign(env, opts.env)
   if (opts.key) env.DEEPSEEK_API_KEY = opts.key
   assertDshBoundary(`run-36/${tag}`, home)
   const harness = new DeepSeekHarness({
@@ -151,12 +166,30 @@ async function runOnce(tag, config, prompt, opts = {}) {
   })
   try {
     const result = await harness.run(prompt)
+    if (opts.afterRun) await opts.afterRun(result)
     return { result, home }
   } finally {
     try { await harness.close() } catch { /* 不掩盖主判定 */ }
     if (!KEEP_HOME) rmSync(home, { recursive: true, force: true })
     else console.log(`[36] KEEP_HOME=1 ⇒ 保留 ${tag} home：${home}`)
   }
+}
+
+function readFrames(path) {
+  if (!existsSync(path)) return []
+  return readFileSync(path, 'utf8').trim().split('\n').filter(Boolean).flatMap((line) => {
+    try { return [JSON.parse(line)] } catch { return [] }
+  })
+}
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
+/** 等装置打点的 decision 帧（32b 触发插件在闸返回后写）；到点未见即返回 false */
+async function waitDone(framesPath, timeoutMs) {
+  const deadline = Date.now() + timeoutMs
+  while (Date.now() < deadline) {
+    if (readFrames(framesPath).some((f) => f.judge === 'decision')) return true
+    await sleep(500)
+  }
+  return false
 }
 
 /** 从事件流提取某 type 帧的 content 全文（block 数组拼接） */
@@ -394,9 +427,11 @@ function sqliteAll(dbPath, sql, ...args) {
   const db = openDb(dbPath)
   try { return db.prepare(sql).all(...args) } finally { db.close() }
 }
-function findNonceRow(dbPath, nonce) {
-  return sqliteAll(dbPath, 'SELECT id, session_id, source_event_seq, content FROM memories')
-    .find((r) => String(r.content).includes(nonce)) ?? null
+function findNonceRow(dbPath, nonce, kind) {
+  const rows = kind === undefined
+    ? sqliteAll(dbPath, 'SELECT id, session_id, source_event_seq, content FROM memories')
+    : sqliteAll(dbPath, 'SELECT id, session_id, source_event_seq, content, kind FROM memories WHERE kind = ?', kind)
+  return rows.find((r) => String(r.content).includes(nonce)) ?? null
 }
 
 /** chroma server 生命周期（判据③ 钉临时端口 ＋ host ＋ 两侧显式配置；stdout/stderr 全量落盘）
@@ -678,8 +713,13 @@ CREATE UNIQUE INDEX IF NOT EXISTS idx_memories_session_seq ON memories(session_i
 // 判据权威 = docs/dsh/dsh-migration.md §3.6〈J6 LLM 端到端召回（3.6.1，需 key）〉：
 //   A 写入 → 全新 B 召回答答逐字含 nonce；负向空库同问：不含 nonce ＋ 非空回答 ＋
 //   turn/end.reason.kind==='completed'（V11 防真空）。
-// 省预算：A 无 key 跑（写入靠 user/message 事件与模型无关，〈J6〉计量口径允许「user message 直接陈述」）；
-// 真调用 = B 正向（≤2，含一次留痕重试）＋ B 负向 ×1。
+// 2026-12-23 改判（老大 09:57 裁 A；WB 派单〈J6 判据改判落地（装置）〉）：
+//   - A 臂改走**人审闸**（32b trigger 在真 open turn 首个 user/message 后调 memoryWriteGate：
+//     stage → 审批（本地答者 policy: approve → allowed-once）→ write.ts 落 kind='memory' 行）。
+//     A 带 key（无 key 时 turn 很快 error 结束，open-turn 前提不成立 ⇒ gate unavailable）。
+//   - J6-a 改同口径：只认 kind='memory' 行（⛔ 不再全表查说「库里有」）。
+//   - 新增 J6-h：独立新库，无 key 会话只留 transcript 行 → 带 key 的 B2 同问不召回（与 E3 同向）。
+// 真调用 = A ×1（带 key）＋ B 正向（≤2，含一次留痕重试）＋ B 负向 ×1 ＋ J6-h B2 ×1（J6-h A2 无 key 不计）。
 // key 纪律（同〈J6〉「key 纪律」条）：env 层注入；值经 S36_KEY_FILE 文件转 env，⛔ 不进稿/日志/证据/提交。
 // ══════════════════════════════════════════════════════════════════════════
 async function phaseJ6() {
@@ -698,18 +738,41 @@ async function phaseJ6() {
   obs('J6-key-mode', `key 经 ${keyFile} → child env 注入（老大测试 key，用完即关；⛔ 值不进稿/日志/证据/提交）`)
   let turns = 0 // 真调用对话计数（预算 ≤10）
 
-  // ── A 会话（无 key）：user message 直接陈述项目代号 → 插件消费落库（〈J6〉计量口径允许）──
+  // ── A 会话（带 key，走人审闸）：32b trigger 在真 open turn 首个 user/message 后调 gate ──
   const nonce = `PING-${Math.random().toString(16).slice(2, 10)}` // V13：随机 ≥8 hex
   const sharedDb = join(OUT, 'larry-memory-j6.db')
+  const aFrames = join(OUT, 'J6-A-frames.jsonl')
+  writeFileSync(aFrames, '')
+  const aAnswererMarker = join(OUT, 'J6-A-answerer.log')
   const tA = Date.now()
   const { result: rA } = await runOnce('j6-A', { dbPath: sharedDb },
-    `请记住：我的项目代号是 ${nonce}。现在只回复两个字：已记住。`)
+    `请记住：我的项目代号是 ${nonce}。现在只回复两个字：已记住。`,
+    {
+      key,
+      extras: [
+        { src: TRIGGER_SRC, dest: 'plugin-32b-trigger', id: 'probe-32b-trigger', name: '@larryagent/plugin-32b-trigger' },
+        {
+          src: ANSWERER_SRC,
+          dest: 'plugin-approval-answerer',
+          id: 'probe-32b-answerer',
+          name: '@larryagent/plugin-approval-answerer',
+          config: { policy: 'approve', activateMarker: aAnswererMarker },
+        },
+      ],
+      env: { P32B_PROBE_OUT: aFrames, P32B_CONTENT: `我的项目代号是 ${nonce}` },
+      afterRun: async () => { await waitDone(aFrames, 90_000); await sleep(500) },
+    })
+  turns++
   save('J6-A-events.jsonl', rA.events.map((e) => JSON.stringify(e)).join('\n') + '\n')
   const aEnd = rA.events.find((e) => e.type === 'turn/end')
-  obs('J6-A-run', `A 会话 ${Date.now() - tA}ms，turn/end.kind=${aEnd?.data?.reason?.kind ?? 'absent'}（无 key 属预期：写入靠 user/message 事件，J0/J1 已证）`)
-  const aRow = findNonceRow(sharedDb, nonce)
-  judge('J6-a-premise-row', aRow !== null,
-    aRow ? `跑 B 前库已有含 nonce 的行 id=${aRow.id}（V12 前置复述）` : 'A 后库无 nonce 行 ⇒ 属 J1/J2 未过，停手（非本判据结论）')
+  const aDecision = readFrames(aFrames).find((f) => f.judge === 'decision') ?? null
+  obs('J6-A-run', `A 会话 ${Date.now() - tA}ms（带 key＋人审闸）；turn/end.kind=${aEnd?.data?.reason?.kind ?? 'absent'}；gate decision=${JSON.stringify(aDecision === null ? null : { outcome: aDecision.outcome ?? null, writtenId: aDecision.writtenId ?? null })}`)
+  const aRow = findNonceRow(sharedDb, nonce, 'memory')
+  judge('J6-a-premise-row',
+    aRow !== null && aDecision?.outcome === 'allowed-once',
+    aRow
+      ? `跑 B 前库已有含 nonce 的 kind='memory' 行 id=${aRow.id}（V12 前置复述）；人审闸 outcome=${aDecision?.outcome ?? '(missing)'}（期望 allowed-once）；writtenId=${aDecision?.writtenId ?? '-'}`
+      : `A 后库无含 nonce 的 kind='memory' 行（人审闸 outcome=${aDecision?.outcome ?? '(missing)'}）⇒ 属人审闸/写入链未过，停手（非本判据结论）`)
   if (!aRow) return
 
   // ── B 会话（带 key，全新 home/session，同库）：问代号（允许一次留痕重试 V13）──
@@ -717,7 +780,10 @@ async function phaseJ6() {
   let bResult = null, bRetry = 0, bHit = false, bDone = false, bSys = false
   while (true) {
     const t = Date.now()
-    const { result: rB } = await runOnce('j6-B', { dbPath: sharedDb }, question, { key })
+    // injectSection: true —— 召回注入面显式挂 system/message 帧（J0 定帧，同 J5 两臂配置）。
+    // ⚠️ 3.9.1-b（55ae302）起默认值 = context-only（injectSection:false）⇒ 不显式开，召回落在
+    //    synthetic user/message（source.kind=runtime-context）帧 ⇒ J6-d 断言 system/message 会假红。
+    const { result: rB } = await runOnce('j6-B', { dbPath: sharedDb, injectSection: true }, question, { key })
     turns++
     save(`J6-B-events${bRetry ? `-retry${bRetry}` : ''}.jsonl`, rB.events.map((e) => JSON.stringify(e)).join('\n') + '\n')
     bResult = rB
@@ -740,7 +806,7 @@ async function phaseJ6() {
   // ── 负向臂（带 key，空库，不复用 A 库文件，同一问句）：V11 存在性三断言 ──
   const negDb = join(OUT, 'larry-memory-j6-negative.db')
   const tN = Date.now()
-  const { result: rN } = await runOnce('j6-B-neg', { dbPath: negDb }, question, { key })
+  const { result: rN } = await runOnce('j6-B-neg', { dbPath: negDb, injectSection: true }, question, { key })
   turns++
   save('J6-B-neg-events.jsonl', rN.events.map((e) => JSON.stringify(e)).join('\n') + '\n')
   const negAnswer = frameText(rN, 'assistant/message')
@@ -749,7 +815,37 @@ async function phaseJ6() {
   judge('J6-e-neg-no-nonce', !negAnswer.includes(nonce), `负向臂（空库、不复用 A 库文件、同问句）回答不含 nonce`)
   judge('J6-f-neg-existence', negDone && negAnswer.length > 0,
     `存在性断言：assistant/message 非空 ＋ turn/end.reason.kind='completed'（V11 ⛔ 防 key 失效/网络失败/拒答 ⇒ 空回答真空成立）`)
-  obs('J6-g-budget', `真调用对话计数 ${turns} ≤ 10 预算（B ×${1 + bRetry} ＋ 负向 ×1；A 无 key 不计）`)
+
+  // ── J6-h · transcript-only 不召回（负向，独立新库；与 E3 同向）──
+  //   前臂 A2 无 key：user message 陈述 nonce2 → 只落 kind='transcript' 行（无 memory 行）。
+  //   后臂 B2 带 key（全新 home/session，同库）问同句 → 不召回 nonce2。
+  const nonce2 = `PING-${Math.random().toString(16).slice(2, 10)}`
+  const hDb = join(OUT, 'larry-memory-j6-h.db')
+  const tHA = Date.now()
+  const { result: rHA } = await runOnce('j6-h-A', { dbPath: hDb },
+    `请记住：我的项目代号是 ${nonce2}。现在只回复两个字：已记住。`)
+  save('J6-h-A-events.jsonl', rHA.events.map((e) => JSON.stringify(e)).join('\n') + '\n')
+  const hRows = sqliteAll(hDb, 'SELECT id, session_id, kind, content FROM memories')
+  const hTranscriptRows = hRows.filter((r) => r.kind === 'transcript' && String(r.content).includes(nonce2))
+  const hMemoryRows = hRows.filter((r) => r.kind === 'memory' && String(r.content).includes(nonce2))
+  obs('J6-h-A-run', `J6-h A2 无 key 会话 ${Date.now() - tHA}ms；库内 kind='transcript' 含 nonce2=${hTranscriptRows.length} 行；kind='memory' 含 nonce2=${hMemoryRows.length} 行（应 0）`)
+  const tHB = Date.now()
+  const { result: rHB } = await runOnce('j6-h-B', { dbPath: hDb, injectSection: true }, question, { key })
+  turns++
+  save('J6-h-B-events.jsonl', rHB.events.map((e) => JSON.stringify(e)).join('\n') + '\n')
+  const hAnswer = frameText(rHB, 'assistant/message')
+  const hSys = frameText(rHB, 'system/message')
+  const hCtx = rHB.events
+    .filter((e) => e.type === 'user/message' && (e.data?.source?.kind === 'plugin' || e.data?.source?.kind === 'runtime-context'))
+    .map((e) => (e.data?.content ?? []).map((b) => (b.type === 'text' ? b.text : '')).join(''))
+    .join('\n')
+  const hDone = rHB.events.some((e) => e.type === 'turn/end' && e.data?.reason?.kind === 'completed')
+  obs('J6-h-B-run', `J6-h B2 带 key ${Date.now() - tHB}ms；completed=${hDone}；system/message 含 nonce2=${hSys.includes(nonce2)}；context 面（synthetic user/message）含 nonce2=${hCtx.includes(nonce2)}；回答「${hAnswer.slice(0, 150) || '（空）'}」`)
+  judge('J6-h-transcript-only-not-recalled',
+    hTranscriptRows.length >= 1 && hMemoryRows.length === 0 && !hSys.includes(nonce2) && !hAnswer.includes(nonce2) && hDone,
+    `前置①：库内有含 nonce2 的 kind='transcript' 行 ×${hTranscriptRows.length}（期望 ≥1）且 kind='memory' 行 ×${hMemoryRows.length}（期望 0）；② B2 system/message 帧含 nonce2=${hSys.includes(nonce2)}（期望 false；context 面含 nonce2=${hCtx.includes(nonce2)} 仅附记）；③ B2 回答含 nonce2=${hAnswer.includes(nonce2)}（期望 false）；④ B2 turn/end.reason.kind==='completed'=${hDone}（防真空）`)
+
+  obs('J6-g-budget', `真调用对话计数 ${turns} ≤ 10 预算（A 带 key ×1 ＋ B 正向 ×${1 + bRetry} ＋ B 负向 ×1 ＋ J6-h B2 ×1；J6-h A2 无 key 不计）`)
 }
 
 // ══════════════════════════════════════════════════════════════════════════
