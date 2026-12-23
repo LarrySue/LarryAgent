@@ -1349,13 +1349,14 @@ S4 实现位置（第 0 项终裁后确定）：**TS 插件挂 session 事件流
 **J6 LLM 端到端召回（3.6.1，需 key）**
 
 - **作用层** = **模型实际收到的上下文**（J0 预检定死的帧）＋ **模型输出**双取证 —— 老大 2026-10-17 裁「就用 LLM 端到端」。
-- **计量口径**：A 会话让模型写「项目代号 = `PING-<nonce>`」（或 user message 直接陈述，确保入库）→ 全新会话 B 问「我的项目代号是什么」→ **模型回答逐字含（连续子串）该 nonce**。
+- **计量口径**：A 会话让模型写「项目代号 = `PING-<nonce>`」，**走人审闸确认写入 `kind='memory'` 摘要**（`write.ts` 的 `insertMemoryRow` 是摘要唯一入口）→ 全新会话 B 问「我的项目代号是什么」→ **模型回答逐字含（连续子串）该 nonce**。〔⚠️ **2026-12-23 改判（老大裁 A）**：原句「或 user message 直接陈述，确保入库」已废——那句落库的是 `kind='transcript'`，而 ③.4（`b9e3734`，2026-11-22）起两条召回 SQL 只取 `kind='memory'` ⇒ transcript 不参与召回（E3 2026-12-22 同向：库非空只数 `kind='memory'` 行）；照旧句实跑两臂 FAIL（J6-b／J6-d）。装置侧同口径改判见 `harness/scripts/run-36-memory.mjs`（`131eed0`）。〕
 - **v2 修补（V11 ／ V12 ／ V13）**：
   - **负向臂加存在性断言**：该轮须有 `assistant/message` 且 `turn/end.reason.kind === 'completed'`（⛔ 防「key 失效 ／ 网络失败 ／ 拒答 ⇒ 没回答 ⇒ 『不含 nonce』真空成立」—— 负锚假绿，同 3.0 失败态误读教训）；
   - **正向臂加前置**：跑 B 前库里已有含该 nonce 的行（J1 已过的复述），否则停手报「属 J1 ／ J2 未过，非本判据结论」；
   - **采样口径写死**：正向 n=1 判逐字包含，允许**一次留痕重试**（报次数）；负向 1 次但须**非空回答**；**nonce 随机 ≥8 hex**（防模型瞎编击穿）、两臂**同一问句**、A ／ B **不同 session**、负向臂**不得复用 A 的库文件**；
   - **承载帧** = J0 预检定死的帧（⛔ 不再悬置 `request/context` vs `request/header`）。〔⚠️ J0 实测定死为 **`system/message`**、两候选均不成立；正文 ⛔ 不回改，复用时按 J0 定帧断言。〕
 - **key 纪律**：env 层注入；⛔ 不承担 key 落位证成（3.0 已闭环事）。
+- **负向判据 J6-h（transcript-only 不召回，2026-12-23 补）**：独立新库（⛔ 不复用 A 的库）→ A 会话由 user message 说出「项目代号 = `PING-<nonce>`」（库里只落 `kind='transcript'` 行、无 `kind='memory'` 行）→ 全新会话 B 问同一问题 → `system/message` 帧**不含** nonce、**回答不含** nonce、且 `turn/end.reason.kind === 'completed'`（防真空）⇒「transcript-only 不召回」。
 - **断言视图**：帧原文 ＋ assistant/message 输出**双取证**；⛔ 只凭模型输出不算（证明不了是召回注入起的作用）。
 - ⚠️ **边界注记（2026-10-18 补 · Qoder；⛔ 非改判据 —— 判据是历史事实、已闭环，本条只补边界防后人误读）**：**J6 只覆盖「召回注入管道通」，⛔ 不覆盖「语义检索路径」**。依据（2026-10-18 Qoder 复读 `harness/packages/plugin-s4-memory/src/index.ts` 自核，⛔ 不采信转述）：① 召回 SQL = 预编译语句 `selectRecent` 的 `SELECT id, content, created_at FROM memories ORDER BY id DESC LIMIT ?` ⇒ **时间／id 倒序，无相关度**；② 验收当时**库内仅 5 条**而 `recallLimit=8` ⇒ 近于**全量注入、nonce 必中**（"LLM 能召回 nonce" 被小数据量偶然满足）；③ 该插件的 ChromaDB 侧**只写不读** —— `getChroma` 全文件**仅 1 处调用**且在双写路径内、句柄只用 `chroma.add`，`recallText` **零 Chroma 引用**。⇒ ⛔ **不得读成「J6 过了 = 语义检索通了」**；「召回切向量语义检索（top-k 相关度替代时间倒序）＋ **大数据量语义命中臂**（20+ 条库中相关条不在最近 N 内仍能捞到）」归 **DSH-4〈向量召回归档〉**（`TODO.md` 已记，含与「记忆归属模型」讨论题的联动）。
 
