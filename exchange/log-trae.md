@@ -21,7 +21,7 @@
 | **Antigravity 报告「承重墙」tier2 四项小修**（write.ts 状态守卫＋事务／manifest.ts 数据丢失／probe-guard·la-run 漏口／answerer DEFAULT_POLICY fail-closed） | **Trae** | `plugin-s4-memory/src/{write,manifest}.ts`＋`index.ts:622` ／ `plugin-approval-answerer/src/index.ts` ／ `scripts/{embed-probe/probe-guard.mjs,la-run.mjs}` | ✅ **2026-12-22 WB 独立复验成立**（`45a4c3f`；自跑 verify-a/b/c/d = 5/5・6/6・7/7・5/5 ＋ 回归 5 项；bundle 补口 WB `85b842f`）＋ profile 副本已同步（10/10 SHA）；过程段已清退 | 2026-12-22 |
 | **Antigravity 报告 tier3 收尾**（package.json `files`＋`peerDependencies`／`mapQuery||sessionQuery` 对调／`anyRows` 探针口径／`workspace-probe` 标停用／`userMessageText` 口径／E3 库非空探针改判） | **Trae** | `plugin-s4-memory/{package.json,src/index.ts}` ／ `scripts/embed-probe/{p34,p221}` ／ `scripts/workspace-probe/`（注释） | ✅ **2026-12-22 WB 独立复验成立**（E1/E2/E4/E5 `faa4188`；E3 老大裁 (a) → `2a5f311`；WB 自跑 p34 12/0・p221 13/13・p08 12/0・p221b 12/0）＋ docs 口径派 Qoder；过程段已清退 | 2026-12-22 |
 | **tier2 同链路隐患小修**（`unavailable` 草稿可重审：不永久标 unavailable；`approvalRequested` 放行重试） | **Trae** | `plugin-s4-memory/src/write.ts` ＋ `src/index.ts` | ✅ **2026-12-22 WB 独立复验成立**（`47e9f64`；自跑 verify-h 4/4 ＋ verify-a 5/5 ＋ 32c migration-check；profile 副本已同步；32b W-4 要 key 未跑·读码核） | 2026-12-22 |
-| **tier1 · 官方审批桥 e2e**（`approvalRequests:true`＋`client.onRequest()`：allowed-once／rejected／抛错／非法返回／超时；⛔ 不退役 relay） | **Trae** | `harness/scripts/run-t1-approval-bridge-e2e.mjs`（新） | 📮 已派发（2026-12-23），待交付 | 2026-12-23 |
+| **tier1 · 官方审批桥 e2e**（`approvalRequests:true`＋`client.onRequest()`：allowed-once／rejected／抛错／非法返回／超时；⛔ 不退役 relay） | **Trae** | `harness/scripts/run-t1-approval-bridge-e2e.mjs`（新） | 📥 已交付（2026-12-23，`4767e8a`）：10 臂 **11/11 findings PASS**，证据 `D:/Code/_trae-evidence/t1-approval-bridge/2026-12-23T01-55-43-699Z/`；待 WB 复验 | 2026-12-23 |
 | **J6 判据改判落地（装置）**（A 臂走人审闸写 `kind='memory'` ／ J6-a 同口径 ／ **新增 J6-h transcript-only 不召回**；老大 09:57 裁 A） | **Trae** | `harness/scripts/run-36-memory.mjs` `phaseJ6` | 📮 已派发（2026-12-23），待交付 | 2026-12-23 |
 
 > ✅ **WB 2026-12-16 21:0x 复验成立**：完成线 A① 主链路端到端一键复跑（Trae `1fe9f6a`）—— **WB 独立跑 `run-mainchain-e2e.mjs` → EXIT 0，12/12 PASS**（main 7 ＋ noanswerer 5）；J0–J4／J5-A 同进程续轮／J5-B 新进程读盘还原全绿；跨进程 resume 被拒＝DSH-3.2 已定性 015 缺口（OBS，不进判据）。过程段已清退（回溯 `git log -p -- exchange/log-trae.md`）。
@@ -80,6 +80,25 @@
 ### 3 · 交付
 
 - 代码 commit（⛔ 不 push）＋ 证据目录 ＋ `exchange/log-trae.md` 回报：每条判据读数 ＋ 一句「官方桥能否替代 `plugin-sdk-relay`」（仅建议，不实施）。
+
+## 📥 交付 · tier1 官方审批桥 e2e（Trae · 2026-12-23）
+
+**实现**：`4767e8a` — 新增 `harness/scripts/run-t1-approval-bridge-e2e.mjs`（10 臂）＋ `harness/scripts/la-run-startpoints.md` 登记 #25。
+**实跑**（经 la-run，task `t1-approval-bridge-full-1`，guard green）：**11/11 findings PASS**；另冒烟 `t1-approval-bridge-smoke-1`（allowed 臂）同绿。
+**证据**：`D:/Code/_trae-evidence/t1-approval-bridge/2026-12-23T01-55-43-699Z/`（10 臂目录＋`probe.log`＋`handler.log.jsonl`＋`summary.json`）。凭据扫描 0 命中。
+
+| 判据 | 臂 | 读数 |
+|---|---|---|
+| T1-1 | allowed | handler 收 1 条 `approval/request`；params `{sessionId: 非空且==run.sessionId，toolName:'approval_probe'，callId:'call_00_…'，reason:'case=allowed'}` 四字段齐 |
+| T1-2 | allowed | 回 allowed-once ⇒ probe-executed=1／probe-skipped=0；decided=allowed-once；tool/result `<executed>true</executed>`＋allowed-once；turn completed |
+| T1-3 | rejected | probe-executed=0／probe-skipped=1；decided=rejected；tool/result `<executed>false</executed>`＋rejected |
+| T1-4 | throw | handler 抛错 ⇒ decided=unavailable；probe-executed=0；tool/result executed=false＋unavailable（正锚：收到 1 条） |
+| T1-5 | invalid-*×4 | `{outcome:'bogus'}`／`null`／`{}`／`'allowed-once'`（非对象）四种非法值 ⇒ 全 unavailable、未执行（各臂正锚收到 1 条） |
+| T1-6 | silent | handler 不 settle：**dsh 自身无超时语义**；工具侧 `timeoutMs:30000` 到点 abort（probe-abort 打点）⇒ decided=**cancelled**、executed=false；run 39.6s（含启动） |
+| T1-7 | off | 不设 approvalRequests ⇒ handler 收 0 条；正锚 approval/asked=1；无答者⇒decided=unavailable、未执行 |
+| T1-8 | nohandler | approvalRequests:true 但不装 onRequest ⇒ approval/asked=1；decided=unavailable（fail-closed）、probe-skipped=1、executed=false、无异常 |
+
+**建议（仅建议，未实施）**：机制面「官方桥能接住审批」成立——allowed-once/rejected 正常生效，抛错／非法值／不 settle（被工具侧 abort）／不装 handler 全部 fail-closed 到 unavailable 或 cancelled；`abort` 语义落 cancelled。未覆盖面：本装置是同进程 `client.onRequest`，跨进程/远端场景未测；`plugin-sdk-relay`＋remote-answerer 的远端链路是否仍有独立价值，请老大／WB 另议。⛔ 未改产品代码。
 
 ## 📮 派发 · J6 判据改判落地（装置）（WB · 2026-12-23）
 
