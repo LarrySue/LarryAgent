@@ -22,11 +22,13 @@
 | **Antigravity 报告 tier3 收尾**（package.json `files`＋`peerDependencies`／`mapQuery||sessionQuery` 对调／`anyRows` 探针口径／`workspace-probe` 标停用／`userMessageText` 口径／E3 库非空探针改判） | **Trae** | `plugin-s4-memory/{package.json,src/index.ts}` ／ `scripts/embed-probe/{p34,p221}` ／ `scripts/workspace-probe/`（注释） | ✅ **2026-12-22 WB 独立复验成立**（E1/E2/E4/E5 `faa4188`；E3 老大裁 (a) → `2a5f311`；WB 自跑 p34 12/0・p221 13/13・p08 12/0・p221b 12/0）＋ docs 口径派 Qoder；过程段已清退 | 2026-12-22 |
 | **tier2 同链路隐患小修**（`unavailable` 草稿可重审：不永久标 unavailable；`approvalRequested` 放行重试） | **Trae** | `plugin-s4-memory/src/write.ts` ＋ `src/index.ts` | ✅ **2026-12-22 WB 独立复验成立**（`47e9f64`；自跑 verify-h 4/4 ＋ verify-a 5/5 ＋ 32c migration-check；profile 副本已同步；32b W-4 要 key 未跑·读码核） | 2026-12-22 |
 | **tier1 · 官方审批桥 e2e**（`approvalRequests:true`＋`client.onRequest()`：allowed-once／rejected／抛错／非法返回／超时；⛔ 不退役 relay） | **Trae** | `harness/scripts/run-t1-approval-bridge-e2e.mjs`（新） | 📮 已派发（2026-12-23），待交付 | 2026-12-23 |
+| **J6 判据改判落地（装置）**（A 臂走人审闸写 `kind='memory'` ／ J6-a 同口径 ／ **新增 J6-h transcript-only 不召回**；老大 09:57 裁 A） | **Trae** | `harness/scripts/run-36-memory.mjs` `phaseJ6` | 📮 已派发（2026-12-23），待交付 | 2026-12-23 |
 
 > ✅ **WB 2026-12-16 21:0x 复验成立**：完成线 A① 主链路端到端一键复跑（Trae `1fe9f6a`）—— **WB 独立跑 `run-mainchain-e2e.mjs` → EXIT 0，12/12 PASS**（main 7 ＋ noanswerer 5）；J0–J4／J5-A 同进程续轮／J5-B 新进程读盘还原全绿；跨进程 resume 被拒＝DSH-3.2 已定性 015 缺口（OBS，不进判据）。过程段已清退（回溯 `git log -p -- exchange/log-trae.md`）。
 > ✅ **WB 2026-12-16 19:5x 复验成立**：DSH-4 ④.1 记忆迁移 ＋ 召回等价性验收（Trae `88e9f9c`）—— 迁移脚本＋p41 探针 15/15（WB 独立复跑 PASS=15 FAIL=0）；现场源 0 行（后端 memories=0／.dsh-home 53 行 transcript 无 kind）；合成源 160 条全绿；pytest 212 passed。过程段已清退（回溯 `git log -p -- exchange/log-trae.md`）。
-> 📮 **2026-12-23 已派 Trae 1 件**：〈tier1 · 官方审批桥 e2e〉（0.3.0 官方 SDK `approvalRequests:true` ＋ `client.onRequest()`／`approval/request` 全臂；✅ 只验证、⛔ 不退役 `plugin-sdk-relay`；**要 key——老大直接把 key 发给接单人**）→ 见下方〈📮 派发 · tier1 官方审批桥 e2e〉。
-> 📌 在飞 1 件（tier1）。其余无在飞（tier2 同链路隐患小修已复验成立并清退，见〈已清理段落〉）。F1／F3 归 Qoder（`log-qoder.md`）。
+> 📮 **2026-12-23 已派 Trae 2 件**：①〈tier1 · 官方审批桥 e2e〉（0.3.0 官方 SDK `approvalRequests:true` ＋ `client.onRequest()`／`approval/request` 全臂；✅ 只验证、⛔ 不退役 `plugin-sdk-relay`；**要 key——老大直接把 key 发给接单人**）→ 见下方〈📮 派发 · tier1 官方审批桥 e2e〉。
+> 📮 ②〈J6 判据改判落地（装置）〉（**老大 09:57 裁 A**：A 臂改走人审闸写 `kind='memory'`、J6-a 同口径、**新增 J6-h transcript-only 不召回**；要 key）→ 见下方〈📮 派发 · J6 判据改判落地（装置）〉。
+> 📌 在飞 2 件（tier1、J6 装置改判）。其余无在飞（tier2 同链路隐患小修已复验成立并清退，见〈已清理段落〉）。F1／F3 归 Qoder（`log-qoder.md`）。
 
 > 🗂 **2026-12-01（WB）清理**：派发〈探针小修三合一〉段 ＋ 交付〈探针小修三合一〉段已清退（119 行）。**承接**：结论与 WB 独立复跑读数 → `TODO.md`〈探针技术债〉③／④／W-3 三条「已闭环（2026-12-01）」＋ 新增 ⑤（`OLD_HOME` 仓内临时根，`harness/` 下）。**实现 `b842a98`／交付 `329751a`／复验 `4d4cb0e`**；W-1 的 `waitForAllVectors` 加 `kind` 可选参数（默认分支 SQL 逐字不变）。回溯 `git log -p -- exchange/log-trae.md`。
 
@@ -78,6 +80,41 @@
 ### 3 · 交付
 
 - 代码 commit（⛔ 不 push）＋ 证据目录 ＋ `exchange/log-trae.md` 回报：每条判据读数 ＋ 一句「官方桥能否替代 `plugin-sdk-relay`」（仅建议，不实施）。
+
+## 📮 派发 · J6 判据改判落地（装置）（WB · 2026-12-23）
+
+> **来路**：老大 2026-12-23 09:57 裁「**按 A 来**」（三选项 A：J6 的 A 臂改走人审闸/摘要写入产 `kind='memory'` 行，B 会话再问；另加「transcript-only 不召回」负向判据）。背景见 `TODO.md`〈12-23 清账〉⑧ ＋ 待裁①。
+> **要 key**：是 —— **老大直接把 key 发给接单人**（A 臂带 key 才有真 open turn，gate 才可能 allowed-once）。
+
+### 0 · 背景（WB 12-23 实测，已归因）
+
+- 带 key 跑 `S36_PHASE=j6`：**FAIL ×2**（`J6-b-answer-contains-nonce`／`J6-d-b-frame-face-nonce`）。证据 `D:/Code/_wb-verify/20261223-unrun/36j6/run-j6-1223/`。
+- 根因：A 会话「user message 直接陈述」写进库的 3 行全是 `kind='transcript'`（embedding NULL）；**③.4（`b9e3734` 2026-11-22 起）两条召回 SQL 只取 `kind='memory'`** ⇒ B 不召回。`write.ts:47` 是唯一写 `kind='memory'` 的入口，**只在人审闸内**。
+- 顺带：`J6-a-premise-row` 反而 PASS —— `findNonceRow` 全表查（不看 kind），与召回不同口径。
+
+### 1 · 要做的（A 案 · 只改装置，⛔ 不改产品代码）
+
+**A1 · A 臂改走人审闸 → 产 `kind='memory'` 行**
+- 复用 32b 装置：`harness/scripts/probe-32b/plugin`（trigger，⛔ 产品部署不要装）＋ `plugin-approval-answerer`（`policy: approve`）—— 它在真 open turn 的首个 `user/message` 事件后调 `memoryWriteGate`：staging → 审批（allowed-once）→ `write.ts` 落 `kind='memory'` 行。接法照 `probe-32b/run-probe.mjs` 的 `runCase`（cpSync 插件进临时 home 的 `node_modules/@larryagent/` ＋ patch insert ＋ env）。
+- `P32B_CONTENT` ＝ 含 nonce 的摘要（如「我的项目代号是 PING-<nonce>」）。
+- A 会话**带 key**（不再走「无 key 省预算」——无 key 时 turn 很快 error 结束，open-turn 前提不成立 ⇒ gate 会 `unavailable`；32b W-6 已证）。
+- A 后断言：库里存在 `kind='memory'` 且 content 含 nonce 的行；gate outcome=allowed-once。
+
+**A2 · `J6-a-premise-row` 改同口径**
+- `findNonceRow` 加 kind 过滤（或另断言该行 `kind='memory'`）——⛔ 不再全表查说「库里有」。
+
+**A3 · 新增负向判据 `J6-h-transcript-only-not-recalled`**（与 E3 同向）
+- **独立新库**（不复用 A 的库）：一个**无 key** 会话，user message 陈述 nonce2（→ 落 transcript 行）→ 全新会话 B2（带 key）问同句 → 断言：① 前置：库里确有含 nonce2 的 `kind='transcript'` 行 ② B2 `system/message` 帧**不含** nonce2 ③ B2 回答**不含** nonce2 ④ B2 `turn/end.reason.kind==='completed'`（防真空）⇒ 「transcript-only 不召回」成立。
+
+**A4 · 保留、不弱化**
+- `J6-b`（B 回答含 nonce）／`J6-c`（B completed）／`J6-d`（`system/message` 帧含 nonce）／`J6-e`／`J6-f`（空库负向）／`J6-g` 预算（≤10；A 带 key 后如实数——现 3 → 约 6–7，仍 ≤10）。
+- 判据 id 只加不删；要改名写明理由。
+
+### 2 · 场地／纪律
+
+- 同 run-36 现行形态：临时 home、`seedProfileHome`、`assertDshHomeIsolated`、`markUnguarded`、`S36_EVIDENCE_DIR`＋`S36_RUN`。
+- ⛔ 不动 `docs/`（J6 口径文字另派 Qoder）。
+- commit（⛔ 不 push）＋ `exchange/log-trae.md` 回报：改了什么、逐条 findings 读数、实跑命令。
 
 ## 已清理段落（按交流区规矩）
 
